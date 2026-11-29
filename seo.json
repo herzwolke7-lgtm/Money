@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-28 10:20",
+  "updated_at": "2026-11-29 10:25",
   "site": "https://staynplan.com",
   "goal": {
     "daily_adsense_usd": 100,
@@ -158,55 +158,63 @@
       ],
       "note_20261127": "7일(11/18~11/24) 검색어 56개 전체 클릭 7·노출 535. 구글은 남대문 꽃시장·공공조달관리사·변기 높이 등 10~30노출짜리 롱테일만 잡혀 있어 아직 채널이 아님. AI 개요가 '문턱 제거 기준'·'요양보호사 월급' 상단을 점유해 유기 결과는 4~5위부터 시작.",
       "data_mode_20261128": "미갱신 — Google 2단계 인증(Galaxy S24+ 기기 확인) 승인이 오지 않았습니다. 09:56 비밀번호 로그인 직후 1차 요청, 09:58 재로그인 후 2차, 10:06·10:32 '다시 전송하기'까지 네 차례 보냈으나 모두 승인 없이 대기 상태였습니다(11/27에도 09:45 요청이 09:51 만료 후 승인). 아래 구글·GA4 수치는 11/27 값 그대로입니다.",
-      "note_20261127_carry": "11/28에는 갱신하지 못했습니다. 승인 후 즉시 재측정 필요."
+      "note_20261127_carry": "11/28에는 갱신하지 못했습니다. 승인 후 즉시 재측정 필요.",
+      "data_mode_20261129": "미갱신 — 2단계 인증(Galaxy S24+ 기기 확인) 승인이 오지 않아 09:46 로그인 시도, 09:56 '다시 전송하기' 2차 푸시 후에도 서치콘솔·GA4 접속 실패. 아래 구글·GA4 수치는 11/27 값 그대로. 구글 검색 결과 페이지는 IP 자동화 차단(google.com/sorry)으로 별도 미확보.",
+      "note_20261129_carry": "11/29에도 갱신하지 못했습니다. 승인 후 즉시 재측정 필요(2일 연속 미갱신)."
     },
     "naver": {
-      "period": "최근 30일 (2026-11-27 갱신, 11/28 09:52 조회)",
+      "period": "최근 30일 (2026-11-28 갱신, 11/29 09:47 조회)",
       "clicks": 1100,
-      "impressions": 155000,
+      "impressions": 160000,
       "ctr": 0.7,
-      "crawl_daily": "완료 페이지 150~300건/일 · 수집 제한 0건 (11/28 09:52 수집 현황 차트 확인)",
+      "crawl_daily": "완료 페이지 150~300건/일 유지 · 수집 제한 0건 (11/29 09:47 수집 현황 차트, 당일 진행 중 값 약 75)",
       "d1_change": {
-        "clicks": "+100 이상 (1.0천→1.1천, 천 단위 표기)",
-        "impressions": "+8,000 (147,000→155,000, +5.4%)",
-        "ctr": "0.7% 동일 (지난달 대비 -0.4%p)"
+        "clicks": "1.1천 유지",
+        "impressions": "+5,000 (155,000→160,000, +3.2%) — 6일 연속 증가",
+        "ctr": "0.7% 유지"
       },
       "top_documents_30d": [
         {
           "doc": "요양보호사-월급",
-          "clicks": 101,
-          "impressions": 8494,
+          "clicks": 103,
+          "impressions": 8587,
           "ctr": 1.2
         },
         {
           "doc": "퇴직연금-중도인출",
-          "clicks": 43,
-          "impressions": 1845,
-          "ctr": 2.3
+          "clicks": 48,
+          "impressions": 1919,
+          "ctr": 2.5
         },
         {
           "doc": "문턱-제거-기준",
           "clicks": 40,
-          "impressions": 1881,
+          "impressions": 1934,
           "ctr": 2.1
         },
         {
           "doc": "건설근로자공제회-퇴직공제금",
           "clicks": 35,
-          "impressions": 2613,
+          "impressions": 2639,
           "ctr": 1.3
-        },
-        {
-          "doc": "요양보호사-자격증",
-          "clicks": 31,
-          "impressions": 2577,
-          "ctr": 1.2
         },
         {
           "doc": "현관-센서등",
           "clicks": 29,
-          "impressions": 2945,
+          "impressions": 2997,
           "ctr": 1.0
+        },
+        {
+          "doc": "요양보호사-자격증",
+          "clicks": 29,
+          "impressions": 2486,
+          "ctr": 1.2
+        },
+        {
+          "doc": "침대-매트리스-교체-시기",
+          "clicks": 24,
+          "impressions": 2082,
+          "ctr": 1.2
         },
         {
           "doc": "요양보호사-cbt-모의고사",
@@ -222,35 +230,29 @@
         },
         {
           "doc": "뚫어뻥-없이-변기-뚫는-법",
-          "clicks": 21,
-          "impressions": 3184,
+          "clicks": 22,
+          "impressions": 3281,
           "ctr": 0.7
-        },
-        {
-          "doc": "주방-수납장",
-          "clicks": 20,
-          "impressions": 2166,
-          "ctr": 0.9
         }
       ],
       "top_keywords_30d": [
-        {
-          "kw": "요양기관정보마당",
-          "clicks": 2,
-          "impressions": 15339,
-          "ctr": 0.0
-        },
-        {
-          "kw": "방문요양보호사 월급",
-          "clicks": 2,
-          "impressions": 331,
-          "ctr": 0.6
-        },
         {
           "kw": "화장실 단차 없애는법",
           "clicks": 5,
           "impressions": 32,
           "ctr": 15.6
+        },
+        {
+          "kw": "퇴직연금 조기수령 조건",
+          "clicks": 4,
+          "impressions": 12,
+          "ctr": 33.3
+        },
+        {
+          "kw": "센서등 4m 설치 높이",
+          "clicks": 4,
+          "impressions": 2,
+          "ctr": 200.0
         },
         {
           "kw": "요양보호사 월급 계산 방법",
@@ -259,16 +261,16 @@
           "ctr": 15.0
         },
         {
-          "kw": "퇴직연금 조기수령 조건",
-          "clicks": 3,
-          "impressions": 10,
-          "ctr": 30.0
+          "kw": "요양기관정보마당",
+          "clicks": 2,
+          "impressions": 14924,
+          "ctr": 0.0
         },
         {
-          "kw": "건설공제회 적립금",
+          "kw": "방문요양보호사 월급",
           "clicks": 2,
-          "impressions": 77,
-          "ctr": 2.6
+          "impressions": 326,
+          "ctr": 0.6
         }
       ],
       "requests_20261126": [
@@ -278,41 +280,41 @@
         "종량제-봉투-규격 09:52:51",
         "계단-미끄럼방지 09:52:58"
       ],
-      "clicks_mom": "+2,908.8%",
-      "impressions_mom": "+4,688.4%",
-      "ctr_mom": "-0.4%p",
+      "clicks_mom": "+2,319.1%",
+      "impressions_mom": "+3,163.3%",
+      "ctr_mom": "-0.2%p",
       "ssl_ok": true,
       "sitemap_ok": true,
       "top_pages": [
         {
           "title": "요양보호사 월급",
-          "clicks": 101,
-          "impressions": 8494,
+          "clicks": 103,
+          "impressions": 8587,
           "ctr": 1.2
         },
         {
           "title": "퇴직연금 중도인출",
-          "clicks": 43,
-          "impressions": 1845,
-          "ctr": 2.3
+          "clicks": 48,
+          "impressions": 1919,
+          "ctr": 2.5
         },
         {
           "title": "문턱 제거 기준",
           "clicks": 40,
-          "impressions": 1881,
+          "impressions": 1934,
           "ctr": 2.1
         },
         {
           "title": "건설근로자공제회 퇴직공제금",
           "clicks": 35,
-          "impressions": 2613,
+          "impressions": 2639,
           "ctr": 1.3
         },
         {
-          "title": "요양보호사 자격증",
-          "clicks": 31,
-          "impressions": 2577,
-          "ctr": 1.2
+          "title": "현관 센서등",
+          "clicks": 29,
+          "impressions": 2997,
+          "ctr": 1.0
         }
       ],
       "top_keywords": [
@@ -399,43 +401,50 @@
       ],
       "requests_history_audit_20261128": "수집 요청 이력 5페이지(50건) 전수 확인: 11/23 20:23 이후 50건을 요청했고, 그중 46건이 오늘 site: 실측에서도 미색인. 요청 자체가 병목이 아니라 네이버의 색인 판정이 병목임을 뜻한다. 따라서 재요청은 하지 않고, 아직 한 번도 요청하지 않은 2건만 새로 넣었다.",
       "requests_20261127_result": "11/27 요청 5건(부가세신고기간·공공조달관리사-자격-시험-일정·어르신보행기·연말정산기간·미끄럼방지-신발) 24시간 경과 후 전부 미수집 유지",
-      "note_20261128": "30일 클릭 1.0천→1.1천, 노출 14.7만→15.5만(+5.4%). 요양보호사-월급 94→101클릭(4일 연속 상승, CTR 1.2% 유지)으로 11/24 제목 교체 효과가 확정적. 반면 뚫어뻥 19→21클릭/3,184노출(0.7%)로 노출만 늘고 CTR은 제자리, 요양기관정보마당은 15,339노출 2클릭(0.0%) — 이 두 개가 클릭 손실의 대부분."
+      "note_20261128": "30일 클릭 1.0천→1.1천, 노출 14.7만→15.5만(+5.4%). 요양보호사-월급 94→101클릭(4일 연속 상승, CTR 1.2% 유지)으로 11/24 제목 교체 효과가 확정적. 반면 뚫어뻥 19→21클릭/3,184노출(0.7%)로 노출만 늘고 CTR은 제자리, 요양기관정보마당은 15,339노출 2클릭(0.0%) — 이 두 개가 클릭 손실의 대부분.",
+      "requests_20261129": [
+        "겨울-동파-수리비-부담-주체 09:48:28 (요청 이력 1번 등록 확인)",
+        "침대-매트리스-교체-시기 09:48:53 (요청 이력 2번 등록 확인)"
+      ],
+      "requests_history_audit_20261129": "수집 요청 이력 5페이지(50건) 전수 확인: 11/23~11/28 요청 50건 중 오늘 site: 실측에서도 46건이 미색인. 미색인 29건 가운데 한 번도 요청하지 않은 글은 2건뿐이어서 그 2건만 새로 넣었다. 재요청 반복이 효과 없다는 판단은 3일째 동일.",
+      "requests_20261128_result": "11/28 요청 2건(고향사랑기부제-세액공제·화장실-변기-교체-기준) 24시간 경과 후 모두 미수집 유지",
+      "note_20261129": "30일 노출 15.5만→16.0만(+5,000, 6일 연속 증가). 요양보호사-월급 101→103클릭(5일 연속 상승), 퇴직연금-중도인출 43→48클릭(+5). 침대-매트리스-교체-시기가 24클릭·2,082노출로 문서 TOP10에 새로 들어왔다. 요양기관정보마당은 15,339→14,924노출로 줄었지만 클릭은 2로 그대로 — CTR 0.0% 손실이 계속 1순위."
     },
     "daum": {
-      "period": "2026-11-27 09:51 조회",
-      "status": "응답 200 정상 · 수집 가능 (11/28 09:51 PIN 재인증)",
+      "period": "2026-11-29 09:49 조회",
+      "status": "응답 200 정상 · 서버연결 가능 · 수집상태 가능 (11/29 09:49 PIN 재인증)",
       "today": {
         "crawl": 0,
-        "index": 0,
-        "exposure": 14
+        "index": null,
+        "exposure": 9
       },
       "daily_avg": {
-        "crawl": 47,
-        "index": 21,
-        "exposure": 46
+        "crawl": 60,
+        "index": null,
+        "exposure": 47
       },
       "weekly_avg": {
-        "crawl": 193,
-        "index": 11,
-        "exposure": 314
+        "crawl": 205,
+        "index": null,
+        "exposure": 317
       },
       "d1_change": {
-        "weekly_exposure": "+4 (310→314)",
-        "daily_crawl": "47 유지",
-        "daily_index": "21 유지"
+        "weekly_exposure": "+3 (314→317)",
+        "weekly_crawl": "+12 (193→205)",
+        "index_metric": "일별·주별 평균 색인이 21·11 → '-'로 표시 중단(다음 쪽 색인 집계 미제공). 노출·수집 지표는 정상"
       },
       "requests_20261126": [
         "보청기-지원금 · 청년버팀목대출 · 방충망-교체 · 종량제-봉투-규격 · 계단-미끄럼방지 (문서등록 5건, '수집요청이 완료되었습니다' 확인, 호출 제한 없음)"
       ],
       "today_crawl": 0,
-      "today_index": 0,
-      "today_impressions": 6,
-      "daily_crawl_10d": 47,
-      "weekly_crawl_10w": 193,
-      "daily_index_10d": 21,
-      "weekly_index_10w": 11,
-      "daily_impressions_10d": 45,
-      "weekly_impressions_10w": 310,
+      "today_index": null,
+      "today_impressions": 9,
+      "daily_crawl_10d": 60,
+      "weekly_crawl_10w": 205,
+      "daily_index_10d": null,
+      "weekly_index_10w": null,
+      "daily_impressions_10d": 47,
+      "weekly_impressions_10w": 317,
       "note": "PIN 재인증 완료(09:51). 오늘 수집·색인 0은 오전 조회 시점. 일평균 수집 60→47로 감소, 노출은 41→45로 상승",
       "requested_20261125": [
         "https://staynplan.com/국민연금일시금수령/",
@@ -455,7 +464,16 @@
         "국민연금-계산기",
         "주택담보대출"
       ],
-      "note_20261128": "주평균 노출 310→314로 완만한 증가. 오늘 수집 0·색인 0은 주말 새벽 크롤 특성상 정상 범위. 다음 미색인 26건 중 우리 1위 문서인 요양보호사-월급이 포함돼 있어 우선 요청했다."
+      "note_20261128": "주평균 노출 310→314로 완만한 증가. 오늘 수집 0·색인 0은 주말 새벽 크롤 특성상 정상 범위. 다음 미색인 26건 중 우리 1위 문서인 요양보호사-월급이 포함돼 있어 우선 요청했다.",
+      "requests_20261129": [
+        "연말정산-계산기 ('수집요청이 완료되었습니다' 확인)",
+        "대출이자-계산기",
+        "예금이자-계산기",
+        "전세대출-이자-계산기",
+        "스트레스-DSR-계산기"
+      ],
+      "requests_20261128_result": "11/28 요청 5건(요양보호사-월급·전입신고-확정일자·실업급여-신청방법·국민연금-계산기·주택담보대출) 24시간 경과 후 전부 미색인 유지",
+      "note_20261129": "주평균 노출 314→317, 주평균 수집 193→205로 동반 상승. 오늘 수집 0·색인 '-'는 오전 조회 시점 특성. 색인 지표가 '-'로 바뀐 것은 다음 쪽 집계 중단으로 보이며, 우리 쪽 조치로 바꿀 수 있는 항목이 아니다. 오늘은 아직 요청하지 않은 계산기 5편을 문서등록했다."
     }
   },
   "history": [
@@ -658,6 +676,44 @@
       "calc_connected_pct": 29.6,
       "calc_connected_posts": 53,
       "total_calculators": 49
+    },
+    {
+      "date": "2026-11-29",
+      "posts": 179,
+      "g_clicks": 98,
+      "g_impr": 3759,
+      "g_ctr": 2.6,
+      "g_pos": 10.9,
+      "g_clicks_7d": 7,
+      "g_impr_7d": 535,
+      "g_ctr_7d": 1.3,
+      "g_pos_7d": 13.0,
+      "g_clicks_28d": 38,
+      "g_impr_28d": 1834,
+      "g_ctr_28d": 2.1,
+      "g_pos_28d": 13.8,
+      "g_indexed": 205,
+      "g_unindexed": 274,
+      "g_submitted_indexed": 205,
+      "g_submitted_unindexed": 0,
+      "n_clicks": 1100,
+      "n_impr": 160000,
+      "n_ctr": 0.7,
+      "n_indexed": 150,
+      "n_unindexed": 29,
+      "d_impr": 9,
+      "d_indexed": 155,
+      "d_unindexed": 24,
+      "d_daily_crawl": 60,
+      "d_daily_index": null,
+      "d_weekly_impr": 317,
+      "ga_active_users": 396,
+      "ga_sessions": 432,
+      "ga_organic": 410,
+      "calc_connected_pct": 29.6,
+      "calc_connected_posts": 53,
+      "total_calculators": 36,
+      "google_carried_over": true
     }
   ],
   "why_not_page1": [
@@ -680,33 +736,165 @@
   ],
   "posts": [
     {
-      "url": "https://staynplan.com/%ec%9e%84%ea%b8%88%ea%b3%84%ec%82%b0%ea%b8%b0/",
-      "decoded_url": "https://staynplan.com/임금계산기/",
-      "title": "임금계산기",
+      "url": "https://staynplan.com/%ea%b5%ad%eb%af%bc%ec%97%b0%ea%b8%88-%ea%b3%84%ec%82%b0%ea%b8%b0/",
+      "decoded_url": "https://staynplan.com/국민연금-계산기/",
+      "title": "국민연금 계산기",
       "cluster": "세금·급여·계산기",
-      "lastmod": "2026-11-22",
+      "lastmod": "2026-11-28",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "미색인"
+    },
+    {
+      "url": "https://staynplan.com/%ea%b8%89%ec%97%ac-%ec%9d%bc%ed%95%a0-%ea%b3%84%ec%82%b0%ea%b8%b0/",
+      "decoded_url": "https://staynplan.com/급여-일할-계산기/",
+      "title": "급여 일할 계산기",
+      "cluster": "세금·급여·계산기",
+      "lastmod": "2026-11-28",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%ea%b3%b5%ea%b3%b5%ec%a1%b0%eb%8b%ac%ea%b4%80%eb%a6%ac%ec%82%ac-%ec%9e%90%ea%b2%a9-%ec%8b%9c%ed%97%98-%ec%9d%bc%ec%a0%95/",
+      "decoded_url": "https://staynplan.com/공공조달관리사-자격-시험-일정/",
+      "title": "공공조달관리사 자격 시험 일정",
+      "cluster": "지원금·자격증·기타",
+      "lastmod": "2026-11-28",
       "google": "색인됨",
       "google_reason": "-",
       "naver": "미색인",
-      "daum": "미색인"
+      "daum": "색인됨"
     },
     {
-      "url": "https://staynplan.com/%ea%b5%ad%eb%af%bc%ec%97%b0%ea%b8%88%ec%9d%bc%ec%8b%9c%ea%b8%88%ec%88%98%eb%a0%b9/",
-      "decoded_url": "https://staynplan.com/국민연금일시금수령/",
-      "title": "국민연금일시금수령",
-      "cluster": "세금·급여·계산기",
-      "lastmod": "2026-11-21",
+      "url": "https://staynplan.com/%ec%9b%90%eb%a3%b8%eb%83%89%ec%9e%a5%ea%b3%a0/",
+      "decoded_url": "https://staynplan.com/원룸냉장고/",
+      "title": "원룸냉장고",
+      "cluster": "지원금·자격증·기타",
+      "lastmod": "2026-11-28",
       "google": "색인됨",
-      "google_reason": "11/26 URL 검사: 'URL이 Google에 등록되어 있음' — 11/25 색인 요청 성공",
-      "naver": "미색인",
-      "daum": "미색인"
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
     },
     {
-      "url": "https://staynplan.com/%eb%82%99%ec%83%81%eb%b0%a9%ec%a7%80-%ec%b9%a8%eb%8c%80%ea%b0%80%eb%93%9c/",
-      "decoded_url": "https://staynplan.com/낙상방지-침대가드/",
-      "title": "낙상방지 침대가드",
+      "url": "https://staynplan.com/%ec%b2%ad%ec%86%8c%eb%85%84%ec%88%98%eb%a0%a8%ea%b4%80/",
+      "decoded_url": "https://staynplan.com/청소년수련관/",
+      "title": "청소년수련관",
+      "cluster": "지원금·자격증·기타",
+      "lastmod": "2026-11-28",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%ed%9c%a0%ec%b2%b4%ec%96%b4-%ed%83%9d%ec%8b%9c/",
+      "decoded_url": "https://staynplan.com/휠체어-택시/",
+      "title": "휠체어 택시",
       "cluster": "부모님 안심홈·요양",
-      "lastmod": "2026-11-20",
+      "lastmod": "2026-11-28",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "미색인",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%ea%b2%a8%ec%9a%b8-%eb%8f%99%ed%8c%8c-%ec%88%98%eb%a6%ac%eb%b9%84-%eb%b6%80%eb%8b%b4-%ec%a3%bc%ec%b2%b4/",
+      "decoded_url": "https://staynplan.com/겨울-동파-수리비-부담-주체/",
+      "title": "겨울 동파 수리비 부담 주체",
+      "cluster": "스마트 리빙·집수리",
+      "lastmod": "2026-11-28",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "미색인",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%ec%a7%80%ec%97%ad%eb%82%9c%eb%b0%a9-%eb%8f%84%ec%8b%9c%ea%b0%80%ec%8a%a4-%eb%82%9c%eb%b0%a9%eb%b9%84-%eb%b9%84%ea%b5%90/",
+      "decoded_url": "https://staynplan.com/지역난방-도시가스-난방비-비교/",
+      "title": "지역난방 도시가스 난방비 비교",
+      "cluster": "스마트 리빙·집수리",
+      "lastmod": "2026-11-28",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%eb%82%a8%eb%8c%80%eb%ac%b8-%ea%bd%83%ec%8b%9c%ec%9e%a5-%ed%86%a0%ec%9a%94%ec%9d%bc/",
+      "decoded_url": "https://staynplan.com/남대문-꽃시장-토요일/",
+      "title": "남대문 꽃시장 토요일",
+      "cluster": "지원금·자격증·기타",
+      "lastmod": "2026-11-28",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%ea%b3%b5%ea%b3%b5%ec%a1%b0%eb%8b%ac%ea%b4%80%eb%a6%ac%ec%82%ac-%ec%97%b0%eb%b4%89/",
+      "decoded_url": "https://staynplan.com/공공조달관리사-연봉/",
+      "title": "공공조달관리사 연봉",
+      "cluster": "지원금·자격증·기타",
+      "lastmod": "2026-11-28",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%ec%9e%91%ec%9d%80-%ec%9d%b4%eb%b6%88-%eb%b2%84%eb%a6%ac%eb%8a%94-%eb%b0%a9%eb%b2%95/",
+      "decoded_url": "https://staynplan.com/작은-이불-버리는-방법/",
+      "title": "작은 이불 버리는 방법",
+      "cluster": "스마트 리빙·집수리",
+      "lastmod": "2026-11-28",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%ed%81%b0-%ec%9d%b4%eb%b6%88-%eb%b2%84%eb%a6%ac%eb%8a%94-%eb%b2%95/",
+      "decoded_url": "https://staynplan.com/큰-이불-버리는-법/",
+      "title": "큰 이불 버리는 법",
+      "cluster": "스마트 리빙·집수리",
+      "lastmod": "2026-11-28",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%eb%aa%a9%ec%9a%95%ec%9d%98%ec%9e%90-%ea%b3%a0%eb%a5%b4%eb%8a%94-%ea%b8%b0%ec%a4%80/",
+      "decoded_url": "https://staynplan.com/목욕의자-고르는-기준/",
+      "title": "목욕의자 고르는 기준",
+      "cluster": "부모님 안심홈·요양",
+      "lastmod": "2026-11-28",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%eb%b3%b5%ec%a7%80%ec%9a%a9%ea%b5%ac-%ed%95%9c%eb%8f%84-%ea%b3%84%ec%82%b0%ea%b8%b0/",
+      "decoded_url": "https://staynplan.com/복지용구-한도-계산기/",
+      "title": "복지용구 한도 계산기",
+      "cluster": "세금·급여·계산기",
+      "lastmod": "2026-11-28",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%ec%97%90%eb%84%88%ec%a7%80%eb%b0%94%ec%9a%b0%ec%b2%98/",
+      "decoded_url": "https://staynplan.com/에너지바우처/",
+      "title": "에너지바우처",
+      "cluster": "지원금·자격증·기타",
+      "lastmod": "2026-11-28",
       "google": "색인됨",
       "google_reason": "-",
       "naver": "색인됨",
@@ -717,29 +905,370 @@
       "decoded_url": "https://staynplan.com/부가세신고기간-1년에-몇-번-일반·간이-날짜표-정리/",
       "title": "부가세신고기간 1년에 몇 번 일반·간이 날짜표 정리",
       "cluster": "세금·급여·계산기",
-      "lastmod": "2026-11-20",
+      "lastmod": "2026-11-28",
       "google": "색인됨",
       "google_reason": "-",
       "naver": "미색인",
       "daum": "색인됨"
     },
     {
-      "url": "https://staynplan.com/%ed%9c%a0%ec%b2%b4%ec%96%b4-%ed%83%9d%ec%8b%9c/",
-      "decoded_url": "https://staynplan.com/휠체어-택시/",
-      "title": "휠체어 택시",
+      "url": "https://staynplan.com/%eb%85%b8%ec%9d%b8%ec%9d%bc%ec%9e%90%eb%a6%ac%ec%8b%a0%ec%b2%ad/",
+      "decoded_url": "https://staynplan.com/노인일자리신청/",
+      "title": "노인일자리신청",
       "cluster": "부모님 안심홈·요양",
-      "lastmod": "2026-11-19",
+      "lastmod": "2026-11-28",
       "google": "색인됨",
       "google_reason": "-",
       "naver": "미색인",
       "daum": "색인됨"
     },
     {
-      "url": "https://staynplan.com/%ec%b9%a8%eb%8c%80-%eb%82%9c%ea%b0%84-%ec%84%a4%ec%b9%98-%ea%b8%b0%ec%a4%80/",
-      "decoded_url": "https://staynplan.com/침대-난간-설치-기준/",
-      "title": "침대 난간 설치 기준",
+      "url": "https://staynplan.com/%ea%b5%ad%eb%af%bc%ec%97%b0%ea%b8%88%ec%9d%bc%ec%8b%9c%ea%b8%88%ec%88%98%eb%a0%b9/",
+      "decoded_url": "https://staynplan.com/국민연금일시금수령/",
+      "title": "국민연금일시금수령",
+      "cluster": "세금·급여·계산기",
+      "lastmod": "2026-11-28",
+      "google": "색인됨",
+      "google_reason": "11/26 URL 검사: 'URL이 Google에 등록되어 있음' — 11/25 색인 요청 성공",
+      "naver": "미색인",
+      "daum": "미색인"
+    },
+    {
+      "url": "https://staynplan.com/%ec%96%b4%eb%a5%b4%ec%8b%a0%eb%b3%b4%ed%96%89%ea%b8%b0/",
+      "decoded_url": "https://staynplan.com/어르신보행기/",
+      "title": "어르신보행기",
       "cluster": "부모님 안심홈·요양",
-      "lastmod": "2026-11-19",
+      "lastmod": "2026-11-28",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "미색인",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/isa-%ea%b3%84%ec%a2%8c-%eb%a7%8c%eb%93%9c%eb%8a%94-%eb%b2%95/",
+      "decoded_url": "https://staynplan.com/isa-계좌-만드는-법/",
+      "title": "isa 계좌 만드는 법",
+      "cluster": "세금·급여·계산기",
+      "lastmod": "2026-11-28",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%ea%b3%b0%ed%8c%a1%ec%9d%b4-%eb%b0%a9%ec%a7%80-%ed%8e%98%ec%9d%b8%ed%8a%b8/",
+      "decoded_url": "https://staynplan.com/곰팡이-방지-페인트/",
+      "title": "곰팡이 방지 페인트",
+      "cluster": "스마트 리빙·집수리",
+      "lastmod": "2026-11-28",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%ec%a3%bc%ed%83%9d%eb%8b%b4%eb%b3%b4%eb%8c%80%ec%b6%9c/",
+      "decoded_url": "https://staynplan.com/주택담보대출/",
+      "title": "주택담보대출",
+      "cluster": "지원금·자격증·기타",
+      "lastmod": "2026-11-28",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "미색인"
+    },
+    {
+      "url": "https://staynplan.com/%ec%9a%95%ec%8b%a4-%ec%88%98%eb%82%a9%ec%9e%a5/",
+      "decoded_url": "https://staynplan.com/욕실-수납장/",
+      "title": "욕실 수납장",
+      "cluster": "스마트 리빙·집수리",
+      "lastmod": "2026-11-28",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%ea%b5%ad%eb%af%bc%ec%97%b0%ea%b8%88-%ec%98%88%ec%83%81-%ec%88%98%eb%a0%b9%ec%95%a1-%ec%a1%b0%ed%9a%8c/",
+      "decoded_url": "https://staynplan.com/국민연금-예상-수령액-조회/",
+      "title": "국민연금 예상 수령액 조회",
+      "cluster": "세금·급여·계산기",
+      "lastmod": "2026-11-28",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%ea%b2%b0%eb%a1%9c-%eb%b0%a9%ec%a7%80/",
+      "decoded_url": "https://staynplan.com/결로-방지/",
+      "title": "결로 방지",
+      "cluster": "스마트 리빙·집수리",
+      "lastmod": "2026-11-28",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%ec%9a%94%ec%96%91%ea%b8%b0%ea%b4%80%ec%a0%95%eb%b3%b4%eb%a7%88%eb%8b%b9/",
+      "decoded_url": "https://staynplan.com/요양기관정보마당/",
+      "title": "요양기관정보마당",
+      "cluster": "부모님 안심홈·요양",
+      "lastmod": "2026-11-28",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%ec%8a%a4%ed%85%90-%ec%97%b0%eb%a7%88%ec%a0%9c-%ec%a0%9c%ea%b1%b0/",
+      "decoded_url": "https://staynplan.com/스텐-연마제-제거/",
+      "title": "스텐 연마제 제거",
+      "cluster": "지원금·자격증·기타",
+      "lastmod": "2026-11-28",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%eb%b2%bd%ec%a7%80-%ea%b3%b0%ed%8c%a1%ec%9d%b4/",
+      "decoded_url": "https://staynplan.com/벽지-곰팡이/",
+      "title": "벽지 곰팡이",
+      "cluster": "스마트 리빙·집수리",
+      "lastmod": "2026-11-28",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%eb%82%99%ec%83%81%eb%b0%a9%ec%a7%80-%ec%b9%a8%eb%8c%80%ea%b0%80%eb%93%9c/",
+      "decoded_url": "https://staynplan.com/낙상방지-침대가드/",
+      "title": "낙상방지 침대가드",
+      "cluster": "부모님 안심홈·요양",
+      "lastmod": "2026-11-28",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%ec%9a%94%ec%96%91%ea%b8%89%ec%97%ac%ec%8b%a0%ec%b2%ad%ec%84%9c/",
+      "decoded_url": "https://staynplan.com/요양급여신청서/",
+      "title": "요양급여신청서",
+      "cluster": "부모님 안심홈·요양",
+      "lastmod": "2026-11-28",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%ec%98%a8%ed%86%b5%ec%b2%ad%eb%85%84-%ec%b2%ad%eb%85%84%ec%a0%95%ec%b1%85-%ea%b2%80%ec%83%89/",
+      "decoded_url": "https://staynplan.com/온통청년-청년정책-검색/",
+      "title": "온통청년 청년정책 검색",
+      "cluster": "지원금·자격증·기타",
+      "lastmod": "2026-11-28",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%ed%99%94%ec%9e%a5%ec%8b%a4-%eb%a6%ac%eb%aa%a8%eb%8d%b8%eb%a7%81-%eb%b9%84%ec%9a%a9/",
+      "decoded_url": "https://staynplan.com/화장실-리모델링-비용/",
+      "title": "화장실 리모델링 비용",
+      "cluster": "지원금·자격증·기타",
+      "lastmod": "2026-11-28",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%ec%a0%84%ec%84%b8%eb%b3%b4%ec%a6%9d%eb%b3%b4%ed%97%98/",
+      "decoded_url": "https://staynplan.com/전세보증보험/",
+      "title": "전세보증보험",
+      "cluster": "지원금·자격증·기타",
+      "lastmod": "2026-11-28",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "미색인",
+      "daum": "미색인"
+    },
+    {
+      "url": "https://staynplan.com/%ea%b1%b4%ec%84%a4%ea%b7%bc%eb%a1%9c%ec%9e%90%ea%b3%b5%ec%a0%9c%ed%9a%8c-%ed%87%b4%ec%a7%81%ea%b3%b5%ec%a0%9c%ea%b8%88/",
+      "decoded_url": "https://staynplan.com/건설근로자공제회-퇴직공제금/",
+      "title": "건설근로자공제회 퇴직공제금",
+      "cluster": "세금·급여·계산기",
+      "lastmod": "2026-11-28",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%ec%9a%94%ec%96%91%eb%b3%b4%ed%98%b8%ec%82%ac-%ec%9e%90%ea%b2%a9%ec%a6%9d/",
+      "decoded_url": "https://staynplan.com/요양보호사-자격증/",
+      "title": "요양보호사 자격증",
+      "cluster": "부모님 안심홈·요양",
+      "lastmod": "2026-11-28",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%eb%b6%80%eb%aa%a8%eb%8b%98-%ec%95%bc%ea%b0%84-%eb%82%99%ec%83%81-%ec%98%88%eb%b0%a9/",
+      "decoded_url": "https://staynplan.com/부모님-야간-낙상-예방/",
+      "title": "부모님 야간 낙상 예방",
+      "cluster": "부모님 안심홈·요양",
+      "lastmod": "2026-11-28",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%ec%9a%94%ec%96%91%eb%b3%b4%ed%98%b8%ec%82%ac-cbt-%eb%aa%a8%ec%9d%98%ea%b3%a0%ec%82%ac/",
+      "decoded_url": "https://staynplan.com/요양보호사-cbt-모의고사/",
+      "title": "요양보호사 cbt 모의고사",
+      "cluster": "부모님 안심홈·요양",
+      "lastmod": "2026-11-28",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%ea%b2%bd%eb%a1%9c%eb%8b%b9/",
+      "decoded_url": "https://staynplan.com/경로당/",
+      "title": "경로당",
+      "cluster": "지원금·자격증·기타",
+      "lastmod": "2026-11-28",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/k-%ed%8c%a8%ec%8a%a4-%ed%99%98%ea%b8%89-%ec%a1%b0%ea%b1%b4/",
+      "decoded_url": "https://staynplan.com/k-패스-환급-조건/",
+      "title": "k 패스 환급 조건",
+      "cluster": "지원금·자격증·기타",
+      "lastmod": "2026-11-28",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%ea%b5%ad%eb%af%bc%ec%b7%a8%ec%97%85%ec%a7%80%ec%9b%90%ec%a0%9c%eb%8f%84-%ec%8b%a0%ec%b2%ad-%ec%a1%b0%ea%b1%b4/",
+      "decoded_url": "https://staynplan.com/국민취업지원제도-신청-조건/",
+      "title": "국민취업지원제도 신청 조건",
+      "cluster": "지원금·자격증·기타",
+      "lastmod": "2026-11-28",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%ec%a4%91%ea%b0%9c%ec%88%98%ec%88%98%eb%a3%8c-%ea%b3%84%ec%82%b0%ea%b8%b0/",
+      "decoded_url": "https://staynplan.com/중개수수료-계산기/",
+      "title": "중개수수료 계산기",
+      "cluster": "세금·급여·계산기",
+      "lastmod": "2026-11-27",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%ec%b2%ad%eb%85%84%ec%9d%bc%ec%9e%90%eb%a6%ac%eb%8f%84%ec%95%bd%ec%9e%a5%eb%a0%a4%ea%b8%88-%ec%8b%a0%ec%b2%ad-%ec%88%9c%ec%84%9c/",
+      "decoded_url": "https://staynplan.com/청년일자리도약장려금-신청-순서/",
+      "title": "청년일자리도약장려금 신청 순서",
+      "cluster": "지원금·자격증·기타",
+      "lastmod": "2026-11-27",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%ec%9e%84%ea%b8%88%ea%b3%84%ec%82%b0%ea%b8%b0/",
+      "decoded_url": "https://staynplan.com/임금계산기/",
+      "title": "임금계산기",
+      "cluster": "세금·급여·계산기",
+      "lastmod": "2026-11-27",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "미색인",
+      "daum": "미색인"
+    },
+    {
+      "url": "https://staynplan.com/%ec%97%b0%eb%a7%90%ec%a0%95%ec%82%b0-%ea%b3%84%ec%82%b0%ea%b8%b0/",
+      "decoded_url": "https://staynplan.com/연말정산-계산기/",
+      "title": "연말정산 계산기",
+      "cluster": "세금·급여·계산기",
+      "lastmod": "2026-11-27",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "미색인"
+    },
+    {
+      "url": "https://staynplan.com/%ed%87%b4%ec%a7%81%ec%86%8c%eb%93%9d%ec%84%b8%ea%b3%84%ec%82%b0%ea%b8%b0/",
+      "decoded_url": "https://staynplan.com/퇴직소득세계산기/",
+      "title": "퇴직소득세계산기",
+      "cluster": "세금·급여·계산기",
+      "lastmod": "2026-11-27",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "미색인",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%eb%b6%80%ea%b0%80%ec%84%b8%ea%b3%84%ec%82%b0%ea%b8%b0/",
+      "decoded_url": "https://staynplan.com/부가세계산기/",
+      "title": "부가세계산기",
+      "cluster": "세금·급여·계산기",
+      "lastmod": "2026-11-27",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "미색인",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%eb%8c%80%ec%b6%9c%ea%b8%88%eb%a6%ac%ea%b3%84%ec%82%b0%ea%b8%b0/",
+      "decoded_url": "https://staynplan.com/대출금리계산기/",
+      "title": "대출금리계산기",
+      "cluster": "세금·급여·계산기",
+      "lastmod": "2026-11-27",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "미색인",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%ec%97%b0%eb%a7%90%ec%a0%95%ec%82%b0-%eb%af%b8%eb%a6%ac%eb%b3%b4%ea%b8%b0-9%ec%9b%94/",
+      "decoded_url": "https://staynplan.com/연말정산-미리보기-9월/",
+      "title": "연말정산 미리보기 9월",
+      "cluster": "지원금·자격증·기타",
+      "lastmod": "2026-11-27",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%ec%96%91%eb%8f%84%ec%86%8c%eb%93%9d%ec%84%b8-%ea%b3%84%ec%82%b0%ea%b8%b0/",
+      "decoded_url": "https://staynplan.com/양도소득세-계산기/",
+      "title": "양도소득세 계산기",
+      "cluster": "세금·급여·계산기",
+      "lastmod": "2026-11-27",
       "google": "색인됨",
       "google_reason": "-",
       "naver": "색인됨",
@@ -750,7 +1279,249 @@
       "decoded_url": "https://staynplan.com/침대-사이즈-순서/",
       "title": "침대 사이즈 순서",
       "cluster": "부모님 안심홈·요양",
-      "lastmod": "2026-11-19",
+      "lastmod": "2026-11-27",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%ec%b6%94%ec%84%9d-%ec%83%81%ec%97%ac%ea%b8%88-%ec%84%b8%ea%b8%88/",
+      "decoded_url": "https://staynplan.com/추석-상여금-세금/",
+      "title": "추석 상여금 세금",
+      "cluster": "세금·급여·계산기",
+      "lastmod": "2026-11-27",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%eb%8c%80%ec%b6%9c%ec%9d%b4%ec%9e%90-%ea%b3%84%ec%82%b0%ea%b8%b0/",
+      "decoded_url": "https://staynplan.com/대출이자-계산기/",
+      "title": "대출이자 계산기",
+      "cluster": "세금·급여·계산기",
+      "lastmod": "2026-11-27",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "미색인"
+    },
+    {
+      "url": "https://staynplan.com/%ed%87%b4%ec%a7%81%ea%b8%88%ea%b3%84%ec%82%b0%ea%b8%b0/",
+      "decoded_url": "https://staynplan.com/퇴직금계산기/",
+      "title": "퇴직금계산기",
+      "cluster": "세금·급여·계산기",
+      "lastmod": "2026-11-27",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%ec%97%b0%eb%b4%89-%ec%8b%a4%ec%88%98%eb%a0%b9%ec%95%a1-%ea%b3%84%ec%82%b0%ea%b8%b0/",
+      "decoded_url": "https://staynplan.com/연봉-실수령액-계산기/",
+      "title": "연봉 실수령액 계산기",
+      "cluster": "세금·급여·계산기",
+      "lastmod": "2026-11-27",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%ec%b7%a8%eb%93%9d%ec%84%b8-%ea%b3%84%ec%82%b0%ea%b8%b0/",
+      "decoded_url": "https://staynplan.com/취득세-계산기/",
+      "title": "취득세 계산기",
+      "cluster": "세금·급여·계산기",
+      "lastmod": "2026-11-27",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%eb%af%b8%eb%81%84%eb%9f%bc%eb%b0%a9%ec%a7%80-%ec%8a%a4%ed%94%84%eb%a0%88%ec%9d%b4/",
+      "decoded_url": "https://staynplan.com/미끄럼방지-스프레이/",
+      "title": "미끄럼방지 스프레이",
+      "cluster": "지원금·자격증·기타",
+      "lastmod": "2026-11-27",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%ed%99%94%ec%9e%a5%ec%8b%a4-%ec%a0%9c%ec%8a%b5%ea%b8%b0/",
+      "decoded_url": "https://staynplan.com/화장실-제습기/",
+      "title": "화장실 제습기",
+      "cluster": "지원금·자격증·기타",
+      "lastmod": "2026-11-27",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%ed%87%b4%ec%a7%81%ea%b8%88-%ea%b3%84%ec%82%b0-%eb%b0%a9%eb%b2%95/",
+      "decoded_url": "https://staynplan.com/퇴직금-계산-방법/",
+      "title": "퇴직금 계산 방법",
+      "cluster": "세금·급여·계산기",
+      "lastmod": "2026-11-27",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%ec%a0%84%ec%9e%85%ec%8b%a0%ea%b3%a0-%ed%99%95%ec%a0%95%ec%9d%bc%ec%9e%90/",
+      "decoded_url": "https://staynplan.com/전입신고-확정일자/",
+      "title": "전입신고 확정일자",
+      "cluster": "지원금·자격증·기타",
+      "lastmod": "2026-11-27",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "미색인"
+    },
+    {
+      "url": "https://staynplan.com/%ed%9c%a0%ec%b2%b4%ec%96%b4-%ea%b2%bd%ec%82%ac%eb%a1%9c/",
+      "decoded_url": "https://staynplan.com/휠체어-경사로/",
+      "title": "휠체어 경사로",
+      "cluster": "부모님 안심홈·요양",
+      "lastmod": "2026-11-27",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%ea%b3%84%eb%8b%a8-%eb%82%9c%ea%b0%84-%ec%84%a4%ec%b9%98%ea%b8%b0%ec%a4%80/",
+      "decoded_url": "https://staynplan.com/계단-난간-설치기준/",
+      "title": "계단 난간 설치기준",
+      "cluster": "지원금·자격증·기타",
+      "lastmod": "2026-11-27",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%ec%b9%a8%eb%8c%80-%eb%82%9c%ea%b0%84-%ec%84%a4%ec%b9%98-%ea%b8%b0%ec%a4%80/",
+      "decoded_url": "https://staynplan.com/침대-난간-설치-기준/",
+      "title": "침대 난간 설치 기준",
+      "cluster": "부모님 안심홈·요양",
+      "lastmod": "2026-11-27",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%eb%af%b8%eb%81%84%eb%9f%bc%eb%b0%a9%ec%a7%80%eb%a7%a4%ed%8a%b8/",
+      "decoded_url": "https://staynplan.com/미끄럼방지매트/",
+      "title": "미끄럼방지매트",
+      "cluster": "지원금·자격증·기타",
+      "lastmod": "2026-11-27",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%ec%9a%95%ec%8b%a4-%ec%95%88%ec%a0%84%ec%86%90%ec%9e%a1%ec%9d%b4-%ec%84%a4%ec%b9%98-%ea%b8%b0%ec%a4%80/",
+      "decoded_url": "https://staynplan.com/욕실-안전손잡이-설치-기준/",
+      "title": "욕실 안전손잡이 설치 기준",
+      "cluster": "지원금·자격증·기타",
+      "lastmod": "2026-11-27",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%eb%ac%b8%ed%84%b1-%ea%b2%bd%ec%82%ac%eb%a1%9c-%ec%84%a4%ec%b9%98-%ea%b8%b0%ec%a4%80/",
+      "decoded_url": "https://staynplan.com/문턱-경사로-설치-기준/",
+      "title": "문턱 경사로 설치 기준",
+      "cluster": "부모님 안심홈·요양",
+      "lastmod": "2026-11-24",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%ec%97%90%ec%96%b4%ed%94%84%eb%9d%bc%ec%9d%b4%ec%96%b4-%eb%b0%94%ec%8a%a4%ec%bc%93-%ec%bd%94%ed%8c%85-%ea%b4%80%eb%a6%ac/",
+      "decoded_url": "https://staynplan.com/에어프라이어-바스켓-코팅-관리/",
+      "title": "에어프라이어 바스켓 코팅 관리",
+      "cluster": "스마트 리빙·집수리",
+      "lastmod": "2026-11-24",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%ea%b1%b4%ec%a1%b0%ea%b8%b0-%ed%95%84%ed%84%b0-%ec%b2%ad%ec%86%8c-%ec%a3%bc%ea%b8%b0/",
+      "decoded_url": "https://staynplan.com/건조기-필터-청소-주기/",
+      "title": "건조기 필터 청소 주기",
+      "cluster": "스마트 리빙·집수리",
+      "lastmod": "2026-11-24",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%ea%b9%80%ec%9e%a5%eb%b0%b0%ec%b6%94-%ea%b0%80%ea%b2%a9/",
+      "decoded_url": "https://staynplan.com/김장배추-가격/",
+      "title": "김장배추 가격",
+      "cluster": "지원금·자격증·기타",
+      "lastmod": "2026-11-24",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%ec%9a%95%ec%8b%a4-%ed%99%98%ed%92%8d%ea%b8%b0/",
+      "decoded_url": "https://staynplan.com/욕실-환풍기/",
+      "title": "욕실 환풍기",
+      "cluster": "지원금·자격증·기타",
+      "lastmod": "2026-11-24",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%ec%9a%94%ec%96%91%eb%b3%b4%ed%98%b8%ec%82%ac-%ec%9b%94%ea%b8%89/",
+      "decoded_url": "https://staynplan.com/요양보호사-월급/",
+      "title": "요양보호사 월급",
+      "cluster": "부모님 안심홈·요양",
+      "lastmod": "2026-11-24",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "미색인"
+    },
+    {
+      "url": "https://staynplan.com/%ed%87%b4%ec%a7%81%ea%b8%88-%ec%84%b8%ea%b8%88-%ea%b3%84%ec%82%b0%ea%b8%b0/",
+      "decoded_url": "https://staynplan.com/퇴직금-세금-계산기/",
+      "title": "퇴직금 세금 계산기",
+      "cluster": "세금·급여·계산기",
+      "lastmod": "2026-11-24",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%ec%8b%9c%ea%b8%89%ea%b3%84%ec%82%b0%ea%b8%b0/",
+      "decoded_url": "https://staynplan.com/시급계산기/",
+      "title": "시급계산기",
+      "cluster": "세금·급여·계산기",
+      "lastmod": "2026-11-24",
       "google": "색인됨",
       "google_reason": "-",
       "naver": "색인됨",
@@ -761,18 +1532,117 @@
       "decoded_url": "https://staynplan.com/사대보험계산기/",
       "title": "사대보험계산기",
       "cluster": "세금·급여·계산기",
-      "lastmod": "2026-11-18",
+      "lastmod": "2026-11-24",
       "google": "색인됨",
       "google_reason": "-",
       "naver": "미색인",
       "daum": "미색인"
     },
     {
-      "url": "https://staynplan.com/%eb%85%b8%ec%9d%b8%ec%9d%bc%ec%9e%90%eb%a6%ac%ec%8b%a0%ec%b2%ad/",
-      "decoded_url": "https://staynplan.com/노인일자리신청/",
-      "title": "노인일자리신청",
+      "url": "https://staynplan.com/%eb%9a%ab%ec%96%b4%eb%bb%a5-%ec%97%86%ec%9d%b4-%eb%b3%80%ea%b8%b0-%eb%9a%ab%eb%8a%94-%eb%b2%95/",
+      "decoded_url": "https://staynplan.com/뚫어뻥-없이-변기-뚫는-법/",
+      "title": "뚫어뻥 없이 변기 뚫는 법",
+      "cluster": "스마트 리빙·집수리",
+      "lastmod": "2026-11-24",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%ea%b2%b0%eb%a1%9c-%eb%8b%a8%ec%97%b4%ec%9e%ac-%ec%9d%b4%eb%b3%b4%eb%93%9c-%ec%95%84%ec%9d%b4%ec%86%8c%ed%95%91%ed%81%ac/",
+      "decoded_url": "https://staynplan.com/결로-단열재-이보드-아이소핑크/",
+      "title": "결로 단열재 이보드 아이소핑크",
+      "cluster": "스마트 리빙·집수리",
+      "lastmod": "2026-11-23",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "미색인"
+    },
+    {
+      "url": "https://staynplan.com/%ea%b2%bd%eb%9f%89%ed%9c%a0%ec%b2%b4%ec%96%b4/",
+      "decoded_url": "https://staynplan.com/경량휠체어/",
+      "title": "경량휠체어",
       "cluster": "부모님 안심홈·요양",
-      "lastmod": "2026-11-17",
+      "lastmod": "2026-11-23",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%ed%9c%b4%eb%8c%80%ec%9a%a9%ed%9c%a0%ec%b2%b4%ec%96%b4/",
+      "decoded_url": "https://staynplan.com/휴대용휠체어/",
+      "title": "휴대용휠체어",
+      "cluster": "부모님 안심홈·요양",
+      "lastmod": "2026-11-23",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%ec%a0%91%ec%9d%b4%ec%8b%9d%ed%9c%a0%ec%b2%b4%ec%96%b4/",
+      "decoded_url": "https://staynplan.com/접이식휠체어/",
+      "title": "접이식휠체어",
+      "cluster": "부모님 안심홈·요양",
+      "lastmod": "2026-11-23",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%ec%83%81%ec%86%8d%ec%9e%ac%ec%82%b0%eb%b6%84%ed%95%a0%ed%98%91%ec%9d%98%ec%84%9c-%ec%96%91%ec%8b%9d/",
+      "decoded_url": "https://staynplan.com/상속재산분할협의서-양식/",
+      "title": "상속재산분할협의서 양식",
+      "cluster": "지원금·자격증·기타",
+      "lastmod": "2026-11-23",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%ec%84%b1%eb%85%84%ed%9b%84%ea%b2%ac%ec%9d%b8/",
+      "decoded_url": "https://staynplan.com/성년후견인/",
+      "title": "성년후견인",
+      "cluster": "지원금·자격증·기타",
+      "lastmod": "2026-11-23",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%ec%96%b4%eb%a5%b4%ec%8b%a0%ec%9c%a0%eb%aa%a8%ec%b0%a8/",
+      "decoded_url": "https://staynplan.com/어르신유모차/",
+      "title": "어르신유모차",
+      "cluster": "부모님 안심홈·요양",
+      "lastmod": "2026-11-23",
+      "google": "색인됨",
+      "google_reason": "11/26 URL 검사 등록 확인",
+      "naver": "색인됨",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%ec%a2%85%eb%9f%89%ec%a0%9c-%eb%b4%89%ed%88%ac-%ea%b7%9c%ea%b2%a9/",
+      "decoded_url": "https://staynplan.com/종량제-봉투-규격/",
+      "title": "종량제 봉투 규격",
+      "cluster": "스마트 리빙·집수리",
+      "lastmod": "2026-11-23",
+      "google": "색인됨",
+      "google_reason": "-",
+      "naver": "미색인",
+      "daum": "색인됨"
+    },
+    {
+      "url": "https://staynplan.com/%eb%aa%85%ec%a0%88-%ec%a4%80%eb%b9%84/",
+      "decoded_url": "https://staynplan.com/명절-준비/",
+      "title": "명절 준비",
+      "cluster": "부모님 안심홈·요양",
+      "lastmod": "2026-11-23",
       "google": "색인됨",
       "google_reason": "-",
       "naver": "미색인",
@@ -790,42 +1660,9 @@
       "daum": "색인됨"
     },
     {
-      "url": "https://staynplan.com/%ec%96%b4%eb%a5%b4%ec%8b%a0%eb%b3%b4%ed%96%89%ea%b8%b0/",
-      "decoded_url": "https://staynplan.com/어르신보행기/",
-      "title": "어르신보행기",
-      "cluster": "부모님 안심홈·요양",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "미색인",
-      "daum": "색인됨"
-    },
-    {
-      "url": "https://staynplan.com/%eb%aa%85%ec%a0%88-%ec%a4%80%eb%b9%84/",
-      "decoded_url": "https://staynplan.com/명절-준비/",
-      "title": "명절 준비",
-      "cluster": "부모님 안심홈·요양",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "미색인",
-      "daum": "색인됨"
-    },
-    {
       "url": "https://staynplan.com/%ec%9d%b8%eb%8d%95%ec%85%98-%eb%88%8c%ec%9d%80-%ec%9e%90%ea%b5%ad-%ec%a0%9c%ea%b1%b0/",
       "decoded_url": "https://staynplan.com/인덕션-눌은-자국-제거/",
       "title": "인덕션 눌은 자국 제거",
-      "cluster": "스마트 리빙·집수리",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
-      "url": "https://staynplan.com/%ec%97%90%ec%96%b4%ed%94%84%eb%9d%bc%ec%9d%b4%ec%96%b4-%eb%b0%94%ec%8a%a4%ec%bc%93-%ec%bd%94%ed%8c%85-%ea%b4%80%eb%a6%ac/",
-      "decoded_url": "https://staynplan.com/에어프라이어-바스켓-코팅-관리/",
-      "title": "에어프라이어 바스켓 코팅 관리",
       "cluster": "스마트 리빙·집수리",
       "lastmod": "2026-11-16",
       "google": "색인됨",
@@ -843,39 +1680,6 @@
       "google_reason": "-",
       "naver": "색인됨",
       "daum": "색인됨"
-    },
-    {
-      "url": "https://staynplan.com/%ed%87%b4%ec%a7%81%ea%b8%88-%ea%b3%84%ec%82%b0-%eb%b0%a9%eb%b2%95/",
-      "decoded_url": "https://staynplan.com/퇴직금-계산-방법/",
-      "title": "퇴직금 계산 방법",
-      "cluster": "세금·급여·계산기",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
-      "url": "https://staynplan.com/isa-%ea%b3%84%ec%a2%8c-%eb%a7%8c%eb%93%9c%eb%8a%94-%eb%b2%95/",
-      "decoded_url": "https://staynplan.com/isa-계좌-만드는-법/",
-      "title": "isa 계좌 만드는 법",
-      "cluster": "세금·급여·계산기",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
-      "url": "https://staynplan.com/%ec%a0%84%ec%9e%85%ec%8b%a0%ea%b3%a0-%ed%99%95%ec%a0%95%ec%9d%bc%ec%9e%90/",
-      "decoded_url": "https://staynplan.com/전입신고-확정일자/",
-      "title": "전입신고 확정일자",
-      "cluster": "지원금·자격증·기타",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "미색인"
     },
     {
       "url": "https://staynplan.com/%ec%a0%95%eb%85%84%ec%97%b0%ec%9e%a5-%eb%85%bc%ec%9d%98/",
@@ -900,17 +1704,6 @@
       "daum": "색인됨"
     },
     {
-      "url": "https://staynplan.com/%ea%b2%b0%eb%a1%9c-%eb%b0%a9%ec%a7%80/",
-      "decoded_url": "https://staynplan.com/결로-방지/",
-      "title": "결로 방지",
-      "cluster": "스마트 리빙·집수리",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
       "url": "https://staynplan.com/%ea%b7%bc%eb%a1%9c%ec%9e%a5%eb%a0%a4%ea%b8%88-%ec%a7%80%ea%b8%89-%ec%a0%95%ec%82%b0/",
       "decoded_url": "https://staynplan.com/근로장려금-지급-정산/",
       "title": "근로장려금 지급 정산",
@@ -922,42 +1715,9 @@
       "daum": "색인됨"
     },
     {
-      "url": "https://staynplan.com/%eb%aa%a9%ec%9a%95%ec%9d%98%ec%9e%90-%ea%b3%a0%eb%a5%b4%eb%8a%94-%ea%b8%b0%ec%a4%80/",
-      "decoded_url": "https://staynplan.com/목욕의자-고르는-기준/",
-      "title": "목욕의자 고르는 기준",
-      "cluster": "부모님 안심홈·요양",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
       "url": "https://staynplan.com/%ec%a0%95%ec%88%98%ea%b8%b0-%ed%95%84%ed%84%b0-%ea%b5%90%ec%b2%b4-%ec%a3%bc%ea%b8%b0/",
       "decoded_url": "https://staynplan.com/정수기-필터-교체-주기/",
       "title": "정수기 필터 교체 주기",
-      "cluster": "스마트 리빙·집수리",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
-      "url": "https://staynplan.com/%ea%b5%ad%eb%af%bc%ec%97%b0%ea%b8%88-%ec%98%88%ec%83%81-%ec%88%98%eb%a0%b9%ec%95%a1-%ec%a1%b0%ed%9a%8c/",
-      "decoded_url": "https://staynplan.com/국민연금-예상-수령액-조회/",
-      "title": "국민연금 예상 수령액 조회",
-      "cluster": "세금·급여·계산기",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
-      "url": "https://staynplan.com/%ea%b1%b4%ec%a1%b0%ea%b8%b0-%ed%95%84%ed%84%b0-%ec%b2%ad%ec%86%8c-%ec%a3%bc%ea%b8%b0/",
-      "decoded_url": "https://staynplan.com/건조기-필터-청소-주기/",
-      "title": "건조기 필터 청소 주기",
       "cluster": "스마트 리빙·집수리",
       "lastmod": "2026-11-16",
       "google": "색인됨",
@@ -977,43 +1737,10 @@
       "daum": "색인됨"
     },
     {
-      "url": "https://staynplan.com/%ed%81%b0-%ec%9d%b4%eb%b6%88-%eb%b2%84%eb%a6%ac%eb%8a%94-%eb%b2%95/",
-      "decoded_url": "https://staynplan.com/큰-이불-버리는-법/",
-      "title": "큰 이불 버리는 법",
-      "cluster": "스마트 리빙·집수리",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
       "url": "https://staynplan.com/lh-%ed%95%98%ec%9e%90%eb%b3%b4%ec%88%98-%ec%b2%ad%ea%b5%ac/",
       "decoded_url": "https://staynplan.com/lh-하자보수-청구/",
       "title": "lh 하자보수 청구",
       "cluster": "스마트 리빙·집수리",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
-      "url": "https://staynplan.com/%ea%b1%b4%ec%84%a4%ea%b7%bc%eb%a1%9c%ec%9e%90%ea%b3%b5%ec%a0%9c%ed%9a%8c-%ed%87%b4%ec%a7%81%ea%b3%b5%ec%a0%9c%ea%b8%88/",
-      "decoded_url": "https://staynplan.com/건설근로자공제회-퇴직공제금/",
-      "title": "건설근로자공제회 퇴직공제금",
-      "cluster": "세금·급여·계산기",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
-      "url": "https://staynplan.com/%ec%9a%95%ec%8b%a4-%ed%99%98%ed%92%8d%ea%b8%b0/",
-      "decoded_url": "https://staynplan.com/욕실-환풍기/",
-      "title": "욕실 환풍기",
-      "cluster": "지원금·자격증·기타",
       "lastmod": "2026-11-16",
       "google": "색인됨",
       "google_reason": "-",
@@ -1076,65 +1803,10 @@
       "daum": "색인됨"
     },
     {
-      "url": "https://staynplan.com/%ec%9a%95%ec%8b%a4-%ec%88%98%eb%82%a9%ec%9e%a5/",
-      "decoded_url": "https://staynplan.com/욕실-수납장/",
-      "title": "욕실 수납장",
-      "cluster": "스마트 리빙·집수리",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
       "url": "https://staynplan.com/%ea%b1%b4%ea%b0%95%eb%b3%b4%ed%97%98%ea%b3%b5%eb%8b%a8/",
       "decoded_url": "https://staynplan.com/건강보험공단/",
       "title": "건강보험공단",
       "cluster": "지원금·자격증·기타",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
-      "url": "https://staynplan.com/%ec%a3%bc%ed%83%9d%eb%8b%b4%eb%b3%b4%eb%8c%80%ec%b6%9c/",
-      "decoded_url": "https://staynplan.com/주택담보대출/",
-      "title": "주택담보대출",
-      "cluster": "지원금·자격증·기타",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "미색인"
-    },
-    {
-      "url": "https://staynplan.com/%ea%b3%b0%ed%8c%a1%ec%9d%b4-%eb%b0%a9%ec%a7%80-%ed%8e%98%ec%9d%b8%ed%8a%b8/",
-      "decoded_url": "https://staynplan.com/곰팡이-방지-페인트/",
-      "title": "곰팡이 방지 페인트",
-      "cluster": "스마트 리빙·집수리",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
-      "url": "https://staynplan.com/%ec%9a%94%ec%96%91%ea%b8%b0%ea%b4%80%ec%a0%95%eb%b3%b4%eb%a7%88%eb%8b%b9/",
-      "decoded_url": "https://staynplan.com/요양기관정보마당/",
-      "title": "요양기관정보마당",
-      "cluster": "부모님 안심홈·요양",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
-      "url": "https://staynplan.com/%ec%9a%94%ec%96%91%ea%b8%89%ec%97%ac%ec%8b%a0%ec%b2%ad%ec%84%9c/",
-      "decoded_url": "https://staynplan.com/요양급여신청서/",
-      "title": "요양급여신청서",
-      "cluster": "부모님 안심홈·요양",
       "lastmod": "2026-11-16",
       "google": "색인됨",
       "google_reason": "-",
@@ -1151,17 +1823,6 @@
       "google_reason": "-",
       "naver": "색인됨",
       "daum": "색인됨"
-    },
-    {
-      "url": "https://staynplan.com/%eb%8c%80%ec%b6%9c%ec%9d%b4%ec%9e%90-%ea%b3%84%ec%82%b0%ea%b8%b0/",
-      "decoded_url": "https://staynplan.com/대출이자-계산기/",
-      "title": "대출이자 계산기",
-      "cluster": "세금·급여·계산기",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "미색인"
     },
     {
       "url": "https://staynplan.com/%ec%8b%a4%ec%97%85%ea%b8%89%ec%97%ac-%ec%8b%a0%ec%b2%ad%eb%b0%a9%eb%b2%95/",
@@ -1307,17 +1968,6 @@
       "daum": "색인됨"
     },
     {
-      "url": "https://staynplan.com/%ec%b2%ad%ec%86%8c%eb%85%84%ec%88%98%eb%a0%a8%ea%b4%80/",
-      "decoded_url": "https://staynplan.com/청소년수련관/",
-      "title": "청소년수련관",
-      "cluster": "지원금·자격증·기타",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
       "url": "https://staynplan.com/%ec%9a%94%ec%96%91%ea%b8%89%ec%97%ac%ec%9d%98%eb%a2%b0%ec%84%9c/",
       "decoded_url": "https://staynplan.com/요양급여의뢰서/",
       "title": "요양급여의뢰서",
@@ -1395,17 +2045,6 @@
       "daum": "미색인"
     },
     {
-      "url": "https://staynplan.com/%ec%a0%84%ec%84%b8%eb%b3%b4%ec%a6%9d%eb%b3%b4%ed%97%98/",
-      "decoded_url": "https://staynplan.com/전세보증보험/",
-      "title": "전세보증보험",
-      "cluster": "지원금·자격증·기타",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "미색인",
-      "daum": "미색인"
-    },
-    {
       "url": "https://staynplan.com/%eb%af%b8%eb%81%84%eb%9f%bc%eb%b0%a9%ec%a7%80-%ec%8b%a0%eb%b0%9c/",
       "decoded_url": "https://staynplan.com/미끄럼방지-신발/",
       "title": "미끄럼방지 신발",
@@ -1417,64 +2056,9 @@
       "daum": "색인됨"
     },
     {
-      "url": "https://staynplan.com/%eb%af%b8%eb%81%84%eb%9f%bc%eb%b0%a9%ec%a7%80-%ec%8a%a4%ed%94%84%eb%a0%88%ec%9d%b4/",
-      "decoded_url": "https://staynplan.com/미끄럼방지-스프레이/",
-      "title": "미끄럼방지 스프레이",
-      "cluster": "지원금·자격증·기타",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
-      "url": "https://staynplan.com/%ea%b5%ad%eb%af%bc%ec%b7%a8%ec%97%85%ec%a7%80%ec%9b%90%ec%a0%9c%eb%8f%84-%ec%8b%a0%ec%b2%ad-%ec%a1%b0%ea%b1%b4/",
-      "decoded_url": "https://staynplan.com/국민취업지원제도-신청-조건/",
-      "title": "국민취업지원제도 신청 조건",
-      "cluster": "지원금·자격증·기타",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
-      "url": "https://staynplan.com/%ec%b2%ad%eb%85%84%ec%9d%bc%ec%9e%90%eb%a6%ac%eb%8f%84%ec%95%bd%ec%9e%a5%eb%a0%a4%ea%b8%88-%ec%8b%a0%ec%b2%ad-%ec%88%9c%ec%84%9c/",
-      "decoded_url": "https://staynplan.com/청년일자리도약장려금-신청-순서/",
-      "title": "청년일자리도약장려금 신청 순서",
-      "cluster": "지원금·자격증·기타",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
       "url": "https://staynplan.com/%ea%b5%ad%eb%af%bc%eb%82%b4%ec%9d%bc%eb%b0%b0%ec%9b%80%ec%b9%b4%eb%93%9c-%ed%9b%88%eb%a0%a8%ec%9e%a5%eb%a0%a4%ea%b8%88/",
       "decoded_url": "https://staynplan.com/국민내일배움카드-훈련장려금/",
       "title": "국민내일배움카드 훈련장려금",
-      "cluster": "지원금·자격증·기타",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
-      "url": "https://staynplan.com/k-%ed%8c%a8%ec%8a%a4-%ed%99%98%ea%b8%89-%ec%a1%b0%ea%b1%b4/",
-      "decoded_url": "https://staynplan.com/k-패스-환급-조건/",
-      "title": "k 패스 환급 조건",
-      "cluster": "지원금·자격증·기타",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
-      "url": "https://staynplan.com/%ec%98%a8%ed%86%b5%ec%b2%ad%eb%85%84-%ec%b2%ad%eb%85%84%ec%a0%95%ec%b1%85-%ea%b2%80%ec%83%89/",
-      "decoded_url": "https://staynplan.com/온통청년-청년정책-검색/",
-      "title": "온통청년 청년정책 검색",
       "cluster": "지원금·자격증·기타",
       "lastmod": "2026-11-16",
       "google": "색인됨",
@@ -1494,32 +2078,10 @@
       "daum": "색인됨"
     },
     {
-      "url": "https://staynplan.com/%ea%b9%80%ec%9e%a5%eb%b0%b0%ec%b6%94-%ea%b0%80%ea%b2%a9/",
-      "decoded_url": "https://staynplan.com/김장배추-가격/",
-      "title": "김장배추 가격",
-      "cluster": "지원금·자격증·기타",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
       "url": "https://staynplan.com/%eb%8f%85%ea%b0%90%ec%98%88%eb%b0%a9%ec%a0%91%ec%a2%85/",
       "decoded_url": "https://staynplan.com/독감예방접종/",
       "title": "독감예방접종",
       "cluster": "부모님 안심홈·요양",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
-      "url": "https://staynplan.com/%ec%a4%91%ea%b0%9c%ec%88%98%ec%88%98%eb%a3%8c-%ea%b3%84%ec%82%b0%ea%b8%b0/",
-      "decoded_url": "https://staynplan.com/중개수수료-계산기/",
-      "title": "중개수수료 계산기",
-      "cluster": "세금·급여·계산기",
       "lastmod": "2026-11-16",
       "google": "색인됨",
       "google_reason": "-",
@@ -1604,17 +2166,6 @@
       "daum": "색인됨"
     },
     {
-      "url": "https://staynplan.com/%ec%b7%a8%eb%93%9d%ec%84%b8-%ea%b3%84%ec%82%b0%ea%b8%b0/",
-      "decoded_url": "https://staynplan.com/취득세-계산기/",
-      "title": "취득세 계산기",
-      "cluster": "세금·급여·계산기",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
       "url": "https://staynplan.com/%ec%a0%84%ec%84%b8-%ec%9b%94%ec%84%b8-%eb%b9%84%ea%b5%90/",
       "decoded_url": "https://staynplan.com/전세-월세-비교/",
       "title": "전세 월세 비교",
@@ -1681,50 +2232,6 @@
       "daum": "색인됨"
     },
     {
-      "url": "https://staynplan.com/%ec%a7%80%ec%97%ad%eb%82%9c%eb%b0%a9-%eb%8f%84%ec%8b%9c%ea%b0%80%ec%8a%a4-%eb%82%9c%eb%b0%a9%eb%b9%84-%eb%b9%84%ea%b5%90/",
-      "decoded_url": "https://staynplan.com/지역난방-도시가스-난방비-비교/",
-      "title": "지역난방 도시가스 난방비 비교",
-      "cluster": "스마트 리빙·집수리",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
-      "url": "https://staynplan.com/%ec%84%b1%eb%85%84%ed%9b%84%ea%b2%ac%ec%9d%b8/",
-      "decoded_url": "https://staynplan.com/성년후견인/",
-      "title": "성년후견인",
-      "cluster": "지원금·자격증·기타",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
-      "url": "https://staynplan.com/%ea%b2%bd%eb%a1%9c%eb%8b%b9/",
-      "decoded_url": "https://staynplan.com/경로당/",
-      "title": "경로당",
-      "cluster": "지원금·자격증·기타",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
-      "url": "https://staynplan.com/%ec%96%b4%eb%a5%b4%ec%8b%a0%ec%9c%a0%eb%aa%a8%ec%b0%a8/",
-      "decoded_url": "https://staynplan.com/어르신유모차/",
-      "title": "어르신유모차",
-      "cluster": "부모님 안심홈·요양",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "11/26 URL 검사 등록 확인",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
       "url": "https://staynplan.com/%eb%b3%b4%ec%b2%ad%ea%b8%b0-%ec%a7%80%ec%9b%90%ea%b8%88/",
       "decoded_url": "https://staynplan.com/보청기-지원금/",
       "title": "보청기 지원금",
@@ -1732,39 +2239,6 @@
       "lastmod": "2026-11-16",
       "google": "색인됨",
       "google_reason": "11/26 URL 검사 등록 확인",
-      "naver": "미색인",
-      "daum": "색인됨"
-    },
-    {
-      "url": "https://staynplan.com/%ec%a2%85%eb%9f%89%ec%a0%9c-%eb%b4%89%ed%88%ac-%ea%b7%9c%ea%b2%a9/",
-      "decoded_url": "https://staynplan.com/종량제-봉투-규격/",
-      "title": "종량제 봉투 규격",
-      "cluster": "스마트 리빙·집수리",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "미색인",
-      "daum": "색인됨"
-    },
-    {
-      "url": "https://staynplan.com/%eb%9a%ab%ec%96%b4%eb%bb%a5-%ec%97%86%ec%9d%b4-%eb%b3%80%ea%b8%b0-%eb%9a%ab%eb%8a%94-%eb%b2%95/",
-      "decoded_url": "https://staynplan.com/뚫어뻥-없이-변기-뚫는-법/",
-      "title": "뚫어뻥 없이 변기 뚫는 법",
-      "cluster": "스마트 리빙·집수리",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
-      "url": "https://staynplan.com/%ea%b3%b5%ea%b3%b5%ec%a1%b0%eb%8b%ac%ea%b4%80%eb%a6%ac%ec%82%ac-%ec%9e%90%ea%b2%a9-%ec%8b%9c%ed%97%98-%ec%9d%bc%ec%a0%95/",
-      "decoded_url": "https://staynplan.com/공공조달관리사-자격-시험-일정/",
-      "title": "공공조달관리사 자격 시험 일정",
-      "cluster": "지원금·자격증·기타",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
       "naver": "미색인",
       "daum": "색인됨"
     },
@@ -1780,54 +2254,10 @@
       "daum": "미색인"
     },
     {
-      "url": "https://staynplan.com/%ea%b3%b5%ea%b3%b5%ec%a1%b0%eb%8b%ac%ea%b4%80%eb%a6%ac%ec%82%ac-%ec%97%b0%eb%b4%89/",
-      "decoded_url": "https://staynplan.com/공공조달관리사-연봉/",
-      "title": "공공조달관리사 연봉",
-      "cluster": "지원금·자격증·기타",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
-      "url": "https://staynplan.com/%ea%b3%84%eb%8b%a8-%eb%82%9c%ea%b0%84-%ec%84%a4%ec%b9%98%ea%b8%b0%ec%a4%80/",
-      "decoded_url": "https://staynplan.com/계단-난간-설치기준/",
-      "title": "계단 난간 설치기준",
-      "cluster": "지원금·자격증·기타",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
-      "url": "https://staynplan.com/%eb%af%b8%eb%81%84%eb%9f%bc%eb%b0%a9%ec%a7%80%eb%a7%a4%ed%8a%b8/",
-      "decoded_url": "https://staynplan.com/미끄럼방지매트/",
-      "title": "미끄럼방지매트",
-      "cluster": "지원금·자격증·기타",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
       "url": "https://staynplan.com/%ec%97%90%ec%96%b4%ec%bb%a8-%eb%b3%b4%ea%b4%80/",
       "decoded_url": "https://staynplan.com/에어컨-보관/",
       "title": "에어컨 보관",
       "cluster": "지원금·자격증·기타",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
-      "url": "https://staynplan.com/%eb%b6%80%eb%aa%a8%eb%8b%98-%ec%95%bc%ea%b0%84-%eb%82%99%ec%83%81-%ec%98%88%eb%b0%a9/",
-      "decoded_url": "https://staynplan.com/부모님-야간-낙상-예방/",
-      "title": "부모님 야간 낙상 예방",
-      "cluster": "부모님 안심홈·요양",
       "lastmod": "2026-11-16",
       "google": "색인됨",
       "google_reason": "-",
@@ -1846,17 +2276,6 @@
       "daum": "미색인"
     },
     {
-      "url": "https://staynplan.com/%ec%97%b0%eb%a7%90%ec%a0%95%ec%82%b0-%eb%af%b8%eb%a6%ac%eb%b3%b4%ea%b8%b0-9%ec%9b%94/",
-      "decoded_url": "https://staynplan.com/연말정산-미리보기-9월/",
-      "title": "연말정산 미리보기 9월",
-      "cluster": "지원금·자격증·기타",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
       "url": "https://staynplan.com/%ec%88%98%ec%84%b8%eb%af%b8-%ea%b5%90%ec%b2%b4-%ec%a3%bc%ea%b8%b0/",
       "decoded_url": "https://staynplan.com/수세미-교체-주기/",
       "title": "수세미 교체 주기",
@@ -1872,17 +2291,6 @@
       "decoded_url": "https://staynplan.com/배수구-냄새-제거/",
       "title": "배수구 냄새 제거",
       "cluster": "지원금·자격증·기타",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
-      "url": "https://staynplan.com/%ed%87%b4%ec%a7%81%ea%b8%88%ea%b3%84%ec%82%b0%ea%b8%b0/",
-      "decoded_url": "https://staynplan.com/퇴직금계산기/",
-      "title": "퇴직금계산기",
-      "cluster": "세금·급여·계산기",
       "lastmod": "2026-11-16",
       "google": "색인됨",
       "google_reason": "-",
@@ -1912,17 +2320,6 @@
       "daum": "색인됨"
     },
     {
-      "url": "https://staynplan.com/%ec%96%91%eb%8f%84%ec%86%8c%eb%93%9d%ec%84%b8-%ea%b3%84%ec%82%b0%ea%b8%b0/",
-      "decoded_url": "https://staynplan.com/양도소득세-계산기/",
-      "title": "양도소득세 계산기",
-      "cluster": "세금·급여·계산기",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
       "url": "https://staynplan.com/%ec%b9%a8%eb%8c%80-%eb%a7%a4%ed%8a%b8%eb%a6%ac%ec%8a%a4-%ea%b5%90%ec%b2%b4-%ec%8b%9c%ea%b8%b0/",
       "decoded_url": "https://staynplan.com/침대-매트리스-교체-시기/",
       "title": "침대 매트리스 교체 시기",
@@ -1930,29 +2327,7 @@
       "lastmod": "2026-11-16",
       "google": "색인됨",
       "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
-      "url": "https://staynplan.com/%ec%9b%90%eb%a3%b8%eb%83%89%ec%9e%a5%ea%b3%a0/",
-      "decoded_url": "https://staynplan.com/원룸냉장고/",
-      "title": "원룸냉장고",
-      "cluster": "지원금·자격증·기타",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
-      "url": "https://staynplan.com/%ed%99%94%ec%9e%a5%ec%8b%a4-%ec%a0%9c%ec%8a%b5%ea%b8%b0/",
-      "decoded_url": "https://staynplan.com/화장실-제습기/",
-      "title": "화장실 제습기",
-      "cluster": "지원금·자격증·기타",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
+      "naver": "미색인",
       "daum": "색인됨"
     },
     {
@@ -1989,17 +2364,6 @@
       "daum": "미색인"
     },
     {
-      "url": "https://staynplan.com/%ec%8b%9c%ea%b8%89%ea%b3%84%ec%82%b0%ea%b8%b0/",
-      "decoded_url": "https://staynplan.com/시급계산기/",
-      "title": "시급계산기",
-      "cluster": "세금·급여·계산기",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
       "url": "https://staynplan.com/%ec%b2%ad%ec%95%bd%ea%b0%80%ec%a0%90-%ea%b3%84%ec%82%b0%ea%b8%b0/",
       "decoded_url": "https://staynplan.com/청약가점-계산기/",
       "title": "청약가점 계산기",
@@ -2033,83 +2397,6 @@
       "daum": "색인됨"
     },
     {
-      "url": "https://staynplan.com/%ec%97%b0%eb%a7%90%ec%a0%95%ec%82%b0-%ea%b3%84%ec%82%b0%ea%b8%b0/",
-      "decoded_url": "https://staynplan.com/연말정산-계산기/",
-      "title": "연말정산 계산기",
-      "cluster": "세금·급여·계산기",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "미색인"
-    },
-    {
-      "url": "https://staynplan.com/%ea%b5%ad%eb%af%bc%ec%97%b0%ea%b8%88-%ea%b3%84%ec%82%b0%ea%b8%b0/",
-      "decoded_url": "https://staynplan.com/국민연금-계산기/",
-      "title": "국민연금 계산기",
-      "cluster": "세금·급여·계산기",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "미색인"
-    },
-    {
-      "url": "https://staynplan.com/%ea%b2%bd%eb%9f%89%ed%9c%a0%ec%b2%b4%ec%96%b4/",
-      "decoded_url": "https://staynplan.com/경량휠체어/",
-      "title": "경량휠체어",
-      "cluster": "부모님 안심홈·요양",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
-      "url": "https://staynplan.com/%ec%83%81%ec%86%8d%ec%9e%ac%ec%82%b0%eb%b6%84%ed%95%a0%ed%98%91%ec%9d%98%ec%84%9c-%ec%96%91%ec%8b%9d/",
-      "decoded_url": "https://staynplan.com/상속재산분할협의서-양식/",
-      "title": "상속재산분할협의서 양식",
-      "cluster": "지원금·자격증·기타",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
-      "url": "https://staynplan.com/%ec%9a%94%ec%96%91%eb%b3%b4%ed%98%b8%ec%82%ac-cbt-%eb%aa%a8%ec%9d%98%ea%b3%a0%ec%82%ac/",
-      "decoded_url": "https://staynplan.com/요양보호사-cbt-모의고사/",
-      "title": "요양보호사 cbt 모의고사",
-      "cluster": "부모님 안심홈·요양",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
-      "url": "https://staynplan.com/%eb%b6%80%ea%b0%80%ec%84%b8%ea%b3%84%ec%82%b0%ea%b8%b0/",
-      "decoded_url": "https://staynplan.com/부가세계산기/",
-      "title": "부가세계산기",
-      "cluster": "세금·급여·계산기",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "미색인",
-      "daum": "색인됨"
-    },
-    {
-      "url": "https://staynplan.com/%eb%8c%80%ec%b6%9c%ea%b8%88%eb%a6%ac%ea%b3%84%ec%82%b0%ea%b8%b0/",
-      "decoded_url": "https://staynplan.com/대출금리계산기/",
-      "title": "대출금리계산기",
-      "cluster": "세금·급여·계산기",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "미색인",
-      "daum": "미색인"
-    },
-    {
       "url": "https://staynplan.com/%ec%97%b0%eb%a7%90%ec%a0%95%ec%82%b0%ea%b8%b0%ea%b0%84/",
       "decoded_url": "https://staynplan.com/연말정산기간/",
       "title": "연말정산기간",
@@ -2132,28 +2419,6 @@
       "daum": "미색인"
     },
     {
-      "url": "https://staynplan.com/%ed%87%b4%ec%a7%81%ec%86%8c%eb%93%9d%ec%84%b8%ea%b3%84%ec%82%b0%ea%b8%b0/",
-      "decoded_url": "https://staynplan.com/퇴직소득세계산기/",
-      "title": "퇴직소득세계산기",
-      "cluster": "세금·급여·계산기",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "미색인",
-      "daum": "색인됨"
-    },
-    {
-      "url": "https://staynplan.com/%ed%9c%a0%ec%b2%b4%ec%96%b4-%ea%b2%bd%ec%82%ac%eb%a1%9c/",
-      "decoded_url": "https://staynplan.com/휠체어-경사로/",
-      "title": "휠체어 경사로",
-      "cluster": "부모님 안심홈·요양",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
       "url": "https://staynplan.com/%ec%9a%94%ec%96%91%eb%82%98%eb%9d%bc-%ea%b5%ac%ec%9d%b8%ea%b5%ac%ec%a7%81/",
       "decoded_url": "https://staynplan.com/요양나라-구인구직/",
       "title": "요양나라 구인구직",
@@ -2173,56 +2438,12 @@
       "google": "색인됨",
       "google_reason": "-",
       "naver": "색인됨",
-      "daum": "미색인"
-    },
-    {
-      "url": "https://staynplan.com/%eb%82%a8%eb%8c%80%eb%ac%b8-%ea%bd%83%ec%8b%9c%ec%9e%a5-%ed%86%a0%ec%9a%94%ec%9d%bc/",
-      "decoded_url": "https://staynplan.com/남대문-꽃시장-토요일/",
-      "title": "남대문 꽃시장 토요일",
-      "cluster": "지원금·자격증·기타",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
       "daum": "색인됨"
     },
     {
       "url": "https://staynplan.com/%ea%b1%b4%ea%b0%95%eb%b3%b4%ed%97%98%ec%8b%ac%ec%82%ac%ed%8f%89%ea%b0%80%ec%9b%90/",
       "decoded_url": "https://staynplan.com/건강보험심사평가원/",
       "title": "건강보험심사평가원",
-      "cluster": "지원금·자격증·기타",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
-      "url": "https://staynplan.com/%ed%99%94%ec%9e%a5%ec%8b%a4-%eb%a6%ac%eb%aa%a8%eb%8d%b8%eb%a7%81-%eb%b9%84%ec%9a%a9/",
-      "decoded_url": "https://staynplan.com/화장실-리모델링-비용/",
-      "title": "화장실 리모델링 비용",
-      "cluster": "지원금·자격증·기타",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
-      "url": "https://staynplan.com/%ec%9e%91%ec%9d%80-%ec%9d%b4%eb%b6%88-%eb%b2%84%eb%a6%ac%eb%8a%94-%eb%b0%a9%eb%b2%95/",
-      "decoded_url": "https://staynplan.com/작은-이불-버리는-방법/",
-      "title": "작은 이불 버리는 방법",
-      "cluster": "스마트 리빙·집수리",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
-      "url": "https://staynplan.com/%ec%8a%a4%ed%85%90-%ec%97%b0%eb%a7%88%ec%a0%9c-%ec%a0%9c%ea%b1%b0/",
-      "decoded_url": "https://staynplan.com/스텐-연마제-제거/",
-      "title": "스텐 연마제 제거",
       "cluster": "지원금·자격증·기타",
       "lastmod": "2026-11-16",
       "google": "색인됨",
@@ -2264,32 +2485,10 @@
       "daum": "색인됨"
     },
     {
-      "url": "https://staynplan.com/%ec%9a%94%ec%96%91%eb%b3%b4%ed%98%b8%ec%82%ac-%ec%9b%94%ea%b8%89/",
-      "decoded_url": "https://staynplan.com/요양보호사-월급/",
-      "title": "요양보호사 월급",
-      "cluster": "부모님 안심홈·요양",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "미색인"
-    },
-    {
       "url": "https://staynplan.com/%ec%a0%84%ec%9b%94%ec%84%b8-%ec%a0%84%ed%99%98%ec%9c%a8-%ec%83%81%ed%95%9c/",
       "decoded_url": "https://staynplan.com/전월세-전환율-상한/",
       "title": "전월세 전환율 상한",
       "cluster": "지원금·자격증·기타",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
-      "url": "https://staynplan.com/%ea%b8%89%ec%97%ac-%ec%9d%bc%ed%95%a0-%ea%b3%84%ec%82%b0%ea%b8%b0/",
-      "decoded_url": "https://staynplan.com/급여-일할-계산기/",
-      "title": "급여 일할 계산기",
-      "cluster": "세금·급여·계산기",
       "lastmod": "2026-11-16",
       "google": "색인됨",
       "google_reason": "-",
@@ -2308,10 +2507,10 @@
       "daum": "색인됨"
     },
     {
-      "url": "https://staynplan.com/%ec%97%b0%eb%b4%89-%ec%8b%a4%ec%88%98%eb%a0%b9%ec%95%a1-%ea%b3%84%ec%82%b0%ea%b8%b0/",
-      "decoded_url": "https://staynplan.com/연봉-실수령액-계산기/",
-      "title": "연봉 실수령액 계산기",
-      "cluster": "세금·급여·계산기",
+      "url": "https://staynplan.com/%ec%9e%a5%ea%b8%b0%ec%9a%94%ec%96%91%eb%93%b1%ea%b8%89-%ec%9e%90%ea%b0%80%ec%a7%84%eb%8b%a8/",
+      "decoded_url": "https://staynplan.com/장기요양등급-자가진단/",
+      "title": "장기요양등급 자가진단",
+      "cluster": "부모님 안심홈·요양",
       "lastmod": "2026-11-16",
       "google": "색인됨",
       "google_reason": "-",
@@ -2322,17 +2521,6 @@
       "url": "https://staynplan.com/%eb%b0%a9%eb%ac%b8%ec%9a%94%ec%96%91-%eb%b3%b8%ec%9d%b8%eb%b6%80%eb%8b%b4%ea%b8%88-%ea%b3%84%ec%82%b0%ea%b8%b0/",
       "decoded_url": "https://staynplan.com/방문요양-본인부담금-계산기/",
       "title": "방문요양 본인부담금 계산기",
-      "cluster": "부모님 안심홈·요양",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
-      "url": "https://staynplan.com/%ec%9e%a5%ea%b8%b0%ec%9a%94%ec%96%91%eb%93%b1%ea%b8%89-%ec%9e%90%ea%b0%80%ec%a7%84%eb%8b%a8/",
-      "decoded_url": "https://staynplan.com/장기요양등급-자가진단/",
-      "title": "장기요양등급 자가진단",
       "cluster": "부모님 안심홈·요양",
       "lastmod": "2026-11-16",
       "google": "색인됨",
@@ -2363,87 +2551,10 @@
       "daum": "색인됨"
     },
     {
-      "url": "https://staynplan.com/%eb%ac%b8%ed%84%b1-%ea%b2%bd%ec%82%ac%eb%a1%9c-%ec%84%a4%ec%b9%98-%ea%b8%b0%ec%a4%80/",
-      "decoded_url": "https://staynplan.com/문턱-경사로-설치-기준/",
-      "title": "문턱 경사로 설치 기준",
-      "cluster": "부모님 안심홈·요양",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
-      "url": "https://staynplan.com/%ed%87%b4%ec%a7%81%ea%b8%88-%ec%84%b8%ea%b8%88-%ea%b3%84%ec%82%b0%ea%b8%b0/",
-      "decoded_url": "https://staynplan.com/퇴직금-세금-계산기/",
-      "title": "퇴직금 세금 계산기",
-      "cluster": "세금·급여·계산기",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
       "url": "https://staynplan.com/%eb%82%99%ec%83%81%ec%98%88%eb%b0%a9-%ec%9e%ac%ea%b0%80%ed%99%98%ea%b2%bd%ec%a7%80%ec%9b%90/",
       "decoded_url": "https://staynplan.com/낙상예방-재가환경지원/",
       "title": "낙상예방 재가환경지원",
       "cluster": "부모님 안심홈·요양",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
-      "url": "https://staynplan.com/%ec%a0%91%ec%9d%b4%ec%8b%9d%ed%9c%a0%ec%b2%b4%ec%96%b4/",
-      "decoded_url": "https://staynplan.com/접이식휠체어/",
-      "title": "접이식휠체어",
-      "cluster": "부모님 안심홈·요양",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
-      "url": "https://staynplan.com/%ed%9c%b4%eb%8c%80%ec%9a%a9%ed%9c%a0%ec%b2%b4%ec%96%b4/",
-      "decoded_url": "https://staynplan.com/휴대용휠체어/",
-      "title": "휴대용휠체어",
-      "cluster": "부모님 안심홈·요양",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
-      "url": "https://staynplan.com/%eb%b3%b5%ec%a7%80%ec%9a%a9%ea%b5%ac-%ed%95%9c%eb%8f%84-%ea%b3%84%ec%82%b0%ea%b8%b0/",
-      "decoded_url": "https://staynplan.com/복지용구-한도-계산기/",
-      "title": "복지용구 한도 계산기",
-      "cluster": "세금·급여·계산기",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
-      "url": "https://staynplan.com/%ea%b2%b0%eb%a1%9c-%eb%8b%a8%ec%97%b4%ec%9e%ac-%ec%9d%b4%eb%b3%b4%eb%93%9c-%ec%95%84%ec%9d%b4%ec%86%8c%ed%95%91%ed%81%ac/",
-      "decoded_url": "https://staynplan.com/결로-단열재-이보드-아이소핑크/",
-      "title": "결로 단열재 이보드 아이소핑크",
-      "cluster": "스마트 리빙·집수리",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "미색인"
-    },
-    {
-      "url": "https://staynplan.com/%ea%b2%a8%ec%9a%b8-%eb%8f%99%ed%8c%8c-%ec%88%98%eb%a6%ac%eb%b9%84-%eb%b6%80%eb%8b%b4-%ec%a3%bc%ec%b2%b4/",
-      "decoded_url": "https://staynplan.com/겨울-동파-수리비-부담-주체/",
-      "title": "겨울 동파 수리비 부담 주체",
-      "cluster": "스마트 리빙·집수리",
       "lastmod": "2026-11-16",
       "google": "색인됨",
       "google_reason": "-",
@@ -2561,28 +2672,6 @@
       "daum": "색인됨"
     },
     {
-      "url": "https://staynplan.com/%eb%b2%bd%ec%a7%80-%ea%b3%b0%ed%8c%a1%ec%9d%b4/",
-      "decoded_url": "https://staynplan.com/벽지-곰팡이/",
-      "title": "벽지 곰팡이",
-      "cluster": "스마트 리빙·집수리",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
-      "url": "https://staynplan.com/%ec%9a%94%ec%96%91%eb%b3%b4%ed%98%b8%ec%82%ac-%ec%9e%90%ea%b2%a9%ec%a6%9d/",
-      "decoded_url": "https://staynplan.com/요양보호사-자격증/",
-      "title": "요양보호사 자격증",
-      "cluster": "부모님 안심홈·요양",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
       "url": "https://staynplan.com/%ea%b3%a0%ed%96%a5%ec%82%ac%eb%9e%91%ea%b8%b0%eb%b6%80%ec%a0%9c-%ec%84%b8%ec%95%a1%ea%b3%b5%ec%a0%9c/",
       "decoded_url": "https://staynplan.com/고향사랑기부제-세액공제/",
       "title": "고향사랑기부제 세액공제",
@@ -2591,17 +2680,6 @@
       "google": "색인됨",
       "google_reason": "-",
       "naver": "미색인",
-      "daum": "색인됨"
-    },
-    {
-      "url": "https://staynplan.com/%ec%97%90%eb%84%88%ec%a7%80%eb%b0%94%ec%9a%b0%ec%b2%98/",
-      "decoded_url": "https://staynplan.com/에너지바우처/",
-      "title": "에너지바우처",
-      "cluster": "지원금·자격증·기타",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
       "daum": "색인됨"
     },
     {
@@ -2625,28 +2703,6 @@
       "google_reason": "-",
       "naver": "색인됨",
       "daum": "색인됨"
-    },
-    {
-      "url": "https://staynplan.com/%ec%b6%94%ec%84%9d-%ec%83%81%ec%97%ac%ea%b8%88-%ec%84%b8%ea%b8%88/",
-      "decoded_url": "https://staynplan.com/추석-상여금-세금/",
-      "title": "추석 상여금 세금",
-      "cluster": "세금·급여·계산기",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
-    },
-    {
-      "url": "https://staynplan.com/%ec%9a%95%ec%8b%a4-%ec%95%88%ec%a0%84%ec%86%90%ec%9e%a1%ec%9d%b4-%ec%84%a4%ec%b9%98-%ea%b8%b0%ec%a4%80/",
-      "decoded_url": "https://staynplan.com/욕실-안전손잡이-설치-기준/",
-      "title": "욕실 안전손잡이 설치 기준",
-      "cluster": "지원금·자격증·기타",
-      "lastmod": "2026-11-16",
-      "google": "색인됨",
-      "google_reason": "-",
-      "naver": "색인됨",
-      "daum": "색인됨"
     }
   ],
   "total_posts": 179,
@@ -2660,16 +2716,16 @@
     },
     {
       "portal": "Naver",
-      "indexed": "152개",
-      "not_indexed": "27개",
-      "rate": "84.9%",
+      "indexed": "150개",
+      "not_indexed": "29개",
+      "rate": "83.8%",
       "note": "179개 전수 site: 실측"
     },
     {
       "portal": "Daum",
-      "indexed": "153개",
-      "not_indexed": "26개",
-      "rate": "85.5%",
+      "indexed": "155개",
+      "not_indexed": "24개",
+      "rate": "86.6%",
       "note": "179개 전수 site: 실측"
     }
   ],
@@ -3325,6 +3381,131 @@
         "구글 서치콘솔·GA4: 2단계 인증 승인 대기로 미완료 (09:58·10:06 재요청)"
       ],
       "google_status": "미완료 — 2단계 인증(Galaxy S24+ 기기 확인) 승인 대기. 서치콘솔·GA4 수치는 11/27 값 유지."
+    },
+    {
+      "date": "2026-11-29",
+      "headline": "2026-11-29 일일 SEO 감사 — 네이버 노출 16.0만으로 6일 연속 증가, 색인은 150/179로 2건 후퇴 · 계산기 내부링크는 이틀째 미복구",
+      "summary": "네이버 최근 30일 클릭은 1.1천으로 유지됐고 노출은 15.5만에서 16.0만으로 5,000건 늘었습니다. 문서 1위 요양보호사-월급이 103클릭으로 5일 연속 올랐고(101→103), 퇴직연금-중도인출도 43→48클릭으로 뛰었습니다. 다음은 주평균 노출 314→317, 일평균 수집 47→60으로 함께 올랐습니다. 반면 179개 글 전수 site: 실측에서 네이버는 150/179(83.8%)로 2건 줄었고(겨울-동파-수리비·침대-매트리스-교체-시기), 다음은 155/179(86.6%)로 2건 늘었습니다. 어제 발견한 계산기 내부링크 유실(퇴직소득세계산기 링크 82→6개 글)은 오늘도 그대로여서 53/179(29.6%)에서 움직이지 않았습니다. 구글 서치콘솔·GA4는 2단계 인증 승인이 오지 않아 11/27 수치를 유지했고, 구글 검색 순위는 이 접속 환경이 자동화 차단(google.com/sorry)에 걸려 실측하지 못했습니다.",
+      "sections": [
+        {
+          "title": "1. 3포털 · GA4 핵심 지표 스냅샷",
+          "body": "11/29 09:36~10:05에 3포털 site: 전수 실측과 네이버 서치어드바이저·다음 웹마스터도구를 직접 열어 읽은 수치입니다. 구글 서치콘솔과 GA4는 같은 시각 로그인을 시도했지만 2단계 인증(Galaxy S24+) 승인이 오지 않아 열지 못했습니다.",
+          "items": [
+            "네이버(최근 30일 · 11/28 갱신 · 11/29 09:47 조회): 클릭 1.1천 · 노출 16.0만 · CTR 0.7% (지난달 대비 클릭 +2,319.1% · 노출 +3,163.3% · CTR -0.2%p)",
+            "네이버 전일 대비: 노출 15.5만→16.0만(+5,000, +3.2%) · 클릭 1.1천 유지 · CTR 0.7% 유지 (6일 연속 노출 증가)",
+            "네이버 문서 1~3위: 요양보호사-월급 103클릭·8,587노출·1.2%(전일 101·8,494 → +2, 5일 연속 상승) / 퇴직연금-중도인출 48·1,919·2.5%(43·1,845 → +5, +74) / 문턱-제거-기준 40·1,934·2.1%(40·1,881)",
+            "네이버 문서 4~7위: 건설근로자공제회-퇴직공제금 35·2,639·1.3% / 현관-센서등 29·2,997·1.0% / 요양보호사-자격증 29·2,486·1.2%(31→29, -2) / 침대-매트리스-교체-시기 24·2,082·1.2%(TOP10 신규 진입)",
+            "네이버 문서 8~10위: 요양보호사-CBT-모의고사 24·2,058·1.2% / 건강보험득실확인서 24·1,224·2.0% / 뚫어뻥-없이-변기-뚫는-법 22·3,281·0.7%(21→22)",
+            "네이버 고노출·저클릭 1순위: 요양기관정보마당 2클릭·14,924노출·CTR 0.0% (전일 15,339노출 → 415건 감소, 클릭은 그대로 2)",
+            "네이버 저노출·고클릭(클릭 효율 상위): 화장실 단차 없애는법 5클릭·32노출·15.6% · 퇴직연금 조기수령 조건 4·12·33.3% · 센서등 4m 설치 높이 4·2·200% · 요양보호사 월급 계산 방법 3·20·15.0%",
+            "네이버 수집 현황: 완료 페이지 150~300건/일대 유지(차트, 11/29 진행 중 값 약 75) · 수집 제한 0건 — 크롤은 정상, 병목은 색인 판정",
+            "다음(11/29 09:49 PIN 재인증): 응답코드 200 · 서버연결 가능 · 수집상태 가능. 오늘 수집 0 · 색인 '-' · 노출 9 / 일평균 수집 60 · 색인 '-' · 노출 47 / 주평균 수집 205 · 색인 '-' · 노출 317 (전일 193 · 11 · 314 → 주평균 노출 314→317, 수집 193→205)",
+            "다음 특이사항: 어제까지 숫자로 나오던 '일별·주별 평균 색인'(21 · 11)이 오늘 '-'(집계 없음)로 바뀌었습니다. 다음 쪽 색인 집계가 일시 중단된 것으로 보이며, 노출·수집 지표는 정상입니다.",
+            "3포털 site: 전수 실측(179글, 오류 0): 네이버 150/179(83.8%, 전일 152 → -2) · 다음 155/179(86.6%, 전일 153 → +2) · 구글 179/179(100%, 서치콘솔 11/27 기준 유지)",
+            "네이버 색인 후퇴 2건: 겨울-동파-수리비-부담-주체 · 침대-매트리스-교체-시기 (둘 다 색인됨→미색인, 오늘 수집 요청으로 대응)",
+            "다음 색인 신규 2건: 대출금리계산기 · 청년월세지원 (미색인→색인됨)",
+            "구글 서치콘솔·GA4(11/27 마지막 실측 · 11/29 미갱신): 3개월 클릭 98·노출 3,759·CTR 2.6%·10.9위 / 28일 38·1,834·2.1% / 7일 7·535·1.3% / 색인 205·미생성 274 · GA4 7일 활성 396명·세션 432(오가닉 410)·네이버 비중 90.7%"
+          ]
+        },
+        {
+          "title": "2. 색인·크롤링 감사 및 오늘 실행 내역",
+          "body": "179개 발행 글 전수 site: 실측(오류 0)과 179개 글 전수 재크롤(실패 0)을 오늘 다시 돌렸습니다. 네이버 수집 요청 이력 50건을 5페이지 끝까지 확인해, 미색인 29건 가운데 아직 한 번도 요청하지 않은 2건만 새로 넣었습니다. 어제 보고한 계산기 링크 유실은 원인을 더 정확히 특정했습니다.",
+          "items": [
+            "네이버 웹 페이지 수집 요청 2건 등록 확인: 겨울-동파-수리비-부담-주체(26.11.29 09:48:28) · 침대-매트리스-교체-시기(09:48:53) — 요청 이력 1·2번으로 접수",
+            "네이버 요청 이력 50건 전수 확인(5페이지): 11/23~11/28 요청 50건 중 오늘도 46건이 미색인. 미색인 29건 중 미요청은 2건뿐이라 그 2건만 신규 요청 — 재요청 반복은 효과 없음이 3일째 확인됨",
+            "네이버 어제(11/28) 요청 2건 결과: 고향사랑기부제-세액공제 · 화장실-변기-교체-기준 — 24시간 경과 후 모두 미수집",
+            "다음 문서등록 수집 요청 5건 완료('수집요청이 완료되었습니다' 확인): 연말정산-계산기 · 대출이자-계산기 · 예금이자-계산기 · 전세대출-이자-계산기 · 스트레스-DSR-계산기 (5건 모두 다음 미색인 상태였고, 과거 요청 이력에 없는 계산기)",
+            "다음 어제(11/28) 요청 5건 결과: 요양보호사-월급 · 전입신고-확정일자 · 실업급여-신청방법 · 국민연금-계산기 · 주택담보대출 — 24시간 경과 후 전부 미색인 유지 (호출 제한 오류 없음)",
+            "계산기 6편(임금·사대보험·월급세후·대출금리·부가세·퇴직소득세) 네이버 색인: 6편 모두 미색인(6일째). 다음은 대출금리·부가세·퇴직소득세 3편이 색인됨(어제 대출금리 1편 → 오늘 3편)",
+            "계산기 수치 정정: 라이브 계산기 페이지는 49개가 아니라 36개입니다. 이전 49개는 같은 계산기의 다른 슬러그(시급계산기/시급-계산기, 연봉계산기/연봉-계산기/연봉-실수령액-계산기)와 피드 URL을 함께 센 값입니다. 오늘 사이트맵 실측 결과 36개 모두 200 응답이고, 옛 슬러그 3개는 현행 주소로 리다이렉트됩니다.",
+            "내부링크 179글 전수 재크롤(8병렬, 실패 0): 계산기 본문 연결 53글(29.6%) — 전일과 동일, 복구 0",
+            "링크 유실 정밀 진단: 퇴직소득세계산기로 가는 인라인 링크를 가진 글이 11/27 82개 → 11/28 6개 → 11/29 6개입니다. 즉 76개 글에서 이 링크가 사라졌고, 그중 34개 글은 다른 계산기 연결이 없어 '연결 글' 통계가 87→53으로 떨어진 것입니다. 이틀째 그대로입니다.",
+            "측정 방식 정정: 어제 '본문 유입 0 계산기 12종'이라고 적은 12종(결로이슬점·계산기모음·낙상위험도·대출이자·방문요양본인부담금·복지용구한도·사대보험·양도소득세·예금이자·임금·전기요금·퇴직금)은 실제로 모든 179개 글에 공통으로 붙는 전역 계산기 위젯에 들어 있습니다. 전역 위젯 링크를 뺀 뒤 0으로 집계된 것이므로 '링크가 없는 계산기'는 0종입니다. 고칠 문제는 위젯이 아니라 퇴직소득세계산기 인라인 링크 76개 글 유실입니다.",
+            "라이브 404 2건: /미끄럼방지-매트/ · /방문요양보호사-월급/ — 오늘도 404(미끄럼방지-매트 7일째). 179개 글 전수 크롤에서 두 주소로 나가는 내부링크는 0건이라 크롤 손실은 없지만 301 처리가 남아 있습니다.",
+            "화장실 변기 교체: 두 URL 모두 200 · canonical /화장실-변기-교체/ 통합 유지 · 본문 표 1개(변화 없음) · 제목도 전일과 동일 — 표 3개 보강·제목 교체 지시는 7일째 미이행",
+            "장기요양등급: 신규 글은 오늘도 발행되지 않았습니다(179편 유지). 기존 /장기요양등급-자가진단/('장기요양등급 기준, 38점이면 몇 등급일까')은 3포털 모두 색인 상태입니다."
+          ]
+        },
+        {
+          "title": "3. CTR·순위 누수 진단 · 제목 Before→After · 10개 키워드 경쟁 글 해부",
+          "body": "10개 타깃 키워드의 네이버 실제 결과를 오늘 다시 뽑아 우리 위치와 1~3위 경쟁 글의 글자 수·표·소제목을 쟀습니다. 구글 결과는 이 접속 환경의 IP가 google.com/sorry(자동화 차단)로 넘겨서 오늘은 확인하지 못했습니다. 대신 네이버 결과로 판단했습니다(전체 유입의 90.7%가 네이버).",
+          "items": [
+            "요양기관정보마당 · 네이버 유기 4위 · 우리 5,799자·표 3 vs 1~3위 medicare.nhis.or.kr 로그인 포털(본문 19자·9자)과 nhis.or.kr 안내(1,127자) — 검색 의도가 '기관 로그인 바로가기'라 정보형 글은 4위가 한계. 14,924노출·2클릭(0.0%)의 손실 대부분이 여기서 발생",
+            "요양보호사 월급 · 네이버 유기 상위10 밖(동영상·블로그 우세) · 우리 7,585자·표 8 — 문서 기준으로는 네이버 1위(103클릭). 남은 과제는 메타·첫 문단이 아니라 클릭 후 체류",
+            "화장실 변기 교체 기준 · 네이버 2위로 상승(어제 6위) · 우리 3,953자·표 1 vs 1위 jipolcare.com 4,178자·표 5·h2 10 — 분량은 같고 표가 1:5. 표만 보강하면 1위 사정권",
+            "뚫어뻥 없이 변기 뚫는 법 · 네이버 5위 · 우리 5,562자·표 3 vs namu.wiki·wikihow 2,819~3,344자(표 0, 이미지 109~113장) — 3,281노출에 22클릭(0.7%). 노출은 크게 늘었는데 클릭이 안 붙는 대표 사례",
+            "장기요양등급 신청 · 네이버 상위10 밖 · 1~3위 longtermcare.or.kr 신청 포털·gov.kr 안내(3,832자)·공단 신청서(2,066자) — 공공기관이 '신청'을 독점. '판정 점수'로 비켜야 하는데 신규 글이 없음",
+            "방문요양보호사 월급 · 대응 글이 404(내부링크 0) · 키워드 노출 326·클릭 2 — 검색 수요는 실재하는데 받을 페이지가 없음",
+            "사대보험계산기 · 네이버 상위10 밖 · 1~3위 4insure.or.kr(2,913자·표 7)·nhis.or.kr(5,173자) — 공공 포털 독점 구간. 우리 4,409자·표 2로 분량은 충분, 문제는 색인",
+            "퇴직연금 수령 방법 · 네이버 상위10 밖 · 1~3위 moel.go.kr·easylaw.go.kr(18,664자·표 6) — 우리 4,491자·표 1. 문서로는 48클릭·CTR 2.5%로 효율 상위",
+            "모두의그린카드 · 네이버 상위10 밖 · 1~3위 knbank·molit 보도자료 — 정책 발표형 키워드, 추가 투자 불필요",
+            "문턱 제거 기준 · 네이버 2위 유지 · 우리 4,810자·표 1 vs 1위 doorsill.homecareland.co.kr 1,845자 — 2위인데 표가 1개뿐인 것이 유일한 약점",
+            "제목 Before→After ① 화장실 변기 교체: '화장실 변기 교체, 6리터와 305mm부터 맞춥니다' → '화장실 변기 교체 33~82만원, 6리터·305mm 배수 기준' (금액을 앞세워 클릭 이유를 만든다)",
+            "제목 Before→After ② 뚫어뻥: '뚫어뻥 없이 변기 뚫는 법 5가지, 물 높이로 원인 판별' → '변기 막혔을 때 업체 4만원 vs 셀프 0원, 뚫어뻥 없이 5가지' (3,281노출·0.7%의 직접 처방)",
+            "제목 Before→After ③ 침대 매트리스 교체 시기: '침대 매트리스 교체 시기 8년, 이 신호가 먼저입니다' → '침대 매트리스 교체 시기 8년, 꺼짐·소리·알레르기 3신호' (검색어에 실제로 붙는 증상을 제목에 노출, 2,082노출·1.2%)",
+            "제목 교체 금지 유지: 요양기관정보마당(의도가 로그인), 요양보호사-월급(현재 '실수령 215만6,880원' 제목이 잘 작동 중)",
+            "구글: 서치콘솔 로그인은 2단계 인증 승인 대기, 구글 검색 결과 페이지는 자동화 차단(google.com/sorry)으로 두 경로 모두 오늘 확보 실패 — 구글 관련 수치는 11/27 기록 유지"
+          ]
+        },
+        {
+          "title": "4. 애드센스 일 $100 역산 · 클러스터 진단 · 5대 게이트",
+          "body": "목표 일 $100을 지금 수치에 대입해 필요한 트래픽과 남은 거리를 다시 계산했습니다. 수익은 결국 '고단가 클러스터의 색인된 글 수 × 검색 클릭'이므로, 클러스터 비중과 색인율을 함께 봐야 합니다.",
+          "items": [
+            "역산: 일 $100 ÷ RPM $4~8 = 하루 12,500~25,000 페이지뷰(월 37만~75만). 현재 GA4 일평균 세션 약 62(7일 432)로 약 0.25~0.5%, 네이버 일평균 클릭 36.7(30일 1.1천)로 보면 약 200~400배 거리",
+            "현재 위치: 네이버 30일 1.1천 클릭·16.0만 노출, 다음 주평균 317노출, 구글 3개월 98클릭 — 성장 엔진은 네이버 단일 채널(유입 90.7%)",
+            "클러스터: 지원금·자격증 74편(41.3%) · 세금·급여·계산기 45편(25.1%) · 부모님 안심홈·요양 34편(19.0%) · 스마트 리빙 26편(14.5%). 고단가 목표(요양 40% + 계산기 35% = 75%)에 대해 현재 44.1%",
+            "성장 정체의 핵심: 11/22 이후 신규 발행 0건, 7일째 179편 그대로. 클러스터 비중은 글을 더해야만 움직이고, 계산기 36편은 이미 분량·표가 충분한데 네이버 색인 6일 지연",
+            "게이트 1 필수 신뢰·정책 페이지: 통과 — 5/5 완비(소개·편집원칙·광고고지·개인정보·정정이력), page-sitemap 22개 기준",
+            "게이트 2 깨진 URL: 조건부 통과 — 라이브 404 2건이 7일째 방치(/미끄럼방지-매트/, /방문요양보호사-월급/). 내부 유입은 0이지만 색인·정책 신호상 301 필요",
+            "게이트 3 중복 글 통합: 통과 — 화장실 변기 교체 2개 URL canonical 통합 유지(오늘 재확인), 요양보호사 월급 1건",
+            "게이트 4 고단가 클러스터 집중도: 미흡 — 44.1%(목표 75%), 7일째 정체",
+            "게이트 5 일 $100 트래픽: 성장중 — 네이버 노출은 6일 연속 증가(14.7만→16.0만)지만 CTR 0.7%가 고노출·저클릭 글에 묶여 있어 클릭 전환이 병목",
+            "오늘의 개선 우선순위 1: 요양기관정보마당 14,924노출·2클릭 — 본문 최상단에 '평가등급 5구간 기준표(1~5등급 점수·인정시간)'와 '기관번호 없이 찾는 3단계'를 3줄 요약으로 올리고, 메타 설명에 '평가등급 5구간'을 넣어 스니펫에 숫자를 노출",
+            "오늘의 개선 우선순위 2: 뚫어뻥 3,281노출·22클릭 — 최상단 '막힌 위치별 3분 판단표(싱크대/변기/욕조 → 뚫어뻥/철사/업체)'와 제목 금액 삽입으로 CTR 0.7%→1.5% 목표"
+          ]
+        },
+        {
+          "title": "5. 헤르메스 AI 내일 발행·리라이팅 지시사항",
+          "body": "오늘 확인된 병목은 세 가지입니다. 신규 발행 0건(7일째), 계산기 인라인 링크 76글 유실(2일째), 고노출·저클릭 두 글의 CTR 정체. 내일은 이 세 가지 중 앞의 두 개를 반드시 끝내야 합니다.",
+          "items": [
+            "① 긴급 복구 — 퇴직소득세계산기 인라인 링크: 11/27까지 82개 글에 있던 퇴직소득세계산기 링크 블록이 지금 6개 글에만 남았습니다. 대상 글의 본문 흐름 안(퇴직금·퇴직연금·연말정산 문단 직후)에 링크를 복원해 주세요. 복원 후 내부링크 실측에서 계산기 연결 글이 53개 → 87개로 돌아와야 정상입니다.",
+            "② 신규 발행 1건 — 제목: '2026 장기요양등급 1~5등급 판정 기준, 95·75·60·51·45점과 본인부담 감경'. 구성: 등급별 판정 점수 표 / 신청 절차 5단계 / 등급별 본인부담률·감경 기준 표 / 등급별 이용 가능 서비스 / 자주 틀리는 서류 3가지. 표 최소 3개, '신청 방법'이 아니라 '점수·판정'에 초점(공단 포털과 정면 충돌 회피).",
+            "③ 화장실 변기 교체 — 표 1개를 3개로: 종류별 제품비·시공비·폐기비 / 부속만 교체해도 되는 경우 / 셀프 시공 가능 판단. 제목도 '화장실 변기 교체 33~82만원, 6리터·305mm 배수 기준'으로 교체. (현재 네이버 2위라 표 보강 효과가 가장 큰 글입니다)",
+            "④ 뚫어뻥 — 최상단 판단표 + 제목 교체: '변기 막혔을 때 업체 4만원 vs 셀프 0원, 뚫어뻥 없이 5가지'",
+            "⑤ 요양기관정보마당 — 제목은 건드리지 말고 본문 최상단에 '평가등급 5구간 기준표'와 '기관번호 없이 찾는 3단계' 요약 삽입, 메타 설명에 '평가등급 5구간' 포함",
+            "⑥ 요양보호사-월급 — 새 섹션 '방문요양 하루 3시간·주 5일이면 월 80만원대, 두 가정이면 160만원대' 추가하고 /방문요양-본인부담금-계산기/ 로 내부링크(방문요양 키워드 326노출인데 대응 글 404 문제를 흡수)",
+            "⑦ 301 정리: /미끄럼방지-매트/ → /미끄럼방지매트/ · /방문요양보호사-월급/ → /요양보호사-월급/ (7일째 미이행)",
+            "⑧ 하지 말 것: 계산기 6편 추가 보강 금지(분량·표 모두 충분, 원인은 네이버 색인 지연) · 요양기관정보마당 제목 교체 금지 · 계산기 위젯 손대지 말 것(179글 공통 링크로 정상 작동 중)"
+          ]
+        },
+        {
+          "title": "6. 내일 오전 9시 추적 체크리스트",
+          "body": "내일(11/30 월) 09:30 루틴에서 아래 순서로 확인하면 오늘 조치의 효과를 바로 판정할 수 있습니다.",
+          "items": [
+            "① 구글: 2단계 인증 승인 후 서치콘솔 7일/28일/3개월 실적 + 색인 생성 보고서 + 사이트맵 마지막 읽음 (오늘 못 읽은 부분)",
+            "② 구글: GA4 최근 7일 활성 사용자·세션·유입 소스 — 주말 하락 폭과 월요일 반등 확인",
+            "③ 네이버: 30일 노출이 16.0만에서 16.5만 이상으로 넘어가는지, 요양보호사-월급이 103→110 이상인지(6일 연속 상승 연장 여부)",
+            "④ 네이버: 오늘 요청 2건(겨울-동파-수리비-부담-주체·침대-매트리스-교체-시기) 수집 여부 + 계산기 6편 6일째 상태",
+            "⑤ 다음: 오늘 요청 5건(연말정산·대출이자·예금이자·전세대출-이자·스트레스-DSR 계산기) 수집 여부, 주평균 노출 317→325 이상인지",
+            "⑥ 내부링크: 재크롤로 계산기 연결 53→87 회복 여부(퇴직소득세계산기 인라인 링크 복구의 유일한 검증 지표)",
+            "⑦ 라이브 404: 미끄럼방지-매트·방문요양보호사-월급이 301로 바뀌었는지",
+            "⑧ 콘텐츠: 변기 교체 표 3개·제목 교체 반영 여부, 장기요양등급 글 발행 여부(180편이 되면 정상), 화장실 변기 교체 네이버 순위 2→1위 여부"
+          ]
+        }
+      ],
+      "hermes_prompt": "[스테이앤플랜 2026-11-29 SEO 지시서 · 헤르메스 AI 작업용]\n\n1) 긴급 복구 — 퇴직소득세계산기 인라인 링크 (2일째 미복구)\n- 11/27까지 82개 글 본문에 있던 '퇴직소득세계산기' 링크가 지금 6개 글에만 남아 있습니다(실측).\n- 퇴직금·퇴직연금·연말정산 문단 직후 위치에 링크를 복원해 주세요.\n- 복원 후 내부링크 실측에서 계산기 연결 글이 53개 → 87개로 돌아와야 정상입니다.\n- 계산기 위젯(179글 공통)은 정상이니 건드리지 마세요.\n\n2) 신규 발행 1건 (7일째 미발행)\n- 제목: 2026 장기요양등급 1~5등급 판정 기준, 95·75·60·51·45점과 본인부담 감경\n- 구성: ① 등급별 판정 점수 표 ② 신청 절차 5단계(공단·정부24) ③ 등급별 본인부담률과 감경 기준 표 ④ 등급별 이용 가능 서비스 ⑤ 자주 틀리는 서류 3가지\n- 표 최소 3개. '신청 방법'이 아니라 '점수·판정'에 초점(공단 포털과 정면 충돌 회피).\n\n3) 화장실 변기 교체 — 표 보강 + 제목 교체 (네이버 2위, 가장 효과 큰 작업)\n- 표 3개 추가: 종류별 제품비·시공비·폐기비 / 부속만 교체해도 되는 경우 / 셀프 시공 가능 판단\n- 제목: '화장실 변기 교체, 6리터와 305mm부터 맞춥니다' → '화장실 변기 교체 33~82만원, 6리터·305mm 배수 기준'\n\n4) 뚫어뻥 없이 변기 뚫는 법 — 클릭 유도 (3,281노출·CTR 0.7%)\n- 본문 최상단에 '막힌 위치별 3분 판단표' (싱크대/변기/욕조 → 뚫어뻥/철사/업체)\n- 제목: '변기 막혔을 때 업체 4만원 vs 셀프 0원, 뚫어뻥 없이 5가지'\n\n5) 요양기관정보마당 — 본문·메타 보강 (14,924노출·2클릭·0.0%)\n- 제목은 유지. 본문 최상단에 '평가등급 5구간 기준표(1~5등급 점수·인정시간)'와 '기관번호 없이 찾는 3단계'\n- 메타 설명에 '평가등급 5구간' 문구 포함\n\n6) 요양보호사-월급 — 방문요양 섹션 추가\n- '방문요양 하루 3시간·주 5일이면 월 80만원대, 두 가정이면 160만원대' 섹션 + /방문요양-본인부담금-계산기/ 내부링크\n- 제목·메타는 현재 값 유지('실수령 215만6,880원' 제목이 잘 작동 중)\n\n7) 301 정리 (7일째 미이행)\n- /미끄럼방지-매트/ → /미끄럼방지매트/ 301\n- /방문요양보호사-월급/ → /요양보호사-월급/ 301\n\n8) 하지 말 것\n- 계산기 6편(임금·사대보험·월급세후·대출금리·부가세·퇴직소득세) 추가 보강 금지 — 분량·표 모두 충분, 원인은 네이버 색인 지연\n- 요양기관정보마당 제목 교체 금지 — 검색 의도가 '로그인 바로가기'\n- 계산기 36개 URL 구조 변경 금지 — 옛 슬러그(시급-계산기·연봉계산기)는 이미 리다이렉트로 정상\n",
+      "actions_taken": [
+        "3포털 site: 전수 실측 179글 (네이버 150/179 · 다음 155/179, 오류 0)",
+        "내부링크 179글 전수 재크롤 (8병렬, 실패 0) — 계산기 연결 53글(29.6%), 퇴직소득세계산기 링크 82→6글 유실 재확인",
+        "계산기 목록 사이트맵 실측 정정: 49개 → 36개(중복 슬러그·피드 제외), 36개 전부 200 응답 확인",
+        "네이버 웹 페이지 수집 요청 2건 등록 (겨울-동파-수리비-부담-주체 09:48:28 · 침대-매트리스-교체-시기 09:48:53)",
+        "네이버 요청 이력 50건 전수 확인(5페이지) — 미요청 2건만 신규 요청",
+        "다음 문서등록 수집 요청 5건 (연말정산·대출이자·예금이자·전세대출-이자·스트레스-DSR 계산기, 모두 '수집요청이 완료되었습니다' 확인)",
+        "10개 타깃 키워드 네이버 실제 결과 순위·1~3위 경쟁 글 글자수/표/소제목 실측",
+        "라이브 점검: /미끄럼방지-매트/ 404 · /방문요양보호사-월급/ 404 · 변기 교체 표 1개·제목 미교체 · 장기요양 신규 글 없음",
+        "구글 서치콘솔·GA4: 2단계 인증 승인 대기로 미완료 (09:46 로그인, 09:56 재전송). 구글 검색 결과는 google.com/sorry 자동화 차단으로 미확보"
+      ],
+      "google_status": "미완료 — 2단계 인증(Galaxy S24+ 기기 확인) 승인 대기. 09:46 로그인 시도, 09:56 '다시 전송하기'로 2차 푸시. 서치콘솔·GA4 수치는 11/27 값 유지. 구글 SERP는 IP 자동화 차단(google.com/sorry)으로 별도 미확보."
     }
   ],
   "ga4": {
@@ -3476,231 +3657,169 @@
     {
       "item": "필수 신뢰·정책 페이지 (소개·편집원칙·광고고지·개인정보·정정이력)",
       "status": "통과",
-      "detail": "5/5 완비 유지 (page-sitemap 22개 기준 11/28 재확인)"
+      "detail": "5/5 완비 유지 (page-sitemap 22개 기준 11/29 재확인)"
     },
     {
       "item": "깨진 URL 정리",
       "status": "조건부 통과",
-      "detail": "라이브 404 2건: /미끄럼방지-매트/ (내부링크 0) · /방문요양보호사-월급/ (내부링크 0, 오늘 처음 확인). 둘 다 179글 유입 0이라 크롤 손실은 없지만 색인·정책 신호상 301 처리 필요"
+      "detail": "라이브 404 2건 7일째 방치: /미끄럼방지-매트/ · /방문요양보호사-월급/ (둘 다 내부링크 0). 크롤 손실은 없지만 색인·정책 신호상 301 필요"
     },
     {
       "item": "동일 키워드 중복 글 통합",
       "status": "통과",
-      "detail": "화장실 변기 교체 2개 URL canonical 통합 유지(11/28 재확인) · 요양보호사 월급 1건"
+      "detail": "화장실 변기 교체 2개 URL canonical 통합 유지(11/29 재확인) · 요양보호사 월급 1건 · 계산기 옛 슬러그 3개는 301로 통합 확인"
     },
     {
       "item": "고단가 핵심 클러스터 집중도 (요양 40% + 계산기 35%)",
       "status": "미흡",
-      "detail": "44.1% (요양 34개 19.0% + 계산기 45개 25.1%) — 11/22 이후 신규 발행 0건, 6일째 정체"
+      "detail": "44.1% (요양 34개 19.0% + 계산기 45개 25.1%) — 11/22 이후 신규 발행 0건, 7일째 정체"
     },
     {
       "item": "일 $100 트래픽 기준",
       "status": "성장중",
-      "detail": "네이버 30일 1.1천클릭(일 36.7) · GA4 7일 활성 396명 기준. RPM $4~8 가정 시 일 12,500~25,000PV 필요 → 현재 약 0.3%"
+      "detail": "네이버 30일 1.1천클릭(일 36.7) · 16.0만노출 · GA4 7일 활성 396명. RPM $4~8 가정 시 일 12,500~25,000PV 필요 → 현재 0.25~0.5%"
     }
   ],
   "competitor_audit": [
     {
       "keyword": "요양기관정보마당",
       "priority": "전략수정",
-      "checked": "2026-11-28 실측 — 네이버 상위10 중 5위(우리). 우리 5,809자·표 3·h2 13 vs nhis.or.kr 7,697자·표 0·h2 8·h3 49, medicare.nhis.or.kr 로그인 포털(본문 19자)",
-      "our_status": "네이버 15,339노출 · 2클릭 · CTR 0.0% (30일, 전일 15,352·2)",
-      "competitors": "1~3위 medicare.nhis.or.kr(공단 로그인) · nhis.or.kr 대표 · 공단 안내. 유기 5위가 우리 글, 상단은 AI 개요",
+      "checked": "11/29 실측 — 네이버 유기 4위. 우리 5,799자·표 3 vs 1~3위 medicare.nhis.or.kr 로그인 포털(본문 19자·9자), nhis.or.kr 안내 1,127자",
+      "our_status": "네이버 14,924노출 · 2클릭 · CTR 0.0% (전일 15,339·2)",
+      "competitors": "1~3위 medicare.nhis.or.kr(공단 로그인) · nhis.or.kr 안내 · 공단 지사 안내",
       "gap": "검색 의도가 '기관 로그인·바로가기'인데 우리 글은 평가등급 확인 순서 — 의도 불일치. 분량·표는 이미 우위",
-      "action": "제목 교체 금지 유지. '요양기관번호 없이 기관 찾는 3가지 방법' 롱테일 신규 1건으로 우회 (6일째 미착수)"
+      "action": "제목 교체 금지 유지. 본문 최상단에 '평가등급 5구간 기준표'와 '기관번호 없이 찾는 3단계' 요약을 넣고 메타에 '평가등급 5구간' 추가"
     },
     {
       "keyword": "요양보호사 월급",
       "priority": "긴급",
-      "checked": "2026-11-28 실측 — 유기 상위10은 여전히 blog.naver.com 위주(우리 미검출). 우리 7,585자·표 8·h2 17 · 구글 1위는 m.blog.naver.com",
-      "our_status": "네이버 101클릭 · 8,494노출 · CTR 1.2% (전일 94·8,144 → 클릭 +7, 4일 연속 상승) · 문서 1위 유지",
-      "competitors": "네이버: 6일~2주 전 개인 블로그 / dailypop.kr 기사(2,724자·표 0) / 구글: AI 개요 + m.blog.naver.com + caring.co.kr",
-      "gap": "표 8개·7,585자로 분량·구조 압도. 남은 것은 메타 설명에 실수령 금액 미반영, 첫 문단 즉답 부재",
-      "action": "메타 설명에 '실수령 1,947,287원' 삽입 + 첫 문단에 2027년 시급 10,700원 반영 (오늘도 미이행)"
+      "checked": "11/29 실측 — 네이버 유기 상위10 밖(동영상·블로그 우세). 우리 7,585자·표 8·h2 17. 제목 '요양보호사 월급 실수령 215만6,880원, 4대보험 공제 후'",
+      "our_status": "네이버 103클릭 · 8,587노출 · CTR 1.2% (전일 101·8,494 → 5일 연속 상승) · 문서 1위 유지",
+      "competitors": "네이버 상위: youtube 채널·carepartner.kr·nhis 법령 페이지 / 문서 기준 우리가 1위",
+      "gap": "표 8개·7,585자로 분량 압도. 남은 것은 방문요양 수요 흡수(키워드 326노출·2클릭인데 대응 글이 404)",
+      "action": "'방문요양 하루 3시간·주 5일 = 월 80만원대, 두 가정 160만원대' 섹션 추가 + /방문요양-본인부담금-계산기/ 내부링크 (미이행)"
     },
     {
       "keyword": "화장실 변기 교체 기준 / 비용",
       "priority": "최우선 보강",
-      "checked": "2026-11-28 실측 — 네이버 6위. 우리 3,953자·표 1·h2 10 vs jipolcare.com/jipsuri/byeongi/ 4,178자·표 5·h2 10, toiletre.hjibs.com 4,194자·h2 10·h3 25",
-      "our_status": "/화장실-변기-교체/ 19클릭·1,247노출·1.5% / /화장실-변기-교체-기준/ 15·1,103·1.4% (canonical 통합 유지)",
-      "competitors": "1~3위 jipolcare.com(집수리 업체, 표 5로 종류별 제품비·시공비) · link.coupang.com 제품광고 · toiletre.hjibs.com",
-      "gap": "분량은 같은데 표가 1:5. 1~5위 전부 '종류별 제품비+시공비+폐기비' 표로 승부. 제목에 '비용'이 없어 클릭 이유가 없음",
-      "action": "표 1→3개(종류별 비용표·부속만 교체 판단표·셀프 가능 판단표) + 제목에 '비용 33~82만원' 삽입 — 6일째 미이행"
+      "checked": "11/29 실측 — 네이버 2위(전일 6위에서 상승). 우리 3,953자·표 1·h2 10 vs 1위 jipolcare.com/jipsuri/byeongi/ 4,178자·표 5·h2 10, 3~4위 toiletre.hjibs.com 2,395~2,479자·h3 10",
+      "our_status": "두 URL 200 · canonical 통합 유지 · 표 1개·제목 전일과 동일(미이행 7일째)",
+      "competitors": "1위 jipolcare.com(표 5: 종류별 제품비·시공비·폐기비) · 3~4위 hjibs.com 토일렛드 · 5위 ulmadna.com 비용",
+      "gap": "분량은 같은데 표가 1:5. 2위로 올라온 지금 표만 보강하면 1위 사정권",
+      "action": "표 1→3개(종류별 비용표·부속만 교체 판단표·셀프 시공 판단표) + 제목 '화장실 변기 교체 33~82만원, 6리터·305mm 배수 기준'"
     },
     {
       "keyword": "뚫어뻥 없이 변기 뚫는 법",
       "priority": "높음",
-      "checked": "2026-11-28 실측 — 네이버 8위. 우리 5,562자·표 3·h2 12 vs namu.wiki '변기/뚫는 법'·wikihow(표 없이 서술형, 스크립트 차단)",
-      "our_status": "네이버 21클릭 · 3,184노출 · CTR 0.7% (전일 19·3,068·0.6% → 노출 +116, 클릭 +2, CTR 정체)",
-      "competitors": "1~3위 blog.naver.com(2주 전, 조회 7.1천) · namu.wiki · 변기막힘 업체 블로그",
-      "gap": "제목 교체(11/26) 후 3일째 CTR 0.7% — 노출은 늘지만 클릭이 안 붙음. 상위가 후기·상황극 블로그라 정보형 제목만으로는 부족",
-      "action": "본문 최상단에 '막힌 위치별 3분 판단표(싱크대/변기/욕조 → 뚫어뻥/철사/업체)' + 제목에 금액('업체 4만원 vs 셀프 0원')"
+      "checked": "11/29 실측 — 네이버 5위. 우리 5,562자·표 3·h2 12 vs namu.wiki·wikihow 2,819~3,344자(표 0·이미지 109~113장)",
+      "our_status": "네이버 22클릭 · 3,281노출 · CTR 0.7% (전일 21·3,184 → 노출 +97, 클릭 +1, CTR 정체)",
+      "competitors": "1위 namu.wiki '변기/뚫는 법' · 2~3위 ko.wikihow(서술형·이미지 다수) · 4위 dailyfeedlab.com",
+      "gap": "노출은 계속 늘지만 클릭이 안 붙음. 상위가 위키·하우투라 정보형 제목만으로는 부족",
+      "action": "본문 최상단 '막힌 위치별 3분 판단표' + 제목 '변기 막혔을 때 업체 4만원 vs 셀프 0원, 뚫어뻥 없이 5가지'"
     },
     {
       "keyword": "장기요양등급 신청",
       "priority": "긴급(신규 발행)",
-      "checked": "2026-11-28 실측 — 네이버 미검출. 우리 /요양등급-신청/ 5,080자·표 3·h2 10. 경쟁은 공공기관 포털",
-      "our_status": "신규 '장기요양등급 1~5등급 판정 기준' 글 6일째 미발행 (posts 179 유지)",
-      "competitors": "1~3위 longtermcare.or.kr 신청 포털 · gov.kr 정부24 안내(3,832자·h2 11) · 공단 신청서 작성(2,066자)",
-      "gap": "'신청'은 공단 포털이 독점. '등급 판정 점수(95·75·60·51·45점)'로 비켜야 이기는데 그 글이 없음",
-      "action": "장기요양등급 1~5등급 판정 기준 글 발행(제목안: '2026 장기요양등급 1~5등급 판정 기준, 95·75·60·51·45점과 본인부담 감경')"
+      "checked": "11/29 실측 — 네이버 상위10 밖. 1~3위 longtermcare.or.kr 신청 포털 · gov.kr 안내 3,832자·h2 11 · 공단 신청서 작성 2,066자",
+      "our_status": "신규 '장기요양등급 1~5등급 판정 기준' 글 7일째 미발행(posts 179 유지). 기존 /장기요양등급-자가진단/은 3포털 색인",
+      "competitors": "1~2위 longtermcare.or.kr 신청 포털·신청서 선택 · 3위 nhis.or.kr · 4위 law.go.kr 고시 · 5위 mohw.go.kr",
+      "gap": "'신청'은 공단 포털 독점. '등급 판정 점수(95·75·60·51·45점)'로 비켜야 이기는데 그 글이 없음",
+      "action": "장기요양등급 1~5등급 판정 기준 글 발행(표 3개 이상, 점수·본인부담 감경 중심)"
     },
     {
       "keyword": "방문요양보호사 월급",
       "priority": "교정(대응 글 없음)",
-      "checked": "2026-11-28 실측 — /방문요양보호사-월급/ 은 404(대응 글 없음, 179개 글에 해당 슬러그 없음). 관련 글은 /방문요양-본인부담금-계산기/ 5,268자·표 2·h2 11뿐. 내부링크 유입 0건",
-      "our_status": "네이버 331노출 · 2클릭 · 0.6% (30일 키워드 기준) — 검색 유입은 있으나 받을 페이지가 없음",
-      "competitors": "네이버 유기 상위 전부 blog.naver.com('하루 3시간이면 이 정도', '2027년 요양보호사 월급 및 연봉 계산')",
-      "gap": "11/27까지 '200 응답 정상'으로 기록했으나 오늘 재확인 결과 404 — 이전 기록이 틀렸다. 키워드 수요(331노출)는 실재하는데 대응 글이 0",
-      "action": "요양보호사-월급 글에 '방문요양 하루 3시간·주 5일 = 월 80만원대, 두 가정 160만원대' 섹션을 새로 넣고 방문요양 내부링크로 연결(신규 글보다 이쪽이 빠름)"
+      "checked": "11/29 실측 — /방문요양보호사-월급/ 404 지속(7일째), 179글에 해당 슬러그 없음. 관련 글은 /방문요양-본인부담금-계산기/ 200",
+      "our_status": "네이버 키워드 326노출 · 2클릭 · 0.6% — 검색 수요는 있는데 받을 페이지가 없음",
+      "competitors": "네이버 유기 상위 전부 blog.naver.com·유튜브(하루 3시간 월급 계산 글)",
+      "gap": "11/28에 404로 정정한 상태 그대로. 신규 글보다 요양보호사-월급 글에 섹션을 넣는 쪽이 빠름",
+      "action": "요양보호사-월급 글에 방문요양 시간대별 월급 섹션 추가 + 301(/방문요양보호사-월급/ → /요양보호사-월급/)"
     },
     {
       "keyword": "사대보험계산기 / 계산기 6편",
       "priority": "전략수정",
-      "checked": "2026-11-28 실측 — 네이버 1~3위가 공공 포털(4insure.or.kr·hometax·nps.or.kr, 본문 6~12자). 우리 /사대보험계산기/ 4,409자·표 2·h2 11",
-      "our_status": "계산기 6편 네이버 미색인 5일째(임금·사대보험·월급세후·대출금리·부가세·퇴직소득세) — 11/24 요청 이후 전환 0",
-      "competitors": "1~3위 4대사회보험 정보연계센터 / hometax 근로소득간이세액표 / 국민연금 예상연금 모의계산",
-      "gap": "'사대보험계산기' 정면 승부는 공공 포털 독점. 계산기 자체는 4,400~7,300자·표 2~4로 얇지 않음 — 문제는 네이버 수집·색인",
-      "action": "계산기 보강 중단(이미 충분). 각 계산기 제목을 결과형으로('월급 300만원 실수령 얼마') 바꾸고, 네이버 유입은 요양보호사-월급 글에서 계산기로 내부링크로 우회"
+      "checked": "11/29 실측 — 네이버 상위10 밖. 1~3위 4insure.or.kr(2,913자·표 7)·nhis.or.kr(5,173자)·m.4insure.or.kr. 우리 4,409자·표 2·h2 11",
+      "our_status": "계산기 6편 네이버 미색인 6일째(임금·사대보험·월급세후·대출금리·부가세·퇴직소득세). 다음은 대출금리·부가세·퇴직소득세 3편 색인",
+      "competitors": "1~3위 4대사회보험 정보연계센터(표 7)·국민건강보험 보험료 모의계산(5,173자) — 공공 포털 독점",
+      "gap": "정면 승부는 공공 포털 독점. 계산기 자체는 4,409~7,300자·표 2~4로 얇지 않음 — 문제는 네이버 색인 지연",
+      "action": "계산기 보강 중단. 네이버 유입은 요양보호사-월급 글에서 계산기로 내부링크로 우회"
     },
     {
       "keyword": "퇴직연금 수령 방법",
       "priority": "높음",
-      "checked": "2026-11-28 실측 — 네이버 미검출(블로그·공공기관 우세). 우리 /퇴직연금-중도인출/ 4,491자·표 1·h2 11 vs easylaw.go.kr 18,662자·표 6·h2 13",
-      "our_status": "네이버 43클릭 · 1,845노출 · CTR 2.3% (전일 41·1,671 → +2클릭, 문서 2위)",
-      "competitors": "1~3위 moel.go.kr 고용노동부(6,229자·h2 7) · moel.go.kr 퇴직급여 안내 · easylaw.go.kr(표 6)",
-      "gap": "클릭 효율은 상위권인데 표가 1개뿐 — '일시금 vs 연금' 세금 비교표가 없어 체류·재방문이 약함",
-      "action": "'일시금 vs 연금 수령' 퇴직소득세·연금소득세 비교표(1억/5천만원 예시)를 첫 표로 추가 — 3일째 미이행"
+      "checked": "11/29 실측 — 네이버 상위10 밖. 1~3위 moel.go.kr 퇴직급여(680자)·easylaw.go.kr(18,664자·표 6·h2 13). 우리 4,491자·표 1",
+      "our_status": "네이버 48클릭 · 1,919노출 · CTR 2.5% (전일 43·1,845 → +5클릭, 문서 2위)",
+      "competitors": "1위 고용노동부 퇴직급여 안내 · 2~3위 찾기쉬운 생활법령(표 6) · 4위 법령 테마 목록",
+      "gap": "클릭 효율은 상위권인데 표가 1개뿐 — '일시금 vs 연금' 세금 비교표가 없어 체류가 약함",
+      "action": "'일시금 vs 연금 수령' 퇴직소득세·연금소득세 비교표(1억/5천만원 예시)를 첫 표로 추가 (4일째 미이행)"
     },
     {
       "keyword": "모두의그린카드",
       "priority": "관찰",
-      "checked": "2026-11-28 실측 — 네이버 미검출(1~3위 molit.go.kr·bccard.com). 우리 5,261자·표 2·h2 9",
-      "our_status": "구글 3개월 최다 클릭 키워드였으나(18클릭·198노출·9.1%) 최근 7일 검색어에는 없음 — 단기 유행 진정",
-      "competitors": "1~3위 국토교통부 보도자료 · 경기도 교통정보 · BC카드 안내",
-      "gap": "정부 발표 시점 키워드라 지속성 없음. 다만 우리 글은 신청 조건·혜택 정리로 구글 CTR 9.1%를 낸 검증된 자산",
+      "checked": "11/29 실측 — 네이버 상위10 밖. 1~3위 knbank.co.kr 상품 페이지·molit.go.kr 보도자료·imbank 카드 안내. 우리 5,252자·표 2",
+      "our_status": "네이버 문서 TOP10 밖. 구글 3개월 최다 클릭 이력은 있으나 최근 7일 검색어에서 사라짐",
+      "competitors": "1위 경남은행 카드 상품 · 2위 국토교통부 보도자료 · 3위 IBK 카드 안내",
+      "gap": "정부 발표 시점 키워드로 지속성 없음",
       "action": "추가 투자 금지. 다음 정책 발표 때 '신청 방법' 롱테일로 재활용"
     },
     {
       "keyword": "문턱 제거 기준",
       "priority": "유지(최상위)",
-      "checked": "2026-11-28 실측 — 네이버 상위10 중 2위(우리). 우리 4,810자·표 1·h2 8 vs zipsuli.com 4,787자·h2 11·h3 11, doorsill.homecareland.co.kr 1,845자",
-      "our_status": "네이버 40클릭 · 1,881노출 · CTR 2.1% (전일 40·1,797) · 문서 3위",
-      "competitors": "1~3위 doorsill.homecareland.co.kr(홈케어랜드 시공사) · zipsuli.com(4,787자·h2 11) · 시공사 비용 페이지",
-      "gap": "2위인데 표가 1개 — 1위 홈케어랜드는 '비용' 페이지로 연결. 표 1개만 붙이면 1위 사정권",
-      "action": "표 추가 1개(문턱 유형별 제거 가능/불가·비용 8~25만원). 제목은 유지"
+      "checked": "11/29 실측 — 네이버 2위 유지. 우리 4,810자·표 1·h2 8 vs 1위 doorsill.homecareland.co.kr 1,845자·h2 8, 3위 zipsuli.com 4,787자·h2 11",
+      "our_status": "네이버 40클릭 · 1,934노출 · CTR 2.1% (전일 40·1,881) · 문서 3위",
+      "competitors": "1위 홈케어랜드 시공사 · 3위 zipsuli.com · 4위 시공사 비용 페이지",
+      "gap": "2위인데 표가 1개 — 1위는 비용 페이지로 연결됨. 표 1개만 더 붙이면 1위 사정권",
+      "action": "문턱 유형별 제거 가능/불가·비용 8~25만원 표 추가. 제목은 유지"
     }
   ],
   "internal_links": {
     "total_posts": 179,
-    "total_calculators": 49,
+    "total_calculators": 36,
     "calc_connected_posts": 53,
     "calc_connected_pct": 29.6,
     "orphan_posts_count": 0,
-    "zero_inbound_calculators": 12,
+    "zero_inbound_calculators": 0,
     "top_calculators": [
       {
-        "slug": "연말정산-계산기",
-        "inbound": 10
+        "slug": "재산세-계산기",
+        "inbound": 11
       },
       {
-        "slug": "재산세-계산기",
-        "inbound": 10
+        "slug": "연말정산-계산기",
+        "inbound": 11
       },
       {
         "slug": "실업급여-계산기",
-        "inbound": 8
-      },
-      {
-        "slug": "월급세후계산기",
-        "inbound": 8
+        "inbound": 9
       },
       {
         "slug": "전세대출-이자-계산기",
+        "inbound": 9
+      },
+      {
+        "slug": "월급세후계산기",
+        "inbound": 9
+      },
+      {
+        "slug": "국민연금-계산기",
         "inbound": 8
       }
     ],
-    "starved_calculators": [
-      {
-        "slug": "결로-이슬점-계산기",
-        "inbound": 0
-      },
-      {
-        "slug": "계산기-모음",
-        "inbound": 0
-      },
-      {
-        "slug": "낙상-위험도-진단기",
-        "inbound": 0
-      },
-      {
-        "slug": "대출이자-계산기",
-        "inbound": 0
-      },
-      {
-        "slug": "방문요양-본인부담금-계산기",
-        "inbound": 0
-      },
-      {
-        "slug": "복지용구-한도-계산기",
-        "inbound": 0
-      },
-      {
-        "slug": "사대보험계산기",
-        "inbound": 0
-      },
-      {
-        "slug": "양도소득세-계산기",
-        "inbound": 0
-      },
-      {
-        "slug": "예금이자-계산기",
-        "inbound": 0
-      },
-      {
-        "slug": "임금계산기",
-        "inbound": 0
-      },
-      {
-        "slug": "전기요금-계산기",
-        "inbound": 0
-      },
-      {
-        "slug": "퇴직금계산기",
-        "inbound": 0
-      }
-    ],
+    "starved_calculators": [],
     "priority_missing_calc": [],
     "sample_orphans": [],
     "low_calculators": [
       {
-        "slug": "결로-이슬점-계산기",
-        "inbound": 0
-      },
-      {
-        "slug": "계산기-모음",
-        "inbound": 0
-      },
-      {
-        "slug": "낙상-위험도-진단기",
-        "inbound": 0
-      },
-      {
-        "slug": "대출이자-계산기",
-        "inbound": 0
-      },
-      {
-        "slug": "방문요양-본인부담금-계산기",
-        "inbound": 0
-      },
-      {
-        "slug": "복지용구-한도-계산기",
-        "inbound": 0
+        "slug": "퇴직소득세계산기",
+        "inbound": 6,
+        "note": "전역 위젯에 없는 유일한 계산기 — 인라인 링크만 집계"
       }
     ],
-    "measured_at": "2026-11-28 09:45 (179글 전수 재크롤, 8병렬, 실패 0)",
-    "method": "179글 전수 본문 크롤링(11/28), 전역 위젯 공통 링크 50개 제외",
-    "note_20261128": "어제 87→오늘 53으로 감소. 원인 실측: '퇴직소득세계산기' 관련 링크/배너가 11/27 10:11 크롤에는 34개 글에 있었으나 11/28 09:40 현재 해당 34개 글 HTML에서 사라짐(같은 URL 2회 재요청 모두 미검출, 캐시 헤더 없음). 신규 발행 0건인데 본문/위젯이 수정된 것으로 보이며, 그 34글은 현재 본문 계산기 링크 0개다.",
+    "measured_at": "2026-11-29 09:44 (179글 전수 재크롤, 8병렬, 실패 0)",
+    "method": "179글 전수 본문 크롤링(11/29). 179글 중 90% 이상에 공통으로 붙는 전역 위젯 링크 50개(계산기 12종 포함)는 제외하고, 개별 글 본문 링크만 집계",
+    "total_calculators_correction_20261129": "계산기 수 49 → 36으로 정정. 이전 49는 같은 계산기의 중복 슬러그(시급계산기/시급-계산기, 연봉계산기/연봉-계산기/연봉-실수령액-계산기)와 피드 URL을 포함한 값이었다. 사이트맵 실측 36개 전부 200 응답, 옛 슬러그 3개는 현행 주소로 301 리다이렉트 확인.",
+    "zero_inbound_correction_20261129": "11/28 보고의 '본문 유입 0 계산기 12종'은 전역 위젯 링크를 제외한 집계 방식 때문이었다. 그 12종(결로이슬점·계산기모음·낙상위험도·대출이자·방문요양본인부담금·복지용구한도·사대보험·양도소득세·예금이자·임금·전기요금·퇴직금)은 모든 179글에 공통 위젯으로 링크되어 있으므로 실제 미연결 계산기는 0종이다.",
+    "note_20261129": "퇴직소득세계산기 인라인 링크 보유 글: 11/27 82개 → 11/28 6개 → 11/29 6개. 이틀째 복구되지 않았다. 76개 글에서 링크가 사라졌고 그중 34개 글은 다른 계산기 연결이 없어 연결 수치가 87→53으로 떨어졌다.",
     "crawl_errors": 0
   }
 }
