@@ -1,27 +1,27 @@
 {
     "kw_total_realized_pl":  -80153,
-    "updated_at":  "2026-11-30 09:04",
+    "updated_at":  "2026-11-30 09:09",
     "kiwoom":  {
-                   "tot_prft_rt":  -0.31,
+                   "tot_prft_rt":  0.96,
                    "ord_alow_krw":  0,
-                   "total_est_krw":  6693298,
+                   "total_est_krw":  6697747,
                    "stocks":  [
                                   {
-                                      "pl":  -334,
+                                      "pl":  4115,
                                       "name":  "올릭스",
-                                      "qty":  1,
-                                      "avg":  107300,
-                                      "evlt":  107200,
-                                      "cur":  107200,
-                                      "rt":  -0.31
+                                      "qty":  4,
+                                      "avg":  106925,
+                                      "evlt":  432800,
+                                      "cur":  108200,
+                                      "rt":  0.96
                                   }
                               ],
-                   "d2_deposit_krw":  6586322,
-                   "tot_pur_krw":  107300,
-                   "tot_evlt_krw":  107200,
+                   "d2_deposit_krw":  6265872,
+                   "tot_pur_krw":  427700,
+                   "tot_evlt_krw":  432800,
                    "account":  "5280-4774",
                    "deposit_krw":  6679785,
-                   "tot_pl_krw":  -334
+                   "tot_pl_krw":  4115
                },
     "trades":  [
                    {
@@ -3716,6 +3716,22 @@
                        "source":  "키움",
                        "symbol":  "안랩",
                        "qty":  1,
+                       "instType":  "주식",
+                       "date":  "2026-11-30",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0051714",
+                       "time":  "09:00:16",
+                       "amount":  320400,
+                       "price":  106800,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "올릭스",
+                       "qty":  3,
                        "instType":  "주식",
                        "date":  "2026-11-30",
                        "pnl":  0
