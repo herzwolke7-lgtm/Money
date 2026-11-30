@@ -441,14 +441,14 @@
         <section class="panel" id="periodPnlTableCard">
           <div class="sec-head">
             <span class="sec-title">기간별 손익 비교</span>
-            <span class="sec-meta" id="periodCompSub">실현손익 · 총 자산</span>
+            <span class="sec-meta" id="periodCompSub">순수 투자수익 · 총 자산</span>
           </div>
           <div id="periodCompRows"></div>
         </section>
 
         <section class="panel" id="transferSummaryCard">
           <div class="sec-head">
-            <span class="sec-title">누적 입출금 현황</span>
+            <span class="sec-title">누적 입출금 현황 (수익에서 제외)</span>
             <span class="sec-meta" id="transferSummarySub">-</span>
           </div>
           <div class="stat-grid-3" id="transferSummaryGrid" style="margin-top:0;padding-top:0;border-top:none;"></div>
@@ -819,6 +819,27 @@
       if (currentAcct === "okx") return d.okx_krw;
       return d.total_krw;
     }
+    // 순수 투자수익(입출금 제외) — 기준자산·순입금을 뺀 값. 서버가 넣어준 inv 필드를 쓴다.
+    function invOf(p) {
+      if (!p) return 0;
+      if (currentAcct === "kiwoom") return p.kw_inv_krw ?? 0;
+      if (currentAcct === "okx") return p.okx_inv_krw ?? 0;
+      return p.inv_krw ?? 0;
+    }
+    function invOfAcct(p, acct) {
+      if (!p) return 0;
+      if (acct === "kiwoom") return p.kw_inv_krw ?? 0;
+      if (acct === "okx") return p.okx_inv_krw ?? 0;
+      return p.inv_krw ?? 0;
+    }
+    function acctKeyOf(acct) {
+      return acct === "kiwoom" ? "kiwoom" : acct === "okx" ? "okx" : "all";
+    }
+    function periodStat(period, acct) {
+      const p = (payload && payload.period_summary) || {};
+      const e = p[period] || {};
+      return e[acctKeyOf(acct || currentAcct)] || null;
+    }
     function usdKrwRate() {
       if (!payload) return 1347;
       const o = payload.latest.okx;
@@ -850,58 +871,68 @@
       return dates.map(date => { cum += map[date]; return { date, daily: map[date], cum }; });
     }
 
-    // Compute CAGR, MDD (max drawdown on equity curve), and Profit Factor for any series + date range
-    function computeMetrics(acct, customSeries, customStartDate, customEndDate) {
+    // CAGR·MDD·PF — 순수 투자수익 곡선(입출금 제외) 위에서 계산
+    function computeMetrics(acct, customStartDate, customEndDate) {
       if (!payload) return { cagrStr: "-", mddStr: "-", pfStr: "-", mddSub: "", cagrSub: "" };
-      const kw = payload.latest.kiwoom;
-      const okx = payload.latest.okx;
-      const rate = usdKrwRate();
-      const baseCapital = acct === "kiwoom"
-        ? kw.total_est_krw
-        : (acct === "okx" ? okx.total_usd : (kw.total_est_krw + okx.total_krw));
+      const key = acctKeyOf(acct);
+      const hist = payload.history || [];
+      const latestRow = hist[hist.length - 1] || null;
+      const curAsset = key === "kiwoom" ? (payload.latest.kiwoom.total_est_krw || 0)
+        : key === "okx" ? (payload.latest.okx.total_krw || 0)
+        : (curAssetTotal());
 
-      const series = customSeries || buildRealizedSeries(acct);
-      const fmt = v => acct === "okx" ? fmtUsd(v) : fmtKrw(v);
+      let rows = hist.slice();
+      if (customStartDate) rows = rows.filter(r => r.date >= customStartDate);
+      if (customEndDate) rows = rows.filter(r => r.date <= customEndDate);
 
-      let mddAmt = 0;
-      let peak = 0;
-      let grossWin = 0;
-      let grossLoss = 0;
-      if (series.length) {
-        series.forEach(pt => {
-          if (pt.cum > peak) peak = pt.cum;
-          const dd = pt.cum - peak;
-          if (dd < mddAmt) mddAmt = dd;
-          if (pt.daily > 0) grossWin += pt.daily;
-          else if (pt.daily < 0) grossLoss += Math.abs(pt.daily);
-        });
-      }
-      const mddPct = baseCapital > 0 ? (mddAmt / baseCapital) * 100 : 0;
+      let peak = null, mddAmt = 0;
+      rows.forEach(r => {
+        const v = invOfAcct(r, key);
+        if (peak === null || v > peak) peak = v;
+        const dd = v - peak;
+        if (dd < mddAmt) mddAmt = dd;
+      });
+      const mddPct = curAsset > 0 ? (mddAmt / curAsset) * 100 : 0;
 
-      let cagr = 0;
-      let days = 1;
-      if (series.length >= 1) {
-        const startStr = customStartDate || series[0].date;
-        const endStr = customEndDate || series[series.length - 1].date;
-        const d0 = new Date(startStr + "T00:00:00");
-        const d1 = new Date(endStr + "T00:00:00");
-        days = Math.max(1, Math.round((d1 - d0) / 86400000));
-        const totalRet = baseCapital > 0 ? (series[series.length - 1].cum / baseCapital) : 0;
-        if (1 + totalRet > 0) {
-          cagr = (Math.pow(1 + totalRet, 365 / days) - 1) * 100;
+      let cagrStr = "-", cagrSub = "순수 투자수익 기준";
+      const base = payload.basis || {};
+      if (rows.length >= 2) {
+        const startRow = rows[0], endRow = rows[rows.length - 1];
+        const startDate = customStartDate || base.date || startRow.date;
+        const endDate = customEndDate || (latestRow ? latestRow.date : endRow.date);
+        const d0 = new Date(startDate + "T00:00:00");
+        const d1 = new Date(endDate + "T00:00:00");
+        const days = Math.max(1, Math.round((d1 - d0) / 86400000));
+        const startAsset = customStartDate ? (key === "kiwoom" ? startRow.kiwoom_krw : key === "okx" ? startRow.okx_krw : startRow.total_krw) : (base.total_krw || 0);
+        const invGain = invOfAcct(endRow, key) - (customStartDate ? invOfAcct(startRow, key) : 0);
+        if (startAsset > 0) {
+          const totalRet = invGain / startAsset;
+          const cagr = (1 + totalRet) > 0 ? (Math.pow(1 + totalRet, 365 / days) - 1) * 100 : -100;
+          cagrStr = fmtPct(cagr);
+          cagrSub = `${days}일 연환산 · 순수 투자수익 기준`;
         }
       }
 
+      const sums = (payload.symbol_summaries || []).filter(s => key === "all" || (key === "kiwoom" ? s.source === "키움" : s.source === "OKX"));
+      let grossWin = 0, grossLoss = 0;
+      sums.forEach(s => { const v = s.realized_pl || 0; if (v > 0) grossWin += v; else if (v < 0) grossLoss += Math.abs(v); });
       const pf = grossLoss > 0 ? (grossWin / grossLoss).toFixed(2) : (grossWin > 0 ? "∞" : "-");
 
       return {
-        cagrStr: fmtPct(cagr),
-        cagrSub: `${days}일 연환산`,
+        cagrStr,
+        cagrSub,
         mddStr: `${mddPct.toFixed(2)}%`,
-        mddSub: `고점 대비 ${fmt(mddAmt)}`,
+        mddSub: `고점 대비 ${fmtKrw(mddAmt)}`,
         pfStr: pf === "∞" ? "∞" : `${pf}배`,
-        pfSub: "기간 총이익/총손실"
+        pfSub: "기간 총이익/총손실",
       };
+    }
+
+    function curAssetTotal() {
+      if (!payload) return 0;
+      const h = payload.history || [];
+      const last = h[h.length - 1];
+      return last ? last.total_krw : 0;
     }
 
     function renderRiskGrid(m) {
@@ -1488,10 +1519,11 @@
       const qtyStr = t.source === "OKX" && t.ccy !== "USDT"
         ? ` · ${Number(t.qty).toFixed(4)} ${t.ccy} (@$${Number(t.px_usd || 0).toFixed(4)})`
         : (t.source === "OKX" ? ` · ${Number(t.qty).toFixed(2)} USDT` : "");
+      const inferBadge = t.inferred ? ` <span class="badge" title="예수금이 변했는데 계좌 거래내역(kt00015)에 기록이 없어 입금으로 추정한 건">추정</span>` : "";
       return `
         <div class="holding-row">
           <div class="h-left">
-            <div class="h-name">${title} <span class="badge">${t.source}</span></div>
+            <div class="h-name">${title} <span class="badge">${t.source}</span>${inferBadge}</div>
             <div class="h-sub">${t.date} ${t.time}${qtyStr}</div>
           </div>
           <div class="h-right">
@@ -1539,6 +1571,13 @@
       }
 
       const filtered = allList.filter(t => key === "all" || (key === "kiwoom" ? t.source === "키움" : t.source === "OKX"));
+      const inferCnt = (ts.inferred_count || 0);
+      const inferKrw = (ts.inferred_krw || 0);
+      const basisTxt = payload.basis ? ` · 기준자산 ${Number(payload.basis.total_krw).toLocaleString()}원(${payload.basis.label})` : "";
+      if (inferCnt > 0) {
+        noteEl.textContent += ` · 계좌 거래내역 미반영 ${inferCnt}건 ${inferKrw.toLocaleString()}원은 예수금 변동으로 입금 추정해 순수 투자수익에서 차감했습니다.`;
+      }
+      noteEl.textContent += basisTxt;
       document.getElementById("transferListCount").textContent = filtered.length + "건";
       const shown = showAllTransfers ? filtered : filtered.slice(0, 10);
       let html = shown.map(fmtTransferRow).join("");
@@ -1887,74 +1926,46 @@
     function renderPeriodComparison() {
       const box = document.getElementById("periodCompRows");
       if (!box || !payload) return;
-      const fullSeries = buildRealizedSeries(currentAcct);
-      const hist = payload.history || [];
-      const latestHist = hist[hist.length - 1] || {};
-      const latestDateStr = latestHist.date || new Date().toISOString().slice(0, 10);
-      const baseMs = new Date(latestDateStr + "T00:00:00").getTime();
-
-      const curAsset = currentAcct === "okx"
-        ? (payload.latest.okx.total_usd || 0)
-        : (currentAcct === "kiwoom" ? (payload.latest.kiwoom.total_est_krw || 0) : (latestHist.total_krw || 0));
-
       const rows = [
-        { key: "yesterday", label: "어제 대비", days: 1 },
-        { key: "1w", label: "1주 전 대비", days: 7 },
-        { key: "1m", label: "1달 전 대비", days: 30 },
-        { key: "2m", label: "2달 전 대비", days: 60 },
-        { key: "3m", label: "3달 전 대비", days: 90 },
-        { key: "6m", label: "6달 전 대비", days: 180 },
-        { key: "1y", label: "1년 전 대비", days: 365 },
-        { key: "all", label: "전체 누적", days: 99999 }
+        { key: "today", label: "어제 대비" },
+        { key: "1w", label: "1주 전 대비" },
+        { key: "1m", label: "1달 전 대비" },
+        { key: "2m", label: "2달 전 대비" },
+        { key: "3m", label: "3달 전 대비" },
+        { key: "6m", label: "6달 전 대비" },
+        { key: "1y", label: "1년 전 대비" },
+        { key: "all", label: "전체 누적" }
       ];
 
       let html = `<div class="pnl-comp-row pnl-comp-head">
         <div>기간</div>
-        <div style="text-align:right;">실현손익 (매도 확정)</div>
+        <div style="text-align:right;">순수 투자수익 (입출금 제외)</div>
         <div style="text-align:right;">총 자산 변화</div>
       </div>`;
 
-      function localYmd(ms) {
-        const dt = new Date(ms);
-        return dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0");
-      }
-
       rows.forEach(r => {
-        const cutoffStr = r.days >= 99999 ? "0000-00-00" : localYmd(baseMs - r.days * 86400000);
-        const scoped = fullSeries.filter(s => s.date >= cutoffStr);
-        const realizedSum = scoped.reduce((acc, s) => acc + s.daily, 0);
-        const rCls = realizedSum > 0 ? "up" : (realizedSum < 0 ? "down" : "flat");
-        const rText = !scoped.length
-          ? "거래 없음"
-          : (currentAcct === "okx" ? fmtUsd(realizedSum) : fmtKrw(realizedSum));
-        const rPct = (curAsset > 0 && scoped.length) ? fmtPct((realizedSum / curAsset) * 100) : "";
-
-        // Asset snapshot comparison: find snapshot on or before cutoffStr (for yesterday, exact previous day or earlier)
-        let snapMatch = null;
-        if (r.days >= 99999 && hist.length >= 2) {
-          snapMatch = hist[0];
-        } else if (hist.length >= 2) {
-          for (let i = hist.length - 2; i >= 0; i--) {
-            if (hist[i].date <= cutoffStr) { snapMatch = hist[i]; break; }
-          }
+        const a = periodStat(r.key);
+        if (!a) {
+          html += `<div class="pnl-comp-row"><div class="pnl-comp-k">${r.label}</div>
+            <div class="pnl-comp-v flat">-<span class="pnl-comp-sub">기록 없음</span></div>
+            <div class="pnl-comp-v flat">-</div></div>`;
+          return;
         }
-        let assetHtml = `<span class="pnl-comp-v flat">-<span class="pnl-comp-sub">11/23부터 누적</span></span>`;
-        if (snapMatch) {
-          const prevVal = currentAcct === "okx" ? (snapMatch.okx_usd ?? 0) : getVal(snapMatch);
-          const diff = curAsset - prevVal;
-          const aCls = diff > 0 ? "up" : (diff < 0 ? "down" : "flat");
-          const dText = currentAcct === "okx" ? fmtUsd(diff) : fmtKrw(diff);
-          const dPct = prevVal ? fmtPct((diff / prevVal) * 100) : "";
-          assetHtml = `<span class="pnl-comp-v ${aCls}">${dText}<span class="pnl-comp-sub">${dPct} (${snapMatch.date.slice(5)} 대비)</span></span>`;
-        }
-
+        const inv = a.inv_return_krw;
+        const chg = a.asset_change_krw;
+        const flow = a.net_flow_krw;
+        const cls = inv > 0 ? "up" : inv < 0 ? "down" : "flat";
+        const chgCls = chg > 0 ? "up" : chg < 0 ? "down" : "flat";
+        const flowTxt = flow === 0 ? "순입금 0원" : `순입금 ${fmtKrw(flow)}`;
         html += `<div class="pnl-comp-row">
           <div class="pnl-comp-k">${r.label}</div>
-          <div class="pnl-comp-v ${rCls}">${rText}${rPct ? `<span class="pnl-comp-sub">${rPct}</span>` : ""}</div>
-          ${assetHtml}
+          <div class="pnl-comp-v ${cls}">${fmtKrw(inv)}<span class="pnl-comp-sub">${fmtPct(a.inv_pct)} · 실현 ${fmtKrw(a.realized_krw || 0)}</span></div>
+          <div class="pnl-comp-v ${chgCls}">${fmtKrw(chg)}<span class="pnl-comp-sub">${flowTxt}</span></div>
         </div>`;
       });
 
+      const base = payload.basis || {};
+      html += `<div class="meta-time" style="margin-top:8px;">순수 투자수익 = 총 자산 변화 − 그 사이 입출금(순입금) · 기준자산 ${(base.total_krw || 0).toLocaleString()}원 (${base.label || "-"})부터 누적</div>`;
       box.innerHTML = html;
     }
 
@@ -1969,101 +1980,59 @@
       const label = labels[period];
       const hist = payload.history || [];
       const latestDateStr = hist.length ? hist[hist.length - 1].date : localYmdStr(Date.now());
-      const fullSeries = buildRealizedSeries(currentAcct);
-      const kw = payload.latest.kiwoom;
-      const okx = payload.latest.okx;
-      if (period === "today") {
-        const snaps = (payload.snapshots || []).filter(s => s.date === latestDateStr);
-        const pill = document.getElementById("periodPnl");
-        if (currentAcct === "okx") {
-          pill.className = "delta-tag " + (okx.pnl_usd > 0 ? "up" : okx.pnl_usd < 0 ? "down" : "flat");
-          pill.textContent = `오늘 평가손익 ${fmtUsd(okx.pnl_usd)} (${fmtPct(okx.pnl_pct)})`;
-        } else {
-          const pnl = kw.tot_pl_krw;
-          const base = currentAcct === "kiwoom" ? kw.tot_pur_krw : (payload.history[0].total_krw - pnl);
-          const pct = base ? (pnl / base) * 100 : 0;
-          pill.className = "delta-tag " + (pnl > 0 ? "up" : pnl < 0 ? "down" : "flat");
-          pill.textContent = `오늘 평가손익 ${fmtKrw(pnl)} (${fmtPct(pct)})`;
-        }
-        renderRiskGrid(computeMetrics(currentAcct, fullSeries));
-        if (snaps.length >= 2) {
-          renderAssetChart(snaps, `오늘 (${latestDateStr}) 루틴별 추이`, true);
-        } else {
-          renderAssetChart(hist.slice(-1), `오늘 (${latestDateStr})`, true);
-        }
-        return;
-      }
-
-      const daysMap = { today: 0, "1w": 7, "1m": 30, "2m": 60, "3m": 90, "6m": 180, "1y": 365, all: 99999 };
-      const targetCutoff = period === "all"
-        ? "0000-00-00"
-        : localYmdStr(new Date(latestDateStr + "T00:00:00").getTime() - (daysMap[period] || 0) * 86400000);
-      const hasFullHistSpan = hist.length >= 2 && period !== "all" && (hist[0].date <= targetCutoff || period === "1w");
-      const histPts = hasFullHistSpan ? filterHistByPeriod(period) : [];
-
-      if (histPts.length >= 2) {
-        const snapPts = period === "1w"
-          ? (payload.snapshots || []).filter(s => s.date >= targetCutoff)
-          : histPts;
-        const chartPts = snapPts.length >= 2 ? snapPts : histPts;
-        const useTs = snapPts.length >= 2;
-        const getAcctVal = p => currentAcct === "okx" ? (p.okx_usd ?? 0) : getVal(p);
-        const start = getAcctVal(chartPts[0]);
-        const end = getAcctVal(chartPts[chartPts.length - 1]);
-        const diff = end - start;
-        const pct = start ? (diff / start) * 100 : 0;
-        const pill = document.getElementById("periodPnl");
-        pill.className = "delta-tag " + (diff > 0 ? "up" : diff < 0 ? "down" : "flat");
-        pill.textContent = currentAcct === "okx"
-          ? `${label} 자산 ${fmtUsd(diff)} (${fmtPct(pct)})`
-          : `${label} 자산 ${fmtKrw(diff)} (${fmtPct(pct)})`;
-        renderRiskGrid(computeMetrics(currentAcct, fullSeries));
-        renderAssetChart(chartPts, `${label} 자산 추이`, useTs, period !== "today");
-        return;
-      }
-
-      const scoped = filterSeriesByPeriod(fullSeries, period);
+      const a = periodStat(period);
       const pill = document.getElementById("periodPnl");
-      const periodSum = scoped.length ? scoped[scoped.length - 1].cum : 0;
-      pill.className = "delta-tag " + (periodSum > 0 ? "up" : periodSum < 0 ? "down" : "flat");
-      pill.textContent = currentAcct === "okx"
-        ? `${label} 실현손익 ${fmtUsd(periodSum)}`
-        : `${label} 실현손익 ${fmtKrw(periodSum)}`;
-      renderRiskGrid(computeMetrics(currentAcct, fullSeries));
-      const rangeStartMs = period === "all" && fullSeries.length
-        ? new Date(fullSeries[0].date + "T00:00:00").getTime()
-        : new Date(targetCutoff + "T00:00:00").getTime();
-      const rangeEndMs = new Date(latestDateStr + "T00:00:00").getTime();
-      renderRealizedChart(scoped, `${label} 실현손익 추이`, rangeStartMs, rangeEndMs);
+      if (a) {
+        pill.className = "delta-tag " + (a.inv_return_krw > 0 ? "up" : a.inv_return_krw < 0 ? "down" : "flat");
+        pill.textContent = `${label} 순수 투자수익 ${fmtKrw(a.inv_return_krw)} (${fmtPct(a.inv_pct)})`;
+      } else {
+        pill.className = "delta-tag flat";
+        pill.textContent = `${label} 기록 없음`;
+      }
+      renderRiskGrid(computeMetrics(currentAcct));
+
+      // 차트는 언제나 순수 투자수익(입출금 제외) 누적 곡선으로 그린다.
+      if (period === "today") {
+        let pts = (payload.snapshots || []).filter(s => s.date === latestDateStr);
+        if (pts.length < 2) pts = hist.slice(-1);
+        renderAssetChart(pts, `오늘 (${latestDateStr}) 순수 투자수익`, true);
+        return;
+      }
+
+      let rows = hist.slice();
+      if (period !== "all") {
+        const daysMap = { "1w": 7, "1m": 30, "2m": 60, "3m": 90, "6m": 180, "1y": 365 };
+        const cutoff = localYmdStr(new Date(latestDateStr + "T00:00:00").getTime() - (daysMap[period] || 0) * 86400000);
+        rows = rows.filter(r => r.date >= cutoff);
+      }
+      if (rows.length < 2) rows = hist.slice(-2);
+      renderAssetChart(rows, `${label} 순수 투자수익 (입출금 제외)`, false);
     }
 
     function pickSingleDate(val) {
       if (!payload || !val) return;
       const snaps = (payload.snapshots || []).filter(s => s.date === val);
       const pill = document.getElementById("periodPnl");
+      const setPill = (v, txt) => {
+        pill.className = "delta-tag " + (v > 0 ? "up" : v < 0 ? "down" : "flat");
+        pill.textContent = txt;
+      };
       if (snaps.length >= 1) {
-        const getAcctVal = p => currentAcct === "okx" ? (p.okx_usd ?? 0) : getVal(p);
-        const diff = getAcctVal(snaps[snaps.length - 1]) - getAcctVal(snaps[0]);
-        const startV = getAcctVal(snaps[0]);
-        const pct = startV ? (diff / startV) * 100 : 0;
-        pill.className = "delta-tag " + (diff > 0 ? "up" : diff < 0 ? "down" : "flat");
-        pill.textContent = currentAcct === "okx"
-          ? `${val} ${fmtUsd(diff)} (${fmtPct(pct)})`
-          : `${val} ${fmtKrw(diff)} (${fmtPct(pct)})`;
-        renderAssetChart(snaps, `${val} 루틴별 추이`, true, false);
+        const inv = invOf(snaps[snaps.length - 1]) - invOf(snaps[0]);
+        const pct = (Math.abs(invOf(snaps[0])) > 0) ? (inv / Math.abs(invOf(snaps[0]))) * 100 : 0;
+        setPill(inv, `${val} 순수 투자수익 ${fmtKrw(inv)}`);
+        renderAssetChart(snaps, `${val} 순수 투자수익`, true, false);
         return;
       }
-      const full = buildRealizedSeries(currentAcct);
-      const found = full.filter(s => s.date === val);
-      if (found.length) {
-        const v = found[0].daily;
-        pill.className = "delta-tag " + (v > 0 ? "up" : v < 0 ? "down" : "flat");
-        pill.textContent = currentAcct === "okx" ? `${val} 실현 ${fmtUsd(v)}` : `${val} 실현 ${fmtKrw(v)}`;
-        renderRealizedChart(found, val);
+      const row = (payload.history || []).find(r => r.date === val);
+      if (row) {
+        const inv = invOf(row);
+        setPill(inv, `${val} 누적 순수 투자수익 ${fmtKrw(inv)}`);
+        renderAssetChart([row], `${val}`, false);
       } else {
         pill.className = "delta-tag flat";
         pill.textContent = `${val} 기록 없음`;
-        document.getElementById("chartNote").textContent = `${val}에는 스냅샷이나 매도 기록이 없습니다`;
+        document.getElementById("chartNote").textContent = `${val}에는 스냅샷이 없습니다`;
       }
     }
 
@@ -2071,20 +2040,21 @@
       if (!payload) return;
       const s = document.getElementById("startDate").value;
       const e = document.getElementById("endDate").value;
-      const full = buildRealizedSeries(currentAcct);
-      const filtered = full.filter(x => (!s || x.date >= s) && (!e || x.date <= e));
-      let cum = 0;
-      const scoped = filtered.map(x => { cum += x.daily; return { date: x.date, daily: x.daily, cum }; });
+      const rows = (payload.history || []).filter(x => (!s || x.date >= s) && (!e || x.date <= e));
       const pill = document.getElementById("periodPnl");
-      if (scoped.length) {
-        pill.className = "delta-tag " + (cum > 0 ? "up" : cum < 0 ? "down" : "flat");
-        pill.textContent = currentAcct === "okx" ? `${s}~${e} ${fmtUsd(cum)}` : `${s}~${e} ${fmtKrw(cum)}`;
-        renderRiskGrid(computeMetrics(currentAcct, scoped, s, e));
-        renderRealizedChart(scoped, `${s} ~ ${e}`);
+      if (rows.length >= 1) {
+        const inv = invOf(rows[rows.length - 1]) - (rows.length > 1 ? invOf(rows[0]) : 0);
+        const base = rows[0];
+        const baseAsset = currentAcct === "kiwoom" ? base.kiwoom_krw : currentAcct === "okx" ? base.okx_krw : base.total_krw;
+        const pct = baseAsset ? (inv / baseAsset) * 100 : 0;
+        pill.className = "delta-tag " + (inv > 0 ? "up" : inv < 0 ? "down" : "flat");
+        pill.textContent = `${s}~${e} 순수 투자수익 ${fmtKrw(inv)} (${fmtPct(pct)})`;
+        renderRiskGrid(computeMetrics(currentAcct, s, e));
+        renderAssetChart(rows, `${s} ~ ${e} 순수 투자수익`, false);
       } else {
         pill.className = "delta-tag flat";
         pill.textContent = `${s}~${e} 기록 없음`;
-        document.getElementById("chartNote").textContent = "선택한 기간의 체결 기록이 없습니다";
+        document.getElementById("chartNote").textContent = "선택한 기간의 기록이 없습니다";
       }
     }
 
@@ -2245,9 +2215,14 @@
       const w = 340, h = 150, padL = 6, padR = 46, padTop = 14, padBot = 14;
       svg.innerHTML = "";
       if (!points.length) return;
-      const getAcctVal = p => currentAcct === "okx" ? (p.okx_usd ?? 0) : getVal(p);
-      const fmtVal = v => currentAcct === "okx" ? `$${v.toFixed(2)}` : `${Math.round(v).toLocaleString()}원`;
-      const fmtDelta = d => currentAcct === "okx" ? fmtUsd(d) : fmtKrw(d);
+      const getAcctVal = p => invOf(p);
+      const fmtVal = v => `${Math.round(v).toLocaleString()}원`;
+      const fmtDelta = d => fmtKrw(d);
+      const fmtAxisTick = v => {
+        const abs = Math.abs(v);
+        if (abs >= 10000) return (v / 10000).toFixed(1) + "만";
+        return Math.round(v).toLocaleString();
+      };
 
       // Deduplicate rapid test snapshots within 10-minute buckets when multi-day
       let cleanPts = points;
@@ -2311,7 +2286,7 @@
         const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
         txt.setAttribute("x", w - padR + 5); txt.setAttribute("y", (yPos + 3).toFixed(1));
         txt.setAttribute("font-size", "9"); txt.setAttribute("fill", "#8f8f8c");
-        txt.textContent = fmtYTick(yv);
+        txt.textContent = fmtAxisTick(yv);
         svg.appendChild(txt);
       });
 
