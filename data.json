@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-30 10:02",
+  "updated_at": "2026-11-30 11:29",
   "history": [
     {
       "ts": "2026-11-23T22:39:03+09:00",
@@ -93,15 +93,15 @@
       "okx_pnl_pct": -0.02
     },
     {
-      "ts": "2026-11-30T10:02:57+09:00",
+      "ts": "2026-11-30T11:29:58+09:00",
       "date": "2026-11-30",
-      "label": "11/30 10:02",
-      "total_krw": 7138657,
-      "kiwoom_krw": 6713579,
-      "okx_krw": 425078,
-      "okx_usd": 318.26,
-      "kiwoom_pnl_krw": 19947,
-      "kiwoom_pnl_pct": 2.68,
+      "label": "11/30 11:29",
+      "total_krw": 7136202,
+      "kiwoom_krw": 6709977,
+      "okx_krw": 426225,
+      "okx_usd": 318.24,
+      "kiwoom_pnl_krw": 21345,
+      "kiwoom_pnl_pct": 2.87,
       "okx_pnl_usd": -0.05,
       "okx_pnl_pct": -0.02
     }
@@ -1120,38 +1120,51 @@
       "kiwoom_pnl_pct": 2.68,
       "okx_pnl_usd": -0.05,
       "okx_pnl_pct": -0.02
+    },
+    {
+      "ts": "2026-11-30T11:29:58+09:00",
+      "date": "2026-11-30",
+      "label": "11/30 11:29",
+      "total_krw": 7136202,
+      "kiwoom_krw": 6709977,
+      "okx_krw": 426225,
+      "okx_usd": 318.24,
+      "kiwoom_pnl_krw": 21345,
+      "kiwoom_pnl_pct": 2.87,
+      "okx_pnl_usd": -0.05,
+      "okx_pnl_pct": -0.02
     }
   ],
   "latest": {
     "kiwoom": {
-      "tot_prft_rt": 2.68,
+      "tot_prft_rt": 2.87,
       "ord_alow_krw": 0,
-      "total_est_krw": 6713579,
+      "total_est_krw": 6709977,
       "stocks": [
         {
-          "pl": 19947,
+          "pl": 21345,
           "name": "올릭스",
           "qty": 7,
           "avg": 106400,
-          "evlt": 766500,
-          "cur": 109500,
-          "rt": 2.68
+          "evlt": 767900,
+          "cur": 109700,
+          "rt": 2.87
         }
       ],
-      "d2_deposit_krw": 5948722,
+      "d2_deposit_krw": 5943722,
       "tot_pur_krw": 744800,
-      "tot_evlt_krw": 766500,
+      "tot_evlt_krw": 767900,
       "account": "5280-4774",
-      "deposit_krw": 6679785,
-      "tot_pl_krw": 19947
+      "deposit_krw": 6674785,
+      "tot_pl_krw": 21345
     },
     "okx": {
-      "total_usd": 318.26,
-      "total_krw": 425078,
-      "trading_usd": 317.75,
-      "trading_krw": 424396,
+      "total_usd": 318.24,
+      "total_krw": 426225,
+      "trading_usd": 317.73,
+      "trading_krw": 425542,
       "funding_usd": 0.51,
-      "funding_krw": 682,
+      "funding_krw": 683,
       "earn_usd": 0.0,
       "pnl_usd": -0.05,
       "pnl_pct": -0.02,
@@ -1159,8 +1172,8 @@
         {
           "name": "USDT (Trading)",
           "sub": "318.10 USDT · 포지션 없음",
-          "usd": 317.75,
-          "krw": 424391,
+          "usd": 317.73,
+          "krw": 425546,
           "pl_usd": 0.0,
           "rt": 0.0
         },
@@ -1168,7 +1181,7 @@
           "name": "USDT (Funding)",
           "sub": "0.51 USDT",
           "usd": 0.51,
-          "krw": 683,
+          "krw": 685,
           "pl_usd": 0.0,
           "rt": 0.0
         },
@@ -7827,8 +7840,8 @@
       "realized_pl": 0.0,
       "realized_rt": 0.0,
       "holding_qty": 7,
-      "unrealized_pl": 19947,
-      "unrealized_rt": 2.68,
+      "unrealized_pl": 21345,
+      "unrealized_rt": 2.87,
       "last_date": "2026-11-30",
       "trade_count": 3
     },
@@ -9384,7 +9397,7 @@
       "qty": 342.089697,
       "px_usd": 0.9304,
       "usd": 318.28,
-      "krw": 425105,
+      "krw": 426279,
       "currency": "USD"
     },
     {
@@ -9398,7 +9411,7 @@
       "qty": 61.211875,
       "px_usd": 1.0584,
       "usd": 64.79,
-      "krw": 86536,
+      "krw": 86775,
       "currency": "USD"
     },
     {
@@ -9412,7 +9425,7 @@
       "qty": 12.268307,
       "px_usd": 0.33151,
       "usd": 4.07,
-      "krw": 5436,
+      "krw": 5451,
       "currency": "USD"
     },
     {
@@ -9426,7 +9439,7 @@
       "qty": 133.745271,
       "px_usd": 2.537,
       "usd": 339.31,
-      "krw": 453193,
+      "krw": 454444,
       "currency": "USD"
     },
     {
@@ -9440,7 +9453,7 @@
       "qty": 16.867848,
       "px_usd": 2.8519,
       "usd": 48.11,
-      "krw": 64257,
+      "krw": 64435,
       "currency": "USD"
     },
     {
@@ -9454,7 +9467,7 @@
       "qty": 74.426424,
       "px_usd": 3.0183,
       "usd": 224.64,
-      "krw": 300036,
+      "krw": 300865,
       "currency": "USD"
     },
     {
@@ -9468,7 +9481,7 @@
       "qty": 40.387891,
       "px_usd": 3.0759,
       "usd": 124.23,
-      "krw": 165925,
+      "krw": 166384,
       "currency": "USD"
     },
     {
@@ -9482,7 +9495,7 @@
       "qty": 520.706035,
       "px_usd": 1.0,
       "usd": 520.71,
-      "krw": 695477,
+      "krw": 697397,
       "currency": "USD"
     },
     {
@@ -9496,7 +9509,7 @@
       "qty": 433.89897,
       "px_usd": 1.0,
       "usd": 433.9,
-      "krw": 579530,
+      "krw": 581131,
       "currency": "USD"
     },
     {
@@ -9510,7 +9523,7 @@
       "qty": 266.540632,
       "px_usd": 1.0,
       "usd": 266.54,
-      "krw": 355999,
+      "krw": 356982,
       "currency": "USD"
     },
     {
@@ -9524,7 +9537,7 @@
       "qty": 507.607907,
       "px_usd": 1.0,
       "usd": 507.61,
-      "krw": 677980,
+      "krw": 679852,
       "currency": "USD"
     },
     {
@@ -9538,7 +9551,7 @@
       "qty": 670.591672,
       "px_usd": 1.0,
       "usd": 670.59,
-      "krw": 895661,
+      "krw": 898134,
       "currency": "USD"
     },
     {
@@ -9552,7 +9565,7 @@
       "qty": 163.300736,
       "px_usd": 1.0,
       "usd": 163.3,
-      "krw": 218109,
+      "krw": 218711,
       "currency": "USD"
     },
     {
@@ -9566,7 +9579,7 @@
       "qty": 242.803487,
       "px_usd": 1.0,
       "usd": 242.8,
-      "krw": 324291,
+      "krw": 325187,
       "currency": "USD"
     },
     {
@@ -9580,7 +9593,7 @@
       "qty": 146.4,
       "px_usd": 1.0,
       "usd": 146.4,
-      "krw": 195536,
+      "krw": 196076,
       "currency": "USD"
     },
     {
@@ -9594,7 +9607,7 @@
       "qty": 831.63307,
       "px_usd": 1.0,
       "usd": 831.63,
-      "krw": 1110751,
+      "krw": 1113818,
       "currency": "USD"
     },
     {
@@ -9608,7 +9621,7 @@
       "qty": 276.470705,
       "px_usd": 1.0,
       "usd": 276.47,
-      "krw": 369262,
+      "krw": 370282,
       "currency": "USD"
     },
     {
@@ -9622,7 +9635,7 @@
       "qty": 44.370712,
       "px_usd": 1.0,
       "usd": 44.37,
-      "krw": 59262,
+      "krw": 59426,
       "currency": "USD"
     },
     {
@@ -9636,7 +9649,7 @@
       "qty": 0.00843842,
       "px_usd": 3877.61,
       "usd": 32.72,
-      "krw": 43702,
+      "krw": 43823,
       "currency": "USD"
     },
     {
@@ -9650,7 +9663,7 @@
       "qty": 463.963611,
       "px_usd": 1.0,
       "usd": 463.96,
-      "krw": 619679,
+      "krw": 621391,
       "currency": "USD"
     },
     {
@@ -9664,7 +9677,7 @@
       "qty": 231.25438,
       "px_usd": 1.0,
       "usd": 231.25,
-      "krw": 308865,
+      "krw": 309718,
       "currency": "USD"
     },
     {
@@ -9678,7 +9691,7 @@
       "qty": 134.84741,
       "px_usd": 1.0,
       "usd": 134.85,
-      "krw": 180110,
+      "krw": 180607,
       "currency": "USD"
     },
     {
@@ -9692,7 +9705,7 @@
       "qty": 35.684248,
       "px_usd": 1.0,
       "usd": 35.68,
-      "krw": 47655,
+      "krw": 47787,
       "currency": "USD"
     },
     {
@@ -9706,7 +9719,7 @@
       "qty": 106.795584,
       "px_usd": 1.0,
       "usd": 106.8,
-      "krw": 142645,
+      "krw": 143039,
       "currency": "USD"
     },
     {
@@ -9720,7 +9733,7 @@
       "qty": 71.956927,
       "px_usd": 1.0,
       "usd": 71.96,
-      "krw": 96112,
+      "krw": 96377,
       "currency": "USD"
     },
     {
@@ -9734,7 +9747,7 @@
       "qty": 35.572954,
       "px_usd": 1.0,
       "usd": 35.57,
-      "krw": 47508,
+      "krw": 47640,
       "currency": "USD"
     },
     {
@@ -9748,7 +9761,7 @@
       "qty": 71.239857,
       "px_usd": 1.0,
       "usd": 71.24,
-      "krw": 95150,
+      "krw": 95413,
       "currency": "USD"
     },
     {
@@ -9762,7 +9775,7 @@
       "qty": 188.507905,
       "px_usd": 0.34581,
       "usd": 65.19,
-      "krw": 87070,
+      "krw": 87310,
       "currency": "USD"
     },
     {
@@ -9776,7 +9789,7 @@
       "qty": 155.730871,
       "px_usd": 2.2133,
       "usd": 344.68,
-      "krw": 460365,
+      "krw": 461637,
       "currency": "USD"
     },
     {
@@ -9790,7 +9803,7 @@
       "qty": 561.84266,
       "px_usd": 3.0373,
       "usd": 1706.48,
-      "krw": 2279228,
+      "krw": 2285522,
       "currency": "USD"
     },
     {
@@ -9804,7 +9817,7 @@
       "qty": 197.5,
       "px_usd": 1.0,
       "usd": 197.5,
-      "krw": 263787,
+      "krw": 264516,
       "currency": "USD"
     },
     {
@@ -9818,7 +9831,7 @@
       "qty": 298.3,
       "px_usd": 1.0,
       "usd": 298.3,
-      "krw": 398419,
+      "krw": 399519,
       "currency": "USD"
     },
     {
@@ -9832,7 +9845,7 @@
       "qty": 398.3,
       "px_usd": 1.0,
       "usd": 398.3,
-      "krw": 531982,
+      "krw": 533451,
       "currency": "USD"
     },
     {
@@ -9846,7 +9859,7 @@
       "qty": 398.0,
       "px_usd": 1.0,
       "usd": 398.0,
-      "krw": 531581,
+      "krw": 533049,
       "currency": "USD"
     },
     {
@@ -9860,7 +9873,7 @@
       "qty": 658.0,
       "px_usd": 1.0,
       "usd": 658.0,
-      "krw": 878845,
+      "krw": 881272,
       "currency": "USD"
     },
     {
@@ -9874,7 +9887,7 @@
       "qty": 498.0,
       "px_usd": 1.0,
       "usd": 498.0,
-      "krw": 665144,
+      "krw": 666981,
       "currency": "USD"
     },
     {
@@ -9888,7 +9901,7 @@
       "qty": 35.0,
       "px_usd": 1.0,
       "usd": 35.0,
-      "krw": 46747,
+      "krw": 46876,
       "currency": "USD"
     },
     {
@@ -9902,7 +9915,7 @@
       "qty": 298.0,
       "px_usd": 1.0,
       "usd": 298.0,
-      "krw": 398018,
+      "krw": 399117,
       "currency": "USD"
     },
     {
@@ -9916,7 +9929,7 @@
       "qty": 198.0,
       "px_usd": 1.0,
       "usd": 198.0,
-      "krw": 264455,
+      "krw": 265185,
       "currency": "USD"
     },
     {
@@ -9930,7 +9943,7 @@
       "qty": 262.5,
       "px_usd": 1.0,
       "usd": 262.5,
-      "krw": 350603,
+      "krw": 351571,
       "currency": "USD"
     },
     {
@@ -9944,7 +9957,7 @@
       "qty": 98.0,
       "px_usd": 1.0,
       "usd": 98.0,
-      "krw": 130892,
+      "krw": 131253,
       "currency": "USD"
     },
     {
@@ -9958,34 +9971,725 @@
       "qty": 148.0,
       "px_usd": 1.0,
       "usd": 148.0,
-      "krw": 197673,
+      "krw": 198219,
       "currency": "USD"
     }
   ],
-  "kw_transfers": null,
-  "transfers": [],
+  "kw_transfers": [
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20260228_000000001",
+      "date": "2026-02-28",
+      "qty": 50000,
+      "kind": "입금",
+      "usd": null,
+      "time": "22:06:02",
+      "name": "이체입금(지급결제)",
+      "currency": "KRW",
+      "krw": 50000
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20260301_000000001",
+      "date": "2026-03-01",
+      "qty": 2,
+      "kind": "입금",
+      "usd": null,
+      "time": "09:07:06",
+      "name": "예탁금이용료(이자)입금",
+      "currency": "KRW",
+      "krw": 2
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20260318_000000007",
+      "date": "2026-03-18",
+      "qty": 10000,
+      "kind": "출금",
+      "usd": null,
+      "time": "17:45:00",
+      "name": "이체출금",
+      "currency": "KRW",
+      "krw": 10000
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20260318_000000008",
+      "date": "2026-03-18",
+      "qty": 10000,
+      "kind": "입금",
+      "usd": null,
+      "time": "17:47:03",
+      "name": "이체입금(지급결제)",
+      "currency": "KRW",
+      "krw": 10000
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20260322_000000001",
+      "date": "2026-03-22",
+      "qty": 35854,
+      "kind": "출금",
+      "usd": null,
+      "time": "14:30:08",
+      "name": "이체출금",
+      "currency": "KRW",
+      "krw": 35854
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20260323_000000003",
+      "date": "2026-03-23",
+      "qty": 30651,
+      "kind": "입금",
+      "usd": null,
+      "time": "07:45:42",
+      "name": "이체입금(지급결제)",
+      "currency": "KRW",
+      "krw": 30651
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20260323_000000004",
+      "date": "2026-03-23",
+      "qty": 3585,
+      "kind": "입금",
+      "usd": null,
+      "time": "07:46:46",
+      "name": "대체입금",
+      "currency": "KRW",
+      "krw": 3585
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20260323_000000005",
+      "date": "2026-03-23",
+      "qty": 10000,
+      "kind": "출금",
+      "usd": null,
+      "time": "20:49:24",
+      "name": "이체오픈뱅킹출금",
+      "currency": "KRW",
+      "krw": 10000
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20260324_000000001",
+      "date": "2026-03-24",
+      "qty": 11625,
+      "kind": "입금",
+      "usd": null,
+      "time": "11:40:29",
+      "name": "이체입금(지급결제)",
+      "currency": "KRW",
+      "krw": 11625
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20260401_000000003",
+      "date": "2026-04-01",
+      "qty": 50000,
+      "kind": "입금",
+      "usd": null,
+      "time": "11:41:11",
+      "name": "이체입금(지급결제)",
+      "currency": "KRW",
+      "krw": 50000
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20260412_000000001",
+      "date": "2026-04-12",
+      "qty": 126,
+      "kind": "입금",
+      "usd": null,
+      "time": "02:21:31",
+      "name": "예탁금이용료(이자)입금",
+      "currency": "KRW",
+      "krw": 126
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20260510_000000001",
+      "date": "2026-05-10",
+      "qty": 58681,
+      "kind": "출금",
+      "usd": null,
+      "time": "12:02:44",
+      "name": "이체오픈뱅킹출금",
+      "currency": "KRW",
+      "krw": 58681
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20260511_000000006",
+      "date": "2026-05-11",
+      "qty": 59000,
+      "kind": "입금",
+      "usd": null,
+      "time": "08:27:34",
+      "name": "이체입금(지급결제)",
+      "currency": "KRW",
+      "krw": 59000
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20260511_000000007",
+      "date": "2026-05-11",
+      "qty": 40000,
+      "kind": "출금",
+      "usd": null,
+      "time": "20:15:02",
+      "name": "이체오픈뱅킹출금",
+      "currency": "KRW",
+      "krw": 40000
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20260511_000000008",
+      "date": "2026-05-11",
+      "qty": 25027,
+      "kind": "입금",
+      "usd": null,
+      "time": "21:18:48",
+      "name": "이체입금(지급결제)",
+      "currency": "KRW",
+      "krw": 25027
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20260513_000000003",
+      "date": "2026-05-13",
+      "qty": 60000,
+      "kind": "출금",
+      "usd": null,
+      "time": "20:41:08",
+      "name": "이체출금",
+      "currency": "KRW",
+      "krw": 60000
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20260513_000000004",
+      "date": "2026-05-13",
+      "qty": 60000,
+      "kind": "입금",
+      "usd": null,
+      "time": "20:50:07",
+      "name": "이체입금(지급결제)",
+      "currency": "KRW",
+      "krw": 60000
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20260513_000000005",
+      "date": "2026-05-13",
+      "qty": 15000,
+      "kind": "입금",
+      "usd": null,
+      "time": "20:50:34",
+      "name": "이체입금(지급결제)",
+      "currency": "KRW",
+      "krw": 15000
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20260520_000000012",
+      "date": "2026-05-20",
+      "qty": 90000,
+      "kind": "출금",
+      "usd": null,
+      "time": "19:39:50",
+      "name": "이체출금",
+      "currency": "KRW",
+      "krw": 90000
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20260520_000000013",
+      "date": "2026-05-20",
+      "qty": 26200,
+      "kind": "입금",
+      "usd": null,
+      "time": "21:57:43",
+      "name": "이체입금(지급결제)",
+      "currency": "KRW",
+      "krw": 26200
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20260523_000000001",
+      "date": "2026-05-23",
+      "qty": 20000,
+      "kind": "출금",
+      "usd": null,
+      "time": "18:49:33",
+      "name": "이체출금",
+      "currency": "KRW",
+      "krw": 20000
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20260527_000000001",
+      "date": "2026-05-27",
+      "qty": 35110,
+      "kind": "입금",
+      "usd": null,
+      "time": "06:14:23",
+      "name": "대체입금",
+      "currency": "KRW",
+      "krw": 35110
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20260527_000000002",
+      "date": "2026-05-27",
+      "qty": 20000,
+      "kind": "출금",
+      "usd": null,
+      "time": "18:00:44",
+      "name": "이체출금",
+      "currency": "KRW",
+      "krw": 20000
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20260529_000000001",
+      "date": "2026-05-29",
+      "qty": 43055,
+      "kind": "출금",
+      "usd": null,
+      "time": "09:31:42",
+      "name": "대체출금",
+      "currency": "KRW",
+      "krw": 43055
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20260603_000000001",
+      "date": "2026-06-03",
+      "qty": 11249,
+      "kind": "출금",
+      "usd": null,
+      "time": "08:57:30",
+      "name": "대체출금",
+      "currency": "KRW",
+      "krw": 11249
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20260712_000000001",
+      "date": "2026-07-12",
+      "qty": 185,
+      "kind": "입금",
+      "usd": null,
+      "time": "02:29:36",
+      "name": "예탁금이용료(이자)입금",
+      "currency": "KRW",
+      "krw": 185
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20260918_000000001",
+      "date": "2026-09-18",
+      "qty": 185,
+      "kind": "출금",
+      "usd": null,
+      "time": "07:20:00",
+      "name": "대체출금",
+      "currency": "KRW",
+      "krw": 185
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20261106_000000001",
+      "date": "2026-11-06",
+      "qty": 500,
+      "kind": "입금",
+      "usd": null,
+      "time": "09:47:13",
+      "name": "대체입금",
+      "currency": "KRW",
+      "krw": 500
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20261109_000000001",
+      "date": "2026-11-09",
+      "qty": 14231,
+      "kind": "입금",
+      "usd": null,
+      "time": "06:53:30",
+      "name": "이체입금(지급결제)",
+      "currency": "KRW",
+      "krw": 14231
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20261109_000000002",
+      "date": "2026-11-09",
+      "qty": 13000,
+      "kind": "입금",
+      "usd": null,
+      "time": "08:36:53",
+      "name": "이체입금(지급결제)",
+      "currency": "KRW",
+      "krw": 13000
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20261110_000000001",
+      "date": "2026-11-10",
+      "qty": 27731,
+      "kind": "출금",
+      "usd": null,
+      "time": "09:55:10",
+      "name": "대체출금",
+      "currency": "KRW",
+      "krw": 27731
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20261112_000000001",
+      "date": "2026-11-12",
+      "qty": 1609,
+      "kind": "입금",
+      "usd": null,
+      "time": "10:32:04",
+      "name": "이체입금(지급결제)",
+      "currency": "KRW",
+      "krw": 1609
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20261120_000000001",
+      "date": "2026-11-20",
+      "qty": 1609,
+      "kind": "출금",
+      "usd": null,
+      "time": "11:26:23",
+      "name": "대체출금",
+      "currency": "KRW",
+      "krw": 1609
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20261120_000000002",
+      "date": "2026-11-20",
+      "qty": 5000000,
+      "kind": "입금",
+      "usd": null,
+      "time": "15:50:23",
+      "name": "이체입금(지급결제)",
+      "currency": "KRW",
+      "krw": 5000000
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20261120_000000003",
+      "date": "2026-11-20",
+      "qty": 500000,
+      "kind": "입금",
+      "usd": null,
+      "time": "15:52:20",
+      "name": "이체입금(지급결제)",
+      "currency": "KRW",
+      "krw": 500000
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20261123_000000001",
+      "date": "2026-11-23",
+      "qty": 647941,
+      "kind": "입금",
+      "usd": null,
+      "time": "08:07:20",
+      "name": "이체입금(지급결제)",
+      "currency": "KRW",
+      "krw": 647941
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20261123_000000002",
+      "date": "2026-11-23",
+      "qty": 700796,
+      "kind": "입금",
+      "usd": null,
+      "time": "08:07:54",
+      "name": "이체입금(지급결제)",
+      "currency": "KRW",
+      "krw": 700796
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20261123_000000003",
+      "date": "2026-11-23",
+      "qty": 10000,
+      "kind": "출금",
+      "usd": null,
+      "time": "18:33:26",
+      "name": "이체오픈뱅킹출금",
+      "currency": "KRW",
+      "krw": 10000
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20261126_000000012",
+      "date": "2026-11-26",
+      "qty": 27700,
+      "kind": "입금",
+      "usd": null,
+      "time": "16:34:22",
+      "name": "대체입금",
+      "currency": "KRW",
+      "krw": 27700
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20261126_000000013",
+      "date": "2026-11-26",
+      "qty": 25300,
+      "kind": "출금",
+      "usd": null,
+      "time": "17:00:17",
+      "name": "이체오픈뱅킹출금",
+      "currency": "KRW",
+      "krw": 25300
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20261127_000000015",
+      "date": "2026-11-27",
+      "qty": 3000,
+      "kind": "출금",
+      "usd": null,
+      "time": "06:22:59",
+      "name": "이체오픈뱅킹출금",
+      "currency": "KRW",
+      "krw": 3000
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20261128_000000001",
+      "date": "2026-11-28",
+      "qty": 200000,
+      "kind": "출금",
+      "usd": null,
+      "time": "16:58:18",
+      "name": "이체출금",
+      "currency": "KRW",
+      "krw": 200000
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20261130_000000010",
+      "date": "2026-11-30",
+      "qty": 58100,
+      "kind": "입금",
+      "usd": null,
+      "time": "06:37:13",
+      "name": "이체입금(지급결제)",
+      "currency": "KRW",
+      "krw": 58100
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20261130_000000011",
+      "date": "2026-11-30",
+      "qty": 100001,
+      "kind": "입금",
+      "usd": null,
+      "time": "07:57:22",
+      "name": "이체입금(지급결제)",
+      "currency": "KRW",
+      "krw": 100001
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20261130_000000012",
+      "date": "2026-11-30",
+      "qty": 5000,
+      "kind": "출금",
+      "usd": null,
+      "time": "10:54:38",
+      "name": "이체오픈뱅킹출금",
+      "currency": "KRW",
+      "krw": 5000
+    }
+  ],
+  "transfers": [
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20261130_000000012",
+      "date": "2026-11-30",
+      "qty": 5000,
+      "kind": "출금",
+      "usd": null,
+      "time": "10:54:38",
+      "name": "이체오픈뱅킹출금",
+      "currency": "KRW",
+      "krw": 5000
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20261130_000000011",
+      "date": "2026-11-30",
+      "qty": 100001,
+      "kind": "입금",
+      "usd": null,
+      "time": "07:57:22",
+      "name": "이체입금(지급결제)",
+      "currency": "KRW",
+      "krw": 100001
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20261130_000000010",
+      "date": "2026-11-30",
+      "qty": 58100,
+      "kind": "입금",
+      "usd": null,
+      "time": "06:37:13",
+      "name": "이체입금(지급결제)",
+      "currency": "KRW",
+      "krw": 58100
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20261128_000000001",
+      "date": "2026-11-28",
+      "qty": 200000,
+      "kind": "출금",
+      "usd": null,
+      "time": "16:58:18",
+      "name": "이체출금",
+      "currency": "KRW",
+      "krw": 200000
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20261127_000000015",
+      "date": "2026-11-27",
+      "qty": 3000,
+      "kind": "출금",
+      "usd": null,
+      "time": "06:22:59",
+      "name": "이체오픈뱅킹출금",
+      "currency": "KRW",
+      "krw": 3000
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20261126_000000013",
+      "date": "2026-11-26",
+      "qty": 25300,
+      "kind": "출금",
+      "usd": null,
+      "time": "17:00:17",
+      "name": "이체오픈뱅킹출금",
+      "currency": "KRW",
+      "krw": 25300
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20261126_000000012",
+      "date": "2026-11-26",
+      "qty": 27700,
+      "kind": "입금",
+      "usd": null,
+      "time": "16:34:22",
+      "name": "대체입금",
+      "currency": "KRW",
+      "krw": 27700
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20261123_000000003",
+      "date": "2026-11-23",
+      "qty": 10000,
+      "kind": "출금",
+      "usd": null,
+      "time": "18:33:26",
+      "name": "이체오픈뱅킹출금",
+      "currency": "KRW",
+      "krw": 10000
+    }
+  ],
   "transfer_summary": {
     "since": "2026-11-23 16:24",
-    "kiwoom_synced": false,
+    "kiwoom_synced": true,
     "all": {
-      "deposit_krw": 0,
-      "withdraw_krw": 0,
-      "net_krw": 0,
-      "deposit_usd": 0,
-      "withdraw_usd": 0,
-      "net_usd": 0,
-      "dep_count": 0,
-      "wd_count": 0
+      "deposit_krw": 185801,
+      "withdraw_krw": 243300,
+      "net_krw": -57499,
+      "deposit_usd": 0.0,
+      "withdraw_usd": 0.0,
+      "net_usd": 0.0,
+      "dep_count": 3,
+      "wd_count": 5
     },
     "kiwoom": {
-      "deposit_krw": 0,
-      "withdraw_krw": 0,
-      "net_krw": 0,
-      "deposit_usd": 0,
-      "withdraw_usd": 0,
-      "net_usd": 0,
-      "dep_count": 0,
-      "wd_count": 0
+      "deposit_krw": 185801,
+      "withdraw_krw": 243300,
+      "net_krw": -57499,
+      "deposit_usd": 0.0,
+      "withdraw_usd": 0.0,
+      "net_usd": 0.0,
+      "dep_count": 3,
+      "wd_count": 5
     },
     "okx": {
       "deposit_krw": 0,
