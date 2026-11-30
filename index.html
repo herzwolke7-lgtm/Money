@@ -282,6 +282,7 @@
       /* 금액이 좁은 칸에서 '원'만 다음 줄로 떨어지는 것 방지 */
       .stat-v { font-size: 13px; letter-spacing: -0.02em; white-space: nowrap; }
       .pnl-comp-v { font-size: 12px; letter-spacing: -0.02em; white-space: nowrap; }
+      .pnl-comp-sub { overflow-wrap: normal; line-height: 1.35; }
       .pnl-comp-row { grid-template-columns: 62px 1fr 1fr; gap: 6px; }
       .period-row { flex-wrap: wrap; row-gap: 4px; }
     }
@@ -1961,10 +1962,10 @@
         const flow = a.net_flow_krw;
         const cls = inv > 0 ? "up" : inv < 0 ? "down" : "flat";
         const chgCls = chg > 0 ? "up" : chg < 0 ? "down" : "flat";
-        const flowTxt = flow === 0 ? "순입금 0원" : `순입금 ${fmtKrw(flow)}`;
+        const flowTxt = flow === 0 ? "순입금 0원" : `순입금 <span style="white-space:nowrap">${fmtKrw(flow)}</span>`;
         html += `<div class="pnl-comp-row">
           <div class="pnl-comp-k">${r.label}</div>
-          <div class="pnl-comp-v ${cls}">${fmtKrw(inv)}<span class="pnl-comp-sub">${fmtPct(a.inv_pct)} · 실현 ${fmtKrw(a.realized_krw || 0)}</span></div>
+          <div class="pnl-comp-v ${cls}">${fmtKrw(inv)}<span class="pnl-comp-sub">${fmtPct(a.inv_pct)} · 실현 <span style="white-space:nowrap">${fmtKrw(a.realized_krw || 0)}</span></span></div>
           <div class="pnl-comp-v ${chgCls}">${fmtKrw(chg)}<span class="pnl-comp-sub">${flowTxt}</span></div>
         </div>`;
       });
