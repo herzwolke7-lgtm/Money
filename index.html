@@ -121,7 +121,7 @@
     .pnl-comp-head { font-size: 11px; color: var(--ink-3); font-weight: 500; padding-top: 2px; }
     .pnl-comp-k { color: var(--ink-2); font-weight: 500; }
     .pnl-comp-v { text-align: right; font-weight: 500; overflow-wrap: anywhere; }
-    .pnl-comp-sub { display: block; font-size: 10px; color: var(--ink-3); font-weight: 400; margin-top: 1px; }
+    .pnl-comp-sub { display: block; font-size: 10px; color: var(--ink-3); font-weight: 400; margin-top: 1px; word-break: keep-all; }
 
     .period-row { display: flex; gap: 4px; margin-top: 14px; overflow-x: auto; }
     .period-row::-webkit-scrollbar { display: none; }
@@ -280,9 +280,9 @@
       .sec-head { flex-wrap: wrap; align-items: flex-start; }
       .sec-head .meta-time { flex-basis: 100%; white-space: nowrap; font-size: 11px; }
       /* 금액이 좁은 칸에서 '원'만 다음 줄로 떨어지는 것 방지 */
-      .stat-v { font-size: 14px; letter-spacing: -0.02em; }
-      .pnl-comp-v { font-size: 13px; letter-spacing: -0.02em; white-space: nowrap; }
-      .pnl-comp-sub { white-space: normal; }
+      .stat-v { font-size: 13px; letter-spacing: -0.02em; white-space: nowrap; }
+      .pnl-comp-v { font-size: 12px; letter-spacing: -0.02em; white-space: nowrap; }
+      .pnl-comp-row { grid-template-columns: 62px 1fr 1fr; gap: 6px; }
       .period-row { flex-wrap: wrap; row-gap: 4px; }
     }
     .routine-chip {
