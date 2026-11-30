@@ -279,6 +279,11 @@
       /* 섹션 헤더: 좁은 화면에서 제목과 갱신시각이 한 줄에 눌려 날짜가 중간에서 끊기는 것 방지 */
       .sec-head { flex-wrap: wrap; align-items: flex-start; }
       .sec-head .meta-time { flex-basis: 100%; white-space: nowrap; font-size: 11px; }
+      /* 금액이 좁은 칸에서 '원'만 다음 줄로 떨어지는 것 방지 */
+      .stat-v { font-size: 14px; letter-spacing: -0.02em; }
+      .pnl-comp-v { font-size: 13px; letter-spacing: -0.02em; white-space: nowrap; }
+      .pnl-comp-sub { white-space: normal; }
+      .period-row { flex-wrap: wrap; row-gap: 4px; }
     }
     .routine-chip {
       background: var(--surface); border: 1px solid var(--hairline); border-radius: 8px;
