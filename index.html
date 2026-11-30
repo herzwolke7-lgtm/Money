@@ -909,7 +909,7 @@
           const totalRet = invGain / startAsset;
           const cagr = (1 + totalRet) > 0 ? (Math.pow(1 + totalRet, 365 / days) - 1) * 100 : -100;
           cagrStr = fmtPct(cagr);
-          cagrSub = `${days}일 연환산 · 순수 투자수익 기준`;
+          cagrSub = `${days}일 연환산 · 실제 수익 ${fmtPct(totalRet * 100)}`;
         }
       }
 
@@ -1993,6 +1993,21 @@
 
       // 차트는 언제나 순수 투자수익(입출금 제외) 누적 곡선으로 그린다.
       if (period === "today") {
+        const live = (payload.kw_live_series || []).filter(r => r.date === latestDateStr);
+        if (currentAcct !== "okx" && live.length >= 2) {
+          const okxNowKrw = payload.latest.okx.total_krw || 0;
+          const okxInvNow = invOfAcct(hist[hist.length - 1], "okx");
+          const pts = live.map(r => ({
+            ts: r.ts, date: r.date, label: r.ts.slice(11, 16),
+            kiwoom_krw: r.kiwoom_krw, okx_krw: okxNowKrw,
+            total_krw: r.kiwoom_krw + okxNowKrw,
+            kw_inv_krw: r.kw_inv_krw,
+            okx_inv_krw: okxInvNow,
+            inv_krw: r.kw_inv_krw + okxInvNow,
+          }));
+          renderAssetChart(pts, `오늘 (${latestDateStr}) 순수 투자수익`, true);
+          return;
+        }
         let pts = (payload.snapshots || []).filter(s => s.date === latestDateStr);
         if (pts.length < 2) pts = hist.slice(-1);
         renderAssetChart(pts, `오늘 (${latestDateStr}) 순수 투자수익`, true);
