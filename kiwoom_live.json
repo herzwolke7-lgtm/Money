@@ -1,36 +1,36 @@
 {
     "kw_total_realized_pl":  128324,
-    "updated_at":  "2026-12-01 11:45",
+    "updated_at":  "2026-12-01 11:48",
     "kiwoom":  {
-                   "tot_prft_rt":  2.52,
+                   "tot_prft_rt":  1.77,
                    "ord_alow_krw":  0,
-                   "total_est_krw":  7418341,
+                   "total_est_krw":  7379494,
                    "stocks":  [
                                   {
-                                      "pl":  145799,
+                                      "pl":  117542,
                                       "name":  "드림시큐리티",
-                                      "qty":  1728,
-                                      "avg":  2838,
-                                      "evlt":  5063040,
-                                      "cur":  2930,
-                                      "rt":  2.97
+                                      "qty":  1932,
+                                      "avg":  2847,
+                                      "evlt":  5631780,
+                                      "cur":  2915,
+                                      "rt":  2.14
                                   },
                                   {
-                                      "pl":  -12393,
+                                      "pl":  -13531,
                                       "name":  "엑스게이트",
                                       "qty":  19,
                                       "avg":  20167,
-                                      "evlt":  371640,
-                                      "cur":  19560,
-                                      "rt":  -3.23
+                                      "evlt":  370500,
+                                      "cur":  19500,
+                                      "rt":  -3.53
                                   }
                               ],
-                   "d2_deposit_krw":  1995519,
-                   "tot_pur_krw":  5288825,
-                   "tot_evlt_krw":  5434680,
+                   "d2_deposit_krw":  1399749,
+                   "tot_pur_krw":  5884505,
+                   "tot_evlt_krw":  6002280,
                    "account":  "5280-4774",
                    "deposit_krw":  7076625,
-                   "tot_pl_krw":  133406
+                   "tot_pl_krw":  104011
                },
     "trades":  [
                    {
@@ -4109,6 +4109,22 @@
                        "source":  "키움",
                        "symbol":  "드림시큐리티",
                        "qty":  171,
+                       "instType":  "주식",
+                       "date":  "2026-12-01",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0286612",
+                       "time":  "11:47:45",
+                       "amount":  595680,
+                       "price":  2920,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "드림시큐리티",
+                       "qty":  204,
                        "instType":  "주식",
                        "date":  "2026-12-01",
                        "pnl":  0
