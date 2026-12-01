@@ -889,6 +889,27 @@
       return i >= 0 ? hist.slice(i) : hist.slice();
     }
 
+    // MDD는 차트와 같은 시계열(입출금 뺀 순수 투자수익)에서 잰다. '오늘'은 5분 동기화까지 포함.
+    function metricSeries(period, key) {
+      const hist = payload.history || [];
+      const invKey = key === "kiwoom" ? "kw_inv_krw" : key === "okx" ? "okx_inv_krw" : "inv_krw";
+      const assetOf = r => key === "kiwoom" ? (r.kiwoom_krw || 0) : key === "okx" ? (r.okx_krw || 0) : (r.total_krw || 0);
+      if (period !== "today") return periodRows(period).map(r => ({ inv: r[invKey] || 0, asset: assetOf(r) }));
+      const today = hist.length ? hist[hist.length - 1].date : null;
+      const okxNow = (payload.latest.okx && payload.latest.okx.total_krw) || 0;
+      const okxInvNow = hist.length ? (hist[hist.length - 1].okx_inv_krw || 0) : 0;
+      if (key !== "okx") {
+        const live = (payload.kw_live_series || []).filter(r => r.date === today && r.kw_inv_krw != null);
+        if (live.length >= 2) {
+          return live.map(r => ({
+            inv: (r.kw_inv_krw || 0) + (key === "all" ? okxInvNow : 0),
+            asset: (r.kiwoom_krw || 0) + (key === "all" ? okxNow : 0),
+          }));
+        }
+      }
+      return (payload.snapshots || []).filter(s => s.date === today).map(r => ({ inv: r[invKey] || 0, asset: assetOf(r) }));
+    }
+
     function computeMetrics(acct, customStartDate, customEndDate) {
       if (!payload) return { cagrStr: "-", mddStr: "-", pfStr: "-", mddSub: "", cagrSub: "" };
       const key = acctKeyOf(acct);
@@ -902,14 +923,18 @@
         rows = periodRows(currentPeriod);
       }
 
-      // MDD는 입출금이 빠진 TWR 지수의 고점 대비 낙폭으로 잰다(입금으로 고점이 올라가지 않는다).
-      let peak = null, mddPct = 0, peakInv = 0, mddAmt = 0;
-      rows.forEach(r => {
-        const t = twrOf(r), v = invOfAcct(r, key);
-        if (peak === null || t > peak) { peak = t; peakInv = v; }
-        const dd = peak ? (t / peak - 1) * 100 : 0;
-        if (dd < mddPct) { mddPct = dd; mddAmt = v - peakInv; }
+      // MDD: 고점 대비 순수 투자수익이 가장 많이 빠진 폭을 그 시점 자산으로 나눠 %로 보여준다.
+      const invKey = key === "kiwoom" ? "kw_inv_krw" : key === "okx" ? "okx_inv_krw" : "inv_krw";
+      const seq = (customStartDate || customEndDate)
+        ? rows.map(r => ({ inv: r[invKey] || 0, asset: key === "kiwoom" ? (r.kiwoom_krw || 0) : key === "okx" ? (r.okx_krw || 0) : (r.total_krw || 0) }))
+        : metricSeries(currentPeriod, key);
+      let peak = null, peakAsset = 0, mddAmt = 0;
+      seq.forEach(p => {
+        if (peak === null || p.inv > peak) { peak = p.inv; peakAsset = p.asset; }
+        const amt = p.inv - peak;
+        if (amt < mddAmt) mddAmt = amt;
       });
+      const mddPct = peakAsset ? (mddAmt / peakAsset) * 100 : 0;
 
       // CAGR은 짧은 기간을 연환산하면 수치가 터무니없이 커지므로 기준자산 이후 전체(또는 직접 고른 기간)로 계산한다.
       let cagrStr = "-", cagrSub = "입출금 제외 TWR 기준";
