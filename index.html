@@ -877,52 +877,76 @@
       return dates.map(date => { cum += map[date]; return { date, daily: map[date], cum }; });
     }
 
-    // CAGR·MDD·PF — 순수 투자수익 곡선(입출금 제외) 위에서 계산
+    // CAGR·MDD·PF — 순수 투자수익 곡선과 TWR 지수(입출금 제외) 위에서 계산
+    function periodRows(period) {
+      const hist = (payload && payload.history) || [];
+      if (!hist.length) return [];
+      const e = (payload.period_summary || {})[period];
+      if (!e || !e.from_value_ts) return hist.slice();
+      const keyOf = r => r.value_ts || r.ts;
+      let i = hist.findIndex(r => keyOf(r) === e.from_value_ts);
+      if (i < 0) i = hist.findIndex(r => keyOf(r) >= e.from_value_ts);
+      return i >= 0 ? hist.slice(i) : hist.slice();
+    }
+
     function computeMetrics(acct, customStartDate, customEndDate) {
       if (!payload) return { cagrStr: "-", mddStr: "-", pfStr: "-", mddSub: "", cagrSub: "" };
       const key = acctKeyOf(acct);
-      const hist = payload.history || [];
-      const latestRow = hist[hist.length - 1] || null;
-      const curAsset = key === "kiwoom" ? (payload.latest.kiwoom.total_est_krw || 0)
-        : key === "okx" ? (payload.latest.okx.total_krw || 0)
-        : (curAssetTotal());
+      const twrKey = key === "kiwoom" ? "kw_twr" : key === "okx" ? "okx_twr" : "twr_krw";
+      const twrOf = r => (r && r[twrKey]) || 1;
 
-      let rows = hist.slice();
-      if (customStartDate) rows = rows.filter(r => r.date >= customStartDate);
-      if (customEndDate) rows = rows.filter(r => r.date <= customEndDate);
-
-      let peak = null, mddAmt = 0;
-      rows.forEach(r => {
-        const v = invOfAcct(r, key);
-        if (peak === null || v > peak) peak = v;
-        const dd = v - peak;
-        if (dd < mddAmt) mddAmt = dd;
-      });
-      const mddPct = curAsset > 0 ? (mddAmt / curAsset) * 100 : 0;
-
-      let cagrStr = "-", cagrSub = "순수 투자수익 기준";
-      const base = payload.basis || {};
-      if (rows.length >= 2) {
-        const startRow = rows[0], endRow = rows[rows.length - 1];
-        const startDate = customStartDate || base.date || startRow.date;
-        const endDate = customEndDate || (latestRow ? latestRow.date : endRow.date);
-        const d0 = new Date(startDate + "T00:00:00");
-        const d1 = new Date(endDate + "T00:00:00");
-        const days = Math.max(1, Math.round((d1 - d0) / 86400000));
-        const startAsset = customStartDate ? (key === "kiwoom" ? startRow.kiwoom_krw : key === "okx" ? startRow.okx_krw : startRow.total_krw) : (base.total_krw || 0);
-        const invGain = invOfAcct(endRow, key) - (customStartDate ? invOfAcct(startRow, key) : 0);
-        if (startAsset > 0) {
-          const totalRet = invGain / startAsset;
-          const cagr = (1 + totalRet) > 0 ? (Math.pow(1 + totalRet, 365 / days) - 1) * 100 : -100;
-          cagrStr = fmtPct(cagr);
-          cagrSub = `${days}일 연환산 · 실제 수익 ${fmtPct(totalRet * 100)}`;
-        }
+      let rows;
+      if (customStartDate || customEndDate) {
+        rows = (payload.history || []).filter(r => (!customStartDate || r.date >= customStartDate) && (!customEndDate || r.date <= customEndDate));
+      } else {
+        rows = periodRows(currentPeriod);
       }
 
-      const sums = (payload.symbol_summaries || []).filter(s => key === "all" || (key === "kiwoom" ? s.source === "키움" : s.source === "OKX"));
-      let grossWin = 0, grossLoss = 0;
-      sums.forEach(s => { const v = s.realized_pl || 0; if (v > 0) grossWin += v; else if (v < 0) grossLoss += Math.abs(v); });
+      // MDD는 입출금이 빠진 TWR 지수의 고점 대비 낙폭으로 잰다(입금으로 고점이 올라가지 않는다).
+      let peak = null, mddPct = 0, peakInv = 0, mddAmt = 0;
+      rows.forEach(r => {
+        const t = twrOf(r), v = invOfAcct(r, key);
+        if (peak === null || t > peak) { peak = t; peakInv = v; }
+        const dd = peak ? (t / peak - 1) * 100 : 0;
+        if (dd < mddPct) { mddPct = dd; mddAmt = v - peakInv; }
+      });
+
+      // CAGR은 짧은 기간을 연환산하면 수치가 터무니없이 커지므로 기준자산 이후 전체(또는 직접 고른 기간)로 계산한다.
+      let cagrStr = "-", cagrSub = "입출금 제외 TWR 기준";
+      const cRows = (customStartDate || customEndDate) ? rows : (payload.history || []);
+      if (cRows.length >= 2) {
+        const startRow = cRows[0], endRow = cRows[cRows.length - 1];
+        const d0 = new Date(startRow.date + "T00:00:00");
+        const d1 = new Date(endRow.date + "T00:00:00");
+        const days = Math.max(1, Math.round((d1 - d0) / 86400000));
+        const baseTwr = twrOf(startRow) || 1;
+        const totalRet = baseTwr ? (twrOf(endRow) / baseTwr - 1) : 0;
+        const cagr = (1 + totalRet) > 0 ? (Math.pow(1 + totalRet, 365 / days) - 1) * 100 : -100;
+        cagrStr = fmtPct(cagr);
+        cagrSub = `${days}일 연환산 · 실제 수익 ${fmtPct(totalRet * 100)}`;
+      }
+
+      // 손익비(PF)는 선택 기간 안에 실제로 판(매도) 건의 이익/손실 비율로 계산한다.
+      let grossWin = 0, grossLoss = 0, sold = 0;
+      const rate = usdKrwRate();
+      const fromD = rows.length ? rows[0].date : null;
+      const toD = rows.length ? rows[rows.length - 1].date : null;
+      (payload.trades || []).forEach(t => {
+        if (t.side !== "매도") return;
+        if (!fromD || t.date < fromD || t.date > toD) return;
+        if (key === "kiwoom" && t.source !== "키움") return;
+        if (key === "okx" && t.source !== "OKX") return;
+        const v = (t.source === "OKX") ? (t.pnl || 0) * rate : (t.pnl || 0);
+        if (!v) return;
+        sold += 1;
+        if (v > 0) grossWin += v; else grossLoss += Math.abs(v);
+      });
+      if (!sold) {
+        const sums = (payload.symbol_summaries || []).filter(s => key === "all" || (key === "kiwoom" ? s.source === "키움" : s.source === "OKX"));
+        sums.forEach(s => { const v = s.realized_pl || 0; if (v > 0) grossWin += v; else if (v < 0) grossLoss += Math.abs(v); });
+      }
       const pf = grossLoss > 0 ? (grossWin / grossLoss).toFixed(2) : (grossWin > 0 ? "∞" : "-");
+      const pfSub = sold ? `기간 매도 ${sold}건 이익/손실` : "전체 실현손익 기준";
 
       return {
         cagrStr,
@@ -930,7 +954,7 @@
         mddStr: `${mddPct.toFixed(2)}%`,
         mddSub: `고점 대비 ${fmtKrw(mddAmt)}`,
         pfStr: pf === "∞" ? "∞" : `${pf}배`,
-        pfSub: "기간 총이익/총손실",
+        pfSub,
       };
     }
 
@@ -1971,13 +1995,26 @@
       });
 
       const base = payload.basis || {};
-      html += `<div class="meta-time" style="margin-top:8px;">순수 투자수익 = 총 자산 변화 − 그 사이 입출금(순입금) · 기준자산 ${(base.total_krw || 0).toLocaleString()}원 (${base.label || "-"})부터 누적</div>`;
+      html += `<div class="meta-time" style="margin-top:8px;">순수 투자수익 = 총 자산 변화 − 그 사이 입출금(순입금) · 수익률·CAGR·MDD는 입출금을 뺀 TWR 지수 기준 · 기준자산 ${(base.total_krw || 0).toLocaleString()}원 (${base.label || "-"})부터 누적</div>`;
       box.innerHTML = html;
     }
 
     function localYmdStr(ms) {
       const dt = new Date(ms);
       return dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0");
+    }
+
+    // 차트는 기간 시작점(입출금 제외 누적)을 0으로 놓고 그린다 — 축 숫자가 기간 손익과 맞도록.
+    function rebasePoints(points, baseRow) {
+      if (!baseRow) return points;
+      const bk = baseRow.kw_inv_krw || 0, bo = baseRow.okx_inv_krw || 0;
+      return points.map(p => {
+        const kw = (p.kw_inv_krw || 0) - bk;
+        const ok = (p.okx_inv_krw || 0) - bo;
+        const out = Object.assign({}, p, { kw_inv_krw: kw, okx_inv_krw: ok, inv_krw: kw + ok });
+        if (p.okx_inv_usd != null) out.okx_inv_usd = +(p.okx_inv_usd - (baseRow.okx_inv_usd || 0)).toFixed(2);
+        return out;
+      });
     }
 
     function applyPeriod(period) {
@@ -1998,6 +2035,7 @@
       renderRiskGrid(computeMetrics(currentAcct));
 
       // 차트는 언제나 순수 투자수익(입출금 제외) 누적 곡선으로 그린다.
+      const pBase = periodRows(period)[0] || null;
       if (period === "today") {
         const live = (payload.kw_live_series || []).filter(r => r.date === latestDateStr);
         if (currentAcct !== "okx" && live.length >= 2) {
@@ -2011,12 +2049,12 @@
             okx_inv_krw: okxInvNow,
             inv_krw: r.kw_inv_krw + okxInvNow,
           }));
-          renderAssetChart(pts, `오늘 (${latestDateStr}) 순수 투자수익`, true);
+          renderAssetChart(rebasePoints(pts, pBase), `오늘 (${latestDateStr}) 순수 투자수익`, true, false, true);
           return;
         }
         let pts = (payload.snapshots || []).filter(s => s.date === latestDateStr);
         if (pts.length < 2) pts = hist.slice(-1);
-        renderAssetChart(pts, `오늘 (${latestDateStr}) 순수 투자수익`, true);
+        renderAssetChart(rebasePoints(pts, pBase), `오늘 (${latestDateStr}) 순수 투자수익`, true, false, true);
         return;
       }
 
@@ -2027,7 +2065,7 @@
         rows = rows.filter(r => r.date >= cutoff);
       }
       if (rows.length < 2) rows = hist.slice(-2);
-      renderAssetChart(rows, `${label} 순수 투자수익 (입출금 제외)`, false);
+      renderAssetChart(rebasePoints(rows, pBase), `${label} 순수 투자수익 (입출금 제외)`, false);
     }
 
     function pickSingleDate(val) {
@@ -2042,7 +2080,7 @@
         const inv = invOf(snaps[snaps.length - 1]) - invOf(snaps[0]);
         const pct = (Math.abs(invOf(snaps[0])) > 0) ? (inv / Math.abs(invOf(snaps[0]))) * 100 : 0;
         setPill(inv, `${val} 순수 투자수익 ${fmtKrw(inv)}`);
-        renderAssetChart(snaps, `${val} 순수 투자수익`, true, false);
+        renderAssetChart(rebasePoints(snaps, snaps[0]), `${val} 순수 투자수익`, true, false);
         return;
       }
       const row = (payload.history || []).find(r => r.date === val);
@@ -2071,7 +2109,7 @@
         pill.className = "delta-tag " + (inv > 0 ? "up" : inv < 0 ? "down" : "flat");
         pill.textContent = `${s}~${e} 순수 투자수익 ${fmtKrw(inv)} (${fmtPct(pct)})`;
         renderRiskGrid(computeMetrics(currentAcct, s, e));
-        renderAssetChart(rows, `${s} ~ ${e} 순수 투자수익`, false);
+        renderAssetChart(rebasePoints(rows, rows[0]), `${s} ~ ${e} 순수 투자수익`, false);
       } else {
         pill.className = "delta-tag flat";
         pill.textContent = `${s}~${e} 기록 없음`;
@@ -2231,7 +2269,7 @@
       svg.onpointerdown = (e) => onP(e.clientX);
     }
 
-    function renderAssetChart(points, label, isIntraday, multiDayAxis) {
+    function renderAssetChart(points, label, isIntraday, multiDayAxis, zeroBase) {
       const svg = document.getElementById("chartSvg");
       const w = 340, h = 150, padL = 6, padR = 46, padTop = 14, padBot = 14;
       svg.innerHTML = "";
@@ -2257,7 +2295,7 @@
       const last = cleanPts[cleanPts.length - 1];
       const lastVal = getAcctVal(last);
       const firstVal = getAcctVal(first);
-      const totalDiff = lastVal - firstVal;
+      const totalDiff = lastVal - (zeroBase ? 0 : firstVal);
       const strokeCol = totalDiff > 0 ? "#d92d20" : (totalDiff < 0 ? "#1570ef" : "#141413");
 
       document.getElementById("hoverDate").textContent = label;
