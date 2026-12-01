@@ -936,16 +936,23 @@
       });
       const mddPct = peakAsset ? (mddAmt / peakAsset) * 100 : 0;
 
-      // CAGR은 짧은 기간을 연환산하면 수치가 터무니없이 커지므로 기준자산 이후 전체(또는 직접 고른 기간)로 계산한다.
-      let cagrStr = "-", cagrSub = "입출금 제외 TWR 기준";
+      // CAGR은 짧은 기간을 연환산하면 수치가 터무니없이 커지므로 전체(또는 직접 고른 기간)로 계산한다.
+      let cagrStr = "-", cagrSub = "입출금 제외";
       const cRows = (customStartDate || customEndDate) ? rows : (payload.history || []);
       if (cRows.length >= 2) {
         const startRow = cRows[0], endRow = cRows[cRows.length - 1];
         const d0 = new Date(startRow.date + "T00:00:00");
         const d1 = new Date(endRow.date + "T00:00:00");
         const days = Math.max(1, Math.round((d1 - d0) / 86400000));
-        const baseTwr = twrOf(startRow) || 1;
-        const totalRet = baseTwr ? (twrOf(endRow) / baseTwr - 1) : 0;
+        let totalRet;
+        if (customStartDate || customEndDate) {
+          const invGain = invOfAcct(endRow, key) - invOfAcct(startRow, key);
+          const avg = cRows.reduce((a, r) => a + (key === "kiwoom" ? (r.kiwoom_krw || 0) : key === "okx" ? (r.okx_krw || 0) : (r.total_krw || 0)), 0) / cRows.length;
+          totalRet = avg ? invGain / avg : 0;
+        } else {
+          const fullEntry = ((payload.period_summary || {}).all || {})[key] || {};
+          totalRet = (fullEntry.inv_pct || 0) / 100;
+        }
         const cagr = (1 + totalRet) > 0 ? (Math.pow(1 + totalRet, 365 / days) - 1) * 100 : -100;
         cagrStr = fmtPct(cagr);
         cagrSub = `${days}일 연환산 · 수익 <span style="white-space:nowrap">${fmtPct(totalRet * 100)}</span>`;
@@ -2020,7 +2027,7 @@
       });
 
       const base = payload.basis || {};
-      html += `<div class="meta-time" style="margin-top:8px;">순수 투자수익 = 총 자산 변화 − 그 사이 입출금(순입금) · 수익률·CAGR·MDD는 입출금을 뺀 TWR 지수 기준 · 기준자산 ${(base.total_krw || 0).toLocaleString()}원 (${base.label || "-"})부터 누적</div>`;
+      html += `<div class="meta-time" style="margin-top:8px;">순수 투자수익 = 총 자산 변화 − 그 사이 입출금(순입금) · 수익률 = 순수 투자수익 ÷ 기간 평균자산 · 모두 입출금 제외 · 기준자산 ${(base.total_krw || 0).toLocaleString()}원 (${base.label || "-"})부터 누적</div>`;
       box.innerHTML = html;
     }
 
