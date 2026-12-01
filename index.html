@@ -350,7 +350,7 @@
       <span class="brand-title">포트폴리오 · 매매일지</span>
     </div>
     <div class="topbar-right">
-      <span class="meta-time" id="asOf">-</span>
+      <span class="meta-time" id="asOf">불러오는 중</span>
       <button class="icon-btn" onclick="loadData()" title="새로고침" aria-label="새로고침">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>
@@ -549,6 +549,7 @@
     <section class="panel" id="jFillsPane" style="display:none;">
       <div class="sec-head">
         <span class="sec-title">전체 체결 내역</span>
+        <span class="sec-meta" id="fillCountBadge">-</span>
       </div>
       <div id="tradeRows"></div>
     </section>
@@ -572,7 +573,7 @@
     <section class="panel">
       <div class="sec-head">
         <span class="sec-title">내 복권 손익 · 승률 요약</span>
-        <span class="meta-time" id="lotLatestMeta">-</span>
+        <span class="meta-time" id="lotLatestMeta">불러오는 중</span>
       </div>
       <div class="stat-grid" id="lotKpiGrid" style="margin-top:0;padding-top:0;border-top:none;"></div>
     </section>
@@ -626,7 +627,7 @@
   <main id="notesView" style="display:none;">
     <div class="routine-strip">
       <div class="routine-chip"><span class="rc-time">06:20 매일</span><span class="rc-name">아침 · 종목뉴스</span></div>
-      <div class="routine-chip"><span class="rc-time">09:00 매일</span><span class="rc-name">3포털 SEO 색인</span></div>
+      <div class="routine-chip"><span class="rc-time">09:30 매일</span><span class="rc-name">3포털 SEO 색인</span></div>
       <div class="routine-chip"><span class="rc-time">평일 10·12·14·16</span><span class="rc-name">키움 5280-4774</span></div>
       <div class="routine-chip"><span class="rc-time">매일 6회</span><span class="rc-name">OKX 잔고·수익</span></div>
       <div class="routine-chip"><span class="rc-time">월 · 금 10:30</span><span class="rc-name">로또 · 연금 구매</span></div>
@@ -642,7 +643,7 @@
     <section class="panel">
       <div class="sec-head" style="margin-bottom:8px;">
         <span class="sec-title">루틴별 알림 메모장</span>
-        <span class="meta-time" id="notesUpdated">-</span>
+        <span class="meta-time" id="notesUpdated">불러오는 중</span>
       </div>
       <div style="display:flex;gap:8px;margin-bottom:12px;align-items:center;">
         <input id="noteSearch" type="text" placeholder="검색" oninput="renderNotes()" style="flex:1;height:36px;border:1px solid var(--hairline-2);border-radius:8px;padding:0 12px;font-size:13px;font-family:inherit;background:var(--surface);color:var(--ink);">
@@ -657,7 +658,7 @@
     <section class="panel">
       <div class="sec-head">
         <span class="sec-title">스테이앤플랜 3포털 성장 · 색인 요약</span>
-        <span class="meta-time" id="seoUpdated">-</span>
+        <span class="meta-time" id="seoUpdated">불러오는 중</span>
       </div>
       <div class="stat-grid" id="seoKpiGrid" style="margin-top:0;padding-top:0;border-top:none;"></div>
     </section>
@@ -877,6 +878,22 @@
       return dates.map(date => { cum += map[date]; return { date, daily: map[date], cum }; });
     }
 
+    // 키움 일별 실현손익: API(ka10074) 값이 비어 있거나 빠진 날은 체결 기록으로 메꿔서 목록이 비지 않게 한다.
+    // (실현손익 곡선·차트도 같은 기준을 쓴다)
+    function kwDailyRows() {
+      const out = {};
+      ((payload && payload.daily_pnl) || []).forEach(d => {
+        out[d.date] = { date: d.date, buy_amt: d.buy_amt || 0, sell_amt: d.sell_amt || 0, realized_pl: d.realized_pl || 0, fromApi: true };
+      });
+      (payload.trades || []).filter(t => t.source === "키움").forEach(t => {
+        if (out[t.date]) return;
+        const row = out[t.date] = { date: t.date, buy_amt: 0, sell_amt: 0, realized_pl: 0, fromApi: false };
+        if (t.side === "매수") row.buy_amt += t.amount || 0;
+        else { row.sell_amt += t.amount || 0; row.realized_pl += Math.round(t.pnl || 0); }
+      });
+      return Object.values(out).sort((a, b) => b.date.localeCompare(a.date));
+    }
+
     // CAGR·MDD·PF — 순수 투자수익 곡선과 TWR 지수(입출금 제외) 위에서 계산
     function periodRows(period) {
       const hist = (payload && payload.history) || [];
@@ -1074,6 +1091,34 @@
       return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     }
 
+    // 메모 시각은 세 가지 표기(date+time / time=YYYY-MM-DD HH:MM / created_at만 / id에 찍힌 날짜)가 섞여 들어온다.
+    // 어느 형식이든 "YYYY-MM-DD"와 "HH:MM"으로 펼쳐서 묶음·정렬·표시가 어깨나지 않게 한다.
+    function noteWhen(n) {
+      const parse = v => {
+        const s = String(v || "").trim();
+        if (s.length >= 16) return { date: s.slice(0, 10), time: s.slice(11, 16) };
+        if (s.length === 10) return { date: s, time: "" };
+        return null;
+      };
+      let out = null;
+      if (n.date) {
+        const d = String(n.date).trim();
+        const t = String(n.time || "").trim();
+        const tPart = t.indexOf(" ") >= 0 ? t.split(" ")[1] : t;
+        out = { date: d.slice(0, 10), time: (tPart || "").slice(0, 5) };
+      }
+      if (!out || !out.time) {
+        const cand = parse(n.time) || parse(n.created_at) || null;
+        if (cand) out = { date: cand.date, time: cand.time || (out ? out.time : "") };
+      }
+      if (!out || !out.date) {
+        const m = String(n.id || "").match(/(20\d{2})(\d{2})(\d{2})_(\d{2})(\d{2})/);
+        if (m) out = { date: `${m[1]}-${m[2]}-${m[3]}`, time: `${m[4]}:${m[5]}` };
+      }
+      if (!out) return { date: "", time: "", stamp: "" };
+      return { date: out.date, time: out.time || "", stamp: `${out.date} ${out.time || "00:00"}` };
+    }
+
     function formatNoteFull(text) {
       const lines = String(text || "").split("\n").map(l => l.trimEnd()).filter(Boolean);
       if (!lines.length) return "";
@@ -1109,8 +1154,8 @@
       const q = (document.getElementById("noteSearch")?.value || "").trim().toLowerCase();
       const list = (notesData.notes || [])
         .filter(n => (noteCat === "all" || n.category === noteCat) && (!q || (n.title + " " + n.summary).toLowerCase().includes(q)))
-        .slice()
-        .sort((a, b) => (b.time || "").localeCompare(a.time || ""));
+        .map(n => Object.assign({}, n, { _when: noteWhen(n) }))
+        .sort((a, b) => b._when.stamp.localeCompare(a._when.stamp));
       if (document.getElementById("notesCount")) document.getElementById("notesCount").textContent = `${list.length}건`;
       if (!list.length) {
         document.getElementById("notesList").innerHTML = `<div style="padding:18px 0;text-align:center;color:var(--ink-3);font-size:13px;">조건에 맞는 알림 메모가 없습니다.</div>`;
@@ -1118,7 +1163,7 @@
       }
       const groups = {};
       list.forEach(n => {
-        const d = (n.time || "").slice(0, 10) || "기타";
+        const d = n._when.date || "날짜 미상";
         (groups[d] = groups[d] || []).push(n);
       });
       document.getElementById("notesList").innerHTML = Object.keys(groups).sort((a, b) => b.localeCompare(a)).map(d => `
@@ -1132,7 +1177,7 @@
                   <span>${n.title.replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF]\s*/u, '')}</span>
                 </div>
                 <div class="note-meta">
-                  <span>${(n.time || "").slice(11) || n.time}</span>
+                  <span>${n._when.time || "-"}</span>
                   <span class="note-cat-tag">${catLabel[n.category] || n.category}</span>
                 </div>
               </div>
@@ -1493,12 +1538,18 @@
       if (currentAcct === "all") {
         labelEl.textContent = "총 합산 자산 (키움 + OKX)";
         valEl.textContent = latest.total_krw.toLocaleString() + "원";
-        const cashRatio = ((kw.d2_deposit_krw / total) * 100).toFixed(1);
+        // 현금은 두 계좌를 합쳐서 센다. 키움은 결제예정까지 반영한 D+2 추정예수금(실제 주문가능 현금),
+        // OKX는 USDT 현금성 자산이 전부. (키움 '예수금'은 결제(T+2) 반영 기준이라 추정자산과 중복되므로 쓰지 않는다)
+        const kwCash = kw.d2_deposit_krw || 0;
+        const okxCash = okx.total_krw || 0;
+        const cashTotal = kwCash + okxCash;
+        const cashRatio = total ? ((cashTotal / total) * 100).toFixed(1) : "0.0";
+        const stockRatio = total ? ((kw.tot_evlt_krw / total) * 100).toFixed(1) : "0.0";
         kpiGrid.innerHTML = `
-          <div class="stat-item"><div class="stat-k">키움 추정자산</div><div class="stat-v">${kw.total_est_krw.toLocaleString()}원</div></div>
-          <div class="stat-item"><div class="stat-k">OKX 자산</div><div class="stat-v">${okx.total_krw.toLocaleString()}원</div></div>
-          <div class="stat-item"><div class="stat-k">주식 평가금액</div><div class="stat-v">${kw.tot_evlt_krw.toLocaleString()}원</div></div>
-          <div class="stat-item"><div class="stat-k">예수금 (비중 ${cashRatio}%)</div><div class="stat-v">${kw.d2_deposit_krw.toLocaleString()}원</div></div>
+          <div class="stat-item"><div class="stat-k">키움 추정자산</div><div class="stat-v">${kw.total_est_krw.toLocaleString()}원</div><div class="stat-s">주식 ${kw.tot_evlt_krw.toLocaleString()} + 현금 ${kwCash.toLocaleString()}</div></div>
+          <div class="stat-item"><div class="stat-k">OKX 자산</div><div class="stat-v">${okx.total_krw.toLocaleString()}원</div><div class="stat-s">USDT 현금성 100% · $${okx.total_usd.toFixed(2)}</div></div>
+          <div class="stat-item"><div class="stat-k">주식 평가금액 (비중 ${stockRatio}%)</div><div class="stat-v">${kw.tot_evlt_krw.toLocaleString()}원</div><div class="stat-s">키움 보유 ${kw.stocks.length}종목</div></div>
+          <div class="stat-item"><div class="stat-k">예수금·현금 (비중 ${cashRatio}%)</div><div class="stat-v">${cashTotal.toLocaleString()}원</div><div class="stat-s">키움 D+2 ${kwCash.toLocaleString()} + OKX USDT ${okxCash.toLocaleString()}</div></div>
         `;
         kwCard.style.display = "block"; okxCard.style.display = "block";
       } else if (currentAcct === "kiwoom") {
@@ -1507,8 +1558,8 @@
         kpiGrid.innerHTML = `
           <div class="stat-item"><div class="stat-k">총 매입금액</div><div class="stat-v">${kw.tot_pur_krw.toLocaleString()}원</div></div>
           <div class="stat-item"><div class="stat-k">총 평가금액</div><div class="stat-v">${kw.tot_evlt_krw.toLocaleString()}원</div></div>
-          <div class="stat-item"><div class="stat-k">예수금</div><div class="stat-v">${kw.deposit_krw.toLocaleString()}원</div></div>
-          <div class="stat-item"><div class="stat-k">D+2 추정예수금</div><div class="stat-v">${kw.d2_deposit_krw.toLocaleString()}원</div></div>
+          <div class="stat-item"><div class="stat-k">예수금</div><div class="stat-v">${kw.deposit_krw.toLocaleString()}원</div><div class="stat-s">결제(T+2) 반영 기준</div></div>
+          <div class="stat-item"><div class="stat-k">D+2 추정예수금</div><div class="stat-v">${kw.d2_deposit_krw.toLocaleString()}원</div><div class="stat-s">결제예정 반영 · 실제 주문가능 현금</div></div>
         `;
         kwCard.style.display = "block"; okxCard.style.display = "none";
       } else {
@@ -1567,6 +1618,7 @@
     }
 
     let showAllTransfers = false;
+    let showAllFills = false;
     function fmtTransferRow(t) {
       const isDep = t.kind === "입금";
       const cls = isDep ? "c-up" : "c-down";
@@ -1581,7 +1633,7 @@
       const qtyStr = t.source === "OKX" && t.ccy !== "USDT"
         ? ` · ${Number(t.qty).toFixed(4)} ${t.ccy} (@$${Number(t.px_usd || 0).toFixed(4)})`
         : (t.source === "OKX" ? ` · ${Number(t.qty).toFixed(2)} USDT` : "");
-      const inferBadge = t.inferred ? ` <span class="badge" title="예수금이 변했는데 계좌 거래내역(kt00015)에 기록이 없어 입금으로 추정한 건">추정</span>` : "";
+      const inferBadge = t.inferred ? ` <span class="badge" title="예수금이 변했는데 계좌 거래내역(kt00015)에 기록이 없어 ${t.kind}으로 추정한 건">추정</span>` : "";
       return `
         <div class="holding-row">
           <div class="h-left">
@@ -1635,11 +1687,24 @@
       const filtered = allList.filter(t => key === "all" || (key === "kiwoom" ? t.source === "키움" : t.source === "OKX"));
       const inferCnt = (ts.inferred_count || 0);
       const inferKrw = (ts.inferred_krw || 0);
-      const basisTxt = payload.basis ? ` · 기준자산 ${Number(payload.basis.total_krw).toLocaleString()}원(${payload.basis.label})` : "";
-      if (inferCnt > 0 && key !== "okx") {
+      const basisKrw = currentAcct === "kiwoom" ? ((payload.basis || {}).kiwoom_krw || 0) : currentAcct === "okx" ? ((payload.basis || {}).okx_krw || 0) : ((payload.basis || {}).total_krw || 0);
+      const basisUsd = currentAcct === "okx" && (payload.basis || {}).okx_usd ? ` / $${Number(payload.basis.okx_usd).toFixed(2)}` : "";
+      const basisTxt = payload.basis ? ` · ${currentAcct === "kiwoom" ? "키움" : currentAcct === "okx" ? "OKX" : "전체"} 기준자산 ${Number(basisKrw).toLocaleString()}원${basisUsd}(${payload.basis.label})` : "";
+      // 거래내역에 없이 예수금만 움직인 건은 입금·출금을 구분해 표기한다(절댓값 합산 금지).
+      const infList = Array.isArray(ts.inferred_list) ? ts.inferred_list : [];
+      const infDep = infList.filter(f => String(f.kind || "").indexOf("입금") >= 0);
+      const infWd = infList.filter(f => String(f.kind || "").indexOf("출금") >= 0);
+      const sumKrw = arr => arr.reduce((a, f) => a + Math.abs(Number(f.krw) || 0), 0);
+      const infDepSum = sumKrw(infDep), infWdSum = sumKrw(infWd);
+      if ((infDep.length || infWd.length) && key !== "okx") {
+        const parts = [];
+        if (infDep.length) parts.push(`입금 추정 ${infDep.length}건 <span style="white-space:nowrap">${infDepSum.toLocaleString()}원</span>`);
+        if (infWd.length) parts.push(`출금 추정 ${infWd.length}건 <span style="white-space:nowrap">${infWdSum.toLocaleString()}원</span>`);
+        noteEl.innerHTML += ` · 계좌 거래내역 미반영 ${infDep.length + infWd.length}건은 예수금 변동으로 ${parts.join(" · ")}으로 잡아 순수 투자수익에서 제외했습니다(순 <span style="white-space:nowrap">${fmtKrw(infDepSum - infWdSum)}</span>).`;
+      } else if (inferCnt > 0 && key !== "okx") {
         noteEl.textContent += ` · 계좌 거래내역 미반영 ${inferCnt}건 ${inferKrw.toLocaleString()}원은 예수금 변동으로 입금 추정해 순수 투자수익에서 차감했습니다.`;
       }
-      noteEl.textContent += basisTxt;
+      noteEl.innerHTML += basisTxt;
       document.getElementById("transferListCount").textContent = filtered.length + "건";
       const shown = showAllTransfers ? filtered : filtered.slice(0, 10);
       let html = shown.map(fmtTransferRow).join("");
@@ -1687,7 +1752,7 @@
       if (!payload) return;
       const summaries = payload.symbol_summaries || [];
       const trades = payload.trades || [];
-      const kwDaily = payload.daily_pnl || [];
+      const kwDaily = kwDailyRows();
       const rate = usdKrwRate();
 
       const okxSeries = buildRealizedSeries("okx");
@@ -1856,7 +1921,7 @@
         if (q && !t.symbol.toLowerCase().includes(q)) return false;
         return true;
       });
-      document.getElementById("tradeRows").innerHTML = filteredTrades.slice(0, 120).map(t => {
+      document.getElementById("tradeRows").innerHTML = filteredTrades.slice(0, showAllFills ? filteredTrades.length : 120).map(t => {
         const isKrw = t.currency === "KRW";
         const sCls = t.side === "매수" ? "side-buy" : "side-sell";
         const amtStr = isKrw ? t.amount.toLocaleString() + "원" : "$" + t.amount.toFixed(2);
@@ -1877,6 +1942,13 @@
             </div>
           </div>`;
       }).join("");
+
+      const fillShown = Math.min(showAllFills ? filteredTrades.length : 120, filteredTrades.length);
+      const fillBadgeEl = document.getElementById("fillCountBadge");
+      if (fillBadgeEl) fillBadgeEl.textContent = filteredTrades.length ? `최근 ${fillShown.toLocaleString()}건 / 전체 ${filteredTrades.length.toLocaleString()}건` : "0건";
+      if (filteredTrades.length > 120) {
+        document.getElementById("tradeRows").innerHTML += `<button class="date-toggle" style="margin-top:8px;" onclick="showAllFills=!showAllFills;renderJournal()">${showAllFills ? "접기 (최근 120건)" : "전체 " + filteredTrades.length.toLocaleString() + "건 보기"}</button>`;
+      }
 
       const okxDailyMap = {};
       trades.filter(t => t.source === "OKX").forEach(t => {
@@ -1906,8 +1978,7 @@
         const combined = kwRealized + (jSource === "all" ? okxRealizedKrw : 0);
         pnlBadge.textContent = fmtKrw(combined);
         pnlBadge.className = "sec-meta " + (combined > 0 ? "up" : combined < 0 ? "down" : "flat");
-        let merged = kwDaily.map(d => ({ date: d.date, sub: `키움 · 매도 ${d.sell_amt.toLocaleString()} · 매수 ${d.buy_amt.toLocaleString()}`, pl: d.realized_pl }));
-        if (jSource === "all") {
+        let merged = kwDaily.map(d => ({ date: d.date, sub: `키움 · 매도 ${d.sell_amt.toLocaleString()} · 매수 ${d.buy_amt.toLocaleString()}`, pl: d.realized_pl }));        if (jSource === "all") {
           okxDaily.forEach(d => merged.push({ date: d.date, sub: `OKX · 매도 $${d.sell.toFixed(2)} · 매수 $${d.buy.toFixed(2)}`, pl: Math.round(d.pl * rate), usd: d.pl }));
         }
         merged = merged.filter(d => jOutcome === "all" || (jOutcome === "win" && d.pl > 0) || (jOutcome === "loss" && d.pl < 0));
@@ -2027,7 +2098,10 @@
       });
 
       const base = payload.basis || {};
-      html += `<div class="meta-time" style="margin-top:8px;">순수 투자수익 = 총 자산 변화 − 그 사이 입출금(순입금) · 수익률 = 순수 투자수익 ÷ 기간 평균자산 · 모두 입출금 제외 · 기준자산 ${(base.total_krw || 0).toLocaleString()}원 (${base.label || "-"})부터 누적</div>`;
+      const baseKrw = currentAcct === "kiwoom" ? (base.kiwoom_krw || 0) : currentAcct === "okx" ? (base.okx_krw || 0) : (base.total_krw || 0);
+      const baseUsd = currentAcct === "okx" && base.okx_usd ? ` / $${Number(base.okx_usd).toFixed(2)}` : "";
+      const baseName = currentAcct === "kiwoom" ? "키움 기준자산" : currentAcct === "okx" ? "OKX 기준자산" : "기준자산";
+      html += `<div class="meta-time" style="margin-top:8px;">순수 투자수익 = 총 자산 변화 − 그 사이 입출금(순입금) · 수익률 = 순수 투자수익 ÷ 기간 평균자산 · 모두 입출금 제외 · ${baseName} ${baseKrw.toLocaleString()}원${baseUsd} (${base.label || "-"})부터 누적</div>`;
       box.innerHTML = html;
     }
 
@@ -2599,11 +2673,12 @@
         ? `<span class="c-up">${bestWin.prize.toLocaleString()}원</span><div style="font-size:11px;color:var(--ink-3);font-weight:500;margin-top:2px;">#${bestWin.round}회 (${bestWin.date}) · ${bestWin.status}</div>`
         : `0원<div style="font-size:11px;color:var(--ink-3);font-weight:500;margin-top:2px;">아직 당첨 이력 없음</div>`;
       document.getElementById("lotKpiGrid").innerHTML = `
-        <div class="stat-item"><div class="stat-k">총 투자금</div><div class="stat-v">${spent.toLocaleString()}원</div></div>
-        <div class="stat-item"><div class="stat-k">총 당첨금</div><div class="stat-v ${won > 0 ? 'c-up' : ''}">${won.toLocaleString()}원</div></div>
-        <div class="stat-item"><div class="stat-k">순수익</div><div class="stat-v ${net > 0 ? 'c-up' : net < 0 ? 'c-down' : ''}">${fmtKrw(net)}</div></div>
-        <div class="stat-item"><div class="stat-k">당첨률 (승률)</div><div class="stat-v">${winRate}% (${wins}/${settled}건)</div></div>
+        <div class="stat-item"><div class="stat-k">총 투자금</div><div class="stat-v">${spent.toLocaleString()}원</div><div class="stat-s">확정 ${settledSpent.toLocaleString()}원 · 추첨 대기 ${(spent - settledSpent).toLocaleString()}원</div></div>
+        <div class="stat-item"><div class="stat-k">총 당첨금</div><div class="stat-v ${won > 0 ? 'c-up' : ''}">${won.toLocaleString()}원</div><div class="stat-s">당첨 ${wins}게임</div></div>
+        <div class="stat-item"><div class="stat-k">순수익</div><div class="stat-v ${net > 0 ? 'c-up' : net < 0 ? 'c-down' : ''}">${fmtKrw(net)}</div><div class="stat-s">추첨 완료 ${settled}게임 · 투자 ${settledSpent.toLocaleString()}원 기준</div></div>
+        <div class="stat-item"><div class="stat-k">당첨률 (승률)</div><div class="stat-v">${winRate}% (${wins}/${settled}건)</div><div class="stat-s">추첨 완료 ${settled}게임 기준</div></div>
         <div class="stat-item" style="grid-column:1 / -1;"><div class="stat-k">역대 최고 당첨금</div><div class="stat-v">${bestText}</div></div>
+        <div class="stat-item" style="grid-column:1 / -1;background:transparent;padding:2px 2px 0;"><div class="stat-s" style="font-size:11px;line-height:1.5;">순수익·당첨률은 <strong style="font-weight:600;color:var(--ink-2);">추첨이 끝난 게임만</strong> 계산합니다. 아직 추첨 전인 ${(spent - settledSpent) / 1000}게임(${(spent - settledSpent).toLocaleString()}원)은 총 투자금에만 넣고 손익에서는 빼두었습니다.</div></div>
       `;
 
       if (lotType === "lotto") {
