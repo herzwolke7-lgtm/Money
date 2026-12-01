@@ -1949,7 +1949,7 @@
 
       const fillShown = Math.min(showAllFills ? filteredTrades.length : 120, filteredTrades.length);
       const fillBadgeEl = document.getElementById("fillCountBadge");
-      if (fillBadgeEl) fillBadgeEl.textContent = !filteredTrades.length ? "0건" : (filteredTrades.length > 120 ? `최근 ${fillShown.toLocaleString()}건 / 전체 ${filteredTrades.length.toLocaleString()}건` : `${filteredTrades.length.toLocaleString()}건`);
+      if (fillBadgeEl) fillBadgeEl.textContent = !filteredTrades.length ? "0건" : (filteredTrades.length > 120 ? (showAllFills ? `전체 ${filteredTrades.length.toLocaleString()}건` : `최근 ${fillShown.toLocaleString()}건 / 전체 ${filteredTrades.length.toLocaleString()}건`) : `${filteredTrades.length.toLocaleString()}건`);
       if (filteredTrades.length > 120) {
         document.getElementById("tradeRows").innerHTML += `<button class="date-toggle" style="margin-top:8px;" onclick="showAllFills=!showAllFills;renderJournal()">${showAllFills ? "접기 (최근 120건)" : "전체 " + filteredTrades.length.toLocaleString() + "건 보기"}</button>`;
       }
