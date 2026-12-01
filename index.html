@@ -2395,7 +2395,8 @@
       const fmtAxisTick = v => {
         const abs = Math.abs(v);
         if (abs >= 10000) return (v / 10000).toFixed(1) + "만";
-        return Math.round(v).toLocaleString();
+        // 1만 미만은 단위가 없으면 달러로 오해하기 쉬워 '원'을 붙인다(차트 값은 모든 탭이 원화 기준)
+        return Math.round(v).toLocaleString() + "원";
       };
 
       // Deduplicate rapid test snapshots within 10-minute buckets when multi-day
