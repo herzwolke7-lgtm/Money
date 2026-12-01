@@ -1,11 +1,20 @@
 {
     "kw_total_realized_pl":  256214,
-    "updated_at":  "2026-12-01 13:23",
+    "updated_at":  "2026-12-01 13:25",
     "kiwoom":  {
-                   "tot_prft_rt":  -3.33,
+                   "tot_prft_rt":  -3.31,
                    "ord_alow_krw":  0,
                    "total_est_krw":  7400250,
                    "stocks":  [
+                                  {
+                                      "pl":  0,
+                                      "name":  "드림시큐리티",
+                                      "qty":  1,
+                                      "avg":  2935,
+                                      "evlt":  2940,
+                                      "cur":  2940,
+                                      "rt":  0
+                                  },
                                   {
                                       "pl":  -12772,
                                       "name":  "엑스게이트",
@@ -16,9 +25,9 @@
                                       "rt":  -3.33
                                   }
                               ],
-                   "d2_deposit_krw":  7029782,
-                   "tot_pur_krw":  383190,
-                   "tot_evlt_krw":  371260,
+                   "d2_deposit_krw":  7026847,
+                   "tot_pur_krw":  386125,
+                   "tot_evlt_krw":  374200,
                    "account":  "5280-4774",
                    "deposit_krw":  7076625,
                    "tot_pl_krw":  -12772
@@ -4228,6 +4237,22 @@
                        "source":  "키움",
                        "symbol":  "드림시큐리티",
                        "qty":  2400,
+                       "instType":  "주식",
+                       "date":  "2026-12-01",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0349177",
+                       "time":  "13:24:29",
+                       "amount":  2935,
+                       "price":  2935,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "드림시큐리티",
+                       "qty":  1,
                        "instType":  "주식",
                        "date":  "2026-12-01",
                        "pnl":  0
