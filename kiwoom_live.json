@@ -1,27 +1,27 @@
 {
     "kw_total_realized_pl":  42838,
-    "updated_at":  "2026-12-01 09:08",
+    "updated_at":  "2026-12-01 09:10",
     "kiwoom":  {
-                   "tot_prft_rt":  2.41,
+                   "tot_prft_rt":  1.81,
                    "ord_alow_krw":  0,
-                   "total_est_krw":  7264167,
+                   "total_est_krw":  7251303,
                    "stocks":  [
                                   {
-                                      "pl":  64541,
+                                      "pl":  57171,
                                       "name":  "드림시큐리티",
-                                      "qty":  941,
-                                      "avg":  2849,
-                                      "evlt":  2752425,
-                                      "cur":  2925,
-                                      "rt":  2.41
+                                      "qty":  1101,
+                                      "avg":  2861,
+                                      "evlt":  3214920,
+                                      "cur":  2920,
+                                      "rt":  1.81
                                   }
                               ],
-                   "d2_deposit_krw":  4517656,
-                   "tot_pur_krw":  2681570,
-                   "tot_evlt_krw":  2752425,
+                   "d2_deposit_krw":  4048786,
+                   "tot_pur_krw":  3150370,
+                   "tot_evlt_krw":  3214920,
                    "account":  "5280-4774",
                    "deposit_krw":  7076625,
-                   "tot_pl_krw":  64541
+                   "tot_pl_krw":  57171
                },
     "trades":  [
                    {
@@ -3876,6 +3876,22 @@
                        "source":  "키움",
                        "symbol":  "드림시큐리티",
                        "qty":  703,
+                       "instType":  "주식",
+                       "date":  "2026-12-01",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0091757",
+                       "time":  "09:09:07",
+                       "amount":  468800,
+                       "price":  2930,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "드림시큐리티",
+                       "qty":  160,
                        "instType":  "주식",
                        "date":  "2026-12-01",
                        "pnl":  0
