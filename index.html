@@ -948,7 +948,7 @@
         const totalRet = baseTwr ? (twrOf(endRow) / baseTwr - 1) : 0;
         const cagr = (1 + totalRet) > 0 ? (Math.pow(1 + totalRet, 365 / days) - 1) * 100 : -100;
         cagrStr = fmtPct(cagr);
-        cagrSub = `${days}일 연환산 · 실제 수익 ${fmtPct(totalRet * 100)}`;
+        cagrSub = `${days}일 연환산 · 수익 <span style="white-space:nowrap">${fmtPct(totalRet * 100)}</span>`;
       }
 
       // 손익비(PF)는 선택 기간 안에 실제로 판(매도) 건의 이익/손실 비율로 계산한다.
@@ -971,13 +971,13 @@
         sums.forEach(s => { const v = s.realized_pl || 0; if (v > 0) grossWin += v; else if (v < 0) grossLoss += Math.abs(v); });
       }
       const pf = grossLoss > 0 ? (grossWin / grossLoss).toFixed(2) : (grossWin > 0 ? "∞" : "-");
-      const pfSub = sold ? `기간 매도 ${sold}건 이익/손실` : "전체 실현손익 기준";
+      const pfSub = sold ? `기간 매도 ${sold}건` : "전체 실현손익 기준";
 
       return {
         cagrStr,
         cagrSub,
         mddStr: `${mddPct.toFixed(2)}%`,
-        mddSub: `고점 대비 ${fmtKrw(mddAmt)}`,
+        mddSub: `고점 대비 <span style="white-space:nowrap">${fmtKrw(mddAmt)}</span>`,
         pfStr: pf === "∞" ? "∞" : `${pf}배`,
         pfSub,
       };
