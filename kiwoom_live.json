@@ -3811,9 +3811,9 @@
                    }
                ],
     "kiwoom":  {
-                   "tot_prft_rt":  -7.15,
+                   "tot_prft_rt":  -7.14,
                    "ord_alow_krw":  0,
-                   "total_est_krw":  6887932,
+                   "total_est_krw":  6888652,
                    "stocks":  [
                                   {
                                       "pl":  -528125,
@@ -3825,30 +3825,30 @@
                                       "rt":  -7.17
                                   },
                                   {
-                                      "pl":  101,
+                                      "pl":  121,
                                       "name":  "엑스게이트",
                                       "qty":  1,
                                       "avg":  19820,
-                                      "evlt":  19960,
-                                      "cur":  19960,
-                                      "rt":  0.51
+                                      "evlt":  19980,
+                                      "cur":  19980,
+                                      "rt":  0.61
                                   },
                                   {
-                                      "pl":  -1904,
+                                      "pl":  -1755,
                                       "name":  "아이씨티케이",
                                       "qty":  1,
                                       "avg":  29200,
-                                      "evlt":  27350,
-                                      "cur":  27350,
-                                      "rt":  -6.52
+                                      "evlt":  27500,
+                                      "cur":  27500,
+                                      "rt":  -6.01
                                   }
                               ],
-                   "d2_deposit_krw":  25,
+                   "d2_deposit_krw":  576,
                    "tot_pur_krw":  7416735,
-                   "tot_evlt_krw":  6902730,
+                   "tot_evlt_krw":  6902900,
                    "account":  "5280-4774",
-                   "deposit_krw":  7126612,
-                   "tot_pl_krw":  -529928
+                   "deposit_krw":  7127163,
+                   "tot_pl_krw":  -529759
                },
     "kw_transfers":  [
                          {
@@ -4474,10 +4474,23 @@
                              "name":  "이체오픈뱅킹출금",
                              "currency":  "KRW",
                              "krw":  73388
+                         },
+                         {
+                             "source":  "키움",
+                             "symbol":  "KRW",
+                             "id":  "kw_tr_20261202_000000005",
+                             "date":  "2026-12-02",
+                             "qty":  551,
+                             "kind":  "입금",
+                             "usd":  null,
+                             "time":  "11:15:41",
+                             "name":  "대체입금",
+                             "currency":  "KRW",
+                             "krw":  551
                          }
                      ],
     "daily_pnl":  [
 
                   ],
-    "updated_at":  "2026-12-02 11:15"
+    "updated_at":  "2026-12-02 11:20"
 }
