@@ -4464,77 +4464,29 @@
                        "instType":  "주식",
                        "date":  "2026-12-03",
                        "pnl":  0
-                   },
-                   {
-                       "tax":  0,
-                       "id":  "kw_today_0060261",
-                       "time":  "09:02:45",
-                       "amount":  32100,
-                       "price":  32100,
-                       "currency":  "KRW",
-                       "side":  "매도",
-                       "fee":  0,
-                       "source":  "키움",
-                       "symbol":  "아이씨티케이",
-                       "qty":  1,
-                       "instType":  "주식",
-                       "date":  "2026-12-03",
-                       "pnl":  0
-                   },
-                   {
-                       "tax":  0,
-                       "id":  "kw_today_0063914",
-                       "time":  "09:03:43",
-                       "amount":  21850,
-                       "price":  21850,
-                       "currency":  "KRW",
-                       "side":  "매도",
-                       "fee":  0,
-                       "source":  "키움",
-                       "symbol":  "엑스게이트",
-                       "qty":  1,
-                       "instType":  "주식",
-                       "date":  "2026-12-03",
-                       "pnl":  0
-                   },
-                   {
-                       "tax":  0,
-                       "id":  "kw_today_0126898",
-                       "time":  "09:27:36",
-                       "amount":  53280,
-                       "price":  2960,
-                       "currency":  "KRW",
-                       "side":  "매수",
-                       "fee":  0,
-                       "source":  "키움",
-                       "symbol":  "드림시큐리티",
-                       "qty":  18,
-                       "instType":  "주식",
-                       "date":  "2026-12-03",
-                       "pnl":  0
                    }
                ],
     "kiwoom":  {
-                   "tot_prft_rt":  16.02,
+                   "tot_prft_rt":  14.53,
                    "ord_alow_krw":  0,
-                   "total_est_krw":  8611901,
+                   "total_est_krw":  8501352,
                    "stocks":  [
                                   {
-                                      "pl":  1188657,
+                                      "pl":  1078108,
                                       "name":  "드림시큐리티",
                                       "qty":  2462,
                                       "avg":  3014,
-                                      "evlt":  8629310,
-                                      "cur":  3505,
-                                      "rt":  16.02
+                                      "evlt":  8518520,
+                                      "cur":  3460,
+                                      "rt":  14.53
                                   }
                               ],
                    "d2_deposit_krw":  1139,
                    "tot_pur_krw":  7420995,
-                   "tot_evlt_krw":  8629310,
+                   "tot_evlt_krw":  8518520,
                    "account":  "5280-4774",
                    "deposit_krw":  576,
-                   "tot_pl_krw":  1188657
+                   "tot_pl_krw":  1078108
                },
     "kw_transfers":  [
                          {
@@ -5178,5 +5130,5 @@
     "daily_pnl":  [
 
                   ],
-    "updated_at":  "2026-12-03 17:03"
+    "updated_at":  "2026-12-04 08:01"
 }
