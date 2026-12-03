@@ -1,5 +1,5 @@
 {
-    "kw_total_realized_pl":  261042,
+    "kw_total_realized_pl":  265865,
     "trades":  [
                    {
                        "tax":  0,
@@ -4464,47 +4464,61 @@
                        "instType":  "주식",
                        "date":  "2026-12-03",
                        "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0060261",
+                       "time":  "09:02:45",
+                       "amount":  32100,
+                       "price":  32100,
+                       "currency":  "KRW",
+                       "side":  "매도",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "아이씨티케이",
+                       "qty":  1,
+                       "instType":  "주식",
+                       "date":  "2026-12-03",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0063914",
+                       "time":  "09:03:43",
+                       "amount":  21850,
+                       "price":  21850,
+                       "currency":  "KRW",
+                       "side":  "매도",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "엑스게이트",
+                       "qty":  1,
+                       "instType":  "주식",
+                       "date":  "2026-12-03",
+                       "pnl":  0
                    }
                ],
     "kiwoom":  {
-                   "tot_prft_rt":  -8.29,
+                   "tot_prft_rt":  -0.05,
                    "ord_alow_krw":  0,
-                   "total_est_krw":  6803413,
+                   "total_est_krw":  7419438,
                    "stocks":  [
                                   {
-                                      "pl":  -613484,
+                                      "pl":  -3796,
                                       "name":  "드림시큐리티",
                                       "qty":  2444,
                                       "avg":  3014,
-                                      "evlt":  6769880,
-                                      "cur":  2770,
-                                      "rt":  -8.33
-                                  },
-                                  {
-                                      "pl":  41,
-                                      "name":  "엑스게이트",
-                                      "qty":  1,
-                                      "avg":  19820,
-                                      "evlt":  19900,
-                                      "cur":  19900,
-                                      "rt":  0.21
-                                  },
-                                  {
-                                      "pl":  -1555,
-                                      "name":  "아이씨티케이",
-                                      "qty":  1,
-                                      "avg":  29200,
-                                      "evlt":  27700,
-                                      "cur":  27700,
-                                      "rt":  -5.33
+                                      "evlt":  7380880,
+                                      "cur":  3020,
+                                      "rt":  -0.05
                                   }
                               ],
-                   "d2_deposit_krw":  576,
-                   "tot_pur_krw":  7416735,
-                   "tot_evlt_krw":  6817480,
+                   "d2_deposit_krw":  54419,
+                   "tot_pur_krw":  7367715,
+                   "tot_evlt_krw":  7380880,
                    "account":  "5280-4774",
                    "deposit_krw":  576,
-                   "tot_pl_krw":  -614998
+                   "tot_pl_krw":  -3796
                },
     "kw_transfers":  [
                          {
@@ -5148,5 +5162,5 @@
     "daily_pnl":  [
 
                   ],
-    "updated_at":  "2026-12-03 09:00"
+    "updated_at":  "2026-12-03 09:03"
 }
