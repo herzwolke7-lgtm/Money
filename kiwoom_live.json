@@ -4544,29 +4544,93 @@
                        "instType":  "주식",
                        "date":  "2026-12-04",
                        "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0091823",
+                       "time":  "09:06:21",
+                       "amount":  779280,
+                       "price":  4080,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "드림시큐리티",
+                       "qty":  191,
+                       "instType":  "주식",
+                       "date":  "2026-12-04",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0092402",
+                       "time":  "09:06:30",
+                       "amount":  1847104,
+                       "price":  4123,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "드림시큐리티",
+                       "qty":  448,
+                       "instType":  "주식",
+                       "date":  "2026-12-04",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0092523",
+                       "time":  "09:06:32",
+                       "amount":  222210,
+                       "price":  4115,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "드림시큐리티",
+                       "qty":  54,
+                       "instType":  "주식",
+                       "date":  "2026-12-04",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0092623",
+                       "time":  "09:06:33",
+                       "amount":  20550,
+                       "price":  4110,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "드림시큐리티",
+                       "qty":  5,
+                       "instType":  "주식",
+                       "date":  "2026-12-04",
+                       "pnl":  0
                    }
                ],
     "kiwoom":  {
-                   "tot_prft_rt":  2.09,
+                   "tot_prft_rt":  3.06,
                    "ord_alow_krw":  0,
-                   "total_est_krw":  9106927,
+                   "total_est_krw":  9243008,
                    "stocks":  [
                                   {
-                                      "pl":  127607,
+                                      "pl":  274905,
                                       "name":  "드림시큐리티",
-                                      "qty":  1552,
-                                      "avg":  3933,
-                                      "evlt":  6246800,
-                                      "cur":  4025,
-                                      "rt":  2.09
+                                      "qty":  2250,
+                                      "avg":  3988,
+                                      "evlt":  9270000,
+                                      "cur":  4120,
+                                      "rt":  3.06
                                   }
                               ],
-                   "d2_deposit_krw":  2873550,
-                   "tot_pur_krw":  6104860,
-                   "tot_evlt_krw":  6246800,
+                   "d2_deposit_krw":  4155,
+                   "tot_pur_krw":  8973825,
+                   "tot_evlt_krw":  9270000,
                    "account":  "5280-4774",
                    "deposit_krw":  576,
-                   "tot_pl_krw":  127607
+                   "tot_pl_krw":  274905
                },
     "kw_transfers":  [
                          {
@@ -5210,5 +5274,5 @@
     "daily_pnl":  [
 
                   ],
-    "updated_at":  "2026-12-04 09:05"
+    "updated_at":  "2026-12-04 09:08"
 }
