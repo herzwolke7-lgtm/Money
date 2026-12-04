@@ -4624,21 +4624,193 @@
                        "instType":  "주식",
                        "date":  "2026-12-04",
                        "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0136522",
+                       "time":  "09:20:40",
+                       "amount":  1094400,
+                       "price":  91200,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "LG씨엔에스",
+                       "qty":  12,
+                       "instType":  "주식",
+                       "date":  "2026-12-04",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0137107",
+                       "time":  "09:20:56",
+                       "amount":  1186000,
+                       "price":  593000,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "HD현대일렉트릭",
+                       "qty":  2,
+                       "instType":  "주식",
+                       "date":  "2026-12-04",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0137510",
+                       "time":  "09:21:07",
+                       "amount":  917000,
+                       "price":  91700,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "LG씨엔에스",
+                       "qty":  10,
+                       "instType":  "주식",
+                       "date":  "2026-12-04",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0138125",
+                       "time":  "09:21:25",
+                       "amount":  1044200,
+                       "price":  22700,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "대한전선",
+                       "qty":  46,
+                       "instType":  "주식",
+                       "date":  "2026-12-04",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0138530",
+                       "time":  "09:21:36",
+                       "amount":  1010898,
+                       "price":  168483,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "LS ELECTRIC",
+                       "qty":  6,
+                       "instType":  "주식",
+                       "date":  "2026-12-04",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0139127",
+                       "time":  "09:21:51",
+                       "amount":  735200,
+                       "price":  91900,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "LG씨엔에스",
+                       "qty":  8,
+                       "instType":  "주식",
+                       "date":  "2026-12-04",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0139568",
+                       "time":  "09:22:03",
+                       "amount":  3780,
+                       "price":  3780,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "드림시큐리티",
+                       "qty":  1,
+                       "instType":  "주식",
+                       "date":  "2026-12-04",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0143972",
+                       "time":  "09:24:08",
+                       "amount":  2120100,
+                       "price":  3820,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "드림시큐리티",
+                       "qty":  555,
+                       "instType":  "주식",
+                       "date":  "2026-12-04",
+                       "pnl":  0
                    }
                ],
     "kiwoom":  {
-                   "tot_prft_rt":  0,
+                   "tot_prft_rt":  -0.5,
                    "ord_alow_krw":  0,
-                   "total_est_krw":  8490875,
+                   "total_est_krw":  8463399,
                    "stocks":  [
-
+                                  {
+                                      "pl":  -6978,
+                                      "name":  "대한전선",
+                                      "qty":  46,
+                                      "avg":  22700,
+                                      "evlt":  1039600,
+                                      "cur":  22600,
+                                      "rt":  -0.67
+                                  },
+                                  {
+                                      "pl":  -8209,
+                                      "name":  "LS ELECTRIC",
+                                      "qty":  6,
+                                      "avg":  168483,
+                                      "evlt":  1005000,
+                                      "cur":  167500,
+                                      "rt":  -0.81
+                                  },
+                                  {
+                                      "pl":  -13897,
+                                      "name":  "LG씨엔에스",
+                                      "qty":  30,
+                                      "avg":  91553,
+                                      "evlt":  2739000,
+                                      "cur":  91300,
+                                      "rt":  -0.51
+                                  },
+                                  {
+                                      "pl":  23,
+                                      "name":  "드림시큐리티",
+                                      "qty":  1,
+                                      "avg":  3780,
+                                      "evlt":  3810,
+                                      "cur":  3810,
+                                      "rt":  0.61
+                                  },
+                                  {
+                                      "pl":  -716,
+                                      "name":  "HD현대일렉트릭",
+                                      "qty":  2,
+                                      "avg":  593000,
+                                      "evlt":  1188000,
+                                      "cur":  594000,
+                                      "rt":  -0.06
+                                  }
                               ],
-                   "d2_deposit_krw":  8490875,
-                   "tot_pur_krw":  0,
-                   "tot_evlt_krw":  0,
+                   "d2_deposit_krw":  2498515,
+                   "tot_pur_krw":  5991480,
+                   "tot_evlt_krw":  5975410,
                    "account":  "5280-4774",
                    "deposit_krw":  576,
-                   "tot_pl_krw":  0
+                   "tot_pl_krw":  -29777
                },
     "kw_transfers":  [
                          {
@@ -5282,5 +5454,5 @@
     "daily_pnl":  [
 
                   ],
-    "updated_at":  "2026-12-04 09:20"
+    "updated_at":  "2026-12-04 09:23"
 }
