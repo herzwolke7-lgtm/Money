@@ -1,5 +1,5 @@
 {
-    "kw_total_realized_pl":  265865,
+    "kw_total_realized_pl":  1821941,
     "trades":  [
                    {
                        "tax":  0,
@@ -4464,6 +4464,22 @@
                        "instType":  "주식",
                        "date":  "2026-12-03",
                        "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0064624",
+                       "time":  "09:00:09",
+                       "amount":  8998610,
+                       "price":  3655,
+                       "currency":  "KRW",
+                       "side":  "매도",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "드림시큐리티",
+                       "qty":  2462,
+                       "instType":  "주식",
+                       "date":  "2026-12-04",
+                       "pnl":  0
                    }
                ],
     "kiwoom":  {
@@ -5130,5 +5146,5 @@
     "daily_pnl":  [
 
                   ],
-    "updated_at":  "2026-12-04 08:58"
+    "updated_at":  "2026-12-04 09:00"
 }
