@@ -1,5 +1,5 @@
 {
-    "kw_total_realized_pl":  1295729,
+    "kw_total_realized_pl":  1133161,
     "trades":  [
                    {
                        "tax":  0,
@@ -4896,39 +4896,62 @@
                        "instType":  "주식",
                        "date":  "2026-12-04",
                        "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0185580",
+                       "time":  "09:42:09",
+                       "amount":  3413982,
+                       "price":  87538,
+                       "currency":  "KRW",
+                       "side":  "매도",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "LG씨엔에스",
+                       "qty":  39,
+                       "instType":  "주식",
+                       "date":  "2026-12-04",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0186302",
+                       "time":  "09:42:30",
+                       "amount":  3418800,
+                       "price":  23100,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "대한전선",
+                       "qty":  148,
+                       "instType":  "주식",
+                       "date":  "2026-12-04",
+                       "pnl":  0
                    }
                ],
     "kiwoom":  {
-                   "tot_prft_rt":  -1.29,
+                   "tot_prft_rt":  -0.47,
                    "ord_alow_krw":  0,
-                   "total_est_krw":  8347168,
+                   "total_est_krw":  8241857,
                    "stocks":  [
                                   {
-                                      "pl":  24364,
+                                      "pl":  -28951,
                                       "name":  "대한전선",
-                                      "qty":  80,
-                                      "avg":  22742,
-                                      "evlt":  1848000,
-                                      "cur":  23100,
-                                      "rt":  1.34
+                                      "qty":  228,
+                                      "avg":  22974,
+                                      "evlt":  5221200,
+                                      "cur":  22900,
+                                      "rt":  -0.55
                                   },
                                   {
-                                      "pl":  534,
+                                      "pl":  -1661,
                                       "name":  "LS ELECTRIC",
                                       "qty":  11,
                                       "avg":  168963,
-                                      "evlt":  1863400,
-                                      "cur":  169400,
-                                      "rt":  0.03
-                                  },
-                                  {
-                                      "pl":  -125142,
-                                      "name":  "LG씨엔에스",
-                                      "qty":  39,
-                                      "avg":  91505,
-                                      "evlt":  3451500,
-                                      "cur":  88500,
-                                      "rt":  -3.51
+                                      "evlt":  1861200,
+                                      "cur":  169200,
+                                      "rt":  -0.09
                                   },
                                   {
                                       "pl":  -8700,
@@ -4940,12 +4963,12 @@
                                       "rt":  -0.73
                                   }
                               ],
-                   "d2_deposit_krw":  19178,
-                   "tot_pur_krw":  8432700,
-                   "tot_evlt_krw":  8342900,
+                   "d2_deposit_krw":  6580,
+                   "tot_pur_krw":  8282750,
+                   "tot_evlt_krw":  8262400,
                    "account":  "5280-4774",
                    "deposit_krw":  576,
-                   "tot_pl_krw":  -108944
+                   "tot_pl_krw":  -39312
                },
     "kw_transfers":  [
                          {
@@ -5589,5 +5612,5 @@
     "daily_pnl":  [
 
                   ],
-    "updated_at":  "2026-12-04 09:40"
+    "updated_at":  "2026-12-04 09:43"
 }
