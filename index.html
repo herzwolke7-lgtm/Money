@@ -974,9 +974,14 @@
           const fullEntry = ((payload.period_summary || {}).all || {})[key] || {};
           totalRet = (fullEntry.inv_pct || 0) / 100;
         }
-        const cagr = (1 + totalRet) > 0 ? (Math.pow(1 + totalRet, 365 / days) - 1) * 100 : -100;
-        cagrStr = fmtPct(cagr);
-        cagrSub = `${days}일 연환산 · 수익 <span style="white-space:nowrap">${fmtPct(totalRet * 100)}</span>`;
+        if (days < 30) {
+          cagrStr = `${days}일차`;
+          cagrSub = `30일부터 연환산 · 누적 <span style="white-space:nowrap">${fmtPct(totalRet * 100)}</span>`;
+        } else {
+          const cagr = (1 + totalRet) > 0 ? (Math.pow(1 + totalRet, 365 / days) - 1) * 100 : -100;
+          cagrStr = fmtPct(cagr);
+          cagrSub = `${days}일 연환산 · 수익 <span style="white-space:nowrap">${fmtPct(totalRet * 100)}</span>`;
+        }
       }
 
       // 손익비(PF)는 선택 기간 안에 실제로 판(매도) 건의 이익/손실 비율로 계산한다.
@@ -2159,12 +2164,12 @@
             okx_inv_krw: okxInvNow,
             inv_krw: r.kw_inv_krw + okxInvNow,
           }));
-          renderAssetChart(rebasePoints(pts, pBase), `오늘 (${latestDateStr}) 순수 투자수익`, true, false, true);
+          renderAssetChart(rebasePoints(pts, pBase), `오늘 (${latestDateStr}) 자산 추이`, true, false, a);
           return;
         }
         let pts = (payload.snapshots || []).filter(s => s.date === latestDateStr);
         if (pts.length < 2) pts = hist.slice(-1);
-        renderAssetChart(rebasePoints(pts, pBase), `오늘 (${latestDateStr}) 순수 투자수익`, true, false, true);
+        renderAssetChart(rebasePoints(pts, pBase), `오늘 (${latestDateStr}) 자산 추이`, true, false, a);
         return;
       }
 
@@ -2175,7 +2180,7 @@
         rows = rows.filter(r => r.date >= cutoff);
       }
       if (rows.length < 2) rows = hist.slice(-2);
-      renderAssetChart(rebasePoints(rows, pBase), `${label} 순수 투자수익 (입출금 제외)`, false);
+      renderAssetChart(rebasePoints(rows, pBase), `${label} 자산 추이`, false, false, a);
     }
 
     function pickSingleDate(val) {
@@ -2188,16 +2193,17 @@
       };
       if (snaps.length >= 1) {
         const inv = invOf(snaps[snaps.length - 1]) - invOf(snaps[0]);
-        const pct = (Math.abs(invOf(snaps[0])) > 0) ? (inv / Math.abs(invOf(snaps[0]))) * 100 : 0;
-        setPill(inv, `${val} 순수 투자수익 ${fmtKrw(inv)}`);
-        renderAssetChart(rebasePoints(snaps, snaps[0]), `${val} 순수 투자수익`, true, false);
+        const baseAsset = getVal(snaps[0]);
+        const pct = baseAsset ? (inv / baseAsset) * 100 : 0;
+        setPill(inv, `${val} 순수 투자수익 ${fmtKrw(inv)} (${fmtPct(pct)})`);
+        renderAssetChart(rebasePoints(snaps, snaps[0]), `${val} 자산 추이`, true, false, { inv_return_krw: inv, inv_pct: pct });
         return;
       }
       const row = (payload.history || []).find(r => r.date === val);
       if (row) {
         const inv = invOf(row);
         setPill(inv, `${val} 누적 순수 투자수익 ${fmtKrw(inv)}`);
-        renderAssetChart([row], `${val}`, false);
+        renderAssetChart([row], `${val} 자산 추이`, false, false, null);
       } else {
         pill.className = "delta-tag flat";
         pill.textContent = `${val} 기록 없음`;
@@ -2223,7 +2229,7 @@
         pill.className = "delta-tag " + (inv > 0 ? "up" : inv < 0 ? "down" : "flat");
         pill.textContent = `${rangeTxt} 순수 투자수익 ${fmtKrw(inv)} (${fmtPct(pct)})`;
         renderRiskGrid(computeMetrics(currentAcct, s, e));
-        renderAssetChart(rebasePoints(rows, rows[0]), `${rangeTxt} 순수 투자수익`, false);
+        renderAssetChart(rebasePoints(rows, rows[0]), `${rangeTxt} 자산 추이`, false, false, { inv_return_krw: inv, inv_pct: pct });
         if (clamped) document.getElementById("chartNote").textContent += ` · 기록이 있는 ${rangeTxt} 기준(선택 ${s || "처음"}~${e || "오늘"})`;
       } else {
         pill.className = "delta-tag flat";
@@ -2384,18 +2390,23 @@
       svg.onpointerdown = (e) => onP(e.clientX);
     }
 
-    function renderAssetChart(points, label, isIntraday, multiDayAxis, zeroBase) {
+    function renderAssetChart(points, label, isIntraday, multiDayAxis, statSummary) {
       const svg = document.getElementById("chartSvg");
       const w = 340, h = 150, padL = 6, padR = 46, padTop = 14, padBot = 14;
       svg.innerHTML = "";
       if (!points.length) return;
-      const getAcctVal = p => invOf(p);
+      const getAcctVal = p => getVal(p);
       const fmtVal = v => `${Math.round(v).toLocaleString()}원`;
       const fmtDelta = d => fmtKrw(d);
+      const vals = cleanPts.map(getAcctVal);
+      const rawMin = Math.min(...vals), rawMax = Math.max(...vals);
+      const rawSpan = (rawMax - rawMin) || (currentAcct === "okx" ? 1000 : 10000);
       const fmtAxisTick = v => {
         const abs = Math.abs(v);
-        if (abs >= 10000) return (v / 10000).toFixed(1) + "만";
-        // 1만 미만은 단위가 없으면 달러로 오해하기 쉬워 '원'을 붙인다(차트 값은 모든 탭이 원화 기준)
+        if (abs >= 100000000) return (v / 100000000).toFixed(2) + "억";
+        if (abs >= 10000) {
+          return rawSpan < 100000 ? (v / 10000).toFixed(1) + "만" : Math.round(v / 10000).toLocaleString() + "만";
+        }
         return Math.round(v).toLocaleString() + "원";
       };
 
@@ -2411,11 +2422,14 @@
       const last = cleanPts[cleanPts.length - 1];
       const lastVal = getAcctVal(last);
       const firstVal = getAcctVal(first);
-      const totalDiff = lastVal - (zeroBase ? 0 : firstVal);
-      const strokeCol = totalDiff > 0 ? "#d92d20" : (totalDiff < 0 ? "#1570ef" : "#141413");
+      const totalInv = statSummary ? (statSummary.inv_return_krw || 0) : (invOf(last) - invOf(first));
+      const totalPct = statSummary && statSummary.inv_pct != null
+        ? statSummary.inv_pct
+        : (firstVal ? (totalInv / firstVal) * 100 : 0);
+      const strokeCol = totalInv > 0 ? "#d92d20" : (totalInv < 0 ? "#1570ef" : "#141413");
 
       document.getElementById("hoverDate").textContent = label;
-      document.getElementById("hoverVal").textContent = fmtVal(lastVal);
+      document.getElementById("hoverVal").textContent = `${fmtVal(lastVal)} (${fmtDelta(totalInv)} / ${fmtPct(totalPct)})`;
 
       if (cleanPts.length === 1) {
         setAxisLabels([isIntraday ? (last.ts ? last.ts.slice(11, 16) : last.date) : last.date.slice(5).replace("-", "."), "", ""]);
@@ -2443,9 +2457,6 @@
         setAxisLabels(uniqDates.length <= 7 ? uniqDates.map(d => d.slice(5).replace("-", ".")) : [first.date.slice(5).replace("-", "."), localYmdStr((minT + maxT) / 2).slice(5).replace("-", "."), last.date.slice(5).replace("-", ".")]);
       }
 
-      const vals = cleanPts.map(getAcctVal);
-      const rawMin = Math.min(...vals), rawMax = Math.max(...vals);
-      const rawSpan = (rawMax - rawMin) || (currentAcct === "okx" ? 0.1 : 1000);
       const min = rawMin - rawSpan * 0.14, max = rawMax + rawSpan * 0.14;
       const span = max - min;
 
@@ -2521,7 +2532,7 @@
       activeDot.setAttribute("cx", coords[coords.length - 1].x); activeDot.setAttribute("cy", coords[coords.length - 1].y);
       svg.appendChild(activeDot);
 
-      document.getElementById("chartNote").textContent = `최고 ${fmtVal(rawMax)} · 최저 ${fmtVal(rawMin)} (${fmtDelta(totalDiff)}) · 드래그하여 확인`;
+      document.getElementById("chartNote").textContent = `최고 ${fmtVal(rawMax)} · 최저 ${fmtVal(rawMin)} (${fmtDelta(totalInv)} / ${fmtPct(totalPct)}) · 드래그하여 확인`;
 
       const onP = (cx) => {
         const rect = svg.getBoundingClientRect();
@@ -2535,7 +2546,9 @@
         document.getElementById("hoverDate").textContent = isIntraday
           ? (multiDayAxis ? (near.point.ts ? near.point.ts.slice(0, 16).replace("T", " ") : near.point.date) : (near.point.ts ? near.point.ts.slice(11, 16) : near.point.label))
           : near.point.date;
-        document.getElementById("hoverVal").textContent = `${fmtVal(near.val)} (${fmtDelta(near.val - firstVal)})`;
+        const ptInv = invOf(near.point);
+        const ptPct = firstVal ? (ptInv / firstVal) * 100 : 0;
+        document.getElementById("hoverVal").textContent = `${fmtVal(near.val)} (${fmtDelta(ptInv)} / ${fmtPct(ptPct)})`;
       };
       svg.onpointermove = (e) => onP(e.clientX);
       svg.onpointerdown = (e) => onP(e.clientX);
