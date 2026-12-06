@@ -152,9 +152,9 @@
     }
     .chart-readout { display: flex; flex-direction: column; align-items: flex-start; margin-bottom: 8px; gap: 2px; }
     .chart-date { font-size: 11px; color: var(--ink-3); font-weight: 600; white-space: nowrap; }
-    .chart-val { font-size: 14px; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .chart-val { font-size: 14px; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; display: flex; flex-wrap: wrap; gap: 0 5px; align-items: baseline; }
     .chart-axis { display: flex; justify-content: space-between; font-size: 10px; color: var(--ink-3); margin-top: 4px; font-weight: 500; }
-    .chart-note { font-size: 11px; color: var(--ink-3); margin-top: 6px; line-height: 1.4; }
+    .chart-note { font-size: 11px; color: var(--ink-3); margin-top: 6px; line-height: 1.45; display: flex; flex-wrap: wrap; gap: 0 4px; }
 
     .date-toggle {
       margin-top: 12px; font-size: 12px; color: var(--ink-2); cursor: pointer;
@@ -2466,8 +2466,13 @@
         : (firstVal ? (totalInv / firstVal) * 100 : 0);
       const strokeCol = totalInv > 0 ? "#d92d20" : (totalInv < 0 ? "#1570ef" : "#141413");
 
+      const setHoverHtml = (valNum, deltaNum, pctNum) => {
+        document.getElementById("hoverVal").innerHTML =
+          `<span style="white-space:nowrap">${fmtVal(valNum)}</span>` +
+          `<span style="white-space:nowrap">(${fmtDelta(deltaNum)} / ${fmtPct(pctNum)})</span>`;
+      };
       document.getElementById("hoverDate").textContent = label;
-      document.getElementById("hoverVal").textContent = `${fmtVal(lastVal)} (${fmtDelta(totalInv)} / ${fmtPct(totalPct)})`;
+      setHoverHtml(lastVal, totalInv, totalPct);
 
       if (cleanPts.length === 1) {
         setAxisLabels([isIntraday ? (last.ts ? last.ts.slice(11, 16) : last.date) : last.date.slice(5).replace("-", "."), "", ""]);
@@ -2571,7 +2576,10 @@
       activeDot.setAttribute("cx", coords[coords.length - 1].x); activeDot.setAttribute("cy", coords[coords.length - 1].y);
       svg.appendChild(activeDot);
 
-      document.getElementById("chartNote").textContent = `최고 ${fmtVal(rawMax)} · 최저 ${fmtVal(rawMin)} · 드래그하여 확인`;
+      document.getElementById("chartNote").innerHTML =
+        `<span style="white-space:nowrap">최고 ${fmtVal(rawMax)}</span>` +
+        `<span style="white-space:nowrap">· 최저 ${fmtVal(rawMin)}</span>` +
+        `<span style="white-space:nowrap">· 드래그하여 확인</span>`;
 
       const onP = (cx) => {
         const rect = svg.getBoundingClientRect();
@@ -2587,7 +2595,7 @@
           : near.point.date;
         const ptInv = invOf(near.point);
         const ptPct = firstVal ? (ptInv / firstVal) * 100 : 0;
-        document.getElementById("hoverVal").textContent = `${fmtVal(near.val)} (${fmtDelta(ptInv)} / ${fmtPct(ptPct)})`;
+        setHoverHtml(near.val, ptInv, ptPct);
       };
       svg.onpointermove = (e) => onP(e.clientX);
       svg.onpointerdown = (e) => onP(e.clientX);
