@@ -150,11 +150,11 @@
       margin-top: 12px; border: 1px solid var(--hairline); border-radius: 10px;
       padding: 12px; background: #fbfbfa;
     }
-    .chart-readout { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; gap: 8px; }
-    .chart-date { font-size: 11px; color: var(--ink-3); font-weight: 600; }
-    .chart-val { font-size: 13px; color: var(--ink); font-weight: 500; }
+    .chart-readout { display: flex; flex-direction: column; align-items: flex-start; margin-bottom: 8px; gap: 2px; }
+    .chart-date { font-size: 11px; color: var(--ink-3); font-weight: 600; white-space: nowrap; }
+    .chart-val { font-size: 14px; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
     .chart-axis { display: flex; justify-content: space-between; font-size: 10px; color: var(--ink-3); margin-top: 4px; font-weight: 500; }
-    .chart-note { font-size: 11px; color: var(--ink-3); margin-top: 6px; }
+    .chart-note { font-size: 11px; color: var(--ink-3); margin-top: 6px; line-height: 1.4; }
 
     .date-toggle {
       margin-top: 12px; font-size: 12px; color: var(--ink-2); cursor: pointer;
@@ -2571,7 +2571,7 @@
       activeDot.setAttribute("cx", coords[coords.length - 1].x); activeDot.setAttribute("cy", coords[coords.length - 1].y);
       svg.appendChild(activeDot);
 
-      document.getElementById("chartNote").textContent = `최고 ${fmtVal(rawMax)} · 최저 ${fmtVal(rawMin)} (${fmtDelta(totalInv)} / ${fmtPct(totalPct)}) · 드래그하여 확인`;
+      document.getElementById("chartNote").textContent = `최고 ${fmtVal(rawMax)} · 최저 ${fmtVal(rawMin)} · 드래그하여 확인`;
 
       const onP = (cx) => {
         const rect = svg.getBoundingClientRect();
