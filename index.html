@@ -5,6 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>자산 현황 · 매매일지</title>
+  <script>
+    // 화면 오류 점검용 수집기 — 이 페이지에서 난 JS 오류는 여기에 남는다.
+    window.__jsErrors = [];
+    window.addEventListener('error', function (e) {
+      window.__jsErrors.push((e.message || 'error') + ' @' + ((e.filename || '').split('/').pop()) + ':' + (e.lineno || 0));
+    });
+    window.addEventListener('unhandledrejection', function (e) {
+      window.__jsErrors.push('unhandledrejection: ' + String((e.reason && e.reason.message) || e.reason));
+    });
+  </script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <style>
     :root {
@@ -985,7 +995,7 @@
       }
 
       // 손익비(PF)는 선택 기간 안에 실제로 판(매도) 건의 이익/손실 비율로 계산한다.
-      let grossWin = 0, grossLoss = 0, sold = 0;
+      let grossWin = 0, grossLoss = 0, sold = 0, wonTrades = 0;
       const rate = usdKrwRate();
       const fromD = rows.length ? rows[0].date : null;
       const toD = rows.length ? rows[rows.length - 1].date : null;
@@ -997,21 +1007,25 @@
         const v = (t.source === "OKX") ? (t.pnl || 0) * rate : (t.pnl || 0);
         if (!v) return;
         sold += 1;
-        if (v > 0) grossWin += v; else grossLoss += Math.abs(v);
+        if (v > 0) { grossWin += v; wonTrades += 1; } else grossLoss += Math.abs(v);
       });
       if (!sold) {
         const sums = (payload.symbol_summaries || []).filter(s => key === "all" || (key === "kiwoom" ? s.source === "키움" : s.source === "OKX"));
-        sums.forEach(s => { const v = s.realized_pl || 0; if (v > 0) grossWin += v; else if (v < 0) grossLoss += Math.abs(v); });
+        sums.forEach(s => { const v = s.realized_pl || 0; if (v > 0) { grossWin += v; wonTrades += 1; } else if (v < 0) grossLoss += Math.abs(v); });
       }
       const pf = grossLoss > 0 ? (grossWin / grossLoss).toFixed(2) : (grossWin > 0 ? "∞" : "-");
-      const pfSub = sold ? `기간 매도 ${sold}건` : "전체 실현손익 기준";
+      // 0.00배는 계산 오류가 아니라 '기간 안에 이익이 난 매도가 한 건도 없다'는 뜻이라 그렇게 적어 준다.
+      const pfSub = sold
+        ? `기간 매도 ${sold}건 · 이익 ${wonTrades}건`
+        : `${wonTrades}종목 이익 / 전체 실현손익 기준`;
+      const pfTxt = (pf === "-" || pf === "∞") ? pf : `${pf}배`;
 
       return {
         cagrStr,
         cagrSub,
         mddStr: `${mddPct.toFixed(2)}%`,
         mddSub: `고점 대비 <span style="white-space:nowrap">${fmtKrw(mddAmt)}</span>`,
-        pfStr: pf === "∞" ? "∞" : `${pf}배`,
+        pfStr: pfTxt,
         pfSub,
       };
     }
@@ -1117,7 +1131,7 @@
         out = { date: d.slice(0, 10), time: (tPart || "").slice(0, 5) };
       }
       if (!out || !out.time) {
-        const cand = parse(n.time) || parse(n.created_at) || null;
+        const cand = parse(n.time) || parse(n.created_at) || parse(n.ts) || null;
         if (cand) out = { date: cand.date, time: cand.time || (out ? out.time : "") };
       }
       if (!out || !out.date) {
@@ -1498,7 +1512,7 @@
             <span class="badge" style="background:var(--surface-2);">D: ${p.daum}</span>
           </div>
         </div>
-      `).join("") + (filtered.length > 60 ? `<div style="padding:10px 0;text-align:center;font-size:12px;color:var(--ink-3);">검색어로 필터하면 179개 전체 글 중 원하는 글을 바로 찾을 수 있습니다.</div>` : "");
+      `).join("") + (filtered.length > 60 ? `<div style="padding:10px 0;text-align:center;font-size:12px;color:var(--ink-3);">검색어로 필터하면 ${all.length}개 전체 글 중 원하는 글을 바로 찾을 수 있습니다.</div>` : "");
     }
 
     async function loadData() {
@@ -1550,12 +1564,18 @@
         // 현금은 두 계좌를 합쳐서 센다. 키움은 결제예정까지 반영한 D+2 추정예수금(실제 주문가능 현금),
         // OKX는 USDT 현금성 자산이 전부. (키움 '예수금'은 결제(T+2) 반영 기준이라 추정자산과 중복되므로 쓰지 않는다)
         const kwCash = kw.d2_deposit_krw || 0;
+        // 키움 추정예탁자산(kt00004)은 주식 평가금액에서 예상 매도비용(수수료·세금)을 뺀 값이라
+        // '주식 + 현금'만으로는 총액과 0.2% 안팎이 어긋난다. 차액을 그대로 보여줘 산식이 맞게 한다.
+        const kwFeeGap = Math.max(0, (kw.tot_evlt_krw || 0) + kwCash - (kw.total_est_krw || 0));
+        const kwCashLine = kwFeeGap > 0
+          ? `주식 ${kw.tot_evlt_krw.toLocaleString()} + 현금 ${kwCash.toLocaleString()} − 매도비용·세금 ${kwFeeGap.toLocaleString()}`
+          : `주식 ${kw.tot_evlt_krw.toLocaleString()} + 현금 ${kwCash.toLocaleString()}`;
         const okxCash = okx.total_krw || 0;
         const cashTotal = kwCash + okxCash;
         const cashRatio = total ? ((cashTotal / total) * 100).toFixed(1) : "0.0";
         const stockRatio = total ? ((kw.tot_evlt_krw / total) * 100).toFixed(1) : "0.0";
         kpiGrid.innerHTML = `
-          <div class="stat-item"><div class="stat-k">키움 추정자산</div><div class="stat-v">${kw.total_est_krw.toLocaleString()}원</div><div class="stat-s">주식 ${kw.tot_evlt_krw.toLocaleString()} + 현금 ${kwCash.toLocaleString()}</div></div>
+          <div class="stat-item"><div class="stat-k">키움 추정자산</div><div class="stat-v">${kw.total_est_krw.toLocaleString()}원</div><div class="stat-s">${kwCashLine}</div></div>
           <div class="stat-item"><div class="stat-k">OKX 자산</div><div class="stat-v">${okx.total_krw.toLocaleString()}원</div><div class="stat-s">USDT 현금성 100% · $${okx.total_usd.toFixed(2)}</div></div>
           <div class="stat-item"><div class="stat-k">주식 평가금액 (비중 ${stockRatio}%)</div><div class="stat-v">${kw.tot_evlt_krw.toLocaleString()}원</div><div class="stat-s">키움 보유 ${kw.stocks.length}종목</div></div>
           <div class="stat-item"><div class="stat-k">예수금·현금 (비중 ${cashRatio}%)</div><div class="stat-v">${cashTotal.toLocaleString()}원</div><div class="stat-s">키움 D+2 ${kwCash.toLocaleString()} + OKX USDT ${okxCash.toLocaleString()}</div></div>
@@ -1761,6 +1781,7 @@
       if (!payload) return;
       const summaries = payload.symbol_summaries || [];
       const trades = payload.trades || [];
+      const okxSyms = summaries.filter(s => s.source === "OKX");
       const kwDaily = kwDailyRows();
       const rate = usdKrwRate();
 
