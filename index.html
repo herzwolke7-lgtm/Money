@@ -294,6 +294,8 @@
       .pnl-comp-v { font-size: 12px; letter-spacing: -0.02em; white-space: nowrap; }
       .pnl-comp-sub { overflow-wrap: normal; line-height: 1.35; }
       .pnl-comp-row { grid-template-columns: 62px 1fr 1fr; gap: 6px; }
+      .pnl-comp-head div { word-break: keep-all; }
+      .stat-s { word-break: keep-all; }
       .period-row { flex-wrap: wrap; row-gap: 4px; }
       /* 390px 폭에서도 기간 버튼 8개가 한 줄에 들어가도록 살짝 좌우 여백만 줄인다 */
       .p-btn { padding: 0 7px; font-size: 11.5px; }
@@ -2493,8 +2495,9 @@
       const min = rawMin - rawSpan * 0.14, max = rawMax + rawSpan * 0.14;
       const span = max - min;
 
-      // Y-axis grid lines & labels
-      [rawMax, (rawMax + rawMin) / 2, rawMin].forEach(yv => {
+      // Y-axis grid lines & labels (값이 평평하면 같은 라벨을 세 번 겹쳐 그리지 않는다)
+      const gridVals = rawMax === rawMin ? [rawMax] : [rawMax, (rawMax + rawMin) / 2, rawMin];
+      gridVals.forEach(yv => {
         const yPos = h - padBot - ((yv - min) / span) * (h - padTop - padBot);
         const gl = document.createElementNS("http://www.w3.org/2000/svg", "line");
         gl.setAttribute("x1", padL); gl.setAttribute("x2", w - padR);
@@ -2637,31 +2640,37 @@
       let tickets = getTickets().filter(t => !(String(t.id).startsWith("rec_") && !t.purchased));
       let changed = false;
       (src.lotto || []).forEach((p, idx) => {
-        if (!p.purchased) return;
+        if (!p.purchased && !p.simulated) return;
         const i = p.idx !== undefined ? p.idx : idx;
         const id = `rec_lotto_${p.round}_${i}`;
         const existing = tickets.find(t => t.id === id);
+        const meta = p.purchased
+          ? { purchased: true, simulated: false }
+          : { purchased: false, simulated: true, simulated_at: p.simulated_at };
         if (!existing) {
-          tickets.push({ id, type: "lotto", round: p.round, nums: p.nums, purchased: true, created: "2026-11-23" });
+          tickets.push(Object.assign({ id, type: "lotto", round: p.round, nums: p.nums, created: "2026-11-23" }, meta));
           changed = true;
         } else {
           existing.nums = p.nums;
-          existing.purchased = true;
+          Object.assign(existing, meta);
           changed = true;
         }
       });
       (src.pension || []).forEach((p, idx) => {
-        if (!p.purchased) return;
+        if (!p.purchased && !p.simulated) return;
         const i = p.idx !== undefined ? p.idx : idx;
         const id = `rec_pension_${p.round}_${i}`;
         const existing = tickets.find(t => t.id === id);
+        const meta = p.purchased
+          ? { purchased: true, simulated: false }
+          : { purchased: false, simulated: true, simulated_at: p.simulated_at };
         if (!existing) {
-          tickets.push({ id, type: "pension", round: p.round, group: p.group, num: p.num, purchased: true, created: "2026-11-23" });
+          tickets.push(Object.assign({ id, type: "pension", round: p.round, group: p.group, num: p.num, created: "2026-11-23" }, meta));
           changed = true;
         } else {
           existing.group = p.group;
           existing.num = p.num;
-          existing.purchased = true;
+          Object.assign(existing, meta);
           changed = true;
         }
       });
@@ -2706,7 +2715,10 @@
 
     function renderLottery() {
       if (!lotData) return;
-      const tickets = getTickets().filter(tk => tk.type === lotType);
+      const allTickets = getTickets().filter(tk => tk.type === lotType);
+      // 모의 구매(simulated)는 실전 투자·수익률 집계에서 빼고 따로 센다(추첨일 모의 채점만).
+      const tickets = allTickets.filter(tk => !tk.simulated);
+      const simTickets = allTickets.filter(tk => tk.simulated);
       let spent = 0, settledSpent = 0, won = 0, wins = 0, settled = 0;
       let bestWin = null;
       tickets.forEach(tk => {
@@ -2734,7 +2746,7 @@
         <div class="stat-item"><div class="stat-k">순수익</div><div class="stat-v ${net > 0 ? 'c-up' : net < 0 ? 'c-down' : ''}">${fmtKrw(net)}</div><div class="stat-s">추첨 완료 ${settled}게임 · 투자 ${settledSpent.toLocaleString()}원 기준</div></div>
         <div class="stat-item"><div class="stat-k">당첨률 (승률)</div><div class="stat-v">${winRate}% (${wins}/${settled}건)</div><div class="stat-s">추첨 완료 ${settled}게임 기준</div></div>
         <div class="stat-item" style="grid-column:1 / -1;"><div class="stat-k">역대 최고 당첨금</div><div class="stat-v">${bestText}</div></div>
-        <div class="stat-item" style="grid-column:1 / -1;background:transparent;padding:2px 2px 0;"><div class="stat-s" style="font-size:11px;line-height:1.5;">순수익·당첨률은 <strong style="font-weight:600;color:var(--ink-2);">추첨이 끝난 게임만</strong> 계산합니다. 아직 추첨 전인 ${(spent - settledSpent) / 1000}게임(${(spent - settledSpent).toLocaleString()}원)은 총 투자금에만 넣고 손익에서는 빼두었습니다.</div></div>
+        <div class="stat-item" style="grid-column:1 / -1;background:transparent;padding:2px 2px 0;"><div class="stat-s" style="font-size:11px;line-height:1.5;">순수익·당첨률은 <strong style="font-weight:600;color:var(--ink-2);">추첨이 끝난 게임만</strong> 계산합니다. 아직 추첨 전인 ${(spent - settledSpent) / 1000}게임(${(spent - settledSpent).toLocaleString()}원)은 총 투자금에만 넣고 손익에서는 빼두었습니다.${simTickets.length ? ` 모의 구매 ${simTickets.length}게임은 실전 투자·수익률 집계에서 제외하고 추첨일 모의 채점만 합니다.` : ""}</div></div>
       `;
 
       if (lotType === "lotto") {
@@ -2850,12 +2862,14 @@
       }
       const savedTickets = getTickets();
       el.innerHTML = generatedPicks.map((p, i) => {
-        const isBought = Boolean(p.purchased) || savedTickets.some(tk => tk.purchased && tk.type === lotType && Number(tk.round) === Number(p.round) && (p.nums ? JSON.stringify(tk.nums) === JSON.stringify(p.nums) : (String(tk.group) === String(p.group) && String(tk.num) === String(p.num))));
+        const samePick = tk => tk.type === lotType && Number(tk.round) === Number(p.round) && (p.nums ? JSON.stringify(tk.nums) === JSON.stringify(p.nums) : (String(tk.group) === String(p.group) && String(tk.num) === String(p.num)));
+        const isBought = Boolean(p.purchased) || savedTickets.some(tk => tk.purchased && samePick(tk));
+        const isSim = !isBought && savedTickets.some(tk => tk.simulated && samePick(tk));
         return `
         <div class="gen-row">
           ${p.nums ? renderLottoBalls(p.nums) : renderPensionBalls(p.group, p.num)}
           <div style="display:flex;align-items:center;gap:6px;">
-            ${isBought ? `<span class="badge c-up" style="background:var(--up-bg);">구매완료</span>` : `<button class="btn-ghost" onclick="savePick(${i})">구매 저장</button>`}
+            ${isBought ? `<span class="badge c-up" style="background:var(--up-bg);">구매완료</span>` : isSim ? `<span class="badge c-flat" style="background:var(--surface-2);" title="실전 구매 없이 기록만 남긴 모의 구매">모의구매</span>` : `<button class="btn-ghost" onclick="savePick(${i})">구매 저장</button>`}
           </div>
         </div>
       `;
@@ -2898,7 +2912,9 @@
 
     function renderTickets() {
       const tickets = getTickets().filter(tk => tk.type === lotType);
-      document.getElementById("lotTicketCount").textContent = tickets.length + "건";
+      const realCnt = tickets.filter(tk => !tk.simulated).length;
+      const simCnt = tickets.length - realCnt;
+      document.getElementById("lotTicketCount").textContent = `${realCnt}건` + (simCnt ? ` · 모의 ${simCnt}건` : "");
       if (!tickets.length) {
         document.getElementById("lotTicketRows").innerHTML = `<div style="padding:12px 0;color:var(--ink-3);font-size:13px;">저장된 구매 내역이 없습니다. 위 추천 번호에서 <strong>구매 저장</strong>을 눌러보세요!</div>`;
         return;
@@ -2906,12 +2922,15 @@
       document.getElementById("lotTicketRows").innerHTML = tickets.map(tk => {
         const g = gradeTicket(tk);
         const cls = g.prize > 0 ? "c-up" : (g.status === "추첨 대기" ? "c-flat" : "c-down");
+        const badge = tk.simulated
+          ? `<span class="badge c-flat" style="background:var(--surface-2);" title="실전 구매 없이 기록만 남긴 모의 구매 — 실전 투자·수익률 집계 제외">모의구매</span>`
+          : (tk.purchased ? `<span class="badge c-up" style="background:var(--up-bg);">구매완료</span>` : "");
         return `
           <div class="holding-row" style="flex-direction:column;align-items:stretch;gap:6px;">
             <div style="display:flex;justify-content:space-between;align-items:center;">
               <div style="display:flex;align-items:center;gap:6px;">
                 <span style="font-size:12px;color:var(--ink-2);font-weight:600;">${tk.type === "lotto" ? "로또" : "연금"} 제 ${tk.round}회</span>
-                ${tk.purchased ? `<span class="badge c-up" style="background:var(--up-bg);">구매완료</span>` : ""}
+                ${badge}
               </div>
               <div style="display:flex;align-items:center;gap:8px;">
                 <span class="${cls}" style="font-size:12px;font-weight: 500;">${g.status}</span>
