@@ -1083,8 +1083,9 @@
           totalRet = (fullEntry.inv_pct || 0) / 100;
         }
         if (days < 30) {
-          cagrStr = `${days}일차`;
-          cagrSub = `30일부터 연환산 · 누적 <span style="white-space:nowrap">${fmtPct(totalRet * 100)}</span>`;
+          // 30일 미만은 연환산이 의미가 없어 큰 숫자에 일수를 쓰지 않고, 실제 누적 수익률을 보여준다.
+          cagrStr = fmtPct(totalRet * 100);
+          cagrSub = `${days}일차 누적 · 30일부터 연환산`;
         } else {
           const cagr = (1 + totalRet) > 0 ? (Math.pow(1 + totalRet, 365 / days) - 1) * 100 : -100;
           cagrStr = fmtPct(cagr);
