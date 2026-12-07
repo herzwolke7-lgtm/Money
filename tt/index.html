@@ -139,7 +139,7 @@
     .pnl-comp-row:last-child { border-bottom: none; }
     .pnl-comp-head { font-size: 11px; color: var(--ink-3); font-weight: 500; padding-top: 2px; }
     .pnl-comp-k { color: var(--ink-2); font-weight: 500; }
-    .pnl-comp-k .pnl-comp-sub { white-space: nowrap; }
+    .pnl-comp-k .pnl-comp-sub { white-space: normal; line-height: 1.3; }
     .pnl-comp-v { text-align: right; font-weight: 500; overflow-wrap: anywhere; }
     .pnl-comp-sub { display: block; font-size: 10px; color: var(--ink-3); font-weight: 400; margin-top: 1px; word-break: keep-all; }
 
@@ -165,9 +165,11 @@
 
     .date-toggle {
       margin-top: 12px; font-size: 12px; color: var(--ink-2); cursor: pointer;
-      display: inline-flex; align-items: center; gap: 4px; border: none; background: none;
-      font-family: inherit; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--hairline-2);
+      background: var(--surface); border-radius: 6px; padding: 5px 10px;
+      font-family: inherit; font-weight: 600; transition: border-color 140ms ease, color 140ms ease;
     }
+    .date-toggle:hover { border-color: var(--ink-3); color: var(--ink); }
     .date-controls {
       display: none; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--hairline);
       flex-direction: column; gap: 8px;
