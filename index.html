@@ -2018,8 +2018,10 @@
       const trades = (payload.trades || []).filter(t => t.date === today && (!acctSrc || t.source === acctSrc));
       const byKey = {};
       trades.forEach(t => {
-        const key = `${t.source}|${t.symbol}|${t.side}`;
-        const e = byKey[key] = byKey[key] || { source: t.source, symbol: t.symbol, side: t.side, qty: 0, amount: 0, currency: t.currency, count: 0, pnl: 0 };
+        // OKX는 청산이 매수·매도 양쪽으로 나오므로 표시가 같은 건은 '청산'으로 묶는다.
+        const act = t.source === "OKX" && Number(t.pnl || 0) !== 0 ? "청산" : t.side;
+        const key = `${t.source}|${t.symbol}|${act}`;
+        const e = byKey[key] = byKey[key] || { source: t.source, symbol: t.symbol, side: act, qty: 0, amount: 0, currency: t.currency, count: 0, pnl: 0 };
         e.qty += Number(t.qty || 0);
         e.amount += Number(t.amount || 0);
         e.count += 1;
@@ -2040,10 +2042,7 @@
         ? `${x.qty >= 1 ? x.qty.toFixed(2) : x.qty.toFixed(4)}계약`
         : `${Math.round(x.qty).toLocaleString()}주`;
       const maxItems = window.innerWidth <= 640 ? 3 : 4;
-      const parts = g.list.slice(0, maxItems).map(x => {
-        const act = x.source === "OKX" && Number(x.pnl) !== 0 ? "청산" : x.side;
-        return `${x.symbol} ${act} ${fmtQty(x)}`;
-      });
+      const parts = g.list.slice(0, maxItems).map(x => `${x.symbol} ${x.side} ${fmtQty(x)}`);
       if (g.list.length > maxItems) parts.push(`외 ${g.list.length - maxItems}종목`);
       document.getElementById("todayBody").textContent = parts.join(" · ");
     }
@@ -2989,10 +2988,11 @@
       const vals = cleanPts.map(getAcctVal);
       const rawMin = Math.min(...vals), rawMax = Math.max(...vals);
       const rawSpan = (rawMax - rawMin) || (currentAcct === "okx" ? 1000 : 10000);
+      const useMan = rawSpan >= 10000;
       const fmtAxisTick = v => {
         const abs = Math.abs(v);
         if (abs >= 100000000) return (v / 100000000).toFixed(2) + "억";
-        if (abs >= 10000) {
+        if (useMan) {
           return rawSpan < 100000 ? (v / 10000).toFixed(1) + "만" : Math.round(v / 10000).toLocaleString() + "만";
         }
         return Math.round(v).toLocaleString() + "원";
