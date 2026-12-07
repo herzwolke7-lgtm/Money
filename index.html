@@ -102,6 +102,10 @@
     .basis-line { margin-top: 7px; font-size: 11.5px; color: var(--ink-3); line-height: 1.5; font-variant-numeric: tabular-nums; }
     .basis-line b { font-weight: 600; color: var(--ink-2); }
     .basis-line .basis-acct { color: var(--ink-3); }
+    .stat-s-sub { display: block; font-size: 10px; color: var(--ink-3); margin-top: 1px; }
+    .seo-sub-h { font-size: 12px; font-weight: 600; color: var(--ink-2); margin: 12px 0 4px; }
+    .seo-sub-h:first-child { margin-top: 0; }
+    .hero-sub { margin-top: -2px; margin-bottom: 8px; font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
     .live-line { margin-top: 5px; font-size: 11px; color: var(--ink-3); line-height: 1.45; display: flex; align-items: flex-start; gap: 6px; word-break: keep-all; }
     .live-line b { font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
     .live-dot-sm { width: 6px; height: 6px; border-radius: 50%; background: #12b76a; flex: 0 0 auto; margin-top: 5px; }
@@ -324,7 +328,9 @@
       .stat-v { font-size: 13px; letter-spacing: -0.02em; white-space: nowrap; }
       .pnl-comp-v { font-size: 12px; letter-spacing: -0.02em; white-space: nowrap; }
       .pnl-comp-sub { overflow-wrap: normal; line-height: 1.35; }
-      .pnl-comp-row { grid-template-columns: 86px 1fr 1fr; gap: 6px; }
+      .pnl-comp-row { grid-template-columns: 86px 1fr 1fr; gap: 6px; padding: 10px 0; }
+      .pnl-comp-head { padding-bottom: 2px; }
+      .pc-only { display: none; }
       .today-strip { flex-wrap: wrap; row-gap: 3px; }
       .today-strip .ts-count { order: 1; }
       .today-strip .ts-more { order: 2; margin-left: auto; }
@@ -437,6 +443,7 @@
         <section class="panel">
           <div class="panel-label" id="mainLabel">총 합산 자산</div>
           <div class="hero-figure" id="totalVal">-</div>
+          <div class="hero-sub" id="heroSub" style="display:none;"></div>
           <span class="delta-tag flat" id="periodPnl">-</span>
           <div class="basis-line" id="periodBasis">기준 불러오는 중</div>
           <div class="live-line" id="liveLine" style="display:none;"></div>
@@ -826,7 +833,7 @@
         <section class="panel">
           <div class="sec-head">
             <span class="sec-title">네이버 고노출 · 저클릭 제목 수술</span>
-            <span class="meta-time">CTR 0.7% → 3% 목표</span>
+            <span class="meta-time" id="seoNaverOppsMeta">CTR → 3% 목표</span>
           </div>
           <div id="seoNaverOpps"></div>
         </section>
@@ -1347,62 +1354,148 @@
       `).join("");
     }
 
+    let naverLive = null;
     async function loadSeo() {
       if (seoData) { renderSeo(); return; }
       try {
-        const res = await fetch("./seo.json?t=" + Date.now());
+        const [res, nl] = await Promise.all([
+          fetch("./seo.json?t=" + Date.now()),
+          fetch("./naver_seo_live.json?t=" + Date.now(), { cache: "no-store" }).catch(() => null),
+        ]);
         seoData = await res.json();
+        // 네이버 웹마스터 '검색 키워드·웹문서 TOP'은 seo.json에 없고 이 파일에만 있어서 같이 읽는다.
+        if (nl && nl.ok) { try { naverLive = await nl.json(); } catch (e) { naverLive = null; } }
         renderSeo();
       } catch (e) {
         document.getElementById("seoKpiGrid").innerHTML = `<div style="color:var(--ink-3);font-size:13px;">SEO 데이터를 불러오지 못했습니다.</div>`;
       }
     }
 
+    // 네이버 웹마스터 도구에서 긁어 온 표(exposure_text)를 키워드·문서 목록으로 되살린다.
+    // 형식: "1 \t\n스텐 연마제 제거\n\t66\t2,423\t2.7"
+    function parseNaverLive() {
+      const out = { keywords: [], documents: [] };
+      const text = (naverLive && naverLive.exposure_text) || "";
+      if (!text) return out;
+      const lines = text.split("\n").map(l => l.replace(/\t/g, " ").trim()).filter(Boolean);
+      const grab = (startMark, endMark) => {
+        const start = lines.findIndex(l => l.includes(startMark));
+        if (start < 0) return [];
+        const rows = [];
+        for (let k = start + 1; k < lines.length; k++) {
+          if (lines[k].includes(endMark)) break;
+          if (!/^\d{1,2}$/.test(lines[k])) continue;
+          const name = lines[k + 1];
+          const m = (lines[k + 2] || "").match(/^([\d,]+)\s+([\d,]+)\s+([\d.]+)$/);
+          if (!name || !m) continue;
+          rows.push({ name, clicks: +m[1].replace(/,/g, ""), impressions: +m[2].replace(/,/g, ""), ctr: +m[3] });
+          k += 2;
+        }
+        return rows;
+      };
+      out.keywords = grab("검색 키워드 TOP", "검색 웹문서 TOP");
+      out.documents = grab("검색 웹문서 TOP", "chevron_left");
+      return out;
+    }
+
+    // 네이버 문서 URL → 발행 글 제목 (없으면 주소 마지막 조각을 사람이 읽는 형태로)
+    function naverDocTitle(u) {
+      const dec = (() => { try { return decodeURIComponent(String(u || "")); } catch (e) { return String(u || ""); } })();
+      const hit = (seoData?.posts || []).find(p => {
+        let pu = p.url || "";
+        try { pu = decodeURIComponent(pu); } catch (e) {}
+        return pu === dec;
+      });
+      if (hit && hit.title) return hit.title;
+      const tail = dec.replace(/\/+$/, "").split("/").pop() || dec;
+      return tail.replace(/-/g, " ");
+    }
+
     function renderSeo() {
       if (!seoData) return;
+      const g = seoData.portals?.google || {};
+      const n = seoData.portals?.naver || {};
+      const d = seoData.portals?.daum || {};
+      const num = v => Number(v || 0).toLocaleString();
+      const dash = v => (v === undefined || v === null || v === "" ? "-" : v);
+      const nImpr = Number(n.impressions) || 0;
+      const nImprTxt = nImpr >= 10000 ? (nImpr / 10000).toFixed(1) + "만" : num(nImpr);
       document.getElementById("seoUpdated").textContent = seoData.updated_at || "-";
-      const g = seoData.portals.google, n = seoData.portals.naver, d = seoData.portals.daum;
+
       document.getElementById("seoKpiGrid").innerHTML = `
-        <div class="stat-item"><div class="stat-k">구글 (3개월)</div><div class="stat-v">${g.clicks}클릭</div><div class="stat-s">노출 ${g.impressions.toLocaleString()} · CTR ${g.ctr}% · 순위 ${g.avg_pos}</div></div>
-        <div class="stat-item"><div class="stat-k">네이버 (30일)</div><div class="stat-v c-up">${Number(n.clicks).toLocaleString()}클릭 (${n.clicks_mom})</div><div class="stat-s">노출 ${(n.impressions/10000).toFixed(1)}만 (${n.impressions_mom}) · CTR ${n.ctr}%</div></div>
-        <div class="stat-item"><div class="stat-k">다음 (Daum)</div><div class="stat-v">오늘 ${d.today_impressions}노출</div><div class="stat-s">일평균 수집 ${d.daily_crawl_10d} · 주평균 노출 ${d.weekly_impressions_10w}</div></div>
-        <div class="stat-item"><div class="stat-k">목표 진행</div><div class="stat-v">일 $${seoData.goal.daily_adsense_usd}</div><div class="stat-s">목표 일 PV ${seoData.goal.target_daily_pv.toLocaleString()}</div></div>
+        <div class="stat-item"><div class="stat-k">구글 (3개월)</div><div class="stat-v">${num(g.clicks)}클릭</div><div class="stat-s">노출 ${num(g.impressions)} · CTR ${dash(g.ctr)}% · 평균 ${dash(g.avg_pos)}위</div></div>
+        <div class="stat-item"><div class="stat-k">네이버 (30일)</div><div class="stat-v c-up">${num(n.clicks)}클릭 (${dash(n.growth_clicks)})</div><div class="stat-s">노출 ${nImprTxt} (${dash(n.growth_impressions)}) · CTR ${dash(n.ctr)}%</div></div>
+        <div class="stat-item"><div class="stat-k">다음 (Daum)</div><div class="stat-v">오늘 ${num(d.today_impr)}노출</div><div class="stat-s">일평균 ${num(d.avg10_impr)} · 주평균 ${num(d.weekly_impr)}노출<span class="stat-s-sub">일평균 수집 ${num(d.avg10_crawl)}건</span></div></div>
+        <div class="stat-item"><div class="stat-k">목표 진행</div><div class="stat-v">일 $${dash(seoData.goal?.daily_adsense_usd)}</div><div class="stat-s">목표 일 PV ${num(seoData.goal?.target_daily_pv)}</div></div>
       `;
-      document.getElementById("seoGoogleIndexRate").textContent = `색인율 ${g.index_rate}% (${g.indexed}/${g.indexed + g.not_indexed})`;
-      document.getElementById("seoGoogleReasons").innerHTML = g.reasons.map(r => `
+
+      const gIndexed = Number(g.indexed) || 0, gNotIdx = Number(g.not_indexed) || 0;
+      document.getElementById("seoGoogleIndexRate").textContent = gIndexed
+        ? `색인율 ${dash(g.index_rate)}% (${gIndexed}/${gIndexed + gNotIdx})`
+        : "색인 데이터 없음";
+      const reasons = g.reasons || [];
+      document.getElementById("seoGoogleReasons").innerHTML = reasons.length ? reasons.map(r => `
         <div class="holding-row" style="flex-direction:column;align-items:stretch;gap:4px;">
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <span style="font-size:13px;font-weight:600;color:var(--ink);">${r.reason}</span>
-            <span class="badge ${r.status.includes('복구') || r.status.includes('수리') ? 'c-down' : 'c-flat'}" style="background:var(--surface-2);">${r.count}개 · ${r.status}</span>
+            <span class="badge ${String(r.status || "").includes('복구') || String(r.status || "").includes('수리') ? 'c-down' : 'c-flat'}" style="background:var(--surface-2);">${dash(r.count)}개 · ${dash(r.status)}</span>
           </div>
-          <div style="font-size:12px;color:var(--ink-3);">대응: ${r.action}</div>
+          <div style="font-size:12px;color:var(--ink-3);">대응: ${dash(r.action)}</div>
         </div>
-      `).join("");
+      `).join("") : emptyState("구글 미색인 원인 분석 데이터가 없습니다.");
 
       document.getElementById("seoPage1Blockers").innerHTML = (seoData.why_not_page1 || []).map(b => `
         <div class="holding-row" style="flex-direction:column;align-items:stretch;gap:4px;">
           <strong style="font-size:13px;color:var(--ink);">${b.factor}</strong>
           <div style="font-size:12px;color:var(--ink-2);line-height:1.45;">${b.detail}</div>
         </div>
-      `).join("");
+      `).join("") || emptyState("1페이지 진입 진단 데이터가 없습니다.");
 
-      document.getElementById("seoNaverOpps").innerHTML = (n.ctr_opportunities || []).map(o => `
+      // ── 네이버 고노출·저클릭 제목 수술 ──────────────────────────────
+      const live = parseNaverLive();
+      const oppMeta = document.getElementById("seoNaverOppsMeta");
+      if (oppMeta) oppMeta.textContent = `CTR ${dash(n.ctr)}% → 3% 목표`;
+      const opps = live.documents
+        .filter(k => k.impressions >= 500 && k.ctr < 3)
+        .sort((a, b) => (b.impressions - a.impressions))
+        .slice(0, 5);
+      document.getElementById("seoNaverOpps").innerHTML = opps.length ? opps.map(o => {
+        const gain = Math.round(o.impressions * 0.03) - o.clicks;
+        return `
         <div class="holding-row" style="flex-direction:column;align-items:stretch;gap:4px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <strong style="font-size:13px;color:var(--ink);">${o.kw}</strong>
-            <span class="badge c-down" style="background:var(--surface-2);">노출 ${o.impressions.toLocaleString()} · CTR ${o.ctr}%</span>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <strong style="font-size:13px;color:var(--ink);word-break:keep-all;">${naverDocTitle(o.name)}</strong>
+            <span class="badge" style="background:var(--surface-2);white-space:nowrap;">노출 ${o.impressions.toLocaleString()} · CTR ${o.ctr}%</span>
           </div>
-          <div style="font-size:12px;color:var(--ink-2);">${o.tip}</div>
-        </div>
-      `).join("");
+          <div style="font-size:12px;color:var(--ink-2);">${o.clicks}클릭${gain > 0 ? ` · CTR 3%면 <b style="font-weight:600;color:var(--ink);">+${gain.toLocaleString()}클릭</b> 더 받습니다` : ""}</div>
+        </div>`;
+      }).join("") : emptyState("네이버 키워드 노출/클릭 데이터를 아직 읽지 못했습니다.");
 
-      document.getElementById("seoTopKeywords").innerHTML = `
-        <div style="font-size:12px;font-weight: 500;color:var(--ink-2);margin-bottom:6px;">구글 효자 키워드</div>
-        ${g.top_keywords.map(k => `<div class="holding-row"><span style="font-size:13px;">${k.kw}</span><span class="t-num" style="font-size:12px;color:var(--ink-2);">${k.clicks}클릭 / ${k.impressions}노출 (${k.ctr}%)</span></div>`).join("")}
-        <div style="font-size:12px;font-weight: 500;color:var(--ink-2);margin:12px 0 6px;">네이버 효자 문서</div>
-        ${n.top_pages.map(p => `<div class="holding-row"><span style="font-size:13px;">${p.title}</span><span class="t-num" style="font-size:12px;color:var(--ink-2);">${p.clicks}클릭 / ${p.impressions.toLocaleString()}노출 (${p.ctr}%)</span></div>`).join("")}
-      `;
-      document.getElementById("seoTotalPostsMeta").textContent = `글 ${seoData.total_posts || 0}개 · 페이지 ${seoData.total_pages || 0}개`;
+      // ── 포털별 효자 키워드 / 인기 문서 ──────────────────────────────
+      const kwTop = live.keywords
+        .filter(k => k.impressions >= 10)
+        .sort((a, b) => b.clicks - a.clicks)
+        .slice(0, 5);
+      const docTop = live.documents.slice().sort((a, b) => b.clicks - a.clicks).slice(0, 5);
+      let topHtml = "";
+      if (kwTop.length) {
+        topHtml += `<div class="seo-sub-h">네이버 검색 키워드 TOP 5</div>` + kwTop.map(k => `
+          <div class="holding-row"><span style="font-size:13px;">${k.name}</span><span class="t-num" style="font-size:12px;color:var(--ink-2);white-space:nowrap;">${k.clicks}클릭 / ${k.impressions.toLocaleString()}노출 (${k.ctr}%)</span></div>
+        `).join("");
+      }
+      if (docTop.length) {
+        topHtml += `<div class="seo-sub-h">네이버 인기 문서 TOP 5</div>` + docTop.map(k => `
+          <div class="holding-row"><span style="font-size:13px;word-break:keep-all;">${naverDocTitle(k.name)}</span><span class="t-num" style="font-size:12px;color:var(--ink-2);white-space:nowrap;">${k.clicks}클릭 / ${k.impressions.toLocaleString()}노출 (${k.ctr}%)</span></div>
+        `).join("");
+      }
+      const gaPages = (seoData.ga4?.top_pages_7d || seoData.ga4?.top_pages || []).slice(0, 5);
+      if (gaPages.length) {
+        topHtml += `<div class="seo-sub-h">GA4 7일 조회수 TOP 5</div>` + gaPages.map(p => `
+          <div class="holding-row"><span style="font-size:13px;word-break:keep-all;">${p.page || p.title || "-"}</span><span class="t-num" style="font-size:12px;color:var(--ink-2);white-space:nowrap;">${Number(p.views || 0).toLocaleString()}뷰${p.change ? ` (${p.change})` : ""}</span></div>
+        `).join("");
+      }
+      document.getElementById("seoTopKeywords").innerHTML = topHtml || emptyState("키워드·문서 데이터를 아직 읽지 못했습니다.");
+
       document.getElementById("seoClusters").innerHTML = (seoData.clusters || []).map(c => `
         <div class="holding-row" style="flex-direction:column;align-items:stretch;gap:4px;">
           <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -1414,7 +1507,8 @@
             <span style="color:var(--ink-2);font-weight:600;">목표 ${c.target_note}</span>
           </div>
         </div>
-      `).join("");
+      `).join("") || emptyState("클러스터 데이터가 없습니다.");
+      document.getElementById("seoTotalPostsMeta").textContent = `글 ${seoData.total_posts || 0}개 · 페이지 ${seoData.total_pages || 0}개`;
       document.getElementById("seoPortalTbody").innerHTML = (seoData.portal_index_table || []).map(row => `
         <tr>
           <td class="p-name" style="font-weight: 500;white-space:nowrap;">${row.portal}</td>
@@ -1423,14 +1517,15 @@
           <td class="p-stat num t-num c-up" style="font-weight: 500;">${row.rate}</td>
           <td class="p-note" style="font-size:12px;color:var(--ink-2);">${row.note}</td>
         </tr>
-      `).join("");
-      renderSeoGa4();
-      renderAdsenseGate();
-      renderCompAudit();
-      renderInternalLinks();
-      renderSeoPosts();
-      renderSeoGrowth();
-      initSeoReports();
+      `).join("") || `<tr><td colspan="5" style="color:var(--ink-3);font-size:13px;">3포털 색인 비교 데이터가 없습니다.</td></tr>`;
+
+      // 한 섹션이 비어도 탭 전체가 깨지지 않게 섹션별로 따로 그린다.
+      [renderSeoGa4, renderAdsenseGate, renderCompAudit, renderInternalLinks, renderSeoPosts, renderSeoGrowth, initSeoReports]
+        .forEach(fn => { try { fn(); } catch (e) { console.warn("SEO 섹션 렌더 실패:", fn.name, e); } });
+    }
+
+    function emptyState(msg) {
+      return `<div style="color:var(--ink-3);font-size:12.5px;line-height:1.5;padding:6px 0;">${msg}</div>`;
     }
 
     function renderInternalLinks() {
@@ -1465,13 +1560,13 @@
       if (!g || !el) return;
       document.getElementById("seoGa4Period").textContent = `${g.period || '최근 7일'} · 한국 ${g.active_users_kr || 0}명`;
       const srcs = g.top_sources || [];
-      const pages = g.top_pages || [];
+      const pages = g.top_pages_7d || g.top_pages || [];
       el.innerHTML = `
         <div class="nf-kv"><span class="nf-k">오가닉 검색 세션</span><span class="nf-v c-up">${(g.organic_sessions || 0).toLocaleString()}세션 (${g.organic_growth || '-'})</span></div>
         <div style="margin:10px 0 6px;font-size:12px;font-weight:500;color:var(--ink);">유입 소스 비중</div>
-        ${srcs.map(s => `<div class="nf-kv"><span class="nf-k">${s.source}</span><span class="nf-v">${s.sessions}세션 (${s.change})</span></div>`).join("")}
+        ${srcs.length ? srcs.map(s => `<div class="nf-kv"><span class="nf-k">${s.source}</span><span class="nf-v">${Number(s.sessions || 0).toLocaleString()}세션${s.change ? ` (${s.change})` : ""}</span></div>`).join("") : emptyState("유입 소스 데이터가 없습니다.")}
         <div style="margin:12px 0 6px;font-size:12px;font-weight:500;color:var(--ink);">7일 급상승 인기 글</div>
-        ${pages.map(p => `<div class="nf-kv"><span class="nf-k" style="flex:1;min-width:0;white-space:normal;line-height:1.4;">${p.title}</span><span class="nf-v c-up" style="flex-shrink:0;white-space:nowrap;">${p.views}뷰 (${p.change})</span></div>`).join("")}
+        ${pages.length ? pages.map(p => `<div class="nf-kv"><span class="nf-k" style="flex:1;min-width:0;white-space:normal;line-height:1.4;">${p.page || p.title || "-"}</span><span class="nf-v c-up" style="flex-shrink:0;white-space:nowrap;">${Number(p.views || 0).toLocaleString()}뷰${p.change ? ` (${p.change})` : ""}</span></div>`).join("") : emptyState("7일 인기 글 데이터가 없습니다.")}
       `;
     }
 
@@ -2080,10 +2175,12 @@
 
       const labelEl = document.getElementById("mainLabel");
       const valEl = document.getElementById("totalVal");
+      const heroSub = document.getElementById("heroSub");
       const kpiGrid = document.getElementById("kpiGrid");
       const kwCard = document.getElementById("kiwoomCard");
       const okxCard = document.getElementById("okxCard");
 
+      heroSub.style.display = "none";
       if (currentAcct === "all") {
         labelEl.textContent = "총 합산 자산 (키움 + OKX)";
         valEl.textContent = total.toLocaleString() + "원";
@@ -2098,8 +2195,11 @@
           : `주식 ${kw.tot_evlt_krw.toLocaleString()} + 현금 ${kwCash.toLocaleString()}`;
         const okxCash = okx.total_krw || 0;
         const cashTotal = kwCash + okxCash;
-        const cashRatio = total ? ((cashTotal / total) * 100).toFixed(1) : "0.0";
-        const stockRatio = total ? ((kw.tot_evlt_krw / total) * 100).toFixed(1) : "0.0";
+        // 비중의 분모는 '주식 평가금액 + 실제 현금'이다. 키움 추정자산은 매도비용·세금을 빼고 계산돼
+        // 주식 평가금액보다 작아서, 총자산을 분모로 쓰면 비중이 100.2%처럼 넘겨 찍힌다.
+        const ratioBase = (kw.tot_evlt_krw || 0) + cashTotal;
+        const cashRatio = ratioBase ? Math.min(100, (cashTotal / ratioBase) * 100).toFixed(1) : "0.0";
+        const stockRatio = ratioBase ? Math.min(100, (kw.tot_evlt_krw / ratioBase) * 100).toFixed(1) : "0.0";
         kpiGrid.innerHTML = `
           <div class="stat-item"><div class="stat-k">키움 추정자산</div><div class="stat-v">${kw.total_est_krw.toLocaleString()}원</div><div class="stat-s">${kwCashLine}</div></div>
           <div class="stat-item"><div class="stat-k">OKX 자산</div><div class="stat-v">${okx.total_krw.toLocaleString()}원</div><div class="stat-s">USDT 현금성 100% · $${okx.total_usd.toFixed(2)}</div></div>
@@ -2118,8 +2218,13 @@
         `;
         kwCard.style.display = "block"; okxCard.style.display = "none";
       } else {
+        // OKX 탭의 다른 모든 숫자(기준일 줄·기간별 비교표·차트·리스크 카드)는 원화라서
+        // 히어로도 원화를 크게 쓰고 달러는 바로 아래 보조줄에 병기한다.
         labelEl.textContent = "OKX 총 자산";
-        valEl.textContent = "$" + okx.total_usd.toFixed(2);
+        valEl.textContent = (okx.total_krw || 0).toLocaleString() + "원";
+        const rate = okx.total_usd ? okx.total_krw / okx.total_usd : 0;
+        heroSub.style.display = "block";
+        heroSub.textContent = `$${okx.total_usd.toFixed(2)}${rate ? ` · 1$ = ${Math.round(rate).toLocaleString()}원` : ""}`;
         kpiGrid.innerHTML = `
           <div class="stat-item"><div class="stat-k">원화 환산</div><div class="stat-v">${okx.total_krw.toLocaleString()}원</div></div>
           <div class="stat-item"><div class="stat-k">Trading</div><div class="stat-v">$${okx.trading_usd.toFixed(2)}</div></div>
@@ -2638,7 +2743,7 @@
 
       let html = `<div class="pnl-comp-row pnl-comp-head">
         <div>기간</div>
-        <div style="text-align:right;">순수 투자수익 (입출금 제외)</div>
+        <div style="text-align:right;">순수 투자수익<span class="pc-only"> (입출금 제외)</span></div>
         <div style="text-align:right;">총 자산 변화</div>
       </div>`;
 
