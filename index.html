@@ -99,6 +99,9 @@
     .panel-label { font-size: 12px; color: var(--ink-2); font-weight: 500; }
     .hero-figure { font-size: 32px; font-weight: 500; letter-spacing: -0.025em; margin: 4px 0 8px; }
     .delta-tag { display: inline-flex; align-items: center; font-size: 12px; font-weight: 600; padding: 4px 9px; border-radius: 6px; }
+    .basis-line { margin-top: 7px; font-size: 11.5px; color: var(--ink-3); line-height: 1.5; font-variant-numeric: tabular-nums; }
+    .basis-line b { font-weight: 600; color: var(--ink-2); }
+    .basis-line .basis-acct { color: var(--ink-3); }
 
     .up { color: var(--up); background: var(--up-bg); }
     .down { color: var(--down); background: var(--down-bg); }
@@ -126,13 +129,14 @@
     .stat-v { font-size: 14px; font-weight: 500; margin-top: 2px; }
     .stat-s { font-size: 10px; color: var(--ink-3); margin-top: 2px; }
     .pnl-comp-row {
-      display: grid; grid-template-columns: 76px 1fr 1fr; gap: 8px; align-items: center;
+      display: grid; grid-template-columns: 88px 1fr 1fr; gap: 8px; align-items: center;
       padding: 9px 0; border-bottom: 1px solid var(--hairline); font-size: 12px;
       font-variant-numeric: tabular-nums;
     }
     .pnl-comp-row:last-child { border-bottom: none; }
     .pnl-comp-head { font-size: 11px; color: var(--ink-3); font-weight: 500; padding-top: 2px; }
     .pnl-comp-k { color: var(--ink-2); font-weight: 500; }
+    .pnl-comp-k .pnl-comp-sub { white-space: nowrap; }
     .pnl-comp-v { text-align: right; font-weight: 500; overflow-wrap: anywhere; }
     .pnl-comp-sub { display: block; font-size: 10px; color: var(--ink-3); font-weight: 400; margin-top: 1px; word-break: keep-all; }
 
@@ -296,7 +300,7 @@
       .stat-v { font-size: 13px; letter-spacing: -0.02em; white-space: nowrap; }
       .pnl-comp-v { font-size: 12px; letter-spacing: -0.02em; white-space: nowrap; }
       .pnl-comp-sub { overflow-wrap: normal; line-height: 1.35; }
-      .pnl-comp-row { grid-template-columns: 62px 1fr 1fr; gap: 6px; }
+      .pnl-comp-row { grid-template-columns: 86px 1fr 1fr; gap: 6px; }
       .pnl-comp-head div { word-break: keep-all; }
       .stat-s { word-break: keep-all; }
       .period-row { flex-wrap: wrap; row-gap: 4px; }
@@ -404,6 +408,7 @@
           <div class="panel-label" id="mainLabel">총 합산 자산</div>
           <div class="hero-figure" id="totalVal">-</div>
           <span class="delta-tag flat" id="periodPnl">-</span>
+          <div class="basis-line" id="periodBasis">기준 불러오는 중</div>
 
           <div class="alloc-block">
             <div class="alloc-track">
@@ -863,6 +868,36 @@
       const p = (payload && payload.period_summary) || {};
       const e = p[period] || {};
       return e[acctKeyOf(acct || currentAcct)] || null;
+    }
+    // 기간 손익의 '기준 시점'(data.json period_summary[period].from_label)과 그때의 기준 총자산.
+    // 전체·키움·OKX 탭 모두 같은 시점을 쓰고, 기준자산 금액만 탭에 맞춰 달라진다.
+    function periodBasis(period) {
+      const p = (payload && payload.period_summary) || {};
+      const e = p[period] || {};
+      const a = periodStat(period);
+      return {
+        label: e.from_label || "",
+        total: a ? (a.from_total_krw || 0) : 0,
+        cur: a ? (a.cur_total_krw || 0) : 0,
+      };
+    }
+    function acctNameOf(acct) {
+      return acct === "kiwoom" ? "키움" : acct === "okx" ? "OKX" : "전체";
+    }
+    function basisLineHtml(label, totalKrw, curKrw, extra) {
+      if (!label) return "기간 기준 시점 기록이 없습니다";
+      const total = Number(totalKrw || 0).toLocaleString();
+      const cur = Number(curKrw || 0).toLocaleString();
+      return `기준 <b>${label}</b> · 기준 총자산 <b style="white-space:nowrap">${total}원</b> <span style="white-space:nowrap">→ 현재 ${cur}원</span>${extra || ""}`;
+    }
+    function setBasisLine(html) {
+      const el = document.getElementById("periodBasis");
+      if (el) el.innerHTML = html;
+    }
+    // 차트 제목 뒤에 붙는 '기준 시점' 문구.
+    function basisSuffix(period) {
+      const b = periodBasis(period);
+      return b.label ? ` · ${b.label} 기준` : "";
     }
     function usdKrwRate() {
       if (!payload) return 1347;
@@ -2119,6 +2154,7 @@
 
       rows.forEach(r => {
         const a = periodStat(r.key);
+        const fromLabel = ((payload.period_summary || {})[r.key] || {}).from_label || "";
         if (!a) {
           html += `<div class="pnl-comp-row"><div class="pnl-comp-k">${r.label}</div>
             <div class="pnl-comp-v flat">-<span class="pnl-comp-sub">기록 없음</span></div>
@@ -2132,7 +2168,7 @@
         const chgCls = chg > 0 ? "up" : chg < 0 ? "down" : "flat";
         const flowTxt = flow === 0 ? "순입금 0원" : `순입금 <span style="white-space:nowrap">${fmtKrw(flow)}</span>`;
         html += `<div class="pnl-comp-row">
-          <div class="pnl-comp-k">${r.label}</div>
+          <div class="pnl-comp-k">${r.label}<span class="pnl-comp-sub">${fromLabel || "-"} 기준</span></div>
           <div class="pnl-comp-v ${cls}">${fmtKrw(inv)}<span class="pnl-comp-sub">${fmtPct(a.inv_pct)} · 실현 <span style="white-space:nowrap">${fmtKrw(a.realized_krw || 0)}</span></span></div>
           <div class="pnl-comp-v ${chgCls}">${fmtKrw(chg)}<span class="pnl-comp-sub">${flowTxt}</span></div>
         </div>`;
@@ -2149,6 +2185,12 @@
     function localYmdStr(ms) {
       const dt = new Date(ms);
       return dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0");
+    }
+    // '2026-12-05T08:57:00+09:00' → '12/05 08:57'
+    function shortTsLabel(ts) {
+      if (!ts) return "";
+      const s = String(ts);
+      return `${s.slice(5, 7)}/${s.slice(8, 10)} ${s.slice(11, 16)}`;
     }
 
     // 차트는 기간 시작점(입출금 제외 누적)을 0으로 놓고 그린다 — 축 숫자가 기간 손익과 맞도록.
@@ -2179,6 +2221,9 @@
         pill.className = "delta-tag flat";
         pill.textContent = `${label} 기록 없음`;
       }
+      const basis = periodBasis(period);
+      setBasisLine(basisLineHtml(basis.label, basis.total, basis.cur,
+        currentAcct === "all" ? "" : ` <span class="basis-acct">(${acctNameOf(currentAcct)} 계좌 기준)</span>`));
       renderRiskGrid(computeMetrics(currentAcct));
 
       // 차트는 언제나 순수 투자수익(입출금 제외) 누적 곡선으로 그린다.
@@ -2196,12 +2241,12 @@
             okx_inv_krw: okxInvNow,
             inv_krw: r.kw_inv_krw + okxInvNow,
           }));
-          renderAssetChart(rebasePoints(pts, pBase), `오늘 (${latestDateStr}) 자산 추이`, true, false, a);
+          renderAssetChart(rebasePoints(pts, pBase), `오늘 (${latestDateStr}) 자산 추이${basisSuffix(period)}`, true, false, a);
           return;
         }
         let pts = (payload.snapshots || []).filter(s => s.date === latestDateStr);
         if (pts.length < 2) pts = hist.slice(-1);
-        renderAssetChart(rebasePoints(pts, pBase), `오늘 (${latestDateStr}) 자산 추이`, true, false, a);
+        renderAssetChart(rebasePoints(pts, pBase), `오늘 (${latestDateStr}) 자산 추이${basisSuffix(period)}`, true, false, a);
         return;
       }
 
@@ -2212,7 +2257,7 @@
         rows = rows.filter(r => r.date >= cutoff);
       }
       if (rows.length < 2) rows = hist.slice(-2);
-      renderAssetChart(rebasePoints(rows, pBase), `${label} 자산 추이`, false, false, a);
+      renderAssetChart(rebasePoints(rows, pBase), `${label} 자산 추이${basisSuffix(period)}`, false, false, a);
     }
 
     function pickSingleDate(val) {
@@ -2228,6 +2273,7 @@
         const baseAsset = getVal(snaps[0]);
         const pct = baseAsset ? (inv / baseAsset) * 100 : 0;
         setPill(inv, `${val} 순수 투자수익 ${fmtKrw(inv)} (${fmtPct(pct)})`);
+        setBasisLine(basisLineHtml(shortTsLabel(snaps[0].ts) || val, baseAsset, getVal(snaps[snaps.length - 1])));
         renderAssetChart(rebasePoints(snaps, snaps[0]), `${val} 자산 추이`, true, false, { inv_return_krw: inv, inv_pct: pct });
         return;
       }
@@ -2235,10 +2281,12 @@
       if (row) {
         const inv = invOf(row);
         setPill(inv, `${val} 누적 순수 투자수익 ${fmtKrw(inv)}`);
+        setBasisLine(basisLineHtml(`${val} 00:00`, getVal(row), getVal(row)));
         renderAssetChart([row], `${val} 자산 추이`, false, false, null);
       } else {
         pill.className = "delta-tag flat";
         pill.textContent = `${val} 기록 없음`;
+        setBasisLine(`${val} 기록 없음 · 기준 시점을 잡을 자산 기록이 없습니다`);
         document.getElementById("chartSvg").innerHTML = "";
         setAxisLabels(["-", "-", "-"]);
         document.getElementById("hoverDate").textContent = val;
@@ -2266,12 +2314,14 @@
         const clamped = (s && rs > s) || (e && re < e);
         pill.className = "delta-tag " + (inv > 0 ? "up" : inv < 0 ? "down" : "flat");
         pill.textContent = `${rangeTxt} 순수 투자수익 ${fmtKrw(inv)} (${fmtPct(pct)})`;
+        setBasisLine(basisLineHtml(`${rs} 00:00`, getVal(base), getVal(rows[rows.length - 1])));
         renderRiskGrid(computeMetrics(currentAcct, s, e));
         renderAssetChart(rebasePoints(rows, rows[0]), `${rangeTxt} 자산 추이`, false, false, { inv_return_krw: inv, inv_pct: pct });
         if (clamped) document.getElementById("chartNote").textContent += ` · 기록이 있는 ${rangeTxt} 기준(선택 ${s || "처음"}~${e || "오늘"})`;
       } else {
         pill.className = "delta-tag flat";
         pill.textContent = `${s}~${e} 기록 없음`;
+        setBasisLine(`${s}~${e} 기록 없음 · 기준 시점을 잡을 자산 기록이 없습니다`);
         document.getElementById("chartNote").textContent = "선택한 기간의 기록이 없습니다";
       }
     }
