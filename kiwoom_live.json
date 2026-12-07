@@ -1,5 +1,5 @@
 {
-    "kw_total_realized_pl":  1012685,
+    "kw_total_realized_pl":  738777,
     "trades":  [
                    {
                        "tax":  0,
@@ -4512,47 +4512,102 @@
                        "instType":  "주식",
                        "date":  "2026-12-07",
                        "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0139486",
+                       "time":  "09:40:49",
+                       "amount":  2149000,
+                       "price":  153500,
+                       "currency":  "KRW",
+                       "side":  "매도",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "LS ELECTRIC",
+                       "qty":  14,
+                       "instType":  "주식",
+                       "date":  "2026-12-07",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0139630",
+                       "time":  "09:40:54",
+                       "amount":  2141875,
+                       "price":  3725,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "드림시큐리티",
+                       "qty":  575,
+                       "instType":  "주식",
+                       "date":  "2026-12-07",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0141266",
+                       "time":  "09:41:51",
+                       "amount":  1073550,
+                       "price":  21050,
+                       "currency":  "KRW",
+                       "side":  "매도",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "대한전선",
+                       "qty":  51,
+                       "instType":  "주식",
+                       "date":  "2026-12-07",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0141400",
+                       "time":  "09:41:56",
+                       "amount":  1071600,
+                       "price":  3760,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "드림시큐리티",
+                       "qty":  285,
+                       "instType":  "주식",
+                       "date":  "2026-12-07",
+                       "pnl":  0
                    }
                ],
     "kiwoom":  {
-                   "tot_prft_rt":  -7.47,
+                   "tot_prft_rt":  -4.73,
                    "ord_alow_krw":  0,
-                   "total_est_krw":  7542978,
+                   "total_est_krw":  7518177,
                    "stocks":  [
                                   {
-                                      "pl":  -428458,
+                                      "pl":  -373784,
                                       "name":  "대한전선",
-                                      "qty":  256,
+                                      "qty":  205,
                                       "avg":  22774,
-                                      "evlt":  5414400,
-                                      "cur":  21150,
-                                      "rt":  -7.35
+                                      "evlt":  4305000,
+                                      "cur":  21000,
+                                      "rt":  -8.01
                                   },
                                   {
-                                      "pl":  -182060,
-                                      "name":  "LS ELECTRIC",
-                                      "qty":  14,
-                                      "avg":  166250,
-                                      "evlt":  2150400,
-                                      "cur":  153600,
-                                      "rt":  -7.82
-                                  },
-                                  {
-                                      "pl":  388,
+                                      "pl":  92,
                                       "name":  "드림시큐리티",
-                                      "qty":  3,
-                                      "avg":  3648,
-                                      "evlt":  11355,
-                                      "cur":  3785,
-                                      "rt":  3.54
+                                      "qty":  863,
+                                      "avg":  3736,
+                                      "evlt":  3231935,
+                                      "cur":  3745,
+                                      "rt":  0
                                   }
                               ],
-                   "d2_deposit_krw":  69,
-                   "tot_pur_krw":  8168795,
-                   "tot_evlt_krw":  7576155,
+                   "d2_deposit_krw":  1741,
+                   "tot_pur_krw":  7893255,
+                   "tot_evlt_krw":  7536935,
                    "account":  "5280-4774",
                    "deposit_krw":  1139,
-                   "tot_pl_krw":  -610130
+                   "tot_pl_krw":  -373692
                },
     "kw_transfers":  [
                          {
@@ -5196,5 +5251,5 @@
     "daily_pnl":  [
 
                   ],
-    "updated_at":  "2026-12-07 09:40"
+    "updated_at":  "2026-12-07 09:42"
 }
