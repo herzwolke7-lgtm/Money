@@ -322,8 +322,12 @@
       .pnl-comp-v { font-size: 12px; letter-spacing: -0.02em; white-space: nowrap; }
       .pnl-comp-sub { overflow-wrap: normal; line-height: 1.35; }
       .pnl-comp-row { grid-template-columns: 86px 1fr 1fr; gap: 6px; }
-      .today-strip { flex-wrap: wrap; row-gap: 2px; }
-      .today-strip .ts-body { flex-basis: calc(100% - 92px); }
+      .today-strip { flex-wrap: wrap; row-gap: 3px; }
+      .today-strip .ts-count { order: 1; }
+      .today-strip .ts-more { order: 2; margin-left: auto; }
+      .today-strip .ts-body { order: 3; flex-basis: 100%; }
+      /* 좁은 화면에서는 카드 제목의 괄호 설명을 숟기고 숫자에 자리를 준다 */
+      .stat-grid-3 .stat-k .k-x { display: none; }
       .pnl-comp-head div { word-break: keep-all; }
       .stat-s { word-break: keep-all; }
       .period-row { flex-wrap: wrap; row-gap: 4px; }
@@ -1140,17 +1144,17 @@
     function renderRiskGrid(m) {
       document.getElementById("riskGrid").innerHTML = `
         <div class="stat-item">
-          <div class="stat-k">CAGR (연환산)</div>
+          <div class="stat-k">CAGR<span class="k-x"> (연환산)</span></div>
           <div class="stat-v ${m.cagrStr.startsWith('+') ? 'c-up' : m.cagrStr.startsWith('-') ? 'c-down' : ''}">${m.cagrStr}</div>
           <div class="stat-s">${m.cagrSub}</div>
         </div>
         <div class="stat-item">
-          <div class="stat-k">MDD (최대낙폭)</div>
+          <div class="stat-k">MDD<span class="k-x"> (최대낙폭)</span></div>
           <div class="stat-v c-down">${m.mddStr}</div>
           <div class="stat-s">${m.mddSub}</div>
         </div>
         <div class="stat-item">
-          <div class="stat-k">손익비 (PF)</div>
+          <div class="stat-k">손익비<span class="k-x"> (PF)</span></div>
           <div class="stat-v">${m.pfStr}</div>
           <div class="stat-s">${m.pfSub}</div>
         </div>
@@ -1666,6 +1670,27 @@
       return m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]).getTime() : 0;
     }
 
+    // 실시간 반영 뒤에는 더하기·빼기로 값을 밀지 않고, 지금 실제 자산에서 기간 요약을 다시 계산한다.
+    // (반올림이 쌓여 히어로 자산과 '기준 → 현재'가 몇 원씩 어긋나는 것을 막는다)
+    function syncPeriodSummaryNow() {
+      if (!payload) return;
+      const kwNow = Number((payload.latest.kiwoom || {}).total_est_krw || 0);
+      const okxNow = Number((payload.latest.okx || {}).total_krw || 0);
+      const ps = payload.period_summary || {};
+      Object.keys(ps).forEach(pk => {
+        const e = ps[pk] || {};
+        const now = { all: kwNow + okxNow, kiwoom: kwNow, okx: okxNow };
+        Object.keys(now).forEach(k => {
+          const a = e[k];
+          if (!a) return;
+          a.cur_total_krw = Math.round(now[k]);
+          a.asset_change_krw = Math.round(a.cur_total_krw - (a.from_total_krw || 0));
+          a.inv_return_krw = Math.round(a.asset_change_krw - (a.net_flow_krw || 0));
+          if (Number.isFinite(a.avg_total_krw) && a.avg_total_krw) a.inv_pct = +((a.inv_return_krw / a.avg_total_krw) * 100).toFixed(2);
+        });
+      });
+    }
+
     function applyKiwoomLive(kl) {
       if (!payload || !kl || !kl.kiwoom || !Array.isArray(kl.kiwoom.stocks)) return false;
       const liveAt = stampMs(kl.updated_at);
@@ -1710,25 +1735,9 @@
 
       const okxKrw = Number((payload.latest.okx || {}).total_krw || 0);
       const newAll = totalEst + okxKrw;
-      const ps = payload.period_summary || {};
 
-      // 기간 요약의 '현재 총자산·총 자산 변화·순수 투자수익'을 평가액 변화 폭만큼 같이 옮긴다.
-      // (입출금은 건드리지 않으므로 세 값의 관계는 그대로 유지된다)
-      const ref = ps.today || {};
-      const oldCurAll = ref.all ? Number(ref.all.cur_total_krw || 0) : Number((last && last.total_krw) || 0);
-      const oldCurKw = ref.kiwoom ? Number(ref.kiwoom.cur_total_krw || 0) : Number((last && last.kiwoom_krw) || 0);
-      const delta = { all: newAll - oldCurAll, kiwoom: totalEst - oldCurKw };
-      Object.keys(ps).forEach(pk => {
-        ["all", "kiwoom"].forEach(key => {
-          const a = ps[pk] && ps[pk][key];
-          if (!a || !Number.isFinite(a.cur_total_krw)) return;
-          const d = delta[key];
-          a.cur_total_krw += d;
-          if (Number.isFinite(a.asset_change_krw)) a.asset_change_krw += d;
-          if (Number.isFinite(a.inv_return_krw)) a.inv_return_krw += d;
-          if (Number.isFinite(a.avg_total_krw) && a.avg_total_krw) a.inv_pct = (a.inv_return_krw / a.avg_total_krw) * 100;
-        });
-      });
+      // 기간 요약의 현재 자산·자산 변화·순수 투자수익은 실제 자산에서 다시 계산한다.
+      syncPeriodSummaryNow();
 
       // 마지막 기록(오늘)과 오늘 차트의 끝점도 같은 값으로 맞춘다.
       if (last) {
@@ -1892,18 +1901,8 @@
             h.usd = +(h.usd + deltaUsd).toFixed(2);
             h.krw = Math.round(h.usd * rate);
           });
-          // 기간 요약(전체·OKX)의 현재 자산·자산 변화·순수 투자수익을 같은 폭으로 옮긴다.
-          const ps = payload.period_summary || {};
-          Object.keys(ps).forEach(pk => {
-            ["all", "okx"].forEach(key => {
-              const a = ps[pk] && ps[pk][key];
-              if (!a || !Number.isFinite(a.cur_total_krw)) return;
-              a.cur_total_krw += deltaKrw;
-              if (Number.isFinite(a.asset_change_krw)) a.asset_change_krw += deltaKrw;
-              if (Number.isFinite(a.inv_return_krw)) a.inv_return_krw += deltaKrw;
-              if (Number.isFinite(a.avg_total_krw) && a.avg_total_krw) a.inv_pct = +((a.inv_return_krw / a.avg_total_krw) * 100).toFixed(2);
-            });
-          });
+          // 기간 요약(전체·OKX)은 실제 자산에서 다시 계산한다.
+          syncPeriodSummaryNow();
           const hist = payload.history || [];
           const last = hist[hist.length - 1];
           if (last) {
@@ -1968,7 +1967,9 @@
       if (!payload) return { date: "", list: [], count: 0 };
       const hist = payload.history || [];
       const today = hist.length ? hist[hist.length - 1].date : localYmdStr(Date.now());
-      const trades = (payload.trades || []).filter(t => t.date === today);
+      // 보고 있는 계좌 탭에 맞춰 그 계좌의 체결만 보여준다.
+      const acctSrc = currentAcct === "okx" ? "OKX" : currentAcct === "kiwoom" ? "키움" : null;
+      const trades = (payload.trades || []).filter(t => t.date === today && (!acctSrc || t.source === acctSrc));
       const byKey = {};
       trades.forEach(t => {
         const key = `${t.source}|${t.symbol}|${t.side}`;
@@ -1992,17 +1993,23 @@
       const fmtQty = x => x.currency === "USD"
         ? `${x.qty >= 1 ? x.qty.toFixed(2) : x.qty.toFixed(4)}계약`
         : `${Math.round(x.qty).toLocaleString()}주`;
-      const parts = g.list.slice(0, 4).map(x => {
+      const maxItems = window.innerWidth <= 640 ? 3 : 4;
+      const parts = g.list.slice(0, maxItems).map(x => {
         const act = x.source === "OKX" && Number(x.pnl) !== 0 ? "청산" : x.side;
         return `${x.symbol} ${act} ${fmtQty(x)}`;
       });
-      if (g.list.length > 4) parts.push(`외 ${g.list.length - 4}종목`);
+      if (g.list.length > maxItems) parts.push(`외 ${g.list.length - maxItems}종목`);
       document.getElementById("todayBody").textContent = parts.join(" · ");
     }
 
     function openJournalFills() {
       const journalBtn = document.querySelectorAll("#investSubNav .pill-btn")[1];
       if (journalBtn) setMode("journal", journalBtn);
+      // 지금 보고 있는 계좌의 체결만 보이도록 매매일지의 계좌 필터도 같이 맞춘다.
+      const srcLabel = currentAcct === "okx" ? "OKX" : currentAcct === "kiwoom" ? "키움 5280-4774" : "전체 (키움+OKX)";
+      const srcBtn = [...document.querySelectorAll("#journalView > .pill-row .pill-btn")]
+        .find(b => b.textContent.trim() === srcLabel);
+      if (srcBtn) setJSource(currentAcct === "okx" ? "OKX" : currentAcct === "kiwoom" ? "키움" : "all", srcBtn);
       const fillsBtn = document.getElementById("tabFillsBtn");
       if (fillsBtn) setJTab("fills", fillsBtn);
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -2314,9 +2321,9 @@
       // 매매일지의 KPI는 누적 기준이므로 CAGR·MDD·PF도 '오늘'이 아니라 전체 기간으로 계산한다.
       const m = computeMetrics(acctKey, null, null, "all");
       document.getElementById("journalRiskGrid").innerHTML = `
-        <div class="stat-item"><div class="stat-k">CAGR (연환산)</div><div class="stat-v ${m.cagrStr.startsWith('+') ? 'c-up' : m.cagrStr.startsWith('-') ? 'c-down' : ''}">${m.cagrStr}</div><div class="stat-s">${m.cagrSub}</div></div>
-        <div class="stat-item"><div class="stat-k">MDD (최대낙폭)</div><div class="stat-v c-down">${m.mddStr}</div><div class="stat-s">${m.mddSub}</div></div>
-        <div class="stat-item"><div class="stat-k">손익비 (PF)</div><div class="stat-v">${m.pfStr}</div><div class="stat-s">${m.pfSub}</div></div>
+        <div class="stat-item"><div class="stat-k">CAGR<span class="k-x"> (연환산)</span></div><div class="stat-v ${m.cagrStr.startsWith('+') ? 'c-up' : m.cagrStr.startsWith('-') ? 'c-down' : ''}">${m.cagrStr}</div><div class="stat-s">${m.cagrSub}</div></div>
+        <div class="stat-item"><div class="stat-k">MDD<span class="k-x"> (최대낙폭)</span></div><div class="stat-v c-down">${m.mddStr}</div><div class="stat-s">${m.mddSub}</div></div>
+        <div class="stat-item"><div class="stat-k">손익비<span class="k-x"> (PF)</span></div><div class="stat-v">${m.pfStr}</div><div class="stat-s">${m.pfSub}</div></div>
       `;
 
       const jts = (payload.transfer_summary || {})[acctKey] || { deposit_krw: 0, withdraw_krw: 0, net_krw: 0, deposit_usd: 0, withdraw_usd: 0, net_usd: 0, dep_count: 0, wd_count: 0 };
@@ -2380,11 +2387,11 @@
           : "기간 내 매수 없음";
         let sellLine = "";
         if (hasSell && isHolding) {
-          sellLine = isKrw ? `매도 ${s.sell_qty}주 / 보유 ${s.holding_qty}주` : `매도 ${s.sell_qty.toFixed(2)} / 보유`;
+          sellLine = isKrw ? `매도 ${s.sell_qty.toLocaleString()}주 / 보유 ${Math.round(s.holding_qty).toLocaleString()}주` : `매도 ${s.sell_qty.toFixed(2)} / 보유`;
         } else if (hasSell) {
           sellLine = isKrw ? `${s.sell_qty.toLocaleString()}주 · 평균 ${s.avg_sell.toLocaleString()}원` : `${s.sell_qty.toFixed(2)} · 평균 $${s.avg_sell.toFixed(4)}`;
         } else if (isHolding) {
-          sellLine = `현재 ${s.holding_qty}주`;
+          sellLine = `현재 ${Math.round(s.holding_qty).toLocaleString()}주`;
         } else {
           sellLine = "매도 없음";
         }
