@@ -1033,15 +1033,42 @@
       const okxNow = (payload.latest.okx && payload.latest.okx.total_krw) || 0;
       const okxInvNow = hist.length ? (hist[hist.length - 1].okx_inv_krw || 0) : 0;
       if (key !== "okx") {
-        const live = (payload.kw_live_series || []).filter(r => r.date === today && r.kw_inv_krw != null);
-        if (live.length >= 2) {
-          return live.map(r => ({
-            inv: (r.kw_inv_krw || 0) + (key === "all" ? okxInvNow : 0),
-            asset: (r.kiwoom_krw || 0) + (key === "all" ? okxNow : 0),
-          }));
+        const pts = todayIntradayPoints(today, okxNow, okxInvNow);
+        if (pts.length >= 2) {
+          return pts.map(p => key === "kiwoom"
+            ? { inv: p.kw_inv_krw || 0, asset: p.kiwoom_krw || 0 }
+            : { inv: p.inv_krw || 0, asset: p.total_krw || 0 });
         }
       }
       return (payload.snapshots || []).filter(s => s.date === today).map(r => ({ inv: r[invKey] || 0, asset: assetOf(r) }));
+    }
+
+    // 오늘 차트는 키움 PC 5분 시계열과 스냅샷을 분 단위로 합쳐 가장 최근 값까지 이어 그린다.
+    // (둘 중 한쪽만 쓰면 차트 끝이 몇 시간 전 값에서 멈춰 '현재 자산'과 달라진다)
+    function todayIntradayPoints(day, okxNowKrw, okxInvNow) {
+      if (!payload) return [];
+      const map = {};
+      (payload.kw_live_series || []).filter(r => r.date === day).forEach(r => {
+        const ts = String(r.ts || "");
+        if (!ts) return;
+        map[ts.slice(0, 16)] = { ts, kiwoom_krw: r.kiwoom_krw || 0, kw_inv_krw: r.kw_inv_krw || 0 };
+      });
+      (payload.snapshots || []).filter(s => s.date === day).forEach(s => {
+        const ts = String(s.ts || "");
+        if (!ts) return;
+        // 같은 분이면 스냅샷(그 시점에 계산된 값)을 우선한다.
+        map[ts.slice(0, 16)] = { ts, kiwoom_krw: s.kiwoom_krw || 0, kw_inv_krw: s.kw_inv_krw || 0 };
+      });
+      return Object.values(map)
+        .sort((a, b) => String(a.ts).localeCompare(String(b.ts)))
+        .map(r => ({
+          ts: r.ts, date: day, label: String(r.ts).slice(11, 16),
+          kiwoom_krw: r.kiwoom_krw, okx_krw: okxNowKrw,
+          total_krw: r.kiwoom_krw + okxNowKrw,
+          kw_inv_krw: r.kw_inv_krw,
+          okx_inv_krw: okxInvNow,
+          inv_krw: r.kw_inv_krw + okxInvNow,
+        }));
     }
 
     function computeMetrics(acct, customStartDate, customEndDate, periodOverride) {
@@ -2698,24 +2725,16 @@
       // 차트는 언제나 순수 투자수익(입출금 제외) 누적 곡선으로 그린다.
       const pBase = periodRows(period)[0] || null;
       if (period === "today") {
-        const live = (payload.kw_live_series || []).filter(r => r.date === latestDateStr);
-        if (currentAcct !== "okx" && live.length >= 2) {
-          const okxNowKrw = payload.latest.okx.total_krw || 0;
-          const okxInvNow = invOfAcct(hist[hist.length - 1], "okx");
-          const pts = live.map(r => ({
-            ts: r.ts, date: r.date, label: r.ts.slice(11, 16),
-            kiwoom_krw: r.kiwoom_krw, okx_krw: okxNowKrw,
-            total_krw: r.kiwoom_krw + okxNowKrw,
-            kw_inv_krw: r.kw_inv_krw,
-            okx_inv_krw: okxInvNow,
-            inv_krw: r.kw_inv_krw + okxInvNow,
-          }));
+        const okxNowKrw = payload.latest.okx.total_krw || 0;
+        const okxInvNow = invOfAcct(hist[hist.length - 1], "okx");
+        const pts = currentAcct === "okx" ? [] : todayIntradayPoints(latestDateStr, okxNowKrw, okxInvNow);
+        if (pts.length >= 2) {
           renderAssetChart(rebasePoints(pts, pBase), `오늘 (${latestDateStr}) 자산 추이${basisSuffix(period)}`, true, false, stat);
           return;
         }
-        let pts = (payload.snapshots || []).filter(s => s.date === latestDateStr);
-        if (pts.length < 2) pts = hist.slice(-1);
-        renderAssetChart(rebasePoints(pts, pBase), `오늘 (${latestDateStr}) 자산 추이${basisSuffix(period)}`, true, false, stat);
+        let snaps = (payload.snapshots || []).filter(s => s.date === latestDateStr);
+        if (snaps.length < 2) snaps = hist.slice(-1);
+        renderAssetChart(rebasePoints(snaps, pBase), `오늘 (${latestDateStr}) 자산 추이${basisSuffix(period)}`, true, false, stat);
         return;
       }
 
