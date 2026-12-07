@@ -3148,6 +3148,15 @@
       };
       svg.onpointermove = (e) => onP(e.clientX);
       svg.onpointerdown = (e) => onP(e.clientX);
+      // 마우스가 차트를 벗어나면 마지막 점(현재) 기준 요약으로 돌아간다 (터치 선택은 그대로 둔다).
+      const resetHover = () => {
+        xhair.style.display = "none";
+        activeDot.setAttribute("cx", coords[coords.length - 1].x);
+        activeDot.setAttribute("cy", coords[coords.length - 1].y);
+        document.getElementById("hoverDate").textContent = label;
+        setHoverHtml(lastVal, totalInv, totalPct);
+      };
+      svg.onpointerleave = (e) => { if (!e || e.pointerType === "mouse") resetHover(); };
     }
 
     // === LOTTERY & PENSION MODULE ===
