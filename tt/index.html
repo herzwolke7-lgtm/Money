@@ -1872,7 +1872,7 @@
         const marks = await Promise.all(positions.map(p =>
           okxJson(`https://www.okx.com/api/v5/public/mark-price?instType=SWAP&instId=${encodeURIComponent(p.instId)}`)
             .then(j => { const d = (j.data || [])[0]; return d ? Number(d.markPx) : NaN; })
-            .catch(() => NaN)
+            .catch(e => { window.__okxErr = "mark " + e; return NaN; })
         ));
         const rate = usdKrwRate() || 1347;
         let deltaUsd = 0, moved = 0;
@@ -1921,7 +1921,7 @@
         okxLive = { label: okxClockLabel(), count: positions.length };
         if (!customRange) renderAll();
         else { renderOkxLiveNote(); renderOkxPositions(); }
-      } catch (e) { /* 다음 주기에 다시 시도 */ }
+      } catch (e) { window.__okxErr = String(e); /* 다음 주기에 다시 시도 */ }
     }
 
     function startOkxRefresh() {
