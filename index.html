@@ -2993,7 +2993,9 @@
         const abs = Math.abs(v);
         if (abs >= 100000000) return (v / 100000000).toFixed(2) + "억";
         if (useMan) {
-          return rawSpan < 100000 ? (v / 10000).toFixed(1) + "만" : Math.round(v / 10000).toLocaleString() + "만";
+          const man = v / 10000;
+          const txt = Math.abs(man) < 10 ? man.toFixed(1) : Math.round(man).toLocaleString();
+          return txt + "만";
         }
         return Math.round(v).toLocaleString() + "원";
       };
