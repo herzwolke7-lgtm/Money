@@ -1858,6 +1858,22 @@
       return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
     }
 
+    async function okxMarkPrice(instId) {
+      // 한 번 실패했다고 2분을 통째로 놓치지 않도록 한 번 더 시도한다.
+      for (let i = 0; i < 2; i++) {
+        try {
+          const j = await okxJson(`https://www.okx.com/api/v5/public/mark-price?instType=SWAP&instId=${encodeURIComponent(instId)}`);
+          const d = (j.data || [])[0];
+          const v = d ? Number(d.markPx) : NaN;
+          if (Number.isFinite(v) && v > 0) return v;
+        } catch (e) {
+          window.__okxErr = "mark " + e;
+          await new Promise(r => setTimeout(r, 1200));
+        }
+      }
+      return NaN;
+    }
+
     async function refreshOkxLive() {
       if (!payload || document.hidden) return;
       const okx = payload.latest.okx;
@@ -1869,11 +1885,7 @@
       if (!lastRow || String(lastRow.date) !== localYmdStr(Date.now())) return;
       try {
         await Promise.all(positions.map(p => okxContractSize(p.instId).catch(() => 0)));
-        const marks = await Promise.all(positions.map(p =>
-          okxJson(`https://www.okx.com/api/v5/public/mark-price?instType=SWAP&instId=${encodeURIComponent(p.instId)}`)
-            .then(j => { const d = (j.data || [])[0]; return d ? Number(d.markPx) : NaN; })
-            .catch(e => { window.__okxErr = "mark " + e; return NaN; })
-        ));
+        const marks = await Promise.all(positions.map(p => okxMarkPrice(p.instId)));
         const rate = usdKrwRate() || 1347;
         let deltaUsd = 0, moved = 0;
         positions.forEach((p, i) => {
