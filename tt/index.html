@@ -1734,6 +1734,7 @@
         const basisKw = Number((payload.basis || {}).kiwoom_krw || 0);
         const kwNet = Number(last.kw_net_flow_krw || 0);
         last.kiwoom_krw = totalEst;
+        last.okx_krw = okxKrw;
         last.total_krw = newAll;
         last.kw_inv_krw = totalEst - basisKw - kwNet;
         last.okx_inv_krw = Number(last.okx_inv_krw || 0);
@@ -1990,11 +1991,11 @@
       const fmtQty = x => x.currency === "USD"
         ? `${x.qty >= 1 ? x.qty.toFixed(2) : x.qty.toFixed(4)}계약`
         : `${Math.round(x.qty).toLocaleString()}주`;
-      const parts = g.list.slice(0, 3).map(x => {
+      const parts = g.list.slice(0, 4).map(x => {
         const act = x.source === "OKX" && Number(x.pnl) !== 0 ? "청산" : x.side;
         return `${x.symbol} ${act} ${fmtQty(x)}`;
       });
-      if (g.list.length > 3) parts.push(`외 ${g.list.length - 3}종목`);
+      if (g.list.length > 4) parts.push(`외 ${g.list.length - 4}종목`);
       document.getElementById("todayBody").textContent = parts.join(" · ");
     }
 
@@ -2012,8 +2013,8 @@
       const kw = payload.latest.kiwoom;
       const okx = payload.latest.okx;
 
-      const total = latest.total_krw || 1;
-      const kwPct = ((latest.kiwoom_krw / total) * 100).toFixed(1);
+      const total = (kw.total_est_krw || 0) + (okx.total_krw || 0) || latest.total_krw || 1;
+      const kwPct = ((kw.total_est_krw / total) * 100).toFixed(1);
       const okxPct = (100 - parseFloat(kwPct)).toFixed(1);
       document.getElementById("allocKwBar").style.width = kwPct + "%";
       document.getElementById("allocOkxBar").style.width = okxPct + "%";
@@ -2029,7 +2030,7 @@
 
       if (currentAcct === "all") {
         labelEl.textContent = "총 합산 자산 (키움 + OKX)";
-        valEl.textContent = latest.total_krw.toLocaleString() + "원";
+        valEl.textContent = total.toLocaleString() + "원";
         // 현금은 두 계좌를 합쳐서 센다. 키움은 결제예정까지 반영한 D+2 추정예수금(실제 주문가능 현금),
         // OKX는 USDT 현금성 자산이 전부. (키움 '예수금'은 결제(T+2) 반영 기준이라 추정자산과 중복되므로 쓰지 않는다)
         const kwCash = kw.d2_deposit_krw || 0;
