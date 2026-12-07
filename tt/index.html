@@ -1906,7 +1906,7 @@
           const hist = payload.history || [];
           const last = hist[hist.length - 1];
           if (last) {
-            last.okx_krw = Math.round((last.okx_krw || 0) + deltaKrw);
+            last.okx_krw = okx.total_krw;
             last.total_krw = (last.kiwoom_krw || 0) + last.okx_krw;
             last.okx_inv_krw = Math.round((last.okx_inv_krw || 0) + deltaKrw);
             last.inv_krw = (last.kw_inv_krw || 0) + last.okx_inv_krw;
