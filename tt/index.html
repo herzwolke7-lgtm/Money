@@ -1863,6 +1863,10 @@
       const okx = payload.latest.okx;
       const positions = okxOpenPositions();
       if (!okx || !positions.length) return;
+      // data.json의 마지막 기록이 오늘일 때만 실시간으로 밀어 넣는다(지난 기록을 흔들지 않게).
+      const hist0 = payload.history || [];
+      const lastRow = hist0[hist0.length - 1];
+      if (!lastRow || String(lastRow.date) !== localYmdStr(Date.now())) return;
       try {
         await Promise.all(positions.map(p => okxContractSize(p.instId).catch(() => 0)));
         const marks = await Promise.all(positions.map(p =>
@@ -2026,6 +2030,9 @@
       const total = (kw.total_est_krw || 0) + (okx.total_krw || 0) || latest.total_krw || 1;
       const kwPct = ((kw.total_est_krw / total) * 100).toFixed(1);
       const okxPct = (100 - parseFloat(kwPct)).toFixed(1);
+      // 계좌 비중 막대는 두 계좌를 합쳐 볼 때만 보여준다 (한 계좌 탭에서는 의미가 없다).
+      const allocEl = document.querySelector("#portfolioView .alloc-block");
+      if (allocEl) allocEl.style.display = currentAcct === "all" ? "block" : "none";
       document.getElementById("allocKwBar").style.width = kwPct + "%";
       document.getElementById("allocOkxBar").style.width = okxPct + "%";
       renderPeriodComparison();
