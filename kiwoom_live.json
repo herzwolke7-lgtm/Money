@@ -1,5 +1,5 @@
 {
-    "kw_total_realized_pl":  627553,
+    "kw_total_realized_pl":  -166745,
     "trades":  [
                    {
                        "tax":  0,
@@ -5200,38 +5200,118 @@
                        "instType":  "주식",
                        "date":  "2026-12-08",
                        "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0054183",
+                       "time":  "09:01:14",
+                       "amount":  4053605,
+                       "price":  3415,
+                       "currency":  "KRW",
+                       "side":  "매도",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "드림시큐리티",
+                       "qty":  1187,
+                       "instType":  "주식",
+                       "date":  "2026-12-08",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0055194",
+                       "time":  "09:01:30",
+                       "amount":  2952000,
+                       "price":  20500,
+                       "currency":  "KRW",
+                       "side":  "매도",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "대한전선",
+                       "qty":  144,
+                       "instType":  "주식",
+                       "date":  "2026-12-08",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0065481",
+                       "time":  "09:04:13",
+                       "amount":  1039170,
+                       "price":  7370,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "에스피소프트",
+                       "qty":  141,
+                       "instType":  "주식",
+                       "date":  "2026-12-08",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0067231",
+                       "time":  "09:04:44",
+                       "amount":  645400,
+                       "price":  9220,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "제주항공",
+                       "qty":  70,
+                       "instType":  "주식",
+                       "date":  "2026-12-08",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0068486",
+                       "time":  "09:05:08",
+                       "amount":  1003020,
+                       "price":  4380,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "한국전자인증",
+                       "qty":  229,
+                       "instType":  "주식",
+                       "date":  "2026-12-08",
+                       "pnl":  0
                    }
                ],
     "kiwoom":  {
-                   "tot_prft_rt":  -3.13,
+                   "tot_prft_rt":  -0.69,
                    "ord_alow_krw":  0,
-                   "total_est_krw":  7541341,
+                   "total_est_krw":  6976257,
                    "stocks":  [
                                   {
-                                      "pl":  -233817,
-                                      "name":  "대한전선",
-                                      "qty":  144,
-                                      "avg":  22774,
-                                      "evlt":  3052800,
-                                      "cur":  21200,
-                                      "rt":  -7.13
+                                      "pl":  -772,
+                                      "name":  "제주항공",
+                                      "qty":  70,
+                                      "avg":  9220,
+                                      "evlt":  646100,
+                                      "cur":  9230,
+                                      "rt":  -0.12
                                   },
                                   {
-                                      "pl":  -9794,
-                                      "name":  "드림시큐리티",
-                                      "qty":  1187,
-                                      "avg":  3794,
-                                      "evlt":  4504665,
-                                      "cur":  3795,
-                                      "rt":  -0.22
+                                      "pl":  -10821,
+                                      "name":  "에스피소프트",
+                                      "qty":  141,
+                                      "avg":  7370,
+                                      "evlt":  1030710,
+                                      "cur":  7310,
+                                      "rt":  -1.04
                                   }
                               ],
-                   "d2_deposit_krw":  110,
-                   "tot_pur_krw":  7783682,
-                   "tot_evlt_krw":  7557465,
+                   "d2_deposit_krw":  5305854,
+                   "tot_pur_krw":  1684570,
+                   "tot_evlt_krw":  1676810,
                    "account":  "5280-4774",
                    "deposit_krw":  69,
-                   "tot_pl_krw":  -243611
+                   "tot_pl_krw":  -11593
                },
     "kw_transfers":  [
                          {
@@ -5875,5 +5955,5 @@
     "daily_pnl":  [
 
                   ],
-    "updated_at":  "2026-12-08 09:00"
+    "updated_at":  "2026-12-08 09:05"
 }
