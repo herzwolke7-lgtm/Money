@@ -3024,8 +3024,10 @@
       // ISA는 아직 잔고 기록이 없을 때 0원짜리 평평한 선을 그리지 않는다(의미 없는 그래프).
       if (currentAcct === "isa" && Number(((payload.latest.kiwoom_isa || {}).total_est_krw) || 0) === 0
           && Number(((payload.period_summary || {})[period] || {}).kiwoom_isa ? (((payload.period_summary || {})[period]).kiwoom_isa.cur_total_krw || 0) : 0) === 0) {
-        document.getElementById("chartSvg").innerHTML = "";
-        setAxisLabels(["-", "", "-"]);
+        const _svg = document.getElementById("chartSvg");
+        _svg.innerHTML = "";
+        _svg.style.display = "none";
+        setAxisLabels(["", "", ""]);
         document.getElementById("hoverDate").textContent = `${label} (${latestDateStr}) 자산 추이`;
         document.getElementById("hoverVal").textContent = "-";
         document.getElementById("chartNote").textContent = "ISA 계좌 잔고 기록이 없습니다 · 자동매매 PC 동기화 후 그려집니다";
@@ -3282,6 +3284,7 @@
 
     function renderAssetChart(points, label, isIntraday, multiDayAxis, statSummary) {
       const svg = document.getElementById("chartSvg");
+      svg.style.display = "block";
       const w = 340, h = 150, padL = 6, padR = 46, padTop = 14, padBot = 14;
       svg.innerHTML = "";
       if (!points.length) return;
