@@ -826,7 +826,9 @@
     .lg i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex: 0 0 auto; }
     .lg.l2 i { background: #9C9DB5; }
     .lg.l3 i { background: #CFCFD6; }
-    .lg b { font-weight: 600; color: var(--ink); margin-left: 1px; }
+    .lg b { font-weight: 600; color: var(--ink); margin-left: 2px; }
+    /* 예전 규칙이 라벨 앞에 점을 하나 더 그려서 두 개로 겹쳐 보였다 — 끈다 */
+    #allocKwLabel::before, #allocIsaLabel::before, #allocOkxLabel::before { content: none; }
 
     /* 계좌 카드 (행) */
     .acct-list { display: block; margin-top: 6px; }
