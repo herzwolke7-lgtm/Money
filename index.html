@@ -38,6 +38,7 @@
       --up: #bf3b2f;
       --down: #205a9e;
       --live: #2f7d5b;
+      --warn: #a4791f;
       --r-card: 14px;
       --r-inner: 10px;
       --r-ctrl: 8px;
@@ -413,6 +414,14 @@
     .h-right { text-align: right; flex-shrink: 0; }
     .h-val { font-size: 13.5px; font-weight: 600; color: var(--ink); letter-spacing: -0.012em; }
     .h-pnl { font-size: 11.5px; font-weight: 500; margin-top: 3px; }
+    .isa-status {
+      display: flex; align-items: flex-start; gap: 7px;
+      margin: -4px 0 12px; font-size: 11.5px; color: var(--ink-3); line-height: 1.5; min-width: 0;
+    }
+    .isa-status i { width: 5px; height: 5px; border-radius: 50%; background: var(--warn); flex: 0 0 auto; margin-top: 6px; }
+    .isa-status span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+    .sec-meta.is-warn { color: var(--warn); }
+    .dash { color: var(--ink-4); font-weight: 500; letter-spacing: 0; }
     .empty-note {
       margin-top: 2px; padding: 13px 14px; background: var(--sunken); border: 1px solid var(--line);
       border-radius: var(--r-inner); font-size: 12px; color: var(--ink-3); line-height: 1.55; word-break: keep-all;
@@ -828,6 +837,7 @@
             <span class="sec-title">키움 ISA <span class="acct-no">6689-0572</span><span class="sec-title-k"> 보유 종목</span></span>
             <span class="sec-meta" id="isaCardSub">-</span>
           </div>
+          <div class="isa-status" id="isaStatusLine" style="display:none;"></div>
           <div id="isaRows"></div>
           <div class="gp-block" id="isaGenportBlock">
             <div class="gp-head">
@@ -2153,6 +2163,7 @@
     // 총자산·순수 투자수익을 그 값으로 다시 계산한다. (외부 시세 API는 모두 CORS로 막혀 있어
     // 브라우저에서 직접 못 부른다 — 네이버·다음·야후 모두 실패 확인)
     let liveApplied = null;
+    let kwLiveRaw = null;   // 마지막으로 읽은 kiwoom_live.json (ISA 조회 실패·지난값 표시에 쓴다)
     let baseKwStocks = null;
     let baseIsaStocks = null;
     let liveTimer = null;
@@ -2219,6 +2230,7 @@
     }
 
     function applyKiwoomLive(kl) {
+      if (kl && typeof kl === "object") kwLiveRaw = kl;
       if (!payload || !kl) return false;
       const liveAt = stampMs(kl.updated_at);
       const dataAt = stampMs(payload.updated_at);
@@ -2747,6 +2759,22 @@
       el.innerHTML = `${Number(num || 0).toLocaleString()}<span class="won">원</span>`;
     }
 
+    // 키움 ISA 조회 상태 — PC가 남긴 error/stale 흔적과 data.json 값을 함께 본다.
+    //   ok    : 값이 최신
+    //   stale : 값은 있으나 마지막 성공 시점 값 (stale_at/ stale 플래그)
+    //   error : 값이 아예 없고 조회가 실패 (0원으로 오해되지 않게 '—'로 표시)
+    function isaStatus() {
+      const live = (kwLiveRaw && typeof kwLiveRaw === "object") ? kwLiveRaw : {};
+      const d = (payload && payload.latest && payload.latest.kiwoom_isa) || {};
+      const err = String(live.kiwoom_isa_error || d.isa_error || "").trim();
+      const errAt = String(live.kiwoom_isa_error_at || d.isa_error_at || "");
+      const staleAt = String(live.kiwoom_isa_stale_at || d.isa_stale_at || "");
+      const hasVal = Number(d.total_est_krw || 0) > 0;
+      if (hasVal && (staleAt || d.stale)) return { kind: "stale", at: staleAt || errAt, err };
+      if (err && !hasVal) return { kind: "error", at: errAt, err };
+      return { kind: "ok", at: "", err: "" };
+    }
+
     function setHeroAcct(txt) {
       const el = document.getElementById("heroAcct");
       if (el) el.textContent = txt;
@@ -2790,9 +2818,12 @@
       kwCard.style.display = "none"; isaCard.style.display = "none"; okxCard.style.display = "none";
       const isaEvlt = Number(isa.tot_evlt_krw || 0);
       const isaCash = Number(isa.d2_deposit_krw || 0);
-      const isaSub = Number(isa.total_est_krw || 0) > 0
-        ? `주식 ${isaEvlt.toLocaleString()} + 현금 ${isaCash.toLocaleString()}`
-        : (isa.stale ? "마지막 동기화 값 · 자동매매 PC 갱신 대기" : "PC 동기화 대기 (미연동)");
+      const isaSt = isaStatus();
+      const isaSub = isaSt.kind === "error"
+        ? (isaSt.err ? `ISA 조회 실패 · ${isaSt.err}` : "ISA 조회 실패")
+        : (Number(isa.total_est_krw || 0) > 0
+          ? `주식 ${isaEvlt.toLocaleString()} + 현금 ${isaCash.toLocaleString()}`
+          : (isaSt.kind === "stale" ? "마지막 성공값 · 이후 갱신 없음" : "PC 동기화 대기 (미연동)"));
 
       if (currentAcct === "all") {
         labelEl.textContent = "총 합산 자산";
@@ -2813,7 +2844,7 @@
         const cashRatio = ratioBase ? (100 - parseFloat(stockRatio)).toFixed(1) : "0.0";
         kpiGrid.innerHTML = `
           <div class="stat-item"><div class="stat-k">키움 일반 5280-4774</div><div class="stat-v">${Number(kw.total_est_krw || 0).toLocaleString()}원</div><div class="stat-s">${kwCashLine}</div></div>
-          <div class="stat-item"><div class="stat-k">키움 ISA 6689-0572</div><div class="stat-v">${Number(isa.total_est_krw || 0).toLocaleString()}원</div><div class="stat-s">${isaSub}</div></div>
+          <div class="stat-item"><div class="stat-k">키움 ISA 6689-0572</div><div class="stat-v">${isaSt.kind === "error" ? '<span class="dash">—</span>' : Number(isa.total_est_krw || 0).toLocaleString() + "원"}</div><div class="stat-s">${isaSub}</div></div>
           <div class="stat-item"><div class="stat-k">OKX 자산</div><div class="stat-v">${Number(okx.total_krw || 0).toLocaleString()}원</div><div class="stat-s">USDT 현금성 100% · $${Number(okx.total_usd || 0).toFixed(2)}</div></div>
           <div class="stat-item"><div class="stat-k">주식 평가금액 (비중 ${stockRatio}%)</div><div class="stat-v">${stkEvlt.toLocaleString()}원</div><div class="stat-s">일반 ${(kw.stocks || []).length}종목 + ISA ${isaStocks.length}종목 · 현금 ${cashTotal.toLocaleString()}원 (${cashRatio}%)</div></div>
         `;
@@ -2832,16 +2863,21 @@
       } else if (currentAcct === "isa") {
         labelEl.textContent = "키움 ISA 추정 자산";
         setHeroAcct("6689-0572");
-        setHeroVal(valEl, isa.total_est_krw);
-        if (!Number(isa.total_est_krw || 0)) {
+        const isaErrVal = isaSt.kind === "error";
+        if (isaErrVal) valEl.innerHTML = '<span class="dash">—</span>';
+        else setHeroVal(valEl, isa.total_est_krw);
+        const isaMoney = v => isaErrVal ? '<span class="dash">—</span>' : Number(v || 0).toLocaleString() + "원";
+        if (!Number(isa.total_est_krw || 0) || isaErrVal) {
           heroSub.style.display = "block";
-          heroSub.textContent = isa.stale ? "마지막 동기화 값입니다 · 자동매매 PC가 다시 올리면 갱신됩니다" : "아직 자동매매 PC가 ISA 계좌를 올리지 않았습니다";
+          heroSub.textContent = isaErrVal
+            ? (isaSt.err ? `ISA 조회 실패 · ${isaSt.err}` : "ISA 조회 실패 · 자동매매 PC가 다음 주기에 다시 시도합니다")
+            : (isaSt.kind === "stale" ? "마지막 성공값입니다 · 이후 조회가 갱신되지 않았습니다" : "아직 자동매매 PC가 ISA 계좌를 올리지 않았습니다");
         }
         kpiGrid.innerHTML = `
-          <div class="stat-item"><div class="stat-k">총 매입금액</div><div class="stat-v">${Number(isa.tot_pur_krw || 0).toLocaleString()}원</div></div>
-          <div class="stat-item"><div class="stat-k">총 평가금액</div><div class="stat-v">${isaEvlt.toLocaleString()}원</div></div>
-          <div class="stat-item"><div class="stat-k">예수금</div><div class="stat-v">${Number(isa.deposit_krw || 0).toLocaleString()}원</div><div class="stat-s">결제(T+2) 반영 기준</div></div>
-          <div class="stat-item"><div class="stat-k">D+2 추정예수금</div><div class="stat-v">${isaCash.toLocaleString()}원</div><div class="stat-s">결제예정 반영 · 실제 주문가능 현금</div></div>
+          <div class="stat-item"><div class="stat-k">총 매입금액</div><div class="stat-v">${isaMoney(isa.tot_pur_krw)}</div></div>
+          <div class="stat-item"><div class="stat-k">총 평가금액</div><div class="stat-v">${isaMoney(isaEvlt)}</div></div>
+          <div class="stat-item"><div class="stat-k">예수금</div><div class="stat-v">${isaMoney(isa.deposit_krw)}</div><div class="stat-s">결제(T+2) 반영 기준</div></div>
+          <div class="stat-item"><div class="stat-k">D+2 추정예수금</div><div class="stat-v">${isaMoney(isaCash)}</div><div class="stat-s">결제예정 반영 · 실제 주문가능 현금</div></div>
         `;
         isaCard.style.display = "block";
       } else {
@@ -2892,16 +2928,41 @@
         : emptyRows("보유 종목 없음 (전량 현금)");
 
       const isaCardSubEl = document.getElementById("isaCardSub");
-      if (Number(isa.total_est_krw || 0) > 0) {
+      const isaStatusEl = document.getElementById("isaStatusLine");
+      if (isaSt.kind === "error") {
+        isaCardSubEl.textContent = "ISA 조회 실패";
+        isaCardSubEl.className = "sec-meta is-warn";
+      } else if (Number(isa.total_est_krw || 0) > 0) {
         isaCardSubEl.textContent = fmtKrw(isa.tot_pl_krw) + " (" + fmtPct(isa.tot_prft_rt) + ")";
         isaCardSubEl.className = "sec-meta " + (isa.tot_pl_krw > 0 ? "up" : isa.tot_pl_krw < 0 ? "down" : "flat");
       } else {
-        isaCardSubEl.textContent = isa.stale ? "마지막 동기화 값" : "PC 동기화 대기";
+        isaCardSubEl.textContent = isaSt.kind === "stale" ? "마지막 성공값" : "PC 동기화 대기";
         isaCardSubEl.className = "sec-meta";
+      }
+      if (isaStatusEl) {
+        let statusTxt = "";
+        if (isaSt.kind === "error") statusTxt = isaSt.err ? `ISA 조회 실패 · ${isaSt.err}` : "ISA 조회 실패 · 자동매매 PC가 다음 주기에 다시 시도합니다";
+        else if (isaSt.kind === "stale") {
+          const at = shortTsLabel(isaSt.at) || "";
+          statusTxt = `${at ? at + " 값" : "마지막 성공값"} · ${isaSt.err ? "이후 조회 실패" : "이후 갱신 없음"}`;
+        }
+        if (statusTxt) {
+          isaStatusEl.style.display = "flex";
+          isaStatusEl.title = statusTxt;
+          isaStatusEl.innerHTML = `<i></i><span>${escHtml(statusTxt)}</span>`;
+        } else {
+          isaStatusEl.style.display = "none";
+          isaStatusEl.innerHTML = "";
+          isaStatusEl.title = "";
+        }
       }
       document.getElementById("isaRows").innerHTML = isaStocks.length
         ? stockRowsHtml(isaStocks, isa.tot_evlt_krw || 0)
-        : emptyRows(Number(isa.total_est_krw || 0) > 0 ? "보유 종목 없음 (전액 현금)" : (isa.stale ? "마지막 동기화 값 — 자동매매 PC가 다시 올리면 갱신됩니다" : "자동매매 PC 동기화 후 ISA 보유 종목이 표시됩니다"));
+        : emptyRows(Number(isa.total_est_krw || 0) > 0
+          ? "보유 종목 없음 (전액 현금)"
+          : (isaSt.kind === "error"
+            ? "ISA 잔고를 읽지 못했습니다 · 마지막 성공값도 없어 숫자를 표시하지 않습니다"
+            : (isaSt.kind === "stale" ? "마지막 성공값입니다 · 이후 조회가 갱신되지 않았습니다" : "자동매매 PC 동기화 후 ISA 보유 종목이 표시됩니다")));
 
       const okxSub = document.getElementById("okxCardSub");
       okxSub.textContent = fmtUsd(okx.pnl_usd) + " (" + fmtPct(okx.pnl_pct) + ")";
