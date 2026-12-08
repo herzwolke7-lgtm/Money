@@ -5253,14 +5253,14 @@
                        "tax":  0,
                        "id":  "kw_today_0067231",
                        "time":  "09:04:44",
-                       "amount":  645400,
+                       "amount":  1051080,
                        "price":  9220,
                        "currency":  "KRW",
                        "side":  "매수",
                        "fee":  0,
                        "source":  "키움",
                        "symbol":  "제주항공",
-                       "qty":  70,
+                       "qty":  114,
                        "instType":  "주식",
                        "date":  "2026-12-08",
                        "pnl":  0
@@ -5315,44 +5315,44 @@
                    }
                ],
     "kiwoom":  {
-                   "tot_prft_rt":  0.9,
+                   "tot_prft_rt":  -1.86,
                    "ord_alow_krw":  0,
-                   "total_est_krw":  7022191,
+                   "total_est_krw":  6860509,
                    "stocks":  [
                                   {
-                                      "pl":  14835,
+                                      "pl":  -45387,
                                       "name":  "한국전자인증",
-                                      "qty":  229,
-                                      "avg":  4380,
-                                      "evlt":  1020195,
-                                      "cur":  4455,
-                                      "rt":  1.48
+                                      "qty":  838,
+                                      "avg":  4449,
+                                      "evlt":  3691390,
+                                      "cur":  4405,
+                                      "rt":  -1.22
                                   },
                                   {
-                                      "pl":  3420,
+                                      "pl":  -9228,
                                       "name":  "제주항공",
-                                      "qty":  70,
+                                      "qty":  114,
                                       "avg":  9220,
-                                      "evlt":  650300,
-                                      "cur":  9290,
-                                      "rt":  0.53
+                                      "evlt":  1044240,
+                                      "cur":  9160,
+                                      "rt":  -0.88
                                   },
                                   {
-                                      "pl":  6065,
+                                      "pl":  -75540,
                                       "name":  "에스피소프트",
-                                      "qty":  141,
-                                      "avg":  7370,
-                                      "evlt":  1047630,
-                                      "cur":  7430,
-                                      "rt":  0.58
+                                      "qty":  297,
+                                      "avg":  7427,
+                                      "evlt":  2135430,
+                                      "cur":  7190,
+                                      "rt":  -3.42
                                   }
                               ],
-                   "d2_deposit_krw":  4302684,
-                   "tot_pur_krw":  2687590,
-                   "tot_evlt_krw":  2718125,
+                   "d2_deposit_krw":  4209,
+                   "tot_pur_krw":  6985425,
+                   "tot_evlt_krw":  6871060,
                    "account":  "5280-4774",
                    "deposit_krw":  69,
-                   "tot_pl_krw":  24320
+                   "tot_pl_krw":  -130155
                },
     "kw_transfers":  [
                          {
@@ -5996,5 +5996,5 @@
     "daily_pnl":  [
 
                   ],
-    "updated_at":  "2026-12-08 09:05"
+    "updated_at":  "2026-12-08 09:10"
 }
