@@ -2495,7 +2495,7 @@
         gridEl.innerHTML = `
           <div class="stat-item"><div class="stat-k">누적 입금</div><div class="stat-v c-up">+${s.deposit_krw.toLocaleString()}원</div><div class="stat-s">${s.dep_count}건</div></div>
           <div class="stat-item"><div class="stat-k">누적 출금</div><div class="stat-v c-down">-${s.withdraw_krw.toLocaleString()}원</div><div class="stat-s">${s.wd_count}건</div></div>
-          <div class="stat-item"><div class="stat-k">순입금</div><div class="stat-v ${s.net_krw >= 0 ? 'c-up' : 'c-down'}">${fmtKrw(s.net_krw)}</div><div class="stat-s">${kwSynced ? '11.23~ 키움+OKX' : '11.23~ OKX만 반영'}</div></div>
+          <div class="stat-item"><div class="stat-k">순입금</div><div class="stat-v ${s.net_krw >= 0 ? 'c-up' : 'c-down'}">${fmtKrw(s.net_krw)}</div><div class="stat-s">${kwSynced ? '11.23~ 키움 일반+ISA+OKX' : '11.23~ OKX만 반영'}</div></div>
         `;
         noteEl.textContent = kwSynced ? `${(ts.since || "").replace("-", ".").replace("-", ".")}(기준자산 시점) 이후 키움 일반+ISA+OKX 입출금 합산` : `기준자산 시점 이후 OKX ${s.dep_count + s.wd_count}건 반영됨 · 키움은 PC 동기화 후 합산됩니다.`;
       }
@@ -3020,6 +3020,17 @@
           currentAcct === "all" ? "" : ` <span class="basis-acct">(${acctNameOf(currentAcct)} 계좌 기준)</span>`));
       }
       renderRiskGrid(computeMetrics(currentAcct));
+
+      // ISA는 아직 잔고 기록이 없을 때 0원짜리 평평한 선을 그리지 않는다(의미 없는 그래프).
+      if (currentAcct === "isa" && Number(((payload.latest.kiwoom_isa || {}).total_est_krw) || 0) === 0
+          && Number(((payload.period_summary || {})[period] || {}).kiwoom_isa ? (((payload.period_summary || {})[period]).kiwoom_isa.cur_total_krw || 0) : 0) === 0) {
+        document.getElementById("chartSvg").innerHTML = "";
+        setAxisLabels(["-", "", "-"]);
+        document.getElementById("hoverDate").textContent = `${label} (${latestDateStr}) 자산 추이`;
+        document.getElementById("hoverVal").textContent = "-";
+        document.getElementById("chartNote").textContent = "ISA 계좌 잔고 기록이 없습니다 · 자동매매 PC 동기화 후 그려집니다";
+        return;
+      }
 
       // 차트는 언제나 순수 투자수익(입출금 제외) 누적 곡선으로 그린다.
       const pBase = periodRows(period)[0] || null;
