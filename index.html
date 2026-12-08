@@ -2949,6 +2949,14 @@
       const dup = buys.length > 0 && buys.length === sells.length &&
         buys.map(sig).sort().join(",") === sells.map(sig).sort().join(",");
       if (!buys.length && !sells.length) {
+        // 젠포트 화면에는 '매수 있음'이라고 떠 있는데 표가 비어 오면, 0건으로 단정하지 않고 수집기 문제로 알린다.
+        const sumTxt = String(port.summary_text || "");
+        const hint = /매수\s*있음/.test(sumTxt) ? "매수" : (/매도\s*있음/.test(sumTxt) ? "매도" : "");
+        if (hint) {
+          rowsEl.innerHTML = `<div class="gp-empty">젠포트에는 ${hint} 예정이 있다고 표시되는데 표를 읽지 못했습니다</div>` +
+            `<div class="gp-note">수집기(genport_sync.ps1)가 매매종목 표를 못 읽었습니다 — PC 쪽 확인이 필요합니다.</div>`;
+          return { buy: 0, sell: 0, dup, unread: true };
+        }
         rowsEl.innerHTML = `<div class="gp-empty">오늘 예정된 매수·매도 없음</div>`;
         return { buy: 0, sell: 0, dup };
       }
