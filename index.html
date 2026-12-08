@@ -695,6 +695,318 @@
       #lotPatternBody > .stat-grid > .stat-item:nth-child(2) { padding-right: 0; }
     }
     .up, .down, .flat { background-color: transparent; }
+
+    /* ══════════════════════════════════════════════════════════════
+       시안 B · 소프트 뉴트럴 (2026-12-08 확정)
+       배경 F7F6F3 · 카드 흰색 18px · 딥 인디고 2F3B8F · 옅은 그림자
+       인디고는 링크·활성 탭·배분 첫 세그먼트·차트 선에만 쓴다.
+       ══════════════════════════════════════════════════════════════ */
+    :root {
+      --bg: #F7F6F3;
+      --surface: #FFFFFF;
+      --sunken: #F5F4EF;
+      --line: #EFEDE7;
+      --line-2: #E3E0D8;
+      --ink: #17181A;
+      --ink-2: #54555A;
+      --ink-3: #8A8B8F;
+      --ink-4: #ABABAE;
+      --up: #C0392B;
+      --down: #1F5FD0;
+      --live: #5B7FA6;
+      --warn: #A4791F;
+      --accent: #2F3B8F;
+      --accent-soft: #EDEEF8;
+      --r-card: 18px;
+      --r-inner: 12px;
+      --r-ctrl: 9px;
+      --pad-x: 24px;
+      --sh-card: 0 1px 2px rgba(23, 24, 26, 0.04), 0 12px 30px -22px rgba(23, 24, 26, 0.28);
+      --sh-ctrl: 0 1px 2px rgba(23, 24, 26, 0.10), 0 1px 1px rgba(23, 24, 26, 0.04);
+    }
+    body { background: var(--bg); max-width: 1240px; padding: 22px var(--pad-x) 52px; font-size: 13px; }
+    @media (max-width: 960px) { :root { --pad-x: 18px; } }
+    @media (max-width: 640px) { :root { --pad-x: 14px; } body { padding-top: 14px; padding-bottom: 40px; } }
+
+    /* 상단: 자산 현황 · 세그먼트 · 기준 시각 (스티키 아님, B의 첫 줄) */
+    .topbar {
+      position: static; height: auto; margin: 0; padding: 2px 2px 18px;
+      background: none; -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom: 0;
+      display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    }
+    .brand { gap: 0; }
+    .brand .live-dot { display: none; }
+    .brand-title { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+    .brand-sub { font-size: 11.5px; font-weight: 500; color: var(--ink-4); margin-left: 8px; letter-spacing: 0; }
+    .seg-nav {
+      margin-left: auto; display: inline-flex; align-items: center; gap: 2px;
+      padding: 4px; border-radius: 999px; background: #EFEEE9; border: 0; width: auto; max-width: none;
+    }
+    .seg-btn {
+      height: auto; padding: 7px 15px; border-radius: 999px; border: 0; background: transparent;
+      color: var(--ink-3); font-size: 12.5px; font-weight: 500; letter-spacing: 0.01em;
+    }
+    .seg-btn:hover { color: var(--ink-2); }
+    .seg-btn.active {
+      background: #fff; color: var(--accent); font-weight: 600; border: 0;
+      box-shadow: var(--sh-ctrl);
+    }
+    .topbar-right { gap: 6px; margin-left: 4px; }
+    .topbar-right .meta-time { font-size: 11.5px; color: var(--ink-3); letter-spacing: 0.02em; }
+    .icon-btn { color: var(--ink-4); }
+    .icon-btn:hover { background: rgba(23, 24, 26, 0.05); color: var(--ink-2); }
+
+    /* 하위 탭 줄 */
+    .nav-row { gap: 26px; padding: 0 0 2px; margin-bottom: 18px; border-bottom: 1px solid var(--line); }
+    #investSubNav, #opsSubNav { gap: 22px; }
+    #investSubNav .pill-btn, #opsSubNav .pill-btn { height: 32px; font-size: 13px; }
+    #investSubNav .pill-btn.active::after, #opsSubNav .pill-btn.active::after { background: var(--ink); }
+    #portfolioView > .pill-row {
+      padding: 0; margin: 2px 0 20px; border-bottom: 1px solid var(--line); gap: 22px;
+    }
+    #portfolioView > .pill-row .pill-btn {
+      height: 34px; padding: 0; border: 0; border-radius: 0; background: none;
+      color: var(--ink-3); font-size: 13px; font-weight: 500; position: relative; box-shadow: none;
+    }
+    #portfolioView > .pill-row .pill-btn::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; border-radius: 2px; background: transparent;
+    }
+    #portfolioView > .pill-row .pill-btn:hover { background: none; color: var(--ink-2); }
+    #portfolioView > .pill-row .pill-btn.active { background: none; color: var(--ink); font-weight: 600; border: 0; }
+    #portfolioView > .pill-row .pill-btn.active::after { background: var(--ink); }
+
+    /* 카드: 18px · 실선 대신 옅은 테두리와 낮은 그림자 */
+    .panel {
+      border-radius: var(--r-card); padding: 24px 26px 22px;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      box-shadow: var(--sh-card);
+    }
+    .card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+    .card-title { font-size: 13px; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); }
+    .card-meta { font-size: 10.5px; color: var(--ink-4); letter-spacing: 0.02em; }
+
+    /* 히어로 */
+    .hero { position: relative; overflow: hidden; display: flex; flex-direction: column; min-height: 100%; padding-bottom: 22px; }
+    .panel-label { font-size: 10.5px; font-weight: 500; letter-spacing: 0.14em; color: var(--ink-4); }
+    .hero-acct { font-size: 10.5px; color: var(--ink-3); letter-spacing: 0.02em; }
+    .hero-figure { font-size: clamp(38px, 5vw, 56px); font-weight: 600; letter-spacing: -0.035em; line-height: 1; margin-top: 14px; }
+    .hero-figure .won { font-size: 0.34em; font-weight: 500; letter-spacing: 0; color: var(--ink-2); margin-left: 6px; }
+    .hero-sub { margin-top: 8px; font-size: 11.5px; color: var(--ink-3); letter-spacing: 0.01em; }
+    .hero-row { display: flex; align-items: center; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
+    .muted { font-size: 11.5px; color: var(--ink-3); letter-spacing: 0.01em; }
+    .delta-tag {
+      margin-top: 0; padding: 6px 12px 6px 11px; border-radius: 999px; gap: 7px;
+      font-size: 13px; font-weight: 600; letter-spacing: -0.01em; background: #F2F0EB; color: var(--ink-2);
+    }
+    .delta-tag b { font-weight: 600; }
+    .delta-tag.up { background: #FBEEEC; color: #B33A2C; }
+    .delta-tag.down { background: #EDF1FB; color: #1F5FD0; }
+    .delta-tag.flat { background: #F2F0EB; color: var(--ink-2); }
+    .delta-tag .dt-k { display: none; }
+    .delta-tag .dt-p { font-size: 12px; font-weight: 500; opacity: 0.75; color: inherit; }
+    .basis-line { margin-top: 9px; font-size: 11.5px; color: var(--ink-3); line-height: 1.55; letter-spacing: 0.01em; }
+    .basis-line b { font-weight: 600; color: var(--ink-2); }
+    .basis-line .basis-acct { color: var(--ink-4); }
+    .hero-fills { margin-top: 7px; font-size: 11.5px; color: var(--ink-3); letter-spacing: 0.01em; }
+    .hero-fills b { font-weight: 600; }
+    .live-line { margin-top: 7px; font-size: 11px; }
+    .hero-spark { position: absolute; right: 26px; top: 96px; width: 118px; height: 34px; opacity: 0.92; }
+
+    /* 자산 배분 */
+    .alloc-block { margin-top: auto; padding-top: 18px; border-top: 1px solid var(--line); }
+    .alloc-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+    .alloc-head .cap { font-size: 10.5px; letter-spacing: 0.14em; color: var(--ink-4); font-weight: 500; }
+    .alloc-head .sum { font-size: 10.5px; color: var(--ink-3); letter-spacing: 0.01em; }
+    .alloc-track { height: 8px; width: 340px; max-width: 100%; border-radius: 999px; background: #EDEBE4; display: flex; gap: 2px; overflow: hidden; margin-top: 11px; box-shadow: none; }
+    .alloc-a { background: var(--accent); }
+    .alloc-c { background: #9C9DB5; }
+    .alloc-b { background: #CFCFD6; }
+    .alloc-legend { display: flex; gap: 7px; margin-top: 12px; flex-wrap: wrap; }
+    .lg { display: inline-flex; align-items: center; gap: 7px; background: var(--sunken); border-radius: 999px; padding: 5px 11px 5px 9px; font-size: 11px; color: var(--ink-2); letter-spacing: 0.01em; }
+    .lg i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex: 0 0 auto; }
+    .lg.l2 i { background: #9C9DB5; }
+    .lg.l3 i { background: #CFCFD6; }
+    .lg b { font-weight: 600; color: var(--ink); margin-left: 1px; }
+
+    /* 계좌 카드 (행) */
+    .acct-list { display: block; margin-top: 6px; }
+    .acct {
+      padding: 13px 0 12px; border-bottom: 1px solid var(--line);
+      display: flex; align-items: flex-end; justify-content: space-between; gap: 12px;
+    }
+    .acct:last-child { border-bottom: none; padding-bottom: 2px; }
+    .acct .acct-info { min-width: 0; }
+    .acct .nm { font-size: 12.5px; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); }
+    .acct .nm em { font-style: normal; font-weight: 400; color: var(--ink-4); font-size: 10.5px; margin-left: 6px; letter-spacing: 0.02em; }
+    .acct .sub { font-size: 10.5px; color: var(--ink-3); margin-top: 4px; letter-spacing: 0.01em; line-height: 1.5; word-break: keep-all; }
+    .acct .val { font-size: 17px; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; }
+    .acct .val small { font-size: 11px; font-weight: 500; color: var(--ink-3); margin-left: 2px; }
+    .acct .val.is-warn { font-size: 14px; color: var(--warn); }
+    .acct .dash { font-size: 15px; }
+
+    /* 기간 탭: 알약 안 알약 (B) */
+    .period-row {
+      display: inline-flex; align-items: center; gap: 1px; padding: 3px;
+      background: #F2F0EB; border-radius: 999px; overflow-x: auto; max-width: 100%; flex-wrap: nowrap;
+    }
+    .p-btn { height: auto; padding: 6px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 500; color: var(--ink-3); }
+    .p-btn:hover { background: transparent; color: var(--ink-2); }
+    .p-btn.active { background: #fff; color: var(--accent); font-weight: 600; box-shadow: 0 1px 2px rgba(23, 24, 26, 0.09); }
+
+    /* 차트 카드 */
+    .chart-card { padding-top: 22px; }
+    .chart-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 12px; }
+    .chart-head-title { min-width: 0; }
+    .chart-head .card-title { font-size: 13px; }
+    .chart-head .card-meta { font-size: 10.5px; margin-top: 4px; color: var(--ink-4); letter-spacing: 0.02em; }
+    .chart-stage { margin-top: 0; padding-top: 0; border-top: 0; }
+    .chart-readout { flex-direction: row; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+    .chart-date { font-size: 11px; color: var(--ink-3); }
+    .chart-val { font-size: 15px; letter-spacing: -0.02em; }
+    .chart-val span:last-child { font-size: 11.5px; }
+    .chart-axis { margin-top: 6px; font-size: 10px; color: var(--ink-4); }
+    .chart-note { margin-top: 12px; font-size: 10.5px; color: var(--ink-4); justify-content: space-between; }
+    .chart-foot { display: flex; justify-content: space-between; gap: 10px; margin-top: 12px; font-size: 10.5px; color: var(--ink-4); letter-spacing: 0.02em; flex-wrap: wrap; }
+    .chart-card .date-toggle { margin-top: 14px; height: 28px; font-size: 11px; }
+
+    /* 젠포트 카드 */
+    .gp-card { display: flex; flex-direction: column; }
+    .gp-acct { align-items: baseline; gap: 8px; margin-top: 14px; padding-top: 0; flex-wrap: wrap; }
+    .gp-acct-main { display: flex; align-items: baseline; gap: 8px; min-width: 0; flex: 1; flex-wrap: wrap; }
+    .gp-acct-name { font-size: 12px; font-weight: 600; letter-spacing: -0.01em; }
+    .gp-acct-name .acct-no { font-weight: 400; color: var(--ink-4); font-size: 10px; margin-left: 4px; }
+    .gp-acct-port { font-size: 9.5px; color: var(--ink-4); letter-spacing: 0.02em; margin-left: auto; }
+    .gp-sync { font-size: 10px; color: var(--ink-4); letter-spacing: 0.01em; }
+    .gp-sync i { width: 4px; height: 4px; }
+    .gp-body { margin-top: 8px; }
+    .gp-sum { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .gp-sum-cell { padding: 8px 0 9px; }
+    .gp-sum-k { font-size: 10px; letter-spacing: 0.06em; }
+    .gp-sum-n { font-size: 20px; }
+    .gp-group { margin-top: 10px; }
+    .gp-group-head { margin-bottom: 2px; }
+    .gp-group-k { font-size: 10px; letter-spacing: 0.1em; }
+    .gp-group-n { font-size: 10px; }
+    .gp-row {
+      display: grid; grid-template-columns: 38px minmax(0, 1fr) auto;
+      gap: 0 8px; align-items: center; padding: 8px 0 7px; border-bottom: 1px solid var(--line);
+    }
+    .gp-row + .gp-row { margin-top: 0; border-top: 0; }
+    .gp-row:last-child { border-bottom: none; }
+    .gp-main { min-width: 0; }
+    .gp-name { font-size: 12.5px; font-weight: 600; }
+    .gp-code { font-size: 10px; }
+    .gp-qty { font-size: 11px; color: var(--ink-3); text-align: right; }
+    .gp-amt { font-size: 11.5px; font-weight: 600; text-align: right; white-space: nowrap; }
+    .gp-row-sub { margin-top: 2px; font-size: 10.5px; color: var(--ink-3); }
+    .tag {
+      font-size: 9.5px; letter-spacing: 0.1em; text-align: center; padding: 3px 0 2px;
+      border-radius: 6px; background: #FBEEEC; color: #B33A2C; font-weight: 600;
+    }
+    .tag.sell { background: #EDF1FB; color: #33508C; }
+    .tag.is-zero { background: var(--sunken); color: var(--ink-4); font-weight: 500; }
+    .gp-note { margin-top: 8px; font-size: 10.5px; line-height: 1.5; color: var(--warn); }
+    .gp-none { margin-top: 6px; font-size: 11px; color: var(--ink-4); }
+    .gp-empty { margin-top: 10px; font-size: 12px; font-weight: 500; color: var(--ink-2); }
+    .gp-state-main { font-size: 12.5px; }
+    .gp-state-sub { font-size: 10.5px; }
+
+    /* 오늘 체결 */
+    .fills { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line-2); }
+    .fills-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+    .fills-head .card-title { font-size: 11.5px; }
+    .fill-row { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto auto; gap: 8px; align-items: baseline; padding: 7px 0; border-bottom: 1px solid #F7F5F1; }
+    .fill-row:last-child { border-bottom: none; }
+    .fill-row .t { font-size: 10px; color: var(--ink-4); letter-spacing: 0.02em; }
+    .fill-row .nm { font-size: 11.5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .fill-row .sd { font-size: 10px; color: var(--ink-3); text-align: right; white-space: nowrap; }
+    .fill-row .am { font-size: 11px; text-align: right; white-space: nowrap; }
+    .fill-more { display: flex; justify-content: space-between; gap: 8px; padding-top: 8px; font-size: 10.5px; color: var(--ink-4); }
+    .fill-more button { border: 0; background: none; color: var(--ink-3); font-family: inherit; font-size: 10.5px; cursor: pointer; }
+    .fill-more button:hover { color: var(--ink); }
+
+    /* 보유 종목 카드 묶음 */
+    .hold-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; margin-bottom: 20px; }
+    @media (min-width: 900px) { .hold-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+    .hold-grid > .panel { margin-bottom: 0; }
+    .hold-grid .panel:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+    /* 두 칸 그리드 (B: 히어로7 · 계좌5) */
+    @media (min-width: 1080px) {
+      .bento { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 18px; }
+    }
+    .bento { gap: 18px; }
+    .alloc-track > i { display: block; height: 100%; border-radius: 999px; }
+
+    /* 좁은 화면: B의 순서(히어로 → 계좌 → 젠포트 → 차트)로 카드를 다시 세운다 */
+    @media (max-width: 1079px) {
+      .bento { grid-template-columns: minmax(0, 1fr); }
+      .bento > div { display: contents; }
+      #portfolioView .hero { order: 1; }
+      #acctCard { order: 2; }
+      #genportSection { order: 3; }
+      #perfCard { order: 4; }
+      #riskCard { order: 5; }
+      #periodPnlTableCard { order: 6; }
+      #transferSummaryCard { order: 7; }
+      #transferListCard { order: 8; }
+    }
+
+    /* 지표 격자: 흰 카드 위 헤어라인 */
+    .stat-item { background: var(--surface); }
+    .stat-k { font-size: 11px; }
+    .stat-v { font-size: 17px; }
+    .stat-s { font-size: 11px; }
+
+    /* 표·배지 톤 */
+    .badge { background: var(--sunken); border-color: var(--line); color: var(--ink-3); }
+    .note-cat-tag { background: var(--sunken); }
+    .sym-card { border-radius: var(--r-card); }
+    .routine-chip { border-radius: var(--r-inner); }
+    .empty-note { border-radius: var(--r-inner); }
+    .search-box { border-radius: var(--r-ctrl); }
+    .btn-ghost, .date-toggle, .mini-select { border-radius: var(--r-ctrl); }
+    .fire { color: var(--up); }
+
+    @media (max-width: 1080px) {
+      .hero-spark { display: none; }
+      .hero-figure { font-size: clamp(36px, 6.4vw, 48px); }
+    }
+    @media (max-width: 640px) {
+      .topbar { gap: 10px; padding: 2px 0 14px; }
+      .brand-title { font-size: 14px; }
+      .brand-sub { display: none; }
+      .seg-nav { order: 3; margin-left: 0; width: 100%; justify-content: space-between; }
+      .seg-btn { flex: 1; text-align: center; padding: 7px 8px; font-size: 12px; }
+      .topbar-right { margin-left: auto; }
+      .nav-row { gap: 18px; margin-bottom: 14px; }
+      #investSubNav .pill-btn, #opsSubNav .pill-btn { height: 30px; font-size: 12.5px; }
+      #portfolioView > .pill-row { gap: 18px; margin-bottom: 16px; overflow-x: auto; scrollbar-width: none; flex-wrap: nowrap; }
+      #portfolioView > .pill-row::-webkit-scrollbar { display: none; }
+      #portfolioView > .pill-row .pill-btn { font-size: 12.5px; }
+      .panel { padding: 18px 18px 16px; border-radius: 16px; margin-bottom: 14px; }
+      .hero { padding-bottom: 18px; }
+      .hero-figure { font-size: 40px; margin-top: 12px; }
+      .hero-figure .won { font-size: 0.36em; }
+      .hero-row { margin-top: 14px; gap: 10px; }
+      .acct { padding: 12px 0 11px; align-items: flex-start; }
+      .acct .val { font-size: 15.5px; text-align: right; }
+      .acct .sub { font-size: 10px; }
+      .alloc-head .sum { font-size: 10px; }
+      .alloc-track { width: 100%; }
+      .chart-head { flex-direction: column; align-items: stretch; gap: 10px; }
+      .period-row { width: 100%; justify-content: space-between; }
+      .p-btn { padding: 6px 6px; font-size: 11px; }
+      .gp-row { grid-template-columns: 34px minmax(0, 1fr) auto; }
+      .gp-row .gp-amt { font-size: 11px; }
+      .gp-acct-port { margin-left: 0; flex-basis: 100%; }
+      .chart-foot { font-size: 10px; }
+    }
+    @media (max-width: 380px) {
+      .hero-figure { font-size: 34px; }
+      .p-btn { padding: 6px 4px; font-size: 10.5px; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       * { transition-duration: 0.01ms !important; }
     }
@@ -704,8 +1016,14 @@
   <header class="topbar">
     <div class="brand">
       <span class="live-dot"></span>
-      <span class="brand-title">포트폴리오 · 매매일지</span>
+      <span class="brand-title">자산 현황</span>
+      <span class="brand-sub">Money</span>
     </div>
+    <nav class="seg-nav">
+      <button class="seg-btn active" onclick="setGroup('invest', this)">투자</button>
+      <button class="seg-btn" onclick="setGroup('lottery', this)">복권</button>
+      <button class="seg-btn" onclick="setGroup('ops', this)">메모 · SEO</button>
+    </nav>
     <div class="topbar-right">
       <span class="meta-time" id="asOf">불러오는 중</span>
       <button class="icon-btn" onclick="loadData()" title="새로고침" aria-label="새로고침">
@@ -717,11 +1035,6 @@
   </header>
 
   <div class="nav-row">
-    <nav class="seg-nav">
-      <button class="seg-btn active" onclick="setGroup('invest', this)">투자</button>
-      <button class="seg-btn" onclick="setGroup('lottery', this)">복권</button>
-      <button class="seg-btn" onclick="setGroup('ops', this)">메모·SEO</button>
-    </nav>
     <div class="pill-row" id="investSubNav" style="margin:0;">
       <button class="pill-btn active" onclick="setMode('portfolio', this)">자산 현황</button>
       <button class="pill-btn" onclick="setMode('journal', this)">매매일지</button>
@@ -741,79 +1054,141 @@
       <button class="pill-btn" onclick="setAcct('okx', this)">OKX</button>
     </div>
 
-    
     <div class="bento">
       <div>
-        <section class="panel">
-        <div class="hero-top">
-        <div class="panel-label" id="mainLabel">총 합산 자산</div>
-        <span class="hero-acct" id="heroAcct">키움 일반 + 키움 ISA + OKX</span>
-        </div>
-        <div class="hero-figure" id="totalVal">-</div>
-        <div class="hero-sub" id="heroSub" style="display:none;"></div>
-        <span class="delta-tag flat" id="periodPnl">-</span>
-        <div class="basis-line" id="periodBasis">기준 불러오는 중</div>
-        <div class="live-line" id="liveLine" style="display:none;"></div>
-        <button class="today-strip" id="todayStrip" onclick="openJournalFills()" style="display:none;">
-        <span class="ts-count" id="todayCount">오늘 체결 0건</span>
-        <span class="ts-body" id="todayBody"></span>
-        <span class="ts-more">매매일지 ›</span>
-        </button>
+        <!-- 히어로: 총자산 · 오늘 손익 · 배분 -->
+        <section class="panel hero">
+          <div class="hero-top">
+            <div class="panel-label" id="mainLabel">총 합산 자산</div>
+            <span class="hero-acct" id="heroAcct">키움 일반 + 키움 ISA + OKX</span>
+          </div>
+          <div class="hero-figure" id="totalVal">-</div>
+          <div class="hero-sub" id="heroSub" style="display:none;"></div>
+          <div class="hero-row">
+            <span class="delta-tag flat" id="periodPnl">-</span>
+            <span class="muted" id="periodPnlLabel">오늘 손익</span>
+          </div>
+          <div class="basis-line" id="periodBasis">기준 불러오는 중</div>
+          <div class="hero-fills" id="heroFills"></div>
+          <div class="live-line" id="liveLine" style="display:none;"></div>
+          <svg class="hero-spark" id="heroSpark" viewBox="0 0 118 34" preserveAspectRatio="none" aria-hidden="true"></svg>
 
-        <div class="alloc-block">
-        <div class="alloc-meta">
-        <span id="allocKwLabel">키움 일반 -%</span>
-        <span id="allocIsaLabel">ISA -%</span>
-        <span id="allocOkxLabel">OKX -%</span>
-        </div>
-        <div class="alloc-track">
-        <div class="alloc-a" id="allocKwBar" style="width: 50%;"></div>
-        <div class="alloc-c" id="allocIsaBar" style="width: 0%;"></div>
-        <div class="alloc-b" id="allocOkxBar" style="width: 50%;"></div>
-        </div>
-        </div>
+          <div class="alloc-block" id="allocBlock">
+            <div class="alloc-head">
+              <span class="cap">자산 배분</span>
+              <span class="sum" id="allocSum">불러오는 중</span>
+            </div>
+            <div class="alloc-track" id="allocTrack">
+              <i class="alloc-a" id="allocKwBar" style="width: 50%;"></i>
+              <i class="alloc-c" id="allocIsaBar" style="width: 0%;"></i>
+              <i class="alloc-b" id="allocOkxBar" style="width: 50%;"></i>
+            </div>
+            <div class="alloc-legend">
+              <span class="lg"><i></i>키움 일반<b id="allocKwLabel">-%</b></span>
+              <span class="lg l2"><i></i>ISA<b id="allocIsaLabel">-%</b></span>
+              <span class="lg l3"><i></i>OKX<b id="allocOkxLabel">-%</b></span>
+            </div>
+            <div class="hero-fills" id="allocNote" style="display:none;"></div>
+          </div>
+        </section>
 
-        <div class="stat-grid" id="kpiGrid"></div>
+        <!-- 자산 추이 -->
+        <section class="panel chart-card" id="perfCard">
+          <div class="chart-head">
+            <div class="chart-head-title">
+              <div class="card-title">자산 추이</div>
+              <div class="card-meta" id="chartMeta">입출금 제외</div>
+            </div>
+            <div class="period-row">
+              <button class="p-btn active" onclick="setPeriod('today', this)">오늘</button>
+              <button class="p-btn" onclick="setPeriod('1w', this)">1주</button>
+              <button class="p-btn" onclick="setPeriod('1m', this)">1달</button>
+              <button class="p-btn" onclick="setPeriod('2m', this)">2달</button>
+              <button class="p-btn" onclick="setPeriod('3m', this)">3달</button>
+              <button class="p-btn" onclick="setPeriod('6m', this)">6달</button>
+              <button class="p-btn" onclick="setPeriod('1y', this)">1년</button>
+              <button class="p-btn" onclick="setPeriod('all', this)">전체</button>
+            </div>
+          </div>
+          <div class="chart-stage is-flush">
+            <div class="chart-readout">
+              <span class="chart-date" id="hoverDate">-</span>
+              <span class="chart-val" id="hoverVal">-</span>
+            </div>
+            <svg id="chartSvg" viewBox="0 0 340 150" style="width:100%;height:auto;display:block;touch-action:none;"></svg>
+            <div class="chart-axis" id="chartAxis">
+              <span id="axisStart">-</span>
+              <span id="axisMid">-</span>
+              <span id="axisEnd">-</span>
+            </div>
+            <div class="chart-note" id="chartNote">불러오는 중</div>
+            <div class="chart-foot"><span id="chartFootLeft"></span><span>단위 만원</span></div>
+          </div>
+
+          <button class="date-toggle" onclick="document.getElementById('dateControls').classList.toggle('open')">날짜 직접 조회 ▾</button>
+          <div class="date-controls" id="dateControls">
+            <div class="date-line">
+              <label>특정 날짜</label>
+              <input type="date" id="singleDate" onchange="pickSingleDate(this.value)" />
+            </div>
+            <div class="date-line">
+              <label>기간 조회</label>
+              <div class="date-inputs">
+                <input type="date" id="startDate" onchange="pickRange()" />
+                <span style="font-size:11px;color:var(--ink-3);">~</span>
+                <input type="date" id="endDate" onchange="pickRange()" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 기간별 손익 비교 -->
+        <section class="panel" id="periodPnlTableCard">
+          <div class="sec-head">
+            <span class="sec-title">기간별 손익 비교</span>
+            <span class="sec-meta" id="periodCompSub">입출금 제외</span>
+          </div>
+          <div id="periodCompRows"></div>
+        </section>
+
+        <!-- 누적 입출금 -->
+        <section class="panel" id="transferSummaryCard">
+          <div class="sec-head">
+            <span class="sec-title">누적 입출금 현황<span class="sec-title-k"> 수익에서 제외</span></span>
+            <span class="sec-meta" id="transferSummarySub">-</span>
+          </div>
+          <div class="stat-grid-3" id="transferSummaryGrid" style="margin-top:0;padding-top:0;border-top:none;"></div>
+          <div class="meta-time" id="transferSyncNote" style="margin-top:8px;"></div>
+        </section>
+
+        <!-- 입출금 내역 -->
+        <section class="panel" id="transferListCard">
+          <div class="sec-head">
+            <span class="sec-title">입출금 내역</span>
+            <span class="sec-meta" id="transferListCount">-</span>
+          </div>
+          <div id="transferListRows"></div>
         </section>
       </div>
+
       <div>
-        <section class="panel" id="kiwoomCard">
-        <div class="sec-head">
-        <span class="sec-title">키움 일반 <span class="acct-no">5280-4774</span><span class="sec-title-k"> 보유 종목</span></span>
-        <span class="sec-meta" id="kwCardSub">-</span>
-        </div>
-        <div id="kwRows"></div>
+        <!-- 계좌 -->
+        <section class="panel" id="acctCard">
+          <div class="card-head">
+            <span class="card-title">계좌</span>
+            <span class="card-meta" id="acctCardMeta">4개 · 원화 환산</span>
+          </div>
+          <div class="acct-list" id="kpiGrid"></div>
         </section>
-        <section class="panel" id="isaCard">
-        <div class="sec-head">
-        <span class="sec-title">키움 ISA <span class="acct-no">6689-0572</span><span class="sec-title-k"> 보유 종목</span></span>
-        <span class="sec-meta" id="isaCardSub">-</span>
-        </div>
-        <div class="isa-status" id="isaStatusLine" style="display:none;"></div>
-        <div id="isaRows"></div>
-        </section>
-        <section class="panel" id="okxCard">
-        <div class="sec-head">
-        <span class="sec-title">OKX<span class="sec-title-k"> 보유 현황</span></span>
-        <span class="sec-meta" id="okxCardSub">-</span>
-        </div>
-        <div class="live-line" id="okxLiveLine" style="display:none;"></div>
-        <div class="pos-block" id="okxPosBlock" style="display:none;">
-        <div class="pos-block-head"><span class="pos-block-title">선물 포지션</span><span class="meta-time" id="okxPosMeta"></span></div>
-        <div id="okxPosRows"></div>
-        </div>
-        <div id="okxRows"></div>
-        </section>
-      </div>
-    </div>
 
-    <section class="panel genport-section" id="genportSection">
-      <div class="sec-head">
-        <span class="sec-title">젠포트 오늘 매수·매도 예정</span>
-        <span class="sec-meta">2분마다 자동 갱신</span>
-      </div>
-      <div class="gp-grid">
-        <div class="gp-col">
+        <!-- 젠포트 오늘 매수·매도 예정 + 오늘 체결 -->
+        <section class="panel gp-card" id="genportSection">
+          <div class="card-head">
+            <span class="card-title">젠포트 오늘 매수 · 매도 예정</span>
+            <span class="card-meta" id="gpCardMeta">2계좌 · 2분 갱신</span>
+          </div>
+          <div id="gpSummary"></div>
+
           <div class="gp-acct">
             <div class="gp-acct-main">
               <span class="gp-acct-name">키움 일반 <span class="acct-no">5280-4774</span></span>
@@ -822,8 +1197,7 @@
             <span class="gp-sync" id="kwGenportMeta"><i></i>불러오는 중</span>
           </div>
           <div class="gp-body" id="kwGenportRows"></div>
-        </div>
-        <div class="gp-col">
+
           <div class="gp-acct">
             <div class="gp-acct-main">
               <span class="gp-acct-name">키움 ISA <span class="acct-no">6689-0572</span></span>
@@ -832,86 +1206,57 @@
             <span class="gp-sync" id="isaGenportMeta"><i></i>불러오는 중</span>
           </div>
           <div class="gp-body" id="isaGenportRows"></div>
-        </div>
-      </div>
-    </section>
 
-    <div class="bento">
-      <div>
-        <section class="panel" id="perfCard">
-        <div class="sec-head">
-        <span class="sec-title">성과 · 수익 추이</span>
-        <span class="sec-meta">입출금 제외</span>
-        </div>
-        <div class="stat-grid-3" id="riskGrid"></div>
-
-        <div class="chart-stage is-flush">
-        <div class="chart-head">
-        <div class="chart-readout">
-        <span class="chart-date" id="hoverDate">-</span>
-        <span class="chart-val" id="hoverVal">-</span>
-        </div>
-        <div class="period-row">
-        <button class="p-btn active" onclick="setPeriod('today', this)">오늘</button>
-        <button class="p-btn" onclick="setPeriod('1w', this)">1주</button>
-        <button class="p-btn" onclick="setPeriod('1m', this)">1달</button>
-        <button class="p-btn" onclick="setPeriod('2m', this)">2달</button>
-        <button class="p-btn" onclick="setPeriod('3m', this)">3달</button>
-        <button class="p-btn" onclick="setPeriod('6m', this)">6달</button>
-        <button class="p-btn" onclick="setPeriod('1y', this)">1년</button>
-        <button class="p-btn" onclick="setPeriod('all', this)">전체</button>
-        </div>
-        </div>
-        <svg id="chartSvg" viewBox="0 0 340 150" style="width:100%;height:auto;display:block;touch-action:none;"></svg>
-        <div class="chart-axis" id="chartAxis">
-        <span id="axisStart">-</span>
-        <span id="axisMid">-</span>
-        <span id="axisEnd">-</span>
-        </div>
-        <div class="chart-note" id="chartNote">불러오는 중</div>
-        </div>
-
-        <button class="date-toggle" onclick="document.getElementById('dateControls').classList.toggle('open')">날짜 직접 조회 ▾</button>
-        <div class="date-controls" id="dateControls">
-        <div class="date-line">
-        <label>특정 날짜</label>
-        <input type="date" id="singleDate" onchange="pickSingleDate(this.value)" />
-        </div>
-        <div class="date-line">
-        <label>기간 조회</label>
-        <div class="date-inputs">
-        <input type="date" id="startDate" onchange="pickRange()" />
-        <span style="font-size:11px;color:var(--ink-3);">~</span>
-        <input type="date" id="endDate" onchange="pickRange()" />
-        </div>
-        </div>
-        </div>
+          <div class="fills">
+            <div class="fills-head">
+              <span class="card-title" id="fillsCount">오늘 체결 0건</span>
+              <button class="btn-ghost" onclick="openJournalFills()" style="height:22px;padding:0 7px;font-size:10.5px;">매매일지 ›</button>
+            </div>
+            <div id="fillsRows"></div>
+            <div class="fill-more" id="fillsMore" style="display:none;"></div>
+          </div>
         </section>
-        <section class="panel" id="periodPnlTableCard">
-        <div class="sec-head">
-        <span class="sec-title">기간별 손익 비교</span>
-        <span class="sec-meta" id="periodCompSub">입출금 제외</span>
-        </div>
-        <div id="periodCompRows"></div>
+
+        <!-- 성과 · 리스크 -->
+        <section class="panel" id="riskCard">
+          <div class="sec-head">
+            <span class="sec-title">성과<span class="sec-title-k"> 입출금 제외</span></span>
+            <span class="sec-meta" id="riskPeriodMeta">-</span>
+          </div>
+          <div class="stat-grid-3" id="riskGrid"></div>
         </section>
       </div>
-      <div>
-        <section class="panel" id="transferSummaryCard">
+    </div>
+
+    <!-- 보유 종목 -->
+    <div class="hold-grid">
+      <section class="panel" id="kiwoomCard">
         <div class="sec-head">
-        <span class="sec-title">누적 입출금 현황<span class="sec-title-k"> 수익에서 제외</span></span>
-        <span class="sec-meta" id="transferSummarySub">-</span>
+          <span class="sec-title">키움 일반 <span class="acct-no">5280-4774</span><span class="sec-title-k"> 보유 종목</span></span>
+          <span class="sec-meta" id="kwCardSub">-</span>
         </div>
-        <div class="stat-grid-3" id="transferSummaryGrid" style="margin-top:0;padding-top:0;border-top:none;"></div>
-        <div class="meta-time" id="transferSyncNote" style="margin-top:8px;"></div>
-        </section>
-        <section class="panel" id="transferListCard">
+        <div id="kwRows"></div>
+      </section>
+      <section class="panel" id="isaCard">
         <div class="sec-head">
-        <span class="sec-title">입출금 내역</span>
-        <span class="sec-meta" id="transferListCount">-</span>
+          <span class="sec-title">키움 ISA <span class="acct-no">6689-0572</span><span class="sec-title-k"> 보유 종목</span></span>
+          <span class="sec-meta" id="isaCardSub">-</span>
         </div>
-        <div id="transferListRows"></div>
-        </section>
-      </div>
+        <div class="isa-status" id="isaStatusLine" style="display:none;"></div>
+        <div id="isaRows"></div>
+      </section>
+      <section class="panel" id="okxCard">
+        <div class="sec-head">
+          <span class="sec-title">OKX<span class="sec-title-k"> 보유 현황</span></span>
+          <span class="sec-meta" id="okxCardSub">-</span>
+        </div>
+        <div class="live-line" id="okxLiveLine" style="display:none;"></div>
+        <div class="pos-block" id="okxPosBlock" style="display:none;">
+          <div class="pos-block-head"><span class="pos-block-title">선물 포지션</span><span class="meta-time" id="okxPosMeta"></span></div>
+          <div id="okxPosRows"></div>
+        </div>
+        <div id="okxRows"></div>
+      </section>
     </div>
   </main>
 
@@ -1247,6 +1592,14 @@
       const sign = p > 0 ? "+" : "";
       return sign + p.toFixed(2) + "%";
     }
+    // '2026-12-08 15:31' → '2026. 12. 08 화 15:31' (상단 기준 시각, 시안 B)
+    function fmtAsOf(s) {
+      const m = String(s || "").match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+      if (!m) return String(s || "");
+      const d = new Date(+m[1], +m[2] - 1, +m[3]);
+      const wd = ["일", "월", "화", "수", "목", "금", "토"][d.getDay()];
+      return `${m[1]}. ${m[2]}. ${m[3]} ${wd} ${m[4]}:${m[5]}`;
+    }
     // 코인 단가·수량: 자릿수를 값 크기에 맞춰 줄인다 ($46,384.32 / $0.0001).
     function fmtPx(v, maxSmall) {
       const n = Number(v) || 0, a = Math.abs(n);
@@ -1306,7 +1659,39 @@
       if (!label) return "기간 기준 시점 기록이 없습니다";
       const total = Number(totalKrw || 0).toLocaleString();
       const cur = Number(curKrw || 0).toLocaleString();
-      return `<b>${label}</b> 기준 · 기준자산 <b style="white-space:nowrap">${total}원</b> <span style="white-space:nowrap">→ 현재 ${cur}원</span>${extra || ""}`;
+      return `기준 <b>${label}</b> · <b style="white-space:nowrap">${total}원</b> <span style="white-space:nowrap">→ 현재 ${cur}원</span>${extra || ""}`;
+    }
+
+    // 히어로 아래 한 줄 — 오늘 실현손익과 체결 건수를 같이 보여 준다(시안 B).
+    function renderHeroFills() {
+      const el = document.getElementById("heroFills");
+      if (!el || !payload) return;
+      const g = todayTradeGroups();
+      const src = ACCT_SOURCE[currentAcct] || null;
+      let realized = 0;
+      (payload.trades || []).forEach(x => {
+        if (g.date && x.date !== g.date) return;
+        if (src && x.source !== src) return;
+        const v = Number(x.pnl || 0);
+        if (!v) return;
+        realized += x.source === "OKX" ? Math.round(v * usdKrwRate()) : v;
+      });
+      if (!g.count && !realized) { el.innerHTML = ""; return; }
+      const cls = realized > 0 ? "c-up" : realized < 0 ? "c-down" : "c-flat";
+      el.innerHTML = `오늘 실현 손익 <b class="${cls}">${fmtKrw(realized)}</b> · 체결 ${g.count}건`;
+    }
+
+    // 히어로 오른쪽 작은 스파크라인 — 최근 기록의 자산 흐름(시안 B).
+    function renderHeroSpark() {
+      const svg = document.getElementById("heroSpark");
+      if (!svg || !payload) return;
+      const hist = (payload.history || []).slice(-40);
+      const vals = hist.map(r => assetVal(r, currentAcct));
+      if (vals.length < 2) { svg.innerHTML = ""; return; }
+      const min = Math.min(...vals), max = Math.max(...vals), span = (max - min) || 1;
+      const pts = vals.map((v, i) =>
+        `${(2 + i * (114 / (vals.length - 1))).toFixed(1)},${(31 - ((v - min) / span) * 27).toFixed(1)}`);
+      svg.innerHTML = `<polyline points="${pts.join(" ")}" fill="none" stroke="#2F3B8F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>`;
     }
     // 히어로 손익 배지: 라벨은 작게, 금액은 크게, %는 보조로 — 한 덩어리 문자열 대신 위계를 준다.
     function setDeltaPill(pill, cls, label, amount, pct) {
@@ -1314,8 +1699,11 @@
       pill.className = "delta-tag " + cls;
       // ISA 조회가 실패해 값이 비어 있을 때 '0원 손익'이라고 단정하지 않는다.
       pill.style.display = (currentAcct === "isa" && isaStatus().kind === "error") ? "none" : "";
-      pill.innerHTML = `<span class="dt-k">${escHtml(label)}</span> <b>${escHtml(amount)}</b>` +
-        (pct != null ? ` <span class="dt-p">(${escHtml(pct)})</span>` : "");
+      // 시안 B: 배지 안에는 금액·수익률만, 기간 이름은 배지 옆 회색 글씨로.
+      pill.innerHTML = `<b>${escHtml(amount)}</b>` +
+        (pct != null ? ` <span class="dt-p">${escHtml(pct)}</span>` : "");
+      const lb = document.getElementById("periodPnlLabel");
+      if (lb) lb.textContent = label || "";
     }
 
     function setBasisLine(html) {
@@ -2164,7 +2552,7 @@
           fetch("./genport_live.json?t=" + Date.now(), { cache: "no-store" }).catch(() => null),
         ]);
         payload = await res.json();
-        document.getElementById("asOf").textContent = payload.updated_at;
+        document.getElementById("asOf").textContent = fmtAsOf(payload.updated_at);
 
         // 젠포트 오늘 매수·매도 예정 (자동매매 PC 09:00 동기화 파일을 그대로 읽는다)
         genportLive = null;
@@ -2191,6 +2579,8 @@
           el.min = minD; el.max = maxD;
           el.value = id === "startDate" ? minD : maxD;
         });
+        // 히어로 숫자와 '기준 → 현재'가 몇 원씩 어긋나지 않게, 지금 계좌 합으로 기간 요약을 다시 계산한다.
+        syncPeriodSummaryNow();
         renderAll();
         renderJournal();
         startLiveRefresh();
@@ -2459,10 +2849,10 @@
         <div class="gp-sum-cell"><span class="gp-sum-k">매도 예정</span><span class="gp-sum-n ${nSell ? "sell" : "is-zero"}">${nSell}</span></div>
       </div>`;
     }
-    function gpGroupHtml(key, label, list) {
+    function gpGroupHtml(key, label, list, warn) {
       return `<div class="gp-group">
         <div class="gp-group-head"><span class="gp-group-k ${key}">${label}</span><span class="gp-group-n">${list.length}종목</span></div>
-        ${list.length ? list.map(gpRowHtml).join("") : `<div class="gp-none">예정 없음</div>`}
+        ${list.length ? list.map(r => gpRowHtml(r, key, warn)).join("") : `<div class="gp-none">예정 없음</div>`}
       </div>`;
     }
 
@@ -2470,29 +2860,35 @@
       return `<div class="gp-state"><div class="gp-state-main">${main}</div>${sub ? `<div class="gp-state-sub">${sub}</div>` : ""}</div>`;
     }
 
-    function gpRowHtml(r) {
+    function gpRowHtml(r, side, warn) {
       const today = localYmdStr(Date.now());
       const bd = String(r.buyDate || "").replace(/\./g, "-");
       const sub = [];
       if (/^\d{4}-\d{2}-\d{2}$/.test(bd) && bd !== today) sub.push(`${bd.slice(5, 7)}/${bd.slice(8, 10)} 매수`);
       if (r.weight != null) sub.push(`비중 <b>${r.weight}%</b>`);
-      else if (r.avg != null) sub.push(`매수 <b>${r.avg.toLocaleString()}원</b>`);
+      else if (r.avg != null) sub.push(`단가 <b>${r.avg.toLocaleString()}원</b>`);
       if (r.target != null) sub.push(`목표 <b>${r.target.toLocaleString()}원</b>`);
       if (r.stop != null) sub.push(`손절 <b>${r.stop.toLocaleString()}원</b>`);
       const qty = r.qty != null ? `${r.qty.toLocaleString()}주` : "";
+      const amt = (r.qty != null && r.avg != null) ? Math.round(r.qty * r.avg) : null;
+      const label = side === "buy" ? "매수" : "매도";
       return `<div class="gp-row">
-        <div class="gp-row-top">
-          <span class="gp-name">${escHtml(r.name)}${r.code ? `<span class="gp-code">${escHtml(r.code)}</span>` : ""}</span>
-          ${qty ? `<span class="gp-qty">${qty}</span>` : ""}
+        <span class="tag ${side}${warn ? " is-warn" : ""}">${label}</span>
+        <div class="gp-main">
+          <div class="gp-row-top">
+            <span class="gp-name">${escHtml(r.name)}${r.code ? `<span class="gp-code">${escHtml(r.code)}</span>` : ""}${warn ? ` <span class="badge" style="color:var(--warn);border-color:#E7D9B8;background:#FBF4E4;">확인 필요</span>` : ""}</span>
+            ${qty ? `<span class="gp-qty">${qty}</span>` : ""}
+          </div>
+          ${sub.length ? `<div class="gp-row-sub">${sub.map(t => `<span class="gp-seg">${t}</span>`).join(" · ")}</div>` : ""}
         </div>
-        ${sub.length ? `<div class="gp-row-sub">${sub.map(t => `<span class="gp-seg">${t}</span>`).join(" · ")}</div>` : ""}
+        <span class="gp-amt">${amt != null ? amt.toLocaleString() + "원" : (r.weight != null ? r.weight + "%" : "")}</span>
       </div>`;
     }
 
-    // 한 계좌 카드(키움 일반·ISA) 안의 젠포트 블록을 그린다.
-    // 자료가 없거나 오늘 것이 아니면 깨지지 않고 “PC 동기화 대기 / 오늘 예정 없음”으로 끝낸다.
+    // 한 계좌(키움 일반·ISA)의 젠포트 예정을 그린다. 자료가 없거나 오늘 것이 아니어도
+    // 깨지지 않고 “PC 동기화 대기 / 오늘 예정 없음”으로 끝낸다.
     function gpPanel(portKey, fallbackName, metaEl, portEl, rowsEl) {
-      if (!metaEl || !rowsEl) return;
+      if (!metaEl || !rowsEl) return { buy: 0, sell: 0 };
       const when = gpWhenLabel(genportLive && genportLive.updated_at);
       const isToday = !!when && String(genportLive.updated_at).slice(0, 10) === localYmdStr(Date.now());
       metaEl.className = "gp-sync" + (isToday ? "" : " is-stale");
@@ -2500,38 +2896,53 @@
       if (!genportLive) {
         portEl.textContent = fallbackName;
         rowsEl.innerHTML = gpStateHtml("PC 동기화 대기", "자동매매 PC가 genport_live.json을 올리면 오늘 예정 종목이 표시됩니다");
-        return;
+        return { buy: 0, sell: 0 };
       }
       const port = genportLive[portKey];
       const portName = (port && port.port_name) ? String(port.port_name) : fallbackName;
       portEl.textContent = portName;
       if (!port) {
         rowsEl.innerHTML = gpStateHtml("PC 동기화 대기", `${escHtml(portName)} 자료가 아직 없습니다${when ? ` · 마지막 동기화 ${escHtml(when)}` : ""}`);
-        return;
+        return { buy: 0, sell: 0 };
       }
       if (port.ok === false) {
         rowsEl.innerHTML = gpStateHtml("젠포트 동기화 실패", `${port.error ? escHtml(String(port.error)) : "사유 미기록"}${when ? ` · ${escHtml(when)}` : ""}`);
-        return;
+        return { buy: 0, sell: 0 };
       }
       const buys = gpRows(port, "buy_targets");
       const sells = gpRows(port, "sell_targets");
+      // 매수·매도 목록이 통째로 같으면 두 탭을 구분하지 못하고 같은 표를 두 번 긁은 것이다.
+      // 조용히 같은 값을 매수·매도 양쪽에 보여 주는 대신, 매도 쪽에 '확인 필요'를 남긴다.
+      const sig = r => `${r.name}|${r.qty == null ? "" : r.qty}`;
+      const dup = buys.length > 0 && buys.length === sells.length &&
+        buys.map(sig).sort().join(",") === sells.map(sig).sort().join(",");
       if (!buys.length && !sells.length) {
-        rowsEl.innerHTML = gpSumHtml(0, 0) +
-          `<div class="gp-empty"><span>오늘 예정된 매수·매도 없음</span></div>`;
-        return;
+        rowsEl.innerHTML = `<div class="gp-empty">오늘 예정된 매수·매도 없음</div>`;
+        return { buy: 0, sell: 0, dup };
       }
       rowsEl.innerHTML =
         (isToday ? "" : gpStateHtml("오늘 자료가 아직 없습니다", `마지막 동기화 ${escHtml(when)} 기준으로 보여 줍니다`)) +
-        gpSumHtml(buys.length, sells.length) +
-        (buys.length ? gpGroupHtml("buy", "매수", buys) : "") +
-        (sells.length ? gpGroupHtml("sell", "매도", sells) : "");
+        (buys.length ? gpGroupHtml("buy", "매수", buys, false) : "") +
+        (sells.length ? gpGroupHtml("sell", "매도", sells, dup) : "") +
+        (dup ? `<div class="gp-note">매수·매도 목록이 같습니다 — 수집기가 두 탭을 구분하지 못한 것으로 보입니다. 매도 쪽 숫자는 확인이 필요합니다.</div>` : "");
+      return { buy: buys.length, sell: sells.length, dup };
     }
 
     function renderGenportPanels() {
-      gpPanel("genport", "1. 돈터치 v2.9 no etf",
+      const a = gpPanel("genport", "1. 돈터치 v2.9 no etf",
         document.getElementById("kwGenportMeta"), document.getElementById("kwGenportPort"), document.getElementById("kwGenportRows"));
-      gpPanel("genport_isa", "3. 자산배분 isa v0.5",
+      const b = gpPanel("genport_isa", "3. 자산배분 isa v0.5",
         document.getElementById("isaGenportMeta"), document.getElementById("isaGenportPort"), document.getElementById("isaGenportRows"));
+      const sumEl = document.getElementById("gpSummary");
+      if (sumEl) {
+        const anyData = genportLive && genportLive.genport;
+        sumEl.innerHTML = anyData ? gpSumHtml(a.buy + b.buy, a.sell + b.sell) : "";
+      }
+      const meta = document.getElementById("gpCardMeta");
+      if (meta) {
+        const when = gpWhenLabel(genportLive && genportLive.updated_at);
+        meta.textContent = when ? `2계좌 · ${when} 동기화` : "2계좌 · 동기화 전";
+      }
     }
 
     function startLiveRefresh() {
@@ -2743,20 +3154,45 @@
       return { date: today, list, count: trades.length };
     }
 
+    // 시안 B의 '오늘 체결' — 젠포트 카드 아래에 시간·종목·수량·금액 순으로 붙는다.
     function renderTodayTrades() {
-      const el = document.getElementById("todayStrip");
+      const el = document.getElementById("fillsRows");
       if (!el || !payload) return;
       const g = todayTradeGroups();
-      if (!g.count) { el.style.display = "none"; return; }
-      el.style.display = "flex";
-      document.getElementById("todayCount").textContent = `오늘 체결 ${g.count}건`;
-      const fmtQty = x => x.currency === "USD"
-        ? `${x.qty >= 1 ? x.qty.toFixed(2) : x.qty.toFixed(4)}계약`
-        : `${Math.round(x.qty).toLocaleString()}주`;
-      const maxItems = window.innerWidth <= 640 ? 3 : 4;
-      const parts = g.list.slice(0, maxItems).map(x => `${x.symbol} ${x.side} ${fmtQty(x)}`);
-      if (g.list.length > maxItems) parts.push(`외 ${g.list.length - maxItems}종목`);
-      document.getElementById("todayBody").textContent = parts.join(" · ");
+      const src = ACCT_SOURCE[currentAcct] || null;
+      const rows = (payload.trades || [])
+        .filter(t => t.date === g.date && (!src || t.source === src))
+        .sort((a, b) => String(a.time || "").localeCompare(String(b.time || "")));
+      const cntEl = document.getElementById("fillsCount");
+      if (cntEl) cntEl.textContent = `오늘 체결 ${rows.length}건`;
+      const moreEl = document.getElementById("fillsMore");
+      if (!rows.length) {
+        el.innerHTML = `<div class="gp-none">오늘 체결 없음</div>`;
+        if (moreEl) moreEl.style.display = "none";
+        return;
+      }
+      const fmtQty = t => t.currency === "USD"
+        ? `${t.qty >= 1 ? Number(t.qty).toFixed(2) : Number(t.qty).toFixed(4)}계약`
+        : `${Math.round(t.qty).toLocaleString()}주`;
+      const amtOf = t => t.currency === "USD"
+        ? `$${Number(t.amount || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}`
+        : `${Number(t.amount || 0).toLocaleString()}원`;
+      const max = window.innerWidth <= 640 ? 3 : 4;
+      el.innerHTML = rows.slice(0, max).map(t => `
+        <div class="fill-row">
+          <span class="t">${escHtml(String(t.time || "").slice(0, 5))}</span>
+          <span class="nm">${escHtml(t.symbol)}</span>
+          <span class="sd">${t.side} ${fmtQty(t)}</span>
+          <span class="am">${amtOf(t)}</span>
+        </div>`).join("");
+      if (moreEl) {
+        if (rows.length > max) {
+          moreEl.style.display = "flex";
+          moreEl.innerHTML = `<span>외 ${rows.length - max}건</span><button onclick="openJournalFills()">전체 보기 ›</button>`;
+        } else {
+          moreEl.style.display = "none";
+        }
+      }
     }
 
     function openJournalFills() {
@@ -2803,6 +3239,21 @@
       el.innerHTML = `${Number(num || 0).toLocaleString()}<span class="won">원</span>`;
     }
 
+    // 계좌 카드 한 줄 (시안 B: 이름·계좌번호 + 보조 설명, 오른쪽에 금액)
+    function neVal(v, err) {
+      if (err) return '<span class="dash">—</span>';
+      return `${Number(v || 0).toLocaleString()}<small>원</small>`;
+    }
+    function acctRowHtml(name, no, sub, valHtml, cls) {
+      return `<div class="acct">
+        <div class="acct-info">
+          <div class="nm">${escHtml(name)}${no ? `<em>${escHtml(no)}</em>` : ""}</div>
+          ${sub ? `<div class="sub">${sub}</div>` : ""}
+        </div>
+        <div class="val num ${cls || ""}">${valHtml}</div>
+      </div>`;
+    }
+
     // 키움 ISA 조회 상태 — PC가 남긴 error/stale 흔적과 data.json 값을 함께 본다.
     //   ok    : 값이 최신
     //   stale : 값은 있으나 마지막 성공 시점 값 (stale_at/ stale 플래그)
@@ -2842,20 +3293,25 @@
       const kwV = Number(kw.total_est_krw || 0);
       const isaV = Number(isa.total_est_krw || 0);
       const okxV = Number(okx.total_krw || 0);
-      const total = kwV + isaV + okxV || latest.total_krw || 1;
-      const kwPct = ((kwV / total) * 100).toFixed(1);
-      const isaPct = ((isaV / total) * 100).toFixed(1);
+      // 히어로 숫자는 언제나 세 계좌의 합이다(1원 단위까지 계좌 행과 일치).
+      const total = kwV + isaV + okxV;
+      const kwPct = total ? ((kwV / total) * 100).toFixed(1) : "0.0";
+      const isaPct = total ? ((isaV / total) * 100).toFixed(1) : "0.0";
       const okxPct = Math.max(0, 100 - parseFloat(kwPct) - parseFloat(isaPct)).toFixed(1);
       // 계좌 비중 막대는 세 계좌를 합쳐 볼 때만 보여준다 (한 계좌 탭에서는 의미가 없다).
-      const allocEl = document.querySelector("#portfolioView .alloc-block");
+      const allocEl = document.getElementById("allocBlock");
       if (allocEl) allocEl.style.display = currentAcct === "all" ? "block" : "none";
-      document.getElementById("allocKwBar").style.width = kwPct + "%";
-      document.getElementById("allocIsaBar").style.width = isaPct + "%";
-      document.getElementById("allocOkxBar").style.width = okxPct + "%";
+      [["allocKwBar", parseFloat(kwPct)], ["allocIsaBar", parseFloat(isaPct)], ["allocOkxBar", parseFloat(okxPct)]]
+        .forEach(([id, p]) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.style.display = p > 0 ? "block" : "none";
+          el.style.width = p > 0 ? Math.max(p, 0.5) + "%" : "0%";
+        });
       renderPeriodComparison();
-      document.getElementById("allocKwLabel").textContent = "키움 일반 " + kwPct + "%";
-      document.getElementById("allocIsaLabel").textContent = "ISA " + isaPct + "%";
-      document.getElementById("allocOkxLabel").textContent = "OKX " + okxPct + "%";
+      setText("allocKwLabel", kwPct + "%");
+      setText("allocIsaLabel", isaPct + "%");
+      setText("allocOkxLabel", okxPct + "%");
 
       const labelEl = document.getElementById("mainLabel");
       const valEl = document.getElementById("totalVal");
@@ -2873,7 +3329,7 @@
       const isaSub = isaSt.kind === "error"
         ? "ISA 조회 실패 · 다음 동기화에 재시도"
         : (Number(isa.total_est_krw || 0) > 0
-          ? `주식 ${isaEvlt.toLocaleString()} + 현금 ${isaCash.toLocaleString()}`
+          ? `주식 ${isaEvlt.toLocaleString()} · 현금 ${isaCash.toLocaleString()}`
           : (isaSt.kind === "stale" ? "마지막 성공값 · 이후 갱신 없음" : "PC 동기화 대기 (미연동)"));
 
       if (currentAcct === "all") {
@@ -2884,8 +3340,8 @@
         const kwCash = kw.d2_deposit_krw || 0;
         const kwFeeGap = Math.max(0, (kw.tot_evlt_krw || 0) + kwCash - (kw.total_est_krw || 0));
         const kwCashLine = kwFeeGap > 0
-          ? `주식 ${kw.tot_evlt_krw.toLocaleString()} + 현금 ${kwCash.toLocaleString()} − 매도비용·세금 ${kwFeeGap.toLocaleString()}`
-          : `주식 ${kw.tot_evlt_krw.toLocaleString()} + 현금 ${kwCash.toLocaleString()}`;
+          ? `주식 ${kw.tot_evlt_krw.toLocaleString()} · 현금 ${kwCash.toLocaleString()} · 매도비용·세금 ${kwFeeGap.toLocaleString()}`
+          : `주식 ${kw.tot_evlt_krw.toLocaleString()} · 현금 ${kwCash.toLocaleString()}`;
         const okxCash = okx.total_krw || 0;
         const stkEvlt = (kw.tot_evlt_krw || 0) + isaEvlt;
         const cashTotal = kwCash + isaCash + okxCash;
@@ -2893,23 +3349,34 @@
         const ratioBase = stkEvlt + cashTotal;
         const stockRatio = ratioBase ? Math.min(100, (stkEvlt / ratioBase) * 100).toFixed(1) : "0.0";
         const cashRatio = ratioBase ? (100 - parseFloat(stockRatio)).toFixed(1) : "0.0";
-        kpiGrid.innerHTML = `
-          <div class="stat-item"><div class="stat-k">키움 일반 5280-4774</div><div class="stat-v">${Number(kw.total_est_krw || 0).toLocaleString()}원</div><div class="stat-s">${kwCashLine}</div></div>
-          <div class="stat-item"><div class="stat-k">키움 ISA 6689-0572</div><div class="stat-v">${isaSt.kind === "error" ? '<span class="dash">—</span>' : Number(isa.total_est_krw || 0).toLocaleString() + "원"}</div><div class="stat-s">${isaSub}</div></div>
-          <div class="stat-item"><div class="stat-k">OKX 자산</div><div class="stat-v">${Number(okx.total_krw || 0).toLocaleString()}원</div><div class="stat-s">USDT 현금성 100% · $${Number(okx.total_usd || 0).toFixed(2)}</div></div>
-          <div class="stat-item"><div class="stat-k">주식 평가금액 (비중 ${stockRatio}%)</div><div class="stat-v">${stkEvlt.toLocaleString()}원</div><div class="stat-s">일반 ${(kw.stocks || []).length}종목 + ISA ${isaStocks.length}종목 · 현금 ${cashTotal.toLocaleString()}원 (${cashRatio}%)</div></div>
-        `;
+        setText("allocSum", `현금 ${cashRatio}% · 주식 ${stockRatio}%`);
+        const noteEl = document.getElementById("allocNote");
+        if (noteEl) {
+          const single = [kwV, isaV, okxV].filter(v => v > 0).length === 1;
+          const bits = [];
+          if (stkEvlt === 0) bits.push("보유 주식 0종목 · 전액 현금");
+          if (single) bits.push(`한 계좌에 100% (${kwV > 0 ? "키움 일반" : isaV > 0 ? "키움 ISA" : "OKX"})`);
+          noteEl.style.display = bits.length ? "block" : "none";
+          noteEl.textContent = bits.join(" · ");
+        }
+        setText("acctCardMeta", "4개 · 원화 환산");
+        kpiGrid.innerHTML =
+          acctRowHtml("키움 일반", "5280-4774", kwCashLine, neVal(kw.total_est_krw)) +
+          acctRowHtml("키움 ISA", "6689-0572", isaSub, neVal(isa.total_est_krw, isaSt.kind === "error")) +
+          acctRowHtml("OKX", "USDT 현금성", `$${Number(okx.total_usd || 0).toFixed(2)} · ${(okx.positions || []).length ? "선물 " + (okx.positions || []).length + "건" : "선물 포지션 없음"}`, neVal(okx.total_krw)) +
+          acctRowHtml("주식 평가금액", `비중 ${stockRatio}%`, `보유 ${(kw.stocks || []).length + isaStocks.length}종목 · 현금 ${cashTotal.toLocaleString()}원 (${cashRatio}%)`, neVal(stkEvlt));
         kwCard.style.display = "block"; isaCard.style.display = "block"; okxCard.style.display = "block";
       } else if (currentAcct === "kiwoom") {
         labelEl.textContent = "키움 일반 추정 자산";
         setHeroAcct("5280-4774");
         setHeroVal(valEl, kw.total_est_krw);
-        kpiGrid.innerHTML = `
-          <div class="stat-item"><div class="stat-k">총 매입금액</div><div class="stat-v">${Number(kw.tot_pur_krw || 0).toLocaleString()}원</div></div>
-          <div class="stat-item"><div class="stat-k">총 평가금액</div><div class="stat-v">${Number(kw.tot_evlt_krw || 0).toLocaleString()}원</div></div>
-          <div class="stat-item"><div class="stat-k">예수금</div><div class="stat-v">${Number(kw.deposit_krw || 0).toLocaleString()}원</div><div class="stat-s">결제(T+2) 반영 기준</div></div>
-          <div class="stat-item"><div class="stat-k">D+2 추정예수금</div><div class="stat-v">${Number(kw.d2_deposit_krw || 0).toLocaleString()}원</div><div class="stat-s">결제예정 반영 · 실제 주문가능 현금</div></div>
-        `;
+        setText("allocSum", "");
+        setText("acctCardMeta", "5280-4774 · 원화");
+        kpiGrid.innerHTML =
+          acctRowHtml("총 매입금액", "", "전량 현금이면 0원", neVal(kw.tot_pur_krw)) +
+          acctRowHtml("총 평가금액", "", `보유 ${(kw.stocks || []).length}종목`, neVal(kw.tot_evlt_krw)) +
+          acctRowHtml("예수금", "", "결제(T+2) 반영 기준", neVal(kw.deposit_krw)) +
+          acctRowHtml("D+2 추정예수금", "", "결제예정 반영 · 실제 주문가능 현금", neVal(kw.d2_deposit_krw));
         kwCard.style.display = "block";
       } else if (currentAcct === "isa") {
         labelEl.textContent = "키움 ISA 추정 자산";
@@ -2917,19 +3384,19 @@
         const isaErrVal = isaSt.kind === "error";
         if (isaErrVal) valEl.innerHTML = '<span class="dash">—</span>';
         else setHeroVal(valEl, isa.total_est_krw);
-        const isaMoney = v => isaErrVal ? '<span class="dash">—</span>' : Number(v || 0).toLocaleString() + "원";
         if (!Number(isa.total_est_krw || 0) || isaErrVal) {
           heroSub.style.display = "block";
           heroSub.textContent = isaErrVal
             ? isaErrLine(isaSt.err)
             : (isaSt.kind === "stale" ? "마지막 성공값입니다 · 이후 조회가 갱신되지 않았습니다" : "아직 자동매매 PC가 ISA 계좌를 올리지 않았습니다");
         }
-        kpiGrid.innerHTML = `
-          <div class="stat-item"><div class="stat-k">총 매입금액</div><div class="stat-v">${isaMoney(isa.tot_pur_krw)}</div></div>
-          <div class="stat-item"><div class="stat-k">총 평가금액</div><div class="stat-v">${isaMoney(isaEvlt)}</div></div>
-          <div class="stat-item"><div class="stat-k">예수금</div><div class="stat-v">${isaMoney(isa.deposit_krw)}</div><div class="stat-s">결제(T+2) 반영 기준</div></div>
-          <div class="stat-item"><div class="stat-k">D+2 추정예수금</div><div class="stat-v">${isaMoney(isaCash)}</div><div class="stat-s">결제예정 반영 · 실제 주문가능 현금</div></div>
-        `;
+        setText("allocSum", isaErrVal ? "조회 실패" : "현금 100% · 주식 0%");
+        setText("acctCardMeta", "6689-0572 · 원화");
+        kpiGrid.innerHTML =
+          acctRowHtml("총 매입금액", "", isaErrVal ? "조회 실패" : "전액 현금이면 0원", neVal(isa.tot_pur_krw, isaErrVal)) +
+          acctRowHtml("총 평가금액", "", `보유 ${isaStocks.length}종목`, neVal(isaEvlt, isaErrVal)) +
+          acctRowHtml("예수금", "", "결제(T+2) 반영 기준", neVal(isa.deposit_krw, isaErrVal)) +
+          acctRowHtml("D+2 추정예수금", "", "결제예정 반영 · 실제 주문가능 현금", neVal(isaCash, isaErrVal));
         isaCard.style.display = "block";
       } else {
         // OKX 탭의 다른 모든 숫자(기준일 줄·기간별 비교표·차트·리스크 카드)는 원화라서
@@ -2940,12 +3407,13 @@
         const rate = okx.total_usd ? okx.total_krw / okx.total_usd : 0;
         heroSub.style.display = "block";
         heroSub.textContent = `$${okx.total_usd.toFixed(2)}${rate ? ` · 1$ = ${Math.round(rate).toLocaleString()}원` : ""}`;
-        kpiGrid.innerHTML = `
-          <div class="stat-item"><div class="stat-k">원화 환산</div><div class="stat-v">${okx.total_krw.toLocaleString()}원</div></div>
-          <div class="stat-item"><div class="stat-k">Trading</div><div class="stat-v">$${okx.trading_usd.toFixed(2)}</div></div>
-          <div class="stat-item"><div class="stat-k">Funding</div><div class="stat-v">$${okx.funding_usd.toFixed(2)}</div></div>
-          <div class="stat-item"><div class="stat-k">열린 포지션</div><div class="stat-v">${okx.positions.length}건</div><div class="stat-s">${okx.positions.length ? "평가손익 " + fmtUsd(okx.positions.reduce((a, p) => a + (Number(p.upl) || 0), 0)) : "선물 포지션 없음"}</div></div>
-        `;
+        setText("allocSum", "USDT 현금성 · 선물 없음");
+        setText("acctCardMeta", "USD · 원화 환산");
+        kpiGrid.innerHTML =
+          acctRowHtml("원화 환산", "", `1$ = ${rate ? Math.round(rate).toLocaleString() : "-"}원`, neVal(okx.total_krw)) +
+          acctRowHtml("Trading", "", "주문가능 USDT", `$${Number(okx.trading_usd || 0).toFixed(2)}`) +
+          acctRowHtml("Funding", "", "펀딩 계정", `$${Number(okx.funding_usd || 0).toFixed(2)}`) +
+          acctRowHtml("열린 포지션", "", (okx.positions || []).length ? "평가손익 " + fmtUsd((okx.positions || []).reduce((a, p) => a + (Number(p.upl) || 0), 0)) : "선물 포지션 없음", `${(okx.positions || []).length}건`);
         okxCard.style.display = "block";
       }
 
@@ -3610,6 +4078,9 @@
       });
     }
 
+    function mdLabel(d) { return d ? String(d).slice(5).replace("-", "/") : "-"; }
+    function setText(id, txt) { const el = document.getElementById(id); if (el) el.textContent = txt; }
+
     function applyPeriod(period) {
       if (!payload) return;
       const labels = { today: "오늘", "1w": "1주", "1m": "1달", "2m": "2달", "3m": "3달", "6m": "6달", "1y": "1년", all: "전체" };
@@ -3622,25 +4093,42 @@
       // 배지·차트가 같은 %를 쓰도록 이 기간의 요약값 하나를 만들어 넘긴다.
       const stat = a ? Object.assign({}, a, { inv_pct: periodPct, avg_asset: avgAsset }) : null;
       const pill = document.getElementById("periodPnl");
-      if (a) {
-        setDeltaPill(pill, a.inv_return_krw > 0 ? "up" : a.inv_return_krw < 0 ? "down" : "flat",
-          `${label} 순수 투자수익`, fmtKrw(a.inv_return_krw), fmtPct(periodPct));
+      // 시안 B: 히어로 배지는 언제나 '오늘' 손익이다. 기간 탭은 아래 자산 추이 차트만 바꾼다.
+      const t = periodStat("today");
+      const tAvg = t ? avgAssetOf("today") : 0;
+      const tPct = t ? (tAvg ? pctOf(t.inv_return_krw, tAvg) : t.inv_pct || 0) : 0;
+      if (t) {
+        setDeltaPill(pill, t.inv_return_krw > 0 ? "up" : t.inv_return_krw < 0 ? "down" : "flat",
+          "오늘 손익", fmtKrw(t.inv_return_krw), fmtPct(tPct));
       } else {
-        setDeltaPill(pill, "flat", label, "기록 없음", null);
+        setDeltaPill(pill, "flat", "오늘 손익", "기록 없음", null);
       }
-      const basis = periodBasis(period);
-      if (currentAcct === "isa" && !basis.total) {
+      const tbasis = periodBasis("today");
+      if (currentAcct === "isa" && !tbasis.total) {
         const isaEr = isaStatus();
         if (isaEr.kind === "error") {
           setBasisLine("ISA 잔고 기록 없음 · 조회가 실패해 기준 자산을 잡을 수 없습니다");
         } else {
-          setBasisLine(`ISA 계좌는 아직 잔고 기록이 없습니다 · 현재 <b style="white-space:nowrap">${Number(basis.cur || 0).toLocaleString()}원</b>`);
+          setBasisLine(`ISA 계좌는 아직 잔고 기록이 없습니다 · 현재 <b style="white-space:nowrap">${Number(tbasis.cur || 0).toLocaleString()}원</b>`);
         }
       } else {
-        setBasisLine(basisLineHtml(basis.label, basis.total, basis.cur,
+        setBasisLine(basisLineHtml(tbasis.label, tbasis.total, tbasis.cur,
           currentAcct === "all" ? "" : ` <span class="basis-acct">(${acctNameOf(currentAcct)} 계좌 기준)</span>`));
       }
+      renderHeroFills();
+      renderHeroSpark();
       renderRiskGrid(computeMetrics(currentAcct));
+
+      // 차트 카드 머리·발 문구 (시안 B: 11/23 – 12/08 · 입출금 제외 / 단위 만원)
+      const pr = periodRows(period);
+      const cd0 = pr.length ? pr[0].date : latestDateStr;
+      const cd1 = pr.length ? pr[pr.length - 1].date : latestDateStr;
+      const cb = periodBasis(period);
+      setText("chartMeta", `${mdLabel(cd0)} – ${mdLabel(cd1)} · 입출금 제외${cb.label ? ` · ${cb.label} 기준` : ""}`);
+      setText("chartFootLeft", period === "today"
+        ? "오늘 분 단위 기록 · 입출금 제외한 순수 투자수익 기준"
+        : `${pr.length}일 기록 · 입출금 제외한 순수 투자수익 기준`);
+      setText("riskPeriodMeta", `${label} 기준`);
 
       // ISA는 아직 잔고 기록이 없을 때 0원짜리 평평한 선을 그리지 않는다(의미 없는 그래프).
       if (currentAcct === "isa" && Number(((payload.latest.kiwoom_isa || {}).total_est_krw) || 0) === 0
@@ -3817,8 +4305,8 @@
       const span = max - min;
       const toY = v => h - padBot - ((v - min) / span) * (h - padTop - padBot);
       const lastCum = plotSeries[plotSeries.length - 1].cum;
-      // 누적 실현손익 곡선도 잉크색 한 가지 — 손익 색은 위 수치가 맡는다.
-      const strokeCol = "#17150f";
+      // 누적 실현손익 곡선도 인디고 한 가지 — 손익 색은 위 수치가 맡는다.
+      const strokeCol = "#2F3B8F";
 
       const parsePointMs = s => isIntraday
         ? new Date(s.date + "T" + s.time).getTime()
@@ -3835,12 +4323,12 @@
         const gl = document.createElementNS("http://www.w3.org/2000/svg", "line");
         gl.setAttribute("x1", padL); gl.setAttribute("x2", w - padR);
         gl.setAttribute("y1", yPos.toFixed(1)); gl.setAttribute("y2", yPos.toFixed(1));
-        gl.setAttribute("stroke", "rgba(26,23,18,0.07)"); gl.setAttribute("stroke-width", "1");
+        gl.setAttribute("stroke", "rgba(23,24,26,0.07)"); gl.setAttribute("stroke-width", "1");
         gl.setAttribute("stroke-dasharray", "2 3");
         svg.appendChild(gl);
         const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
         txt.setAttribute("x", w - padR + 9); txt.setAttribute("y", (yPos + 3).toFixed(1));
-        txt.setAttribute("font-size", "10"); txt.setAttribute("fill", "#a29d94");
+        txt.setAttribute("font-size", "10"); txt.setAttribute("fill", "#ABABAE");
         txt.textContent = fmtYTick(yv);
         svg.appendChild(txt);
       });
@@ -3849,7 +4337,7 @@
       const zeroLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
       zeroLine.setAttribute("x1", padL); zeroLine.setAttribute("x2", w - padR);
       zeroLine.setAttribute("y1", zeroY.toFixed(1)); zeroLine.setAttribute("y2", zeroY.toFixed(1));
-      zeroLine.setAttribute("stroke", "rgba(20,20,19,0.22)"); zeroLine.setAttribute("stroke-width", "0.8");
+      zeroLine.setAttribute("stroke", "rgba(23,24,26,0.18)"); zeroLine.setAttribute("stroke-width", "0.8");
       zeroLine.setAttribute("stroke-dasharray", "3 3");
       svg.appendChild(zeroLine);
 
@@ -3868,7 +4356,7 @@
       svg.appendChild(poly);
 
       const xhair = document.createElementNS("http://www.w3.org/2000/svg", "line");
-      xhair.setAttribute("stroke", "rgba(26,23,18,0.22)"); xhair.setAttribute("stroke-width", "1");
+      xhair.setAttribute("stroke", "rgba(23,24,26,0.20)"); xhair.setAttribute("stroke-width", "1");
       xhair.style.display = "none";
       svg.appendChild(xhair);
 
@@ -3971,8 +4459,8 @@
       const totalPct = statSummary && statSummary.inv_pct != null
         ? statSummary.inv_pct
         : pctOf(totalInv, avgAsset);
-      // 선은 항상 잉크색 — 오르내림은 위 수치와 색으로 읽는다(선까지 물들이면 화면이 시끄럽다).
-      const strokeCol = "#17150f";
+      // 선은 항상 인디고 — 오르내림은 위 수치와 색으로 읽는다(선까지 물들이면 화면이 시끄럽다).
+      const strokeCol = "#2F3B8F";
 
       const setHoverHtml = (valNum, deltaNum, pctNum) => {
         document.getElementById("hoverVal").innerHTML =
@@ -4018,12 +4506,12 @@
         const gl = document.createElementNS("http://www.w3.org/2000/svg", "line");
         gl.setAttribute("x1", padL); gl.setAttribute("x2", w - padR);
         gl.setAttribute("y1", yPos.toFixed(1)); gl.setAttribute("y2", yPos.toFixed(1));
-        gl.setAttribute("stroke", "rgba(26,23,18,0.07)"); gl.setAttribute("stroke-width", "1");
+        gl.setAttribute("stroke", "rgba(23,24,26,0.07)"); gl.setAttribute("stroke-width", "1");
         gl.setAttribute("stroke-dasharray", "2 3");
         svg.appendChild(gl);
         const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
         txt.setAttribute("x", w - padR + 9); txt.setAttribute("y", (yPos + 3).toFixed(1));
-        txt.setAttribute("font-size", "10"); txt.setAttribute("fill", "#a29d94");
+        txt.setAttribute("font-size", "10"); txt.setAttribute("fill", "#ABABAE");
         txt.textContent = fmtAxisTick(yv);
         svg.appendChild(txt);
       });
@@ -4038,7 +4526,7 @@
             const vl = document.createElementNS("http://www.w3.org/2000/svg", "line");
             vl.setAttribute("x1", dx.toFixed(1)); vl.setAttribute("x2", dx.toFixed(1));
             vl.setAttribute("y1", padTop); vl.setAttribute("y2", h - padBot);
-            vl.setAttribute("stroke", "rgba(26,23,18,0.06)"); vl.setAttribute("stroke-width", "1");
+            vl.setAttribute("stroke", "rgba(23,24,26,0.06)"); vl.setAttribute("stroke-width", "1");
             svg.appendChild(vl);
           }
         });
@@ -4074,7 +4562,7 @@
       }
 
       const xhair = document.createElementNS("http://www.w3.org/2000/svg", "line");
-      xhair.setAttribute("stroke", "rgba(26,23,18,0.22)"); xhair.setAttribute("stroke-width", "1");
+      xhair.setAttribute("stroke", "rgba(23,24,26,0.20)"); xhair.setAttribute("stroke-width", "1");
       xhair.style.display = "none";
       svg.appendChild(xhair);
 
