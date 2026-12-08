@@ -933,11 +933,21 @@
     .hold-grid > .panel { margin-bottom: 0; }
     .hold-grid .panel:last-child:nth-child(odd) { grid-column: 1 / -1; }
 
-    /* 두 칸 그리드 (B: 히어로7 · 계좌5) */
+    /* 두 칸 그리드 (B: 히어로7 · 계좌5) — 카드가 줄 단위로 나란히 서도록 자리를 잡아 둔다 */
+    .bento { gap: 18px; align-items: start; }
+    .bento .panel { margin-bottom: 0; }
     @media (min-width: 1080px) {
-      .bento { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 18px; }
+      .bento { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+      .bento > div { display: contents; }
+      #portfolioView .hero { grid-column: 1; grid-row: 1; }
+      #acctCard { grid-column: 2; grid-row: 1; }
+      #perfCard { grid-column: 1; grid-row: 2; }
+      #genportSection { grid-column: 2; grid-row: 2; }
+      #periodPnlTableCard { grid-column: 1; grid-row: 3; }
+      #riskCard { grid-column: 2; grid-row: 3; }
+      #transferSummaryCard { grid-column: 1; grid-row: 4; }
+      #transferListCard { grid-column: 1; grid-row: 5; }
     }
-    .bento { gap: 18px; }
     .alloc-track > i { display: block; height: 100%; border-radius: 999px; }
 
     /* 좁은 화면: B의 순서(히어로 → 계좌 → 젠포트 → 차트)로 카드를 다시 세운다 */
