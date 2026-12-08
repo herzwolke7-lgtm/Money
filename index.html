@@ -435,8 +435,8 @@
   <main id="portfolioView">
     <div class="pill-row">
       <button class="pill-btn active" onclick="setAcct('all', this)">전체</button>
-      <button class="pill-btn" onclick="setAcct('kiwoom', this)">키움 일반 5280-4774</button>
-      <button class="pill-btn" onclick="setAcct('isa', this)">키움 ISA 6689-0572</button>
+      <button class="pill-btn" onclick="setAcct('kiwoom', this)">키움 일반</button>
+      <button class="pill-btn" onclick="setAcct('isa', this)">키움 ISA</button>
       <button class="pill-btn" onclick="setAcct('okx', this)">OKX</button>
     </div>
 
@@ -576,8 +576,8 @@
   <main id="journalView" style="display:none;">
     <div class="pill-row">
       <button class="pill-btn active" onclick="setJSource('all', this)">전체 (키움+ISA+OKX)</button>
-      <button class="pill-btn" onclick="setJSource('키움', this)">키움 일반 5280-4774</button>
-      <button class="pill-btn" onclick="setJSource('키움ISA', this)">키움 ISA 6689-0572</button>
+      <button class="pill-btn" onclick="setJSource('키움', this)">키움 일반</button>
+      <button class="pill-btn" onclick="setJSource('키움ISA', this)">키움 ISA</button>
       <button class="pill-btn" onclick="setJSource('OKX', this)">OKX</button>
     </div>
 
@@ -2244,7 +2244,7 @@
       const journalBtn = document.querySelectorAll("#investSubNav .pill-btn")[1];
       if (journalBtn) setMode("journal", journalBtn);
       // 지금 보고 있는 계좌의 체결만 보이도록 매매일지의 계좌 필터도 같이 맞춘다.
-      const srcLabel = { all: "전체 (키움+ISA+OKX)", kiwoom: "키움 일반 5280-4774", isa: "키움 ISA 6689-0572", okx: "OKX" }[currentAcct]
+      const srcLabel = { all: "전체 (키움+ISA+OKX)", kiwoom: "키움 일반", isa: "키움 ISA", okx: "OKX" }[currentAcct]
         || "전체 (키움+ISA+OKX)";
       const srcBtn = [...document.querySelectorAll("#journalView > .pill-row .pill-btn")]
         .find(b => b.textContent.trim() === srcLabel);
