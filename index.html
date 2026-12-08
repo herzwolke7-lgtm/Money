@@ -972,6 +972,21 @@
       .hero-spark { display: none; }
       .hero-figure { font-size: clamp(36px, 6.4vw, 48px); }
     }
+    /* 매매일지 계좌 필터도 투자 탭과 같은 밑줄 탭으로 */
+    #journalView > .pill-row {
+      padding: 0 0 0; margin: 2px 0 18px; border-bottom: 1px solid var(--line); gap: 22px;
+    }
+    #journalView > .pill-row .pill-btn {
+      height: 34px; padding: 0; border: 0; border-radius: 0; background: none;
+      color: var(--ink-3); font-size: 13px; font-weight: 500; position: relative; box-shadow: none;
+    }
+    #journalView > .pill-row .pill-btn::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; border-radius: 2px; background: transparent;
+    }
+    #journalView > .pill-row .pill-btn:hover { background: none; color: var(--ink-2); }
+    #journalView > .pill-row .pill-btn.active { background: none; color: var(--ink); font-weight: 600; border: 0; }
+    #journalView > .pill-row .pill-btn.active::after { background: var(--ink); }
+
     @media (max-width: 640px) {
       .topbar { gap: 10px; padding: 2px 0 14px; }
       .brand-title { font-size: 14px; }
@@ -999,7 +1014,12 @@
       .p-btn { padding: 6px 6px; font-size: 11px; }
       .gp-row { grid-template-columns: 34px minmax(0, 1fr) auto; }
       .gp-row .gp-amt { font-size: 11px; }
-      .gp-acct-port { margin-left: 0; flex-basis: 100%; }
+      .gp-acct-port { margin-left: 0; flex-basis: 100%; text-align: left; }
+      .chart-note { justify-content: flex-start; }
+      #lotKpiGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #lotKpiGrid > .stat-item:nth-child(odd) { padding-left: 0; padding-right: 12px; }
+      #lotKpiGrid > .stat-item:nth-child(even) { padding-left: 12px; padding-right: 0; }
+      #lotKpiGrid > .stat-item.stat-line { grid-column: 1 / -1; padding-left: 0; padding-right: 0; }
       .chart-foot { font-size: 10px; }
     }
     @media (max-width: 380px) {
@@ -3295,9 +3315,10 @@
       const okxV = Number(okx.total_krw || 0);
       // 히어로 숫자는 언제나 세 계좌의 합이다(1원 단위까지 계좌 행과 일치).
       const total = kwV + isaV + okxV;
-      const kwPct = total ? ((kwV / total) * 100).toFixed(1) : "0.0";
-      const isaPct = total ? ((isaV / total) * 100).toFixed(1) : "0.0";
-      const okxPct = Math.max(0, 100 - parseFloat(kwPct) - parseFloat(isaPct)).toFixed(1);
+      // 소수 둘째 자리까지 — 한 계좌가 99.98%일 때 남은 두 계좌가 0.0%로 사라지지 않게.
+      const kwPct = total ? ((kwV / total) * 100).toFixed(2) : "0.00";
+      const isaPct = total ? ((isaV / total) * 100).toFixed(2) : "0.00";
+      const okxPct = Math.max(0, 100 - parseFloat(kwPct) - parseFloat(isaPct)).toFixed(2);
       // 계좌 비중 막대는 세 계좌를 합쳐 볼 때만 보여준다 (한 계좌 탭에서는 의미가 없다).
       const allocEl = document.getElementById("allocBlock");
       if (allocEl) allocEl.style.display = currentAcct === "all" ? "block" : "none";
@@ -3347,8 +3368,8 @@
         const cashTotal = kwCash + isaCash + okxCash;
         // 비중의 분모는 '주식 평가금액 + 실제 현금'이다(추정자산은 매도비용·세금을 빼서 작다).
         const ratioBase = stkEvlt + cashTotal;
-        const stockRatio = ratioBase ? Math.min(100, (stkEvlt / ratioBase) * 100).toFixed(1) : "0.0";
-        const cashRatio = ratioBase ? (100 - parseFloat(stockRatio)).toFixed(1) : "0.0";
+        const stockRatio = ratioBase ? Math.min(100, (stkEvlt / ratioBase) * 100).toFixed(2) : "0.00";
+        const cashRatio = ratioBase ? (100 - parseFloat(stockRatio)).toFixed(2) : "0.00";
         setText("allocSum", `현금 ${cashRatio}% · 주식 ${stockRatio}%`);
         const noteEl = document.getElementById("allocNote");
         if (noteEl) {
