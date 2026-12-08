@@ -42,18 +42,21 @@
       font-family: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
       background: var(--bg);
       color: var(--ink);
-      line-height: 1.45;
-      padding: 18px 14px 72px;
-      max-width: 1040px;
+      line-height: 1.5;
+      padding: 20px 24px 80px;
+      max-width: 1200px;
       margin: 0 auto;
       font-variant-numeric: tabular-nums;
       -webkit-font-smoothing: antialiased;
     }
+    @media (max-width: 640px) {
+      body { padding: 16px 14px 64px; }
+    }
 
-    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
     .brand { display: flex; align-items: center; gap: 8px; }
     .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #12b76a; box-shadow: 0 0 0 3px rgba(18,183,106,0.16); }
-    .brand-title { font-size: 16px; font-weight: 500; letter-spacing: -0.01em; }
+    .brand-title { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
     .topbar-right { display: flex; align-items: center; gap: 8px; }
     .meta-time { font-size: 12px; color: var(--ink-3); font-weight: 500; }
     .icon-btn {
@@ -68,7 +71,7 @@
       display: grid; grid-template-columns: 1fr 1fr 1fr;
       padding: 3px; background: var(--surface-2);
       border: 1px solid var(--hairline); border-radius: 10px;
-      margin-bottom: 14px; max-width: 520px;
+      margin-bottom: 14px; width: 100%; max-width: 520px;
     }
     .seg-btn {
       height: 36px; border: none; border-radius: 7px;
@@ -79,14 +82,14 @@
     .seg-btn:active { transform: scale(0.97); }
     .seg-btn.active { background: var(--surface); color: var(--ink); border: 1px solid var(--hairline); }
 
-    .bento { display: grid; grid-template-columns: 1fr; gap: 12px; align-items: start; }
-    @media (min-width: 760px) { .bento { grid-template-columns: 1.15fr 0.85fr; } }
+    .bento { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
+    @media (min-width: 760px) { .bento { grid-template-columns: 1.2fr 0.8fr; } }
 
     .pill-row { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
     .pill-btn {
-      height: 30px; padding: 0 12px; border-radius: 8px;
+      height: 32px; padding: 0 12px; border-radius: 8px;
       border: 1px solid var(--hairline); background: var(--surface); color: var(--ink-2);
-      font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+      font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
       transition: transform 140ms var(--ease-out), background-color 140ms ease, color 140ms ease;
     }
     .pill-btn:active { transform: scale(0.97); }
@@ -94,12 +97,12 @@
 
     .panel {
       background: var(--surface); border: 1px solid var(--hairline);
-      border-radius: 14px; padding: 18px; margin-bottom: 12px;
+      border-radius: 16px; padding: 20px; margin-bottom: 16px;
     }
     .panel-label { font-size: 12px; color: var(--ink-2); font-weight: 500; }
-    .hero-figure { font-size: 32px; font-weight: 500; letter-spacing: -0.025em; margin: 4px 0 8px; }
-    .delta-tag { display: inline-flex; align-items: center; font-size: 12px; font-weight: 600; padding: 4px 9px; border-radius: 6px; }
-    .basis-line { margin-top: 7px; font-size: 11.5px; color: var(--ink-3); line-height: 1.5; font-variant-numeric: tabular-nums; }
+    .hero-figure { font-size: 34px; font-weight: 500; letter-spacing: -0.025em; margin: 4px 0 8px; }
+    .delta-tag { display: inline-flex; align-items: center; font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 6px; }
+    .basis-line { margin-top: 8px; font-size: 11.5px; color: var(--ink-3); line-height: 1.5; font-variant-numeric: tabular-nums; }
     .basis-line b { font-weight: 600; color: var(--ink-2); }
     .basis-line .basis-acct { color: var(--ink-3); }
     .stat-s-sub { display: block; font-size: 10px; color: var(--ink-3); margin-top: 1px; }
@@ -126,16 +129,30 @@
 
     .stat-grid {
       display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
-      margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--hairline);
+      margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--hairline);
+    }
+    /* 폭이 넓은 카드(매매일지·복권·SEO 요약줄)는 칸을 늘려 가로로 펼친다 */
+    @media (min-width: 900px) {
+      .stat-grid--wide { grid-template-columns: repeat(4, 1fr); }
     }
     .stat-grid-3 {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-      margin-top: 10px;
+      margin-top: 8px;
     }
-    .stat-item { padding: 10px 11px; border-radius: 9px; background: var(--bg); }
-    .stat-k { font-size: 11px; color: var(--ink-3); font-weight: 500; }
-    .stat-v { font-size: 14px; font-weight: 500; margin-top: 2px; }
-    .stat-s { font-size: 10.5px; color: var(--ink-3); margin-top: 2px; }
+    .stat-grid-3 .stat-item { padding: 10px 12px; }
+    .stat-grid-3 .stat-v { font-size: 14px; }
+    /* 복권 요약은 5칸 — 한 줄에 다 들어가면 다섯 칸으로, 좁으면 마지막 칸만 한 줄 차지 */
+    .stat-line { grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    .stat-line .stat-v { margin-top: 0; text-align: right; }
+    @media (min-width: 1100px) {
+      .stat-grid--lot { grid-template-columns: repeat(5, 1fr); }
+      .stat-grid--lot .stat-line { grid-column: auto; display: block; }
+      .stat-grid--lot .stat-line .stat-v { margin-top: 3px; text-align: left; }
+    }
+    .stat-item { padding: 12px 14px; border-radius: 10px; background: var(--bg); }
+    .stat-k { font-size: 12px; color: var(--ink-2); font-weight: 500; }
+    .stat-v { font-size: 15px; font-weight: 500; margin-top: 3px; letter-spacing: -0.01em; }
+    .stat-s { font-size: 11px; color: var(--ink-3); margin-top: 3px; line-height: 1.45; }
     .pnl-comp-row {
       display: grid; grid-template-columns: 96px 1fr 1fr; gap: 8px; align-items: center;
       padding: 9px 0; border-bottom: 1px solid var(--hairline); font-size: 12px;
@@ -148,10 +165,10 @@
     .pnl-comp-v { text-align: right; font-weight: 500; overflow-wrap: anywhere; }
     .pnl-comp-sub { display: block; font-size: 10px; color: var(--ink-3); font-weight: 400; margin-top: 1px; word-break: keep-all; }
 
-    .period-row { display: flex; gap: 4px; margin-top: 14px; overflow-x: auto; }
+    .period-row { display: flex; gap: 4px; margin-top: 16px; overflow-x: auto; }
     .period-row::-webkit-scrollbar { display: none; }
     .p-btn {
-      flex: 0 0 auto; height: 28px; padding: 0 10px; border-radius: 6px; border: none;
+      flex: 0 0 auto; height: 30px; padding: 0 10px; border-radius: 7px; border: none;
       background: transparent; color: var(--ink-3); font-family: inherit; font-size: 12px; font-weight: 600;
       cursor: pointer; transition: transform 140ms var(--ease-out), background-color 140ms ease, color 140ms ease;
     }
@@ -159,8 +176,8 @@
     .p-btn.active { background: var(--surface-2); color: var(--ink); }
 
     .chart-stage {
-      margin-top: 12px; border: 1px solid var(--hairline); border-radius: 10px;
-      padding: 12px; background: #fbfbfa;
+      margin-top: 14px; border: 1px solid var(--hairline); border-radius: 12px;
+      padding: 14px; background: #fbfbfa;
     }
     .chart-readout { display: flex; flex-direction: column; align-items: flex-start; margin-bottom: 8px; gap: 2px; }
     .chart-date { font-size: 11px; color: var(--ink-3); font-weight: 600; white-space: nowrap; }
@@ -188,51 +205,75 @@
       font-family: inherit; font-size: 12px; color: var(--ink); background: var(--surface);
     }
 
-    .sec-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
-    .sec-title { font-size: 14px; font-weight: 500; }
-    .sec-meta { font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 6px; white-space: nowrap; }
+    .sec-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; gap: 8px; }
+    .sec-title { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+    .sec-meta { font-size: 12px; font-weight: 500; padding: 3px 8px; border-radius: 6px; white-space: nowrap; }
+    .sec-meta:not(.up):not(.down):not(.flat) { color: var(--ink-2); }
     .badge { display: inline-block; font-size: 10px; font-weight: 500; color: var(--ink-2); background: var(--surface-2); border-radius: 4px; padding: 1px 5px; vertical-align: 1px; letter-spacing: 0; }
     /* 기간별 손익 표의 숫자 칸은 색만 쓰고 배경 블록은 두지 않는다 (표가 알록달록해지지 않게) */
     .pnl-comp-v.up, .pnl-comp-v.down { background: transparent; }
 
     .today-strip {
-      display: flex; align-items: flex-start; gap: 8px; width: 100%;
-      margin-top: 11px; padding: 9px 0 0; border: none; border-top: 1px solid var(--hairline);
-      background: none; font-family: inherit; text-align: left; cursor: pointer;
-      transition: opacity 140ms ease;
+      display: flex; align-items: flex-start; gap: 10px; width: 100%;
+      margin-top: 14px; padding: 10px 12px; border: 1px solid var(--hairline);
+      background: var(--bg); border-radius: 10px; font-family: inherit; text-align: left; cursor: pointer;
+      transition: background-color 140ms ease, border-color 140ms ease;
     }
+    .today-strip:hover { border-color: var(--hairline-2); }
     .today-strip .ts-more { margin-top: 1px; }
     .today-strip:hover .ts-more { color: var(--ink); }
-    .today-strip .ts-count { font-size: 11.5px; font-weight: 600; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
-    .today-strip .ts-body { font-size: 11.5px; color: var(--ink-2); line-height: 1.45; word-break: keep-all; flex: 1; min-width: 0; }
+    .today-strip .ts-count { font-size: 12px; font-weight: 600; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .today-strip .ts-body { font-size: 11.5px; color: var(--ink-2); line-height: 1.5; word-break: keep-all; flex: 1; min-width: 0; }
     .today-strip .ts-more { font-size: 11px; color: var(--ink-3); white-space: nowrap; }
 
-    .pos-block { margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--hairline); }
-    .pos-block-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 4px; }
-    .pos-block-title { font-size: 12px; font-weight: 600; color: var(--ink-2); }
+    .pos-block { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--hairline); }
+    .pos-block-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+    .pos-block-title { font-size: 13px; font-weight: 600; color: var(--ink); }
 
-    /* 젠포트 오늘 매수·매도 예정 — 계좌 카드 안에 붙는 보조 블록 (단색 톤 유지) */
-    .gp-port { font-size: 11px; color: var(--ink-3); margin-top: 2px; word-break: keep-all; overflow-wrap: anywhere; }
-    .gp-head { display: flex; align-items: baseline; gap: 6px; margin: 10px 0 2px; }
-    .gp-head-k { font-size: 11.5px; font-weight: 600; color: var(--ink-2); }
-    .gp-head-n { font-size: 11px; font-weight: 500; color: var(--ink-3); }
-    .gp-row { padding: 8px 0; border-bottom: 1px solid var(--hairline); }
-    .gp-row:last-child { border-bottom: none; padding-bottom: 0; }
-    .gp-name { font-size: 13px; font-weight: 600; color: var(--ink); word-break: keep-all; overflow-wrap: anywhere; }
-    .gp-sub { font-size: 11.5px; color: var(--ink-3); margin-top: 2px; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; }
-    .gp-empty { font-size: 12px; color: var(--ink-3); padding: 6px 0 2px; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+    /* 젠포트 오늘 매수·매도 예정 — 계좌 카드 안의 "오늘의 실행 지시" 패널 */
+    .gp-block {
+      margin-top: 16px; padding: 14px;
+      background: var(--bg); border: 1px solid var(--hairline); border-radius: 12px;
+    }
+    .gp-block.is-idle { background: var(--surface); }
+    .gp-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+    .gp-head-main { min-width: 0; }
+    .gp-title { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink); letter-spacing: -0.01em; }
+    .gp-port { display: block; margin-top: 4px; font-size: 11.5px; color: var(--ink-3); word-break: keep-all; overflow-wrap: anywhere; }
+    .gp-sync { display: inline-flex; align-items: center; gap: 5px; flex: 0 0 auto; font-size: 11px; color: var(--ink-3); white-space: nowrap; font-variant-numeric: tabular-nums; padding-top: 1px; }
+    .gp-sync i { width: 5px; height: 5px; border-radius: 50%; background: #12b76a; display: inline-block; }
+    .gp-sync.is-stale i { background: var(--ink-3); }
+    .gp-body { margin-top: 12px; }
+    .gp-side + .gp-side { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--hairline-2); }
+    .gp-side-head { display: flex; align-items: center; gap: 6px; }
+    .gp-side-k { font-size: 11.5px; font-weight: 600; letter-spacing: 0.01em; }
+    .gp-side-k.buy { color: var(--up); }
+    .gp-side-k.sell { color: var(--down); }
+    .gp-side-n { font-size: 11px; color: var(--ink-3); font-weight: 500; font-variant-numeric: tabular-nums; }
+    .gp-row { padding-top: 10px; }
+    .gp-row-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .gp-name { min-width: 0; font-size: 13.5px; font-weight: 600; color: var(--ink); word-break: keep-all; overflow-wrap: anywhere; }
+    .gp-code { margin-left: 6px; font-size: 10.5px; font-weight: 500; color: var(--ink-3); letter-spacing: 0.01em; }
+    .gp-qty { flex: 0 0 auto; font-size: 12px; font-weight: 500; color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .gp-row-sub { margin-top: 3px; font-size: 11.5px; color: var(--ink-3); line-height: 1.5; font-variant-numeric: tabular-nums; word-break: keep-all; }
+    .gp-row-sub b { font-weight: 500; color: var(--ink-2); }
+    .gp-none { margin-top: 8px; font-size: 12px; color: var(--ink-3); }
+    .gp-state { display: flex; flex-direction: column; gap: 4px; }
+    .gp-state-main { font-size: 13px; font-weight: 500; color: var(--ink); word-break: keep-all; }
+    .gp-state-sub { font-size: 11.5px; color: var(--ink-3); line-height: 1.5; font-variant-numeric: tabular-nums; word-break: keep-all; overflow-wrap: anywhere; }
+    .gp-state-sub b { font-weight: 500; color: var(--ink-2); }
 
     .holding-row {
       display: flex; justify-content: space-between; align-items: center; gap: 12px;
-      padding: 11px 0; border-bottom: 1px solid var(--hairline);
+      padding: 12px 0; border-bottom: 1px solid var(--hairline);
     }
     .holding-row:last-child { border-bottom: none; padding-bottom: 0; }
     .h-left { min-width: 0; }
     .h-name { font-size: 14px; font-weight: 600; color: var(--ink); }
-    .h-sub { font-size: 12px; color: var(--ink-3); margin-top: 2px; line-height: 1.35; }
+    .h-sub { font-size: 12px; color: var(--ink-3); margin-top: 3px; line-height: 1.45; }
     .h-right { text-align: right; flex-shrink: 0; }
     .h-val { font-size: 14px; font-weight: 500; color: var(--ink); }
-    .h-pnl { font-size: 12px; font-weight: 600; margin-top: 2px; }
+    .h-pnl { font-size: 12px; font-weight: 600; margin-top: 3px; }
 
     .search-box {
       width: 100%; height: 40px; border: 1px solid var(--hairline-2); border-radius: 8px;
@@ -251,14 +292,15 @@
     @media (min-width: 760px) { .sym-grid { grid-template-columns: 1fr 1fr; } }
 
     .sym-card {
-      border: 1px solid var(--hairline); border-radius: 12px; padding: 15px;
+      border: 1px solid var(--hairline); border-radius: 12px; padding: 16px;
       background: var(--surface); cursor: pointer;
-      transition: transform 150ms var(--ease-out);
+      transition: border-color 150ms var(--ease-out), transform 150ms var(--ease-out);
     }
-    .sym-card:active { transform: scale(0.985); }
+    .sym-card:hover { border-color: var(--hairline-2); }
+    .sym-card:active { transform: scale(0.99); }
     .sym-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .sym-name { font-size: 15px; font-weight: 500; color: var(--ink); }
-    .sym-sub { font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+    .sym-name { font-size: 15px; font-weight: 600; color: var(--ink); }
+    .sym-sub { font-size: 12px; color: var(--ink-3); margin-top: 3px; }
     .sym-pnl-box { text-align: right; flex-shrink: 0; }
     .sym-pnl-val { font-size: 15px; font-weight: 500; }
     .sym-pnl-rt { font-size: 12px; font-weight: 600; }
@@ -284,11 +326,11 @@
       display: inline-flex; align-items: center; justify-content: center;
       font-size: 12px; font-weight: 500; color: #fff;
     }
-    .b-y { background: #e5a910; }
-    .b-b { background: #2d7ff9; }
-    .b-r { background: #e5484d; }
+    .b-y { background: #e9b32a; color: #141413; }
+    .b-b { background: #2563eb; }
+    .b-r { background: #dc3d43; }
     .b-g { background: #6b7280; }
-    .b-gr { background: #18a957; }
+    .b-gr { background: #12813f; }
     .b-pt { background: #141413; border-radius: 7px; width: 28px; height: 28px; }
     .b-grp { background: var(--surface-2); color: var(--ink); border-radius: 7px; padding: 0 8px; width: auto; height: 28px; font-size: 12px; }
     .gen-row {
@@ -297,15 +339,15 @@
     }
     .gen-row:last-child { border-bottom: none; padding-bottom: 0; }
 
-    .data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .data-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
     .data-table th {
-      text-align: left; padding: 8px 10px; font-weight: 600;
+      text-align: left; padding: 9px 12px; font-weight: 500;
       color: var(--ink-3); border-bottom: 1px solid var(--hairline-2);
       white-space: nowrap;
     }
     .data-table td {
-      padding: 10px 10px; border-bottom: 1px solid var(--hairline);
-      vertical-align: top; line-height: 1.45;
+      padding: 11px 12px; border-bottom: 1px solid var(--hairline);
+      vertical-align: top; line-height: 1.5;
     }
     .data-table tr:last-child td { border-bottom: none; }
     .data-table th.num, .data-table td.num { text-align: right; white-space: nowrap; }
@@ -321,7 +363,7 @@
       .portal-table tr { padding: 10px 0; border-bottom: 1px solid var(--hairline); }
       .portal-table tr:last-child { border-bottom: none; }
       .portal-table td { border: none; padding: 2px 0; text-align: left !important; white-space: normal !important; }
-      .portal-table td.p-name { font-size: 14px; font-weight: 500; margin-bottom: 4px; }
+      .portal-table td.p-name { font-size: 14px; font-weight: 600; margin-bottom: 4px; color: var(--ink); }
       .portal-table td.p-stat { display: inline-block; margin-right: 10px; font-size: 12px; color: var(--ink-2); }
       .portal-table td.p-note { font-size: 12px; color:var(--ink-3); margin-top: 4px; }
     }
@@ -337,7 +379,8 @@
       .sec-head { flex-wrap: wrap; align-items: flex-start; }
       .sec-head .meta-time { flex-basis: 100%; white-space: nowrap; font-size: 11px; }
       /* 금액이 좁은 칸에서 '원'만 다음 줄로 떨어지는 것 방지 */
-      .stat-v { font-size: 13px; letter-spacing: -0.02em; white-space: nowrap; }
+      .stat-v { font-size: 13.5px; letter-spacing: -0.02em; white-space: nowrap; }
+      .stat-item { padding: 11px 12px; }
       .pnl-comp-v { font-size: 12px; letter-spacing: -0.02em; white-space: nowrap; }
       .pnl-comp-sub { overflow-wrap: normal; line-height: 1.35; }
       .pnl-comp-row { grid-template-columns: 86px 1fr 1fr; gap: 6px; padding: 10px 0; }
@@ -354,13 +397,35 @@
       .period-row { flex-wrap: wrap; row-gap: 4px; }
       /* 390px 폭에서도 기간 버튼 8개가 한 줄에 들어가도록 살짝 좌우 여백만 줄인다 */
       .p-btn { padding: 0 7px; font-size: 11.5px; }
+      /* 젠포트 예정 패널: 좁은 화면에서는 이름과 수량이 겹치지 않게 주소 없이 두 줄로 */
+      .gp-block { padding: 14px 14px 16px; }
+      .gp-head { gap: 8px; }
+      .gp-sync { padding-top: 0; }
+      .gp-name { font-size: 14px; }
+      .gp-row-sub { line-height: 1.55; }
+      /* 메모 행: 제목과 시각이 한 줄에 눌리면 제목이 단어 중간에서 끊긴다 → 시각은 아래 줄로 */
+      .note-top { flex-direction: column; gap: 3px; }
+      .note-meta { margin-top: 0; }
+      .note-summary, .note-toggle-hint { padding-left: 0; }
+      .note-full { margin-left: 0; }
+    }
+    /* 좁은 폰에서는 3칸 지표를 가로 칸 대신 한 줄씩 — 라벨·값·보조문구가 붙지 않고 읽힌다 */
+    @media (max-width: 520px) {
+      .stat-grid-3 { grid-template-columns: 1fr; gap: 6px; }
+      .stat-grid-3 .stat-item {
+        display: grid; grid-template-columns: 1fr auto; align-items: baseline;
+        column-gap: 10px; row-gap: 2px;
+      }
+      .stat-grid-3 .stat-k { grid-column: 1; }
+      .stat-grid-3 .stat-v { grid-column: 2; margin-top: 0; text-align: right; }
+      .stat-grid-3 .stat-s { grid-column: 1 / -1; margin-top: 0; }
     }
     .routine-chip {
-      background: var(--surface); border: 1px solid var(--hairline); border-radius: 8px;
-      padding: 8px 12px; display: flex; flex-direction: column; gap: 4px;
+      background: var(--surface); border: 1px solid var(--hairline); border-radius: 10px;
+      padding: 10px 12px; display: flex; flex-direction: column; gap: 4px;
     }
-    .routine-chip .rc-time { font-size: 12px; font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
-    .routine-chip .rc-name { font-size: 11px; color: var(--ink-3); }
+    .routine-chip .rc-time { font-size: 12.5px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .routine-chip .rc-name { font-size: 11.5px; color: var(--ink-3); }
     .note-date-group { margin-top: 16px; }
     .note-date-group:first-child { margin-top: 0; }
     .note-date-label {
@@ -374,7 +439,7 @@
     }
     .note-row:last-child { border-bottom: none; padding-bottom: 0; }
     .note-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-    .note-title { font-size: 14px; font-weight: 500; color: var(--ink); line-height: 1.45; display: flex; align-items: flex-start; gap: 8px; }
+    .note-title { font-size: 14px; font-weight: 600; color: var(--ink); line-height: 1.5; display: flex; align-items: flex-start; gap: 8px; word-break: keep-all; overflow-wrap: anywhere; }
     .note-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-3); flex-shrink: 0; margin-top: 7px; }
     .note-dot.is-high { background: var(--ink); }
     .note-meta { display: flex; align-items: center; gap: 8px; flex-shrink: 0; font-size: 11px; color: var(--ink-3); font-variant-numeric: tabular-nums; margin-top: 2px; }
@@ -382,7 +447,7 @@
       font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 6px;
       background: var(--surface-2); border: 1px solid var(--hairline); color: var(--ink-2); white-space: nowrap;
     }
-    .note-summary { font-size: 13px; color: var(--ink-2); line-height: 1.55; padding-left: 14px; }
+    .note-summary { font-size: 13px; color: var(--ink-2); line-height: 1.6; padding-left: 14px; word-break: keep-all; overflow-wrap: anywhere; }
     .note-toggle-hint { font-size: 11px; color: var(--ink-3); padding-left: 14px; margin-top: 2px; }
     .note-full {
       display: none; margin-top: 8px; margin-left: 14px; padding: 16px;
@@ -410,6 +475,9 @@
     .seo-sec-ul { margin: 4px 0 0 16px; padding: 0; font-size: 12px; color: var(--ink-2); line-height: 1.6; }
     .pill-btn, .tab-btn, .sub-tab { transition: background-color 120ms cubic-bezier(0.2, 0, 0, 1), transform 120ms cubic-bezier(0.2, 0, 0, 1); }
     .pill-btn:active, .tab-btn:active, .sub-tab:active { transform: scale(0.98); }
+    /* 좁은 화면에서만 붙는 라벨 */
+    .m-only { display: none; }
+    @media (max-width: 640px) { .m-only { display: inline; } }
   </style>
 </head>
 <body>
@@ -527,7 +595,7 @@
         <section class="panel" id="periodPnlTableCard">
           <div class="sec-head">
             <span class="sec-title">기간별 손익 비교</span>
-            <span class="sec-meta" id="periodCompSub">순수 투자수익 · 총 자산</span>
+            <span class="sec-meta" id="periodCompSub">입출금 제외</span>
           </div>
           <div id="periodCompRows"></div>
         </section>
@@ -549,13 +617,13 @@
             <span class="sec-meta" id="kwCardSub">-</span>
           </div>
           <div id="kwRows"></div>
-          <div class="pos-block" id="kwGenportBlock">
-            <div class="pos-block-head">
-              <span class="pos-block-title">젠포트 오늘 매수·매도 예정</span>
-              <span class="meta-time" id="kwGenportMeta">불러오는 중</span>
+          <div class="gp-block" id="kwGenportBlock">
+            <div class="gp-head">
+              <span class="gp-title">젠포트 오늘 매수·매도 예정</span>
+              <span class="gp-sync" id="kwGenportMeta"><i></i>불러오는 중</span>
             </div>
-            <div class="gp-port" id="kwGenportPort"></div>
-            <div id="kwGenportRows"></div>
+            <span class="gp-port" id="kwGenportPort">1. 돈터치 v2.9 no etf</span>
+            <div class="gp-body" id="kwGenportRows"></div>
           </div>
         </section>
 
@@ -565,13 +633,13 @@
             <span class="sec-meta" id="isaCardSub">-</span>
           </div>
           <div id="isaRows"></div>
-          <div class="pos-block" id="isaGenportBlock">
-            <div class="pos-block-head">
-              <span class="pos-block-title">젠포트 오늘 매수·매도 예정</span>
-              <span class="meta-time" id="isaGenportMeta">불러오는 중</span>
+          <div class="gp-block" id="isaGenportBlock">
+            <div class="gp-head">
+              <span class="gp-title">젠포트 오늘 매수·매도 예정</span>
+              <span class="gp-sync" id="isaGenportMeta"><i></i>불러오는 중</span>
             </div>
-            <div class="gp-port" id="isaGenportPort"></div>
-            <div id="isaGenportRows"></div>
+            <span class="gp-port" id="isaGenportPort">3. 자산배분 isa v0.5</span>
+            <div class="gp-body" id="isaGenportRows"></div>
           </div>
         </section>
 
@@ -602,7 +670,7 @@
   <!-- TRADE JOURNAL VIEW -->
   <main id="journalView" style="display:none;">
     <div class="pill-row">
-      <button class="pill-btn active" onclick="setJSource('all', this)">전체 (키움+ISA+OKX)</button>
+      <button class="pill-btn active" onclick="setJSource('all', this)">전체<span class="pc-only"> (키움+ISA+OKX)</span></button>
       <button class="pill-btn" onclick="setJSource('키움', this)">키움 일반</button>
       <button class="pill-btn" onclick="setJSource('키움ISA', this)">키움 ISA</button>
       <button class="pill-btn" onclick="setJSource('OKX', this)">OKX</button>
@@ -613,7 +681,7 @@
         <span class="sec-title" id="journalSummaryTitle">전체 손익 · 승률 요약</span>
         <button class="btn-ghost" onclick="exportCsv()">CSV 저장</button>
       </div>
-      <div class="stat-grid" id="journalKpi" style="margin-top:0;padding-top:0;border-top:none;"></div>
+      <div class="stat-grid stat-grid--wide" id="journalKpi" style="margin-top:0;padding-top:0;border-top:none;"></div>
       <div class="stat-grid-3" id="journalRiskGrid"></div>
       <div class="stat-grid-3" id="journalTransferGrid"></div>
       <div class="meta-time" id="journalNote" style="margin-top:10px;"></div>
@@ -685,7 +753,7 @@
         <span class="sec-title">내 복권 손익 · 승률 요약</span>
         <span class="meta-time" id="lotLatestMeta">불러오는 중</span>
       </div>
-      <div class="stat-grid" id="lotKpiGrid" style="margin-top:0;padding-top:0;border-top:none;"></div>
+      <div class="stat-grid stat-grid--lot stat-grid--wide" id="lotKpiGrid" style="margin-top:0;padding-top:0;border-top:none;"></div>
     </section>
 
     <section class="panel">
@@ -770,7 +838,7 @@
         <span class="sec-title">스테이앤플랜 3포털 성장 · 색인 요약</span>
         <span class="meta-time" id="seoUpdated">불러오는 중</span>
       </div>
-      <div class="stat-grid" id="seoKpiGrid" style="margin-top:0;padding-top:0;border-top:none;"></div>
+      <div class="stat-grid stat-grid--wide" id="seoKpiGrid" style="margin-top:0;padding-top:0;border-top:none;"></div>
     </section>
 
     <section class="panel">
@@ -931,6 +999,14 @@
       const sign = p > 0 ? "+" : "";
       return sign + p.toFixed(2) + "%";
     }
+    // 코인 단가·수량: 자릿수를 값 크기에 맞춰 줄인다 ($46,384.32 / $0.0001).
+    function fmtPx(v, maxSmall) {
+      const n = Number(v) || 0, a = Math.abs(n);
+      if (a >= 1000) return n.toLocaleString(undefined, { maximumFractionDigits: 2 });
+      if (a >= 1) return n.toLocaleString(undefined, { maximumFractionDigits: 3 });
+      if (a >= 0.01) return n.toLocaleString(undefined, { maximumFractionDigits: 4 });
+      return n.toLocaleString(undefined, { maximumFractionDigits: maxSmall == null ? 8 : maxSmall });
+    }
     // 계좌 코드(kiwoom=일반 5280-4774, isa=ISA 6689-0572, okx=OKX) → data.json 필드 이름
     const ACCT_TOTAL_KEY = { kiwoom: "kiwoom_krw", isa: "kiwoom_isa_krw", okx: "okx_krw" };
     const ACCT_INV_KEY = { kiwoom: "kw_inv_krw", isa: "kw_isa_inv_krw", okx: "okx_inv_krw" };
@@ -982,7 +1058,7 @@
       if (!label) return "기간 기준 시점 기록이 없습니다";
       const total = Number(totalKrw || 0).toLocaleString();
       const cur = Number(curKrw || 0).toLocaleString();
-      return `기준 <b>${label}</b> · 기준 총자산 <b style="white-space:nowrap">${total}원</b> <span style="white-space:nowrap">→ 현재 ${cur}원</span>${extra || ""}`;
+      return `<b>${label}</b> 기준 · 기준자산 <b style="white-space:nowrap">${total}원</b> <span style="white-space:nowrap">→ 현재 ${cur}원</span>${extra || ""}`;
     }
     function setBasisLine(html) {
       const el = document.getElementById("periodBasis");
@@ -1591,7 +1667,7 @@
           <td class="p-name" style="font-weight: 500;white-space:nowrap;">${row.portal}</td>
           <td class="p-stat num t-num">색인 ${row.indexed}</td>
           <td class="p-stat num t-num">미색인 ${row.not_indexed}</td>
-          <td class="p-stat num t-num c-up" style="font-weight: 500;">${row.rate}</td>
+          <td class="p-stat num t-num c-up" style="font-weight: 500;"><span class="m-only">색인율 </span>${row.rate}</td>
           <td class="p-note" style="font-size:12px;color:var(--ink-2);">${row.note}</td>
         </tr>
       `).join("") || `<tr><td colspan="5" style="color:var(--ink-3);font-size:13px;">3포털 색인 비교 데이터가 없습니다.</td></tr>`;
@@ -2115,20 +2191,26 @@
       }).filter(Boolean);
     }
 
+    function gpStateHtml(main, sub) {
+      return `<div class="gp-state"><div class="gp-state-main">${main}</div>${sub ? `<div class="gp-state-sub">${sub}</div>` : ""}</div>`;
+    }
+
     function gpRowHtml(r) {
-      const bits = [];
+      const today = localYmdStr(Date.now());
       const bd = String(r.buyDate || "").replace(/\./g, "-");
-      if (/^\d{4}-\d{2}-\d{2}$/.test(bd) && bd !== localYmdStr(Date.now())) bits.push(`${bd.slice(5, 7)}/${bd.slice(8, 10)} 매수`);
-      if (r.qty != null) bits.push(`${r.qty.toLocaleString()}주`);
-      if (r.weight != null) bits.push(`비중 ${r.weight}%`);
-      else if (r.avg != null) bits.push(`매수 ${r.avg.toLocaleString()}원`);
-      const lv = [];
-      if (r.target != null) lv.push(`목표 ${r.target.toLocaleString()}원`);
-      if (r.stop != null) lv.push(`손절 ${r.stop.toLocaleString()}원`);
+      const sub = [];
+      if (/^\d{4}-\d{2}-\d{2}$/.test(bd) && bd !== today) sub.push(`${bd.slice(5, 7)}/${bd.slice(8, 10)} 매수`);
+      if (r.weight != null) sub.push(`비중 <b>${r.weight}%</b>`);
+      else if (r.avg != null) sub.push(`매수 <b>${r.avg.toLocaleString()}원</b>`);
+      if (r.target != null) sub.push(`목표 <b>${r.target.toLocaleString()}원</b>`);
+      if (r.stop != null) sub.push(`손절 <b>${r.stop.toLocaleString()}원</b>`);
+      const qty = r.qty != null ? `${r.qty.toLocaleString()}주` : "";
       return `<div class="gp-row">
-        <div class="gp-name">${escHtml(r.name)}${r.code ? ` <span class="badge">${escHtml(r.code)}</span>` : ""}</div>
-        ${bits.length ? `<div class="gp-sub">${bits.join(" · ")}</div>` : ""}
-        ${lv.length ? `<div class="gp-sub">${lv.join(" · ")}</div>` : ""}
+        <div class="gp-row-top">
+          <span class="gp-name">${escHtml(r.name)}${r.code ? `<span class="gp-code">${escHtml(r.code)}</span>` : ""}</span>
+          ${qty ? `<span class="gp-qty">${qty}</span>` : ""}
+        </div>
+        ${sub.length ? `<div class="gp-row-sub">${sub.join(" · ")}</div>` : ""}
       </div>`;
     }
 
@@ -2137,36 +2219,39 @@
     function gpPanel(portKey, fallbackName, metaEl, portEl, rowsEl) {
       if (!metaEl || !rowsEl) return;
       const when = gpWhenLabel(genportLive && genportLive.updated_at);
-      metaEl.textContent = when ? when + " 동기화" : "동기화 전";
+      const isToday = !!when && String(genportLive.updated_at).slice(0, 10) === localYmdStr(Date.now());
+      metaEl.className = "gp-sync" + (isToday ? "" : " is-stale");
+      metaEl.innerHTML = `<i></i>${when ? escHtml(when) + " 동기화" : "동기화 전"}`;
       if (!genportLive) {
-        portEl.textContent = "";
-        rowsEl.innerHTML = `<div class="gp-empty">PC 동기화 대기 — 자동매매 PC가 genport_live.json을 올리면 표시됩니다</div>`;
+        portEl.textContent = fallbackName;
+        rowsEl.innerHTML = gpStateHtml("PC 동기화 대기", "자동매매 PC가 genport_live.json을 올리면 오늘 예정 종목이 표시됩니다");
         return;
       }
       const port = genportLive[portKey];
       const portName = (port && port.port_name) ? String(port.port_name) : fallbackName;
       portEl.textContent = portName;
       if (!port) {
-        rowsEl.innerHTML = `<div class="gp-empty">PC 동기화 대기 — ${escHtml(portName)} 자료가 아직 동기화되지 않았습니다${when ? ` (마지막 동기화 ${when})` : ""}</div>`;
+        rowsEl.innerHTML = gpStateHtml("PC 동기화 대기", `${escHtml(portName)} 자료가 아직 없습니다${when ? ` · 마지막 동기화 ${escHtml(when)}` : ""}`);
         return;
       }
       if (port.ok === false) {
-        rowsEl.innerHTML = `<div class="gp-empty">젠포트 동기화 실패${port.error ? " — " + escHtml(String(port.error)) : ""}${when ? ` (${when})` : ""}</div>`;
+        rowsEl.innerHTML = gpStateHtml("젠포트 동기화 실패", `${port.error ? escHtml(String(port.error)) : "사유 미기록"}${when ? ` · ${escHtml(when)}` : ""}`);
         return;
       }
       const buys = gpRows(port, "buy_targets");
       const sells = gpRows(port, "sell_targets");
-      const isToday = !!when && String(genportLive.updated_at).slice(0, 10) === localYmdStr(Date.now());
       if (!buys.length && !sells.length) {
-        rowsEl.innerHTML = `<div class="gp-empty">오늘 매수·매도 예정 종목 없음 (${when || "기준 시각 없음"} 기준)</div>`;
+        rowsEl.innerHTML = gpStateHtml("오늘 예정된 매수·매도 없음",
+          `<b>매수 0</b> · <b>매도 0</b> · 2분마다 자동 갱신`);
         return;
       }
-      const head = (label, n) => `<div class="gp-head"><span class="gp-head-k">${label}</span><span class="gp-head-n">${n}종목</span></div>`;
-      const side = list => list.length ? list.map(gpRowHtml).join("") : `<div class="gp-empty">없음</div>`;
+      const side = (key, label, list) => `<div class="gp-side">
+        <div class="gp-side-head"><span class="gp-side-k ${key}">${label}</span><span class="gp-side-n">${list.length}종목</span></div>
+        ${list.length ? list.map(gpRowHtml).join("") : `<div class="gp-none">예정 없음</div>`}
+      </div>`;
       rowsEl.innerHTML =
-        (isToday ? "" : `<div class="gp-empty">오늘 날짜 자료가 아직 없습니다 — 마지막 동기화 ${when} 기준으로 보여 줍니다</div>`) +
-        head("매수 예정", buys.length) + side(buys) +
-        head("매도 예정", sells.length) + side(sells);
+        (isToday ? "" : gpStateHtml("오늘 자료가 아직 없습니다", `마지막 동기화 ${escHtml(when)} 기준으로 보여 줍니다`)) +
+        side("buy", "매수 예정", buys) + side("sell", "매도 예정", sells);
     }
 
     function renderGenportPanels() {
@@ -2598,7 +2683,7 @@
         ? `${t.ccy || t.symbol} ${t.kind}`
         : `${t.name || t.kind}`;
       const qtyStr = t.source === "OKX" && t.ccy !== "USDT"
-        ? ` · ${Number(t.qty).toFixed(4)} ${t.ccy} (@$${Number(t.px_usd || 0).toFixed(4)})`
+        ? ` · ${fmtPx(t.qty)} ${t.ccy} (@$${fmtPx(t.px_usd || 0)})`
         : (t.source === "OKX" ? ` · ${Number(t.qty).toFixed(2)} USDT` : "");
       const inferBadge = t.baseline
         ? ` <span class="badge" title="ISA 계좌를 처음 본 시점의 잔고를 입금으로 잡은 건 — 수익으로 계산하지 않습니다">기준</span>`
@@ -2863,13 +2948,13 @@
         }
 
         const buyLine = hasBuy
-          ? (isKrw ? `${s.buy_qty.toLocaleString()}주 · 평균 ${s.avg_buy.toLocaleString()}원` : `${s.buy_qty.toFixed(2)} · 평균 $${s.avg_buy.toFixed(4)}`)
+          ? (isKrw ? `${s.buy_qty.toLocaleString()}주 · 평균 ${s.avg_buy.toLocaleString()}원` : `${fmtPx(s.buy_qty)} · 평균 $${fmtPx(s.avg_buy)}`)
           : "기간 내 매수 없음";
         let sellLine = "";
         if (hasSell && isHolding) {
           sellLine = isKrw ? `매도 ${s.sell_qty.toLocaleString()}주 / 보유 ${Math.round(s.holding_qty).toLocaleString()}주` : `매도 ${s.sell_qty.toFixed(2)} / 보유`;
         } else if (hasSell) {
-          sellLine = isKrw ? `${s.sell_qty.toLocaleString()}주 · 평균 ${s.avg_sell.toLocaleString()}원` : `${s.sell_qty.toFixed(2)} · 평균 $${s.avg_sell.toFixed(4)}`;
+          sellLine = isKrw ? `${s.sell_qty.toLocaleString()}주 · 평균 ${s.avg_sell.toLocaleString()}원` : `${fmtPx(s.sell_qty)} · 평균 $${fmtPx(s.avg_sell)}`;
         } else if (isHolding) {
           sellLine = `현재 ${Math.round(s.holding_qty).toLocaleString()}주`;
         } else {
@@ -2883,7 +2968,7 @@
           const sCls = t.side === "매수" ? "side-buy" : "side-sell";
           const amt = isKrw ? t.amount.toLocaleString() + "원" : "$" + t.amount.toFixed(2);
           const qty = isKrw ? t.qty + "주" : t.qty.toFixed(2);
-          const px = isKrw ? t.price.toLocaleString() + "원" : "$" + t.price.toFixed(4);
+          const px = isKrw ? t.price.toLocaleString() + "원" : "$" + fmtPx(t.price);
           return `
             <div class="fill-line">
               <div><span class="side-tag ${sCls}">${t.side}</span>${t.date} ${t.time}</div>
@@ -2920,7 +3005,7 @@
         const isKrw = t.currency === "KRW";
         const sCls = t.side === "매수" ? "side-buy" : "side-sell";
         const amtStr = isKrw ? t.amount.toLocaleString() + "원" : "$" + t.amount.toFixed(2);
-        const pxStr = isKrw ? t.price.toLocaleString() + "원" : "$" + t.price.toFixed(4);
+        const pxStr = isKrw ? t.price.toLocaleString() + "원" : "$" + fmtPx(t.price);
         const qtyStr = isKrw ? t.qty.toLocaleString() + "주" : t.qty.toFixed(2);
         const pnlHtml = (t.side === "매도" && t.pnl)
           ? `<div class="h-pnl ${t.pnl >= 0 ? 'c-up' : 'c-down'}">실현 ${isKrw ? fmtKrw(t.pnl) : fmtUsd(t.pnl)}</div>`
@@ -3790,7 +3875,7 @@
         <div class="stat-item"><div class="stat-k">총 당첨금</div><div class="stat-v ${won > 0 ? 'c-up' : ''}">${won.toLocaleString()}원</div><div class="stat-s">당첨 ${wins}게임</div></div>
         <div class="stat-item"><div class="stat-k">순수익</div><div class="stat-v ${net > 0 ? 'c-up' : net < 0 ? 'c-down' : ''}">${fmtKrw(net)}</div><div class="stat-s">추첨 완료 ${settled}게임 · 투자 ${settledSpent.toLocaleString()}원 기준</div></div>
         <div class="stat-item"><div class="stat-k">당첨률 (승률)</div><div class="stat-v">${winRate}% (${wins}/${settled}건)</div><div class="stat-s">추첨 완료 ${settled}게임 기준</div></div>
-        <div class="stat-item" style="grid-column:1 / -1;"><div class="stat-k">역대 최고 당첨금</div><div class="stat-v">${bestText}</div></div>
+        <div class="stat-item stat-line"><div class="stat-k">역대 최고 당첨금</div><div class="stat-v">${bestText}</div></div>
         <div class="stat-item" style="grid-column:1 / -1;background:transparent;padding:2px 2px 0;"><div class="stat-s" style="font-size:11px;line-height:1.5;">순수익·당첨률은 <strong style="font-weight:600;color:var(--ink-2);">추첨이 끝난 게임만</strong> 계산합니다. 아직 추첨 전인 ${(spent - settledSpent) / 1000}게임(${(spent - settledSpent).toLocaleString()}원)은 총 투자금에만 넣고 손익에서는 빼두었습니다.${simTickets.length ? ` 모의 구매 ${simTickets.length}게임은 실전 투자·수익률 집계에서 제외하고 추첨일 모의 채점만 합니다.` : ""}</div></div>
       `;
 
