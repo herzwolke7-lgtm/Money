@@ -120,7 +120,8 @@
     .alloc-block { margin-top: 16px; }
     .alloc-track { height: 7px; border-radius: 999px; background: var(--surface-2); overflow: hidden; display: flex; gap: 2px; }
     .alloc-a { background: var(--ink); }
-    .alloc-b { background: #9ca3af; }
+    .alloc-c { background: #9a9a94; }
+    .alloc-b { background: #d5d5cf; }
     .alloc-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-2); margin-top: 7px; font-weight: 500; }
 
     .stat-grid {
@@ -434,7 +435,8 @@
   <main id="portfolioView">
     <div class="pill-row">
       <button class="pill-btn active" onclick="setAcct('all', this)">전체</button>
-      <button class="pill-btn" onclick="setAcct('kiwoom', this)">키움 5280-4774</button>
+      <button class="pill-btn" onclick="setAcct('kiwoom', this)">키움 일반 5280-4774</button>
+      <button class="pill-btn" onclick="setAcct('isa', this)">키움 ISA 6689-0572</button>
       <button class="pill-btn" onclick="setAcct('okx', this)">OKX</button>
     </div>
 
@@ -456,10 +458,12 @@
           <div class="alloc-block">
             <div class="alloc-track">
               <div class="alloc-a" id="allocKwBar" style="width: 50%;"></div>
+              <div class="alloc-c" id="allocIsaBar" style="width: 0%;"></div>
               <div class="alloc-b" id="allocOkxBar" style="width: 50%;"></div>
             </div>
             <div class="alloc-meta">
-              <span id="allocKwLabel">키움 -%</span>
+              <span id="allocKwLabel">키움 일반 -%</span>
+              <span id="allocIsaLabel">ISA -%</span>
               <span id="allocOkxLabel">OKX -%</span>
             </div>
           </div>
@@ -530,10 +534,18 @@
       <div>
         <section class="panel" id="kiwoomCard">
           <div class="sec-head">
-            <span class="sec-title">키움 5280-4774 보유 종목</span>
+            <span class="sec-title">키움 일반 5280-4774 보유 종목</span>
             <span class="sec-meta" id="kwCardSub">-</span>
           </div>
           <div id="kwRows"></div>
+        </section>
+
+        <section class="panel" id="isaCard">
+          <div class="sec-head">
+            <span class="sec-title">키움 ISA 6689-0572 보유 종목</span>
+            <span class="sec-meta" id="isaCardSub">-</span>
+          </div>
+          <div id="isaRows"></div>
         </section>
 
         <section class="panel" id="okxCard">
@@ -563,8 +575,9 @@
   <!-- TRADE JOURNAL VIEW -->
   <main id="journalView" style="display:none;">
     <div class="pill-row">
-      <button class="pill-btn active" onclick="setJSource('all', this)">전체 (키움+OKX)</button>
-      <button class="pill-btn" onclick="setJSource('키움', this)">키움 5280-4774</button>
+      <button class="pill-btn active" onclick="setJSource('all', this)">전체 (키움+ISA+OKX)</button>
+      <button class="pill-btn" onclick="setJSource('키움', this)">키움 일반 5280-4774</button>
+      <button class="pill-btn" onclick="setJSource('키움ISA', this)">키움 ISA 6689-0572</button>
       <button class="pill-btn" onclick="setJSource('OKX', this)">OKX</button>
     </div>
 
@@ -891,26 +904,32 @@
       const sign = p > 0 ? "+" : "";
       return sign + p.toFixed(2) + "%";
     }
+    // 계좌 코드(kiwoom=일반 5280-4774, isa=ISA 6689-0572, okx=OKX) → data.json 필드 이름
+    const ACCT_TOTAL_KEY = { kiwoom: "kiwoom_krw", isa: "kiwoom_isa_krw", okx: "okx_krw" };
+    const ACCT_INV_KEY = { kiwoom: "kw_inv_krw", isa: "kw_isa_inv_krw", okx: "okx_inv_krw" };
+    const ACCT_FLOW_KEY = { kiwoom: "kw_net_flow_krw", isa: "kw_isa_net_flow_krw", okx: "okx_net_flow_krw" };
+    const ACCT_TWR_KEY = { kiwoom: "kw_twr", isa: "kw_isa_twr", okx: "okx_twr" };
+    const ACCT_PERIOD_KEY = { all: "all", kiwoom: "kiwoom", isa: "kiwoom_isa", okx: "okx" };
+    const ACCT_SOURCE = { kiwoom: "키움", isa: "키움ISA", okx: "OKX" };
+    function assetVal(r, acct) {
+      if (!r) return 0;
+      const k = ACCT_TOTAL_KEY[acct || currentAcct];
+      return k ? (Number(r[k]) || 0) : (Number(r.total_krw) || 0);
+    }
     function getVal(d) {
-      if (currentAcct === "kiwoom") return d.kiwoom_krw;
-      if (currentAcct === "okx") return d.okx_krw;
-      return d.total_krw;
+      return assetVal(d, currentAcct);
     }
     // 순수 투자수익(입출금 제외) — 기준자산·순입금을 뺀 값. 서버가 넣어준 inv 필드를 쓴다.
     function invOf(p) {
-      if (!p) return 0;
-      if (currentAcct === "kiwoom") return p.kw_inv_krw ?? 0;
-      if (currentAcct === "okx") return p.okx_inv_krw ?? 0;
-      return p.inv_krw ?? 0;
+      return invOfAcct(p, currentAcct);
     }
     function invOfAcct(p, acct) {
       if (!p) return 0;
-      if (acct === "kiwoom") return p.kw_inv_krw ?? 0;
-      if (acct === "okx") return p.okx_inv_krw ?? 0;
-      return p.inv_krw ?? 0;
+      const k = ACCT_INV_KEY[acct];
+      return k ? (Number(p[k]) || 0) : (Number(p.inv_krw) || 0);
     }
     function acctKeyOf(acct) {
-      return acct === "kiwoom" ? "kiwoom" : acct === "okx" ? "okx" : "all";
+      return ACCT_PERIOD_KEY[acct] || "all";
     }
     function periodStat(period, acct) {
       const p = (payload && payload.period_summary) || {};
@@ -930,7 +949,7 @@
       };
     }
     function acctNameOf(acct) {
-      return acct === "kiwoom" ? "키움" : acct === "okx" ? "OKX" : "전체";
+      return acct === "kiwoom" ? "키움 일반" : acct === "isa" ? "키움 ISA" : acct === "okx" ? "OKX" : "전체";
     }
     function basisLineHtml(label, totalKrw, curKrw, extra) {
       if (!label) return "기간 기준 시점 기록이 없습니다";
@@ -959,7 +978,7 @@
     function avgAssetOfRows(rows, acct) {
       if (!rows || !rows.length) return 0;
       const key = acct || currentAcct;
-      const sum = rows.reduce((s, r) => s + (key === "kiwoom" ? (r.kiwoom_krw || 0) : key === "okx" ? (r.okx_krw || 0) : (r.total_krw || 0)), 0);
+      const sum = rows.reduce((s, r) => s + assetVal(r, key), 0);
       return sum / rows.length;
     }
     function pctOf(inv, base) {
@@ -978,16 +997,23 @@
       if (!payload) return [];
       const rate = usdKrwRate();
       const map = {};
-      if (acct === "all" || acct === "kiwoom") {
+      // 키움 주식 계좌(일반·ISA)는 일별 실현손익(ka10074) 응답이 우선이고,
+      // 비어 있는 날은 체결 기록의 pnl로 메운다.
+      const stockAccts = [
+        { code: "kiwoom", src: "키움", daily: "daily_pnl" },
+        { code: "isa", src: "키움ISA", daily: "daily_pnl_isa" },
+      ];
+      stockAccts.forEach(sa => {
+        if (acct !== "all" && acct !== sa.code) return;
         const pnlDates = new Set();
-        (payload.daily_pnl || []).forEach(d => {
+        (payload[sa.daily] || []).forEach(d => {
           map[d.date] = (map[d.date] || 0) + d.realized_pl;
           pnlDates.add(d.date);
         });
-        (payload.trades || []).filter(t => t.source === "키움" && t.side === "매도" && !pnlDates.has(t.date)).forEach(t => {
+        (payload.trades || []).filter(t => t.source === sa.src && t.side === "매도" && !pnlDates.has(t.date)).forEach(t => {
           map[t.date] = (map[t.date] || 0) + Math.round(t.pnl || 0);
         });
-      }
+      });
       if (acct === "all" || acct === "okx") {
         // OKX는 숏 청산이 '매수'로도 나오므로 사이드가 아니라 pnl이 있는 주문을 실현으로 본다.
         (payload.trades || []).filter(t => t.source === "OKX" && (t.pnl || 0) !== 0).forEach(t => {
@@ -1002,14 +1028,16 @@
 
     // 키움 일별 실현손익: API(ka10074) 값이 비어 있거나 빠진 날은 체결 기록으로 메꿔서 목록이 비지 않게 한다.
     // (실현손익 곡선·차트도 같은 기준을 쓴다)
-    function kwDailyRows() {
+    function kwDailyRows(which) {
+      const src = which === "isa" ? "키움ISA" : "키움";
+      const dailyKey = which === "isa" ? "daily_pnl_isa" : "daily_pnl";
       const out = {};
       const apiDates = {};
-      ((payload && payload.daily_pnl) || []).forEach(d => {
+      ((payload && payload[dailyKey]) || []).forEach(d => {
         out[d.date] = { date: d.date, buy_amt: d.buy_amt || 0, sell_amt: d.sell_amt || 0, realized_pl: d.realized_pl || 0, fromApi: true };
         apiDates[d.date] = true;
       });
-      (payload.trades || []).filter(t => t.source === "키움").forEach(t => {
+      (payload.trades || []).filter(t => t.source === src).forEach(t => {
         if (apiDates[t.date]) return;   // API(ka10074) 값이 있는 날은 그대로 둔다
         const row = out[t.date] = out[t.date] || { date: t.date, buy_amt: 0, sell_amt: 0, realized_pl: 0, fromApi: false };
         if (t.side === "매수") row.buy_amt += t.amount || 0;
@@ -1033,8 +1061,8 @@
     // MDD는 차트와 같은 시계열(입출금 뺀 순수 투자수익)에서 잰다. '오늘'은 5분 동기화까지 포함.
     function metricSeries(period, key) {
       const hist = payload.history || [];
-      const invKey = key === "kiwoom" ? "kw_inv_krw" : key === "okx" ? "okx_inv_krw" : "inv_krw";
-      const assetOf = r => key === "kiwoom" ? (r.kiwoom_krw || 0) : key === "okx" ? (r.okx_krw || 0) : (r.total_krw || 0);
+      const invKey = ACCT_INV_KEY[key] || "inv_krw";
+      const assetOf = r => assetVal(r, key);
       if (period !== "today") return periodRows(period).map(r => ({ inv: r[invKey] || 0, asset: assetOf(r) }));
       const today = hist.length ? hist[hist.length - 1].date : null;
       const okxNow = (payload.latest.okx && payload.latest.okx.total_krw) || 0;
@@ -1042,9 +1070,8 @@
       if (key !== "okx") {
         const pts = todayIntradayPoints(today, okxNow, okxInvNow);
         if (pts.length >= 2) {
-          return pts.map(p => key === "kiwoom"
-            ? { inv: p.kw_inv_krw || 0, asset: p.kiwoom_krw || 0 }
-            : { inv: p.inv_krw || 0, asset: p.total_krw || 0 });
+          if (key === "all") return pts.map(p => ({ inv: p.inv_krw || 0, asset: p.total_krw || 0 }));
+          return pts.map(p => ({ inv: p[invKey] || 0, asset: assetOf(p) }));
         }
       }
       return (payload.snapshots || []).filter(s => s.date === today).map(r => ({ inv: r[invKey] || 0, asset: assetOf(r) }));
@@ -1055,35 +1082,58 @@
     function todayIntradayPoints(day, okxNowKrw, okxInvNow) {
       if (!payload) return [];
       const map = {};
+      const slotOf = ts => {
+        const k = ts.slice(0, 16);
+        if (!map[k]) map[k] = { ts };
+        return map[k];
+      };
       (payload.kw_live_series || []).filter(r => r.date === day).forEach(r => {
         const ts = String(r.ts || "");
         if (!ts) return;
-        map[ts.slice(0, 16)] = { ts, kiwoom_krw: r.kiwoom_krw || 0, kw_inv_krw: r.kw_inv_krw || 0 };
+        const s = slotOf(ts);
+        s.kiwoom_krw = r.kiwoom_krw || 0; s.kw_inv_krw = r.kw_inv_krw || 0;
       });
-      (payload.snapshots || []).filter(s => s.date === day).forEach(s => {
-        const ts = String(s.ts || "");
+      (payload.snapshots || []).filter(s => s.date === day).forEach(r => {
+        const ts = String(r.ts || "");
         if (!ts) return;
-        // 같은 분이면 스냅샷(그 시점에 계산된 값)을 우선한다.
-        map[ts.slice(0, 16)] = { ts, kiwoom_krw: s.kiwoom_krw || 0, kw_inv_krw: s.kw_inv_krw || 0 };
+        const s = slotOf(ts);
+        s.kiwoom_krw = r.kiwoom_krw || 0; s.kw_inv_krw = r.kw_inv_krw || 0;
+        s.kiwoom_isa_krw = r.kiwoom_isa_krw || 0; s.kw_isa_inv_krw = r.kw_isa_inv_krw || 0;
       });
-      return Object.values(map)
-        .sort((a, b) => String(a.ts).localeCompare(String(b.ts)))
-        .map(r => ({
+      (payload.kw_isa_live_series || []).filter(r => r.date === day).forEach(r => {
+        const ts = String(r.ts || "");
+        if (!ts) return;
+        const s = slotOf(ts);
+        s.kiwoom_isa_krw = r.kiwoom_isa_krw || 0; s.kw_isa_inv_krw = r.kw_isa_inv_krw || 0;
+      });
+      // 두 계좌의 동기화 시각이 조금 달라도 선이 끊기지 않게, 없는 값은 직전 값으로 이어 쓴다.
+      let prevKw = null, prevIsa = null;
+      const keys = Object.keys(map).sort();
+      return keys.map(k => {
+        const r = map[k];
+        if (prevKw === null) prevKw = 0;
+        const kw = r.kiwoom_krw !== undefined ? r.kiwoom_krw : prevKw;
+        const isa = r.kiwoom_isa_krw !== undefined ? r.kiwoom_isa_krw : (prevIsa === null ? 0 : prevIsa);
+        const kwInv = r.kw_inv_krw !== undefined ? r.kw_inv_krw : 0;
+        const isaInv = r.kw_isa_inv_krw !== undefined ? r.kw_isa_inv_krw : 0;
+        prevKw = kw; prevIsa = isa;
+        return {
           ts: r.ts, date: day, label: String(r.ts).slice(11, 16),
-          kiwoom_krw: r.kiwoom_krw, okx_krw: okxNowKrw,
-          total_krw: r.kiwoom_krw + okxNowKrw,
-          kw_inv_krw: r.kw_inv_krw,
-          okx_inv_krw: okxInvNow,
-          inv_krw: r.kw_inv_krw + okxInvNow,
-        }));
+          kiwoom_krw: kw, kiwoom_isa_krw: isa, okx_krw: okxNowKrw,
+          total_krw: kw + isa + okxNowKrw,
+          kw_inv_krw: kwInv, kw_isa_inv_krw: isaInv, okx_inv_krw: okxInvNow,
+          inv_krw: kwInv + isaInv + okxInvNow,
+        };
+      });
     }
 
     function computeMetrics(acct, customStartDate, customEndDate, periodOverride) {
       if (!payload) return { cagrStr: "-", mddStr: "-", pfStr: "-", mddSub: "", cagrSub: "" };
-      const key = acctKeyOf(acct);
+      const code = acct === "kiwoom_isa" ? "isa" : acct;
+      const key = acctKeyOf(code);
       // 기간 버튼과 무관하게 특정 기간(예: 매매일지는 항상 전체)으로 계산할 때 쓴다.
       const period = periodOverride || currentPeriod;
-      const twrKey = key === "kiwoom" ? "kw_twr" : key === "okx" ? "okx_twr" : "twr_krw";
+      const twrKey = ACCT_TWR_KEY[code] || "twr_krw";
       const twrOf = r => (r && r[twrKey]) || 1;
 
       let rows;
@@ -1094,10 +1144,10 @@
       }
 
       // MDD: 고점 대비 순수 투자수익이 가장 많이 빠진 폭을 그 시점 자산으로 나눠 %로 보여준다.
-      const invKey = key === "kiwoom" ? "kw_inv_krw" : key === "okx" ? "okx_inv_krw" : "inv_krw";
+      const invKey = ACCT_INV_KEY[code] || "inv_krw";
       const seq = (customStartDate || customEndDate)
-        ? rows.map(r => ({ inv: r[invKey] || 0, asset: key === "kiwoom" ? (r.kiwoom_krw || 0) : key === "okx" ? (r.okx_krw || 0) : (r.total_krw || 0) }))
-        : metricSeries(period, key);
+        ? rows.map(r => ({ inv: r[invKey] || 0, asset: assetVal(r, code) }))
+        : metricSeries(period, code);
       let peak = null, peakAsset = 0, mddAmt = 0;
       seq.forEach(p => {
         if (peak === null || p.inv > peak) { peak = p.inv; peakAsset = p.asset; }
@@ -1116,8 +1166,8 @@
         const days = Math.max(1, Math.round((d1 - d0) / 86400000));
         let totalRet;
         if (customStartDate || customEndDate) {
-          const invGain = invOfAcct(endRow, key) - invOfAcct(startRow, key);
-          const avg = cRows.reduce((a, r) => a + (key === "kiwoom" ? (r.kiwoom_krw || 0) : key === "okx" ? (r.okx_krw || 0) : (r.total_krw || 0)), 0) / cRows.length;
+          const invGain = invOfAcct(endRow, code) - invOfAcct(startRow, code);
+          const avg = cRows.reduce((a, r) => a + assetVal(r, code), 0) / cRows.length;
           totalRet = avg ? invGain / avg : 0;
         } else {
           const fullEntry = ((payload.period_summary || {}).all || {})[key] || {};
@@ -1139,10 +1189,10 @@
       const rate = usdKrwRate();
       const fromD = rows.length ? rows[0].date : null;
       const toD = rows.length ? rows[rows.length - 1].date : null;
+      const src = ACCT_SOURCE[code] || null;
       (payload.trades || []).forEach(t => {
         if (!fromD || t.date < fromD || t.date > toD) return;
-        if (key === "kiwoom" && t.source !== "키움") return;
-        if (key === "okx" && t.source !== "OKX") return;
+        if (src && t.source !== src) return;
         // Kiwoom은 매도에만 실현손익이 있고, OKX는 포지션 청산이 매수·매도 어느 쪽으로도 나온다.
         if (t.source === "OKX" ? !(t.pnl) : t.side !== "매도") return;
         const v = (t.source === "OKX") ? (t.pnl || 0) * rate : (t.pnl || 0);
@@ -1151,7 +1201,7 @@
         if (v > 0) { grossWin += v; wonTrades += 1; } else grossLoss += Math.abs(v);
       });
       if (!sold) {
-        const sums = (payload.symbol_summaries || []).filter(s => key === "all" || (key === "kiwoom" ? s.source === "키움" : s.source === "OKX"));
+        const sums = (payload.symbol_summaries || []).filter(s => !src || s.source === src);
         sums.forEach(s => { const v = s.realized_pl || 0; if (v > 0) { grossWin += v; wonTrades += 1; } else if (v < 0) grossLoss += Math.abs(v); });
       }
       const pf = grossLoss > 0 ? (grossWin / grossLoss).toFixed(2) : (grossWin > 0 ? "∞" : "-");
@@ -1755,6 +1805,7 @@
 
         // 실시간 평가손익: data.json보다 최신인 키움 PC 동기화 파일이 있으면 그 값으로 다시 계산한다.
         baseKwStocks = ((payload.latest.kiwoom || {}).stocks || []).map(s => ({ name: s.name, qty: s.qty }));
+        baseIsaStocks = ((payload.latest.kiwoom_isa || {}).stocks || []).map(s => ({ name: s.name, qty: s.qty }));
         liveApplied = null;
         if (liveRes && liveRes.ok) {
           let kl = null;
@@ -1786,6 +1837,7 @@
     // 브라우저에서 직접 못 부른다 — 네이버·다음·야후 모두 실패 확인)
     let liveApplied = null;
     let baseKwStocks = null;
+    let baseIsaStocks = null;
     let liveTimer = null;
     // 날짜를 직접 골라 보는 중에는 2분 자동 갱신이 화면을 기간 보기로 되돌리지 않게 한다.
     let customRange = false;
@@ -1800,11 +1852,12 @@
     function syncPeriodSummaryNow() {
       if (!payload) return;
       const kwNow = Number((payload.latest.kiwoom || {}).total_est_krw || 0);
+      const isaNow = Number((payload.latest.kiwoom_isa || {}).total_est_krw || 0);
       const okxNow = Number((payload.latest.okx || {}).total_krw || 0);
       const ps = payload.period_summary || {};
       Object.keys(ps).forEach(pk => {
         const e = ps[pk] || {};
-        const now = { all: kwNow + okxNow, kiwoom: kwNow, okx: okxNow };
+        const now = { all: kwNow + isaNow + okxNow, kiwoom: kwNow, kiwoom_isa: isaNow, okx: okxNow };
         Object.keys(now).forEach(k => {
           const a = e[k];
           if (!a) return;
@@ -1816,22 +1869,8 @@
       });
     }
 
-    function applyKiwoomLive(kl) {
-      if (!payload || !kl || !kl.kiwoom || !Array.isArray(kl.kiwoom.stocks)) return false;
-      const liveAt = stampMs(kl.updated_at);
-      const dataAt = stampMs(payload.updated_at);
-      if (!liveAt) return false;
-      // data.json이 이미 같은 시점이거나 더 최신이면 덮어쓰지 않는다.
-      if (dataAt && liveAt <= dataAt) { liveApplied = null; return false; }
-
-      const k = kl.kiwoom;
-      const liveDate = String(kl.updated_at).slice(0, 10);
-      const last = (payload.history || [])[payload.history.length - 1];
-      // 마지막 기록과 같은 날일 때만 반영한다. 날짜가 다르면 기간 손익·기준자산이 어긋나므로
-      // data.json이 따라잡을 때까지 기존 화면을 그대로 둔다.
-      if (!last || String(last.date) !== liveDate) { liveApplied = null; return false; }
-
-      const stocks = k.stocks.map(s => {
+    function liveStocksOf(k) {
+      return (k && Array.isArray(k.stocks) ? k.stocks : []).map(s => {
         const qty = Number(s.qty || 0), cur = Number(s.cur || 0), avg = Number(s.avg || 0);
         return {
           ...s, qty, cur, avg,
@@ -1840,15 +1879,17 @@
           rt: Number.isFinite(s.rt) ? s.rt : (avg ? ((cur - avg) / avg) * 100 : 0),
         };
       });
-      if (!stocks.length) return false;
+    }
 
+    // 계좌 한 개(일반 5280-4774 또는 ISA 6689-0572)를 동기화 값으로 갈아끼운다.
+    function applyLiveAccount(accountKey, k) {
+      const stocks = liveStocksOf(k);
       const totEvlt = stocks.reduce((a, s) => a + s.evlt, 0);
       const totPur = Number(k.tot_pur_krw || 0) || stocks.reduce((a, s) => a + s.avg * s.qty, 0);
       const totPl = Number.isFinite(k.tot_pl_krw) ? k.tot_pl_krw : stocks.reduce((a, s) => a + s.pl, 0);
       const totalEst = Number(k.total_est_krw || 0) || (totEvlt + Number(k.d2_deposit_krw || 0));
-
-      payload.latest.kiwoom = {
-        ...(payload.latest.kiwoom || {}),
+      payload.latest[accountKey] = {
+        ...(payload.latest[accountKey] || {}),
         ...k,
         stocks,
         tot_evlt_krw: totEvlt,
@@ -1857,9 +1898,41 @@
         tot_prft_rt: Number.isFinite(k.tot_prft_rt) ? k.tot_prft_rt : (totPur ? (totPl / totPur) * 100 : 0),
         total_est_krw: totalEst,
       };
+      return { stocks, totalEst };
+    }
 
+    function applyKiwoomLive(kl) {
+      if (!payload || !kl) return false;
+      const liveAt = stampMs(kl.updated_at);
+      const dataAt = stampMs(payload.updated_at);
+      if (!liveAt) return false;
+      // data.json이 이미 같은 시점이거나 더 최신이면 덮어쓰지 않는다.
+      if (dataAt && liveAt <= dataAt) { liveApplied = null; return false; }
+
+      const liveDate = String(kl.updated_at).slice(0, 10);
+      const last = (payload.history || [])[payload.history.length - 1];
+      // 마지막 기록과 같은 날일 때만 반영한다. 날짜가 다르면 기간 손익·기준자산이 어긋나므로
+      // data.json이 따라잡을 때까지 기존 화면을 그대로 둔다.
+      if (!last || String(last.date) !== liveDate) { liveApplied = null; return false; }
+
+      const hasKw = !!kl.kiwoom && Array.isArray(kl.kiwoom.stocks);
+      const hasIsa = !!kl.kiwoom_isa && Array.isArray(kl.kiwoom_isa.stocks);
+      if (!hasKw && !hasIsa) return false;
+
+      const isaBefore = Number((payload.latest.kiwoom_isa || {}).total_est_krw || 0);
+      const kwRes = hasKw ? applyLiveAccount("kiwoom", kl.kiwoom) : null;
+      const isaRes = hasIsa ? applyLiveAccount("kiwoom_isa", kl.kiwoom_isa) : null;
+
+      const totalEst = Number((payload.latest.kiwoom || {}).total_est_krw || 0);
+      const isaEst = Number((payload.latest.kiwoom_isa || {}).total_est_krw || 0);
       const okxKrw = Number((payload.latest.okx || {}).total_krw || 0);
-      const newAll = totalEst + okxKrw;
+      const newAll = totalEst + isaEst + okxKrw;
+
+      // ISA가 data.json에서는 0인데 동기화에 처음 나타났다면 그 돈은 대부분 '계좌로 들어온 입금'이다.
+      // 입금으로 잡아 두지 않으면 화면이 그 금액을 하루 수익으로 보여 준다.
+      if (isaRes && isaBefore === 0 && isaEst > 0) {
+        last.kw_isa_net_flow_krw = Math.round(Number(last.kw_isa_net_flow_krw || 0) + isaEst);
+      }
 
       // 기간 요약의 현재 자산·자산 변화·순수 투자수익은 실제 자산에서 다시 계산한다.
       syncPeriodSummaryNow();
@@ -1868,53 +1941,75 @@
       if (last) {
         const basisKw = Number((payload.basis || {}).kiwoom_krw || 0);
         const kwNet = Number(last.kw_net_flow_krw || 0);
+        const isaNet = Number(last.kw_isa_net_flow_krw || 0);
         last.kiwoom_krw = totalEst;
+        last.kiwoom_isa_krw = isaEst;
         last.okx_krw = okxKrw;
         last.total_krw = newAll;
         last.kw_inv_krw = totalEst - basisKw - kwNet;
+        last.kw_isa_inv_krw = isaEst - isaNet;
         last.okx_inv_krw = Number(last.okx_inv_krw || 0);
-        last.inv_krw = last.kw_inv_krw + last.okx_inv_krw;
+        last.inv_krw = last.kw_inv_krw + last.kw_isa_inv_krw + last.okx_inv_krw;
+        last.net_flow_krw = kwNet + isaNet + Number(last.okx_net_flow_krw || 0);
         const hm = String(kl.updated_at).slice(11, 16);
         const iso = `${liveDate}T${hm}:00+09:00`;
-        if (Array.isArray(payload.kw_live_series)) {
-          const series = payload.kw_live_series.filter(r => r.date !== liveDate || String(r.ts || "") <= iso);
-          if (!series.some(r => r.ts === iso)) {
-            series.push({ ts: iso, date: liveDate, label: hm, kiwoom_krw: totalEst, kw_inv_krw: last.kw_inv_krw });
-          }
-          payload.kw_live_series = series.sort((a, b) => String(a.ts || "").localeCompare(String(b.ts || "")));
+        const pushSeries = (arrKey, row) => {
+          if (!Array.isArray(payload[arrKey])) payload[arrKey] = [];
+          const series = payload[arrKey].filter(r => r.date !== liveDate || String(r.ts || "") <= iso);
+          if (!series.some(r => r.ts === iso)) series.push(row);
+          payload[arrKey] = series.sort((a, b) => String(a.ts || "").localeCompare(String(b.ts || "")));
+        };
+        pushSeries("kw_live_series", { ts: iso, date: liveDate, label: hm, kiwoom_krw: totalEst, kw_inv_krw: last.kw_inv_krw });
+        if (isaEst > 0 || isaRes) {
+          pushSeries("kw_isa_live_series", { ts: iso, date: liveDate, label: hm, kiwoom_isa_krw: isaEst, kw_isa_inv_krw: last.kw_isa_inv_krw });
         }
       }
 
-      const base = baseKwStocks || [];
-      const qtyChanged = stocks.some(s => {
-        const o = base.find(x => x.name === s.name);
-        return !o || Number(o.qty) !== Number(s.qty);
-      }) || base.some(o => !stocks.find(s => s.name === o.name));
+      // 보유 수량이 바뀌었는지(일반·ISA 모두)
+      const qtyDiff = (base, stocks) => {
+        if (!base) return false;
+        return stocks.some(s => {
+          const o = base.find(x => x.name === s.name);
+          return !o || Number(o.qty) !== Number(s.qty);
+        }) || base.some(o => !stocks.find(s => s.name === o.name));
+      };
+      let qtyChanged = false;
+      if (kwRes) qtyChanged = qtyChanged || qtyDiff(baseKwStocks, kwRes.stocks);
+      if (isaRes) qtyChanged = qtyChanged || qtyDiff(baseIsaStocks, isaRes.stocks);
 
-      // 매매일지의 '보유 수량'도 이 동기화 값을 쓴다 — data.json의 보유 수량은 몇 시간 늦다.
-      // 오늘 체결도 live 파일이 더 최신이면 합친다(같은 id는 한 번만).
-      if (Array.isArray(kl.trades) && kl.trades.length) {
+      // 오늘 체결(일반·ISA)도 live 파일이 더 최신이면 합친다(같은 id는 한 번만).
+      const mergeTrades = list => {
+        if (!Array.isArray(list) || !list.length) return;
         const ids = new Set((payload.trades || []).map(t => t.id));
-        const extra = kl.trades.filter(t => t.id && !ids.has(t.id));
+        const extra = list.filter(t => t.id && !ids.has(t.id));
         if (extra.length) {
           payload.trades = [...extra, ...(payload.trades || [])].sort((x, y) =>
             (String(y.date) + String(y.time)).localeCompare(String(x.date) + String(x.time)));
         }
-      }
-      (payload.symbol_summaries || []).forEach(s => {
-        if (s.source !== "키움") return;
-        const live = stocks.find(x => x.name === s.symbol);
-        s.holding_qty = live ? live.qty : 0;
-        if (live) {
-          s.unrealized_pl = live.pl;
-          s.unrealized_rt = live.rt;
-          s.holding_live = true;
-        }
-      });
+      };
+      mergeTrades(kl.trades);
+      mergeTrades(kl.trades_isa);
 
-      liveApplied = { at: kl.updated_at, label: String(kl.updated_at).slice(11, 16), qtyChanged };
+      // 매매일지의 '보유 수량'도 이 동기화 값을 쓴다 — data.json의 보유 수량은 몇 시간 늦다.
+      const syncHold = (src, stocks) => {
+        (payload.symbol_summaries || []).forEach(s => {
+          if (s.source !== src) return;
+          const live = stocks.find(x => x.name === s.symbol);
+          s.holding_qty = live ? live.qty : 0;
+          if (live) {
+            s.unrealized_pl = live.pl;
+            s.unrealized_rt = live.rt;
+            s.holding_live = true;
+          }
+        });
+      };
+      if (kwRes) syncHold("키움", kwRes.stocks);
+      if (isaRes) syncHold("키움ISA", isaRes.stocks);
+
+      liveApplied = { at: kl.updated_at, label: String(kl.updated_at).slice(11, 16), qtyChanged, isa: hasIsa };
       return true;
     }
+
 
     function renderLiveNote() {
       const el = document.getElementById("liveLine");
@@ -2048,9 +2143,9 @@
           const last = hist[hist.length - 1];
           if (last) {
             last.okx_krw = okx.total_krw;
-            last.total_krw = (last.kiwoom_krw || 0) + last.okx_krw;
+            last.total_krw = (last.kiwoom_krw || 0) + (last.kiwoom_isa_krw || 0) + last.okx_krw;
             last.okx_inv_krw = Math.round((last.okx_inv_krw || 0) + deltaKrw);
-            last.inv_krw = (last.kw_inv_krw || 0) + last.okx_inv_krw;
+            last.inv_krw = (last.kw_inv_krw || 0) + (last.kw_isa_inv_krw || 0) + last.okx_inv_krw;
           }
         }
         okxLive = { label: okxClockLabel(), count: positions.length };
@@ -2068,7 +2163,7 @@
     function renderOkxLiveNote() {
       const el = document.getElementById("okxLiveLine");
       if (!el) return;
-      if (!okxLive || currentAcct === "kiwoom") { el.style.display = "none"; el.innerHTML = ""; return; }
+      if (!okxLive || (currentAcct !== "okx" && currentAcct !== "all")) { el.style.display = "none"; el.innerHTML = ""; return; }
       el.style.display = "flex";
       el.innerHTML = `<span class="live-dot-sm"></span><span>마크 <b>${okxLive.label}</b> 기준 · 2분 자동 갱신 (열린 포지션 ${okxLive.count}건)</span>`;
     }
@@ -2077,7 +2172,7 @@
       const block = document.getElementById("okxPosBlock");
       if (!block || !payload) return;
       const positions = okxOpenPositions();
-      if (!positions.length || currentAcct === "kiwoom") { block.style.display = "none"; return; }
+      if (!positions.length || (currentAcct !== "okx" && currentAcct !== "all")) { block.style.display = "none"; return; }
       block.style.display = "block";
       const sumUpl = positions.reduce((a, p) => a + (Number(p.upl) || 0), 0);
       const metaEl = document.getElementById("okxPosMeta");
@@ -2109,7 +2204,7 @@
       const hist = payload.history || [];
       const today = hist.length ? hist[hist.length - 1].date : localYmdStr(Date.now());
       // 보고 있는 계좌 탭에 맞춰 그 계좌의 체결만 보여준다.
-      const acctSrc = currentAcct === "okx" ? "OKX" : currentAcct === "kiwoom" ? "키움" : null;
+      const acctSrc = ACCT_SOURCE[currentAcct] || null;
       const trades = (payload.trades || []).filter(t => t.date === today && (!acctSrc || t.source === acctSrc));
       const byKey = {};
       trades.forEach(t => {
@@ -2146,10 +2241,11 @@
       const journalBtn = document.querySelectorAll("#investSubNav .pill-btn")[1];
       if (journalBtn) setMode("journal", journalBtn);
       // 지금 보고 있는 계좌의 체결만 보이도록 매매일지의 계좌 필터도 같이 맞춘다.
-      const srcLabel = currentAcct === "okx" ? "OKX" : currentAcct === "kiwoom" ? "키움 5280-4774" : "전체 (키움+OKX)";
+      const srcLabel = { all: "전체 (키움+ISA+OKX)", kiwoom: "키움 일반 5280-4774", isa: "키움 ISA 6689-0572", okx: "OKX" }[currentAcct]
+        || "전체 (키움+ISA+OKX)";
       const srcBtn = [...document.querySelectorAll("#journalView > .pill-row .pill-btn")]
         .find(b => b.textContent.trim() === srcLabel);
-      if (srcBtn) setJSource(currentAcct === "okx" ? "OKX" : currentAcct === "kiwoom" ? "키움" : "all", srcBtn);
+      if (srcBtn) setJSource(ACCT_SOURCE[currentAcct] || "all", srcBtn);
       const fillsBtn = document.getElementById("tabFillsBtn");
       if (fillsBtn) setJTab("fills", fillsBtn);
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -2159,18 +2255,26 @@
       if (!payload) return;
       const latest = payload.history[payload.history.length - 1];
       const kw = payload.latest.kiwoom;
+      const isa = payload.latest.kiwoom_isa || { total_est_krw: 0, tot_pur_krw: 0, tot_evlt_krw: 0, tot_pl_krw: 0, tot_prft_rt: 0, deposit_krw: 0, d2_deposit_krw: 0, stocks: [] };
+      const isaStocks = isa.stocks || [];
       const okx = payload.latest.okx;
 
-      const total = (kw.total_est_krw || 0) + (okx.total_krw || 0) || latest.total_krw || 1;
-      const kwPct = ((kw.total_est_krw / total) * 100).toFixed(1);
-      const okxPct = (100 - parseFloat(kwPct)).toFixed(1);
-      // 계좌 비중 막대는 두 계좌를 합쳐 볼 때만 보여준다 (한 계좌 탭에서는 의미가 없다).
+      const kwV = Number(kw.total_est_krw || 0);
+      const isaV = Number(isa.total_est_krw || 0);
+      const okxV = Number(okx.total_krw || 0);
+      const total = kwV + isaV + okxV || latest.total_krw || 1;
+      const kwPct = ((kwV / total) * 100).toFixed(1);
+      const isaPct = ((isaV / total) * 100).toFixed(1);
+      const okxPct = Math.max(0, 100 - parseFloat(kwPct) - parseFloat(isaPct)).toFixed(1);
+      // 계좌 비중 막대는 세 계좌를 합쳐 볼 때만 보여준다 (한 계좌 탭에서는 의미가 없다).
       const allocEl = document.querySelector("#portfolioView .alloc-block");
       if (allocEl) allocEl.style.display = currentAcct === "all" ? "block" : "none";
       document.getElementById("allocKwBar").style.width = kwPct + "%";
+      document.getElementById("allocIsaBar").style.width = isaPct + "%";
       document.getElementById("allocOkxBar").style.width = okxPct + "%";
       renderPeriodComparison();
-      document.getElementById("allocKwLabel").textContent = "키움 " + kwPct + "%";
+      document.getElementById("allocKwLabel").textContent = "키움 일반 " + kwPct + "%";
+      document.getElementById("allocIsaLabel").textContent = "ISA " + isaPct + "%";
       document.getElementById("allocOkxLabel").textContent = "OKX " + okxPct + "%";
 
       const labelEl = document.getElementById("mainLabel");
@@ -2178,45 +2282,64 @@
       const heroSub = document.getElementById("heroSub");
       const kpiGrid = document.getElementById("kpiGrid");
       const kwCard = document.getElementById("kiwoomCard");
+      const isaCard = document.getElementById("isaCard");
       const okxCard = document.getElementById("okxCard");
 
       heroSub.style.display = "none";
+      kwCard.style.display = "none"; isaCard.style.display = "none"; okxCard.style.display = "none";
+      const isaEvlt = Number(isa.tot_evlt_krw || 0);
+      const isaCash = Number(isa.d2_deposit_krw || 0);
+      const isaSub = Number(isa.total_est_krw || 0) > 0
+        ? `주식 ${isaEvlt.toLocaleString()} + 현금 ${isaCash.toLocaleString()}`
+        : (isa.stale ? "마지막 동기화 값 · 자동매매 PC 갱신 대기" : "PC 동기화 대기 (미연동)");
+
       if (currentAcct === "all") {
-        labelEl.textContent = "총 합산 자산 (키움 + OKX)";
+        labelEl.textContent = "총 합산 자산 (키움 일반 + 키움 ISA + OKX)";
         valEl.textContent = total.toLocaleString() + "원";
-        // 현금은 두 계좌를 합쳐서 센다. 키움은 결제예정까지 반영한 D+2 추정예수금(실제 주문가능 현금),
-        // OKX는 USDT 현금성 자산이 전부. (키움 '예수금'은 결제(T+2) 반영 기준이라 추정자산과 중복되므로 쓰지 않는다)
+        // 현금은 계좌별 D+2 추정예수금을 더한다. OKX는 USDT 현금성 자산이 전부.
         const kwCash = kw.d2_deposit_krw || 0;
-        // 키움 추정예탁자산(kt00004)은 주식 평가금액에서 예상 매도비용(수수료·세금)을 뺀 값이라
-        // '주식 + 현금'만으로는 총액과 0.2% 안팎이 어긋난다. 차액을 그대로 보여줘 산식이 맞게 한다.
         const kwFeeGap = Math.max(0, (kw.tot_evlt_krw || 0) + kwCash - (kw.total_est_krw || 0));
         const kwCashLine = kwFeeGap > 0
           ? `주식 ${kw.tot_evlt_krw.toLocaleString()} + 현금 ${kwCash.toLocaleString()} − 매도비용·세금 ${kwFeeGap.toLocaleString()}`
           : `주식 ${kw.tot_evlt_krw.toLocaleString()} + 현금 ${kwCash.toLocaleString()}`;
         const okxCash = okx.total_krw || 0;
-        const cashTotal = kwCash + okxCash;
-        // 비중의 분모는 '주식 평가금액 + 실제 현금'이다. 키움 추정자산은 매도비용·세금을 빼고 계산돼
-        // 주식 평가금액보다 작아서, 총자산을 분모로 쓰면 비중이 100.2%처럼 넘겨 찍힌다.
-        const ratioBase = (kw.tot_evlt_krw || 0) + cashTotal;
-        const cashRatio = ratioBase ? Math.min(100, (cashTotal / ratioBase) * 100).toFixed(1) : "0.0";
-        const stockRatio = ratioBase ? Math.min(100, (kw.tot_evlt_krw / ratioBase) * 100).toFixed(1) : "0.0";
+        const stkEvlt = (kw.tot_evlt_krw || 0) + isaEvlt;
+        const cashTotal = kwCash + isaCash + okxCash;
+        // 비중의 분모는 '주식 평가금액 + 실제 현금'이다(추정자산은 매도비용·세금을 빼서 작다).
+        const ratioBase = stkEvlt + cashTotal;
+        const stockRatio = ratioBase ? Math.min(100, (stkEvlt / ratioBase) * 100).toFixed(1) : "0.0";
+        const cashRatio = ratioBase ? (100 - parseFloat(stockRatio)).toFixed(1) : "0.0";
         kpiGrid.innerHTML = `
-          <div class="stat-item"><div class="stat-k">키움 추정자산</div><div class="stat-v">${kw.total_est_krw.toLocaleString()}원</div><div class="stat-s">${kwCashLine}</div></div>
-          <div class="stat-item"><div class="stat-k">OKX 자산</div><div class="stat-v">${okx.total_krw.toLocaleString()}원</div><div class="stat-s">USDT 현금성 100% · $${okx.total_usd.toFixed(2)}</div></div>
-          <div class="stat-item"><div class="stat-k">주식 평가금액 (비중 ${stockRatio}%)</div><div class="stat-v">${kw.tot_evlt_krw.toLocaleString()}원</div><div class="stat-s">키움 보유 ${kw.stocks.length}종목</div></div>
-          <div class="stat-item"><div class="stat-k">예수금·현금 (비중 ${cashRatio}%)</div><div class="stat-v">${cashTotal.toLocaleString()}원</div><div class="stat-s">키움 D+2 ${kwCash.toLocaleString()} + OKX USDT ${okxCash.toLocaleString()}</div></div>
+          <div class="stat-item"><div class="stat-k">키움 일반 5280-4774</div><div class="stat-v">${Number(kw.total_est_krw || 0).toLocaleString()}원</div><div class="stat-s">${kwCashLine}</div></div>
+          <div class="stat-item"><div class="stat-k">키움 ISA 6689-0572</div><div class="stat-v">${Number(isa.total_est_krw || 0).toLocaleString()}원</div><div class="stat-s">${isaSub}</div></div>
+          <div class="stat-item"><div class="stat-k">OKX 자산</div><div class="stat-v">${Number(okx.total_krw || 0).toLocaleString()}원</div><div class="stat-s">USDT 현금성 100% · $${Number(okx.total_usd || 0).toFixed(2)}</div></div>
+          <div class="stat-item"><div class="stat-k">주식 평가금액 (비중 ${stockRatio}%)</div><div class="stat-v">${stkEvlt.toLocaleString()}원</div><div class="stat-s">일반 ${(kw.stocks || []).length}종목 + ISA ${isaStocks.length}종목 · 현금 ${cashTotal.toLocaleString()}원 (${cashRatio}%)</div></div>
         `;
-        kwCard.style.display = "block"; okxCard.style.display = "block";
+        kwCard.style.display = "block"; isaCard.style.display = "block"; okxCard.style.display = "block";
       } else if (currentAcct === "kiwoom") {
-        labelEl.textContent = "키움 5280-4774 추정 자산";
-        valEl.textContent = kw.total_est_krw.toLocaleString() + "원";
+        labelEl.textContent = "키움 일반 5280-4774 추정 자산";
+        valEl.textContent = Number(kw.total_est_krw || 0).toLocaleString() + "원";
         kpiGrid.innerHTML = `
-          <div class="stat-item"><div class="stat-k">총 매입금액</div><div class="stat-v">${kw.tot_pur_krw.toLocaleString()}원</div></div>
-          <div class="stat-item"><div class="stat-k">총 평가금액</div><div class="stat-v">${kw.tot_evlt_krw.toLocaleString()}원</div></div>
-          <div class="stat-item"><div class="stat-k">예수금</div><div class="stat-v">${kw.deposit_krw.toLocaleString()}원</div><div class="stat-s">결제(T+2) 반영 기준</div></div>
-          <div class="stat-item"><div class="stat-k">D+2 추정예수금</div><div class="stat-v">${kw.d2_deposit_krw.toLocaleString()}원</div><div class="stat-s">결제예정 반영 · 실제 주문가능 현금</div></div>
+          <div class="stat-item"><div class="stat-k">총 매입금액</div><div class="stat-v">${Number(kw.tot_pur_krw || 0).toLocaleString()}원</div></div>
+          <div class="stat-item"><div class="stat-k">총 평가금액</div><div class="stat-v">${Number(kw.tot_evlt_krw || 0).toLocaleString()}원</div></div>
+          <div class="stat-item"><div class="stat-k">예수금</div><div class="stat-v">${Number(kw.deposit_krw || 0).toLocaleString()}원</div><div class="stat-s">결제(T+2) 반영 기준</div></div>
+          <div class="stat-item"><div class="stat-k">D+2 추정예수금</div><div class="stat-v">${Number(kw.d2_deposit_krw || 0).toLocaleString()}원</div><div class="stat-s">결제예정 반영 · 실제 주문가능 현금</div></div>
         `;
-        kwCard.style.display = "block"; okxCard.style.display = "none";
+        kwCard.style.display = "block";
+      } else if (currentAcct === "isa") {
+        labelEl.textContent = "키움 ISA 6689-0572 추정 자산";
+        valEl.textContent = Number(isa.total_est_krw || 0).toLocaleString() + "원";
+        if (!Number(isa.total_est_krw || 0)) {
+          heroSub.style.display = "block";
+          heroSub.textContent = isa.stale ? "마지막 동기화 값입니다 · 자동매매 PC가 다시 올리면 갱신됩니다" : "아직 자동매매 PC가 ISA 계좌를 올리지 않았습니다";
+        }
+        kpiGrid.innerHTML = `
+          <div class="stat-item"><div class="stat-k">총 매입금액</div><div class="stat-v">${Number(isa.tot_pur_krw || 0).toLocaleString()}원</div></div>
+          <div class="stat-item"><div class="stat-k">총 평가금액</div><div class="stat-v">${isaEvlt.toLocaleString()}원</div></div>
+          <div class="stat-item"><div class="stat-k">예수금</div><div class="stat-v">${Number(isa.deposit_krw || 0).toLocaleString()}원</div><div class="stat-s">결제(T+2) 반영 기준</div></div>
+          <div class="stat-item"><div class="stat-k">D+2 추정예수금</div><div class="stat-v">${isaCash.toLocaleString()}원</div><div class="stat-s">결제예정 반영 · 실제 주문가능 현금</div></div>
+        `;
+        isaCard.style.display = "block";
       } else {
         // OKX 탭의 다른 모든 숫자(기준일 줄·기간별 비교표·차트·리스크 카드)는 원화라서
         // 히어로도 원화를 크게 쓰고 달러는 바로 아래 보조줄에 병기한다.
@@ -2231,7 +2354,7 @@
           <div class="stat-item"><div class="stat-k">Funding</div><div class="stat-v">$${okx.funding_usd.toFixed(2)}</div></div>
           <div class="stat-item"><div class="stat-k">열린 포지션</div><div class="stat-v">${okx.positions.length}건</div><div class="stat-s">${okx.positions.length ? "평가손익 " + fmtUsd(okx.positions.reduce((a, p) => a + (Number(p.upl) || 0), 0)) : "선물 포지션 없음"}</div></div>
         `;
-        kwCard.style.display = "none"; okxCard.style.display = "block";
+        okxCard.style.display = "block";
       }
 
       renderRiskGrid(computeMetrics(currentAcct));
@@ -2239,14 +2362,9 @@
       renderOkxPositions();
       renderOkxLiveNote();
 
-      const kwSub = document.getElementById("kwCardSub");
-      kwSub.textContent = fmtKrw(kw.tot_pl_krw) + " (" + fmtPct(kw.tot_prft_rt) + ")";
-      kwSub.className = "sec-meta " + (kw.tot_pl_krw > 0 ? "up" : kw.tot_pl_krw < 0 ? "down" : "flat");
-
-      const kwTotalEvlt = kw.tot_evlt_krw || 1;
-      document.getElementById("kwRows").innerHTML = kw.stocks.map(s => {
+      const stockRowsHtml = (stocks, totalEvlt) => stocks.map(s => {
         const cls = s.pl > 0 ? "c-up" : s.pl < 0 ? "c-down" : "c-flat";
-        const weight = ((s.evlt / kwTotalEvlt) * 100).toFixed(1);
+        const weight = totalEvlt ? ((s.evlt / totalEvlt) * 100).toFixed(1) : "0.0";
         return `
           <div class="holding-row">
             <div class="h-left">
@@ -2259,6 +2377,26 @@
             </div>
           </div>`;
       }).join("");
+      const emptyRows = txt => `<div style="padding:14px 0;color:var(--ink-3);font-size:13px;">${txt}</div>`;
+
+      const kwSub = document.getElementById("kwCardSub");
+      kwSub.textContent = fmtKrw(kw.tot_pl_krw) + " (" + fmtPct(kw.tot_prft_rt) + ")";
+      kwSub.className = "sec-meta " + (kw.tot_pl_krw > 0 ? "up" : kw.tot_pl_krw < 0 ? "down" : "flat");
+      document.getElementById("kwRows").innerHTML = (kw.stocks || []).length
+        ? stockRowsHtml(kw.stocks, kw.tot_evlt_krw || 0)
+        : emptyRows("보유 종목 없음 (전량 현금)");
+
+      const isaCardSubEl = document.getElementById("isaCardSub");
+      if (Number(isa.total_est_krw || 0) > 0) {
+        isaCardSubEl.textContent = fmtKrw(isa.tot_pl_krw) + " (" + fmtPct(isa.tot_prft_rt) + ")";
+        isaCardSubEl.className = "sec-meta " + (isa.tot_pl_krw > 0 ? "up" : isa.tot_pl_krw < 0 ? "down" : "flat");
+      } else {
+        isaCardSubEl.textContent = isa.stale ? "마지막 동기화 값" : "PC 동기화 대기";
+        isaCardSubEl.className = "sec-meta";
+      }
+      document.getElementById("isaRows").innerHTML = isaStocks.length
+        ? stockRowsHtml(isaStocks, isa.tot_evlt_krw || 0)
+        : emptyRows(Number(isa.total_est_krw || 0) > 0 ? "보유 종목 없음 (전액 현금)" : (isa.stale ? "마지막 동기화 값 — 자동매매 PC가 다시 올리면 갱신됩니다" : "자동매매 PC 동기화 후 ISA 보유 종목이 표시됩니다"));
 
       const okxSub = document.getElementById("okxCardSub");
       okxSub.textContent = fmtUsd(okx.pnl_usd) + " (" + fmtPct(okx.pnl_pct) + ")";
@@ -2297,7 +2435,9 @@
       const qtyStr = t.source === "OKX" && t.ccy !== "USDT"
         ? ` · ${Number(t.qty).toFixed(4)} ${t.ccy} (@$${Number(t.px_usd || 0).toFixed(4)})`
         : (t.source === "OKX" ? ` · ${Number(t.qty).toFixed(2)} USDT` : "");
-      const inferBadge = t.inferred ? ` <span class="badge" title="예수금이 변했는데 계좌 거래내역(kt00015)에 기록이 없어 ${t.kind}으로 추정한 건">추정</span>` : "";
+      const inferBadge = t.baseline
+        ? ` <span class="badge" title="ISA 계좌를 처음 본 시점의 잔고를 입금으로 잡은 건 — 수익으로 계산하지 않습니다">기준</span>`
+        : (t.inferred ? ` <span class="badge" title="예수금이 변했는데 계좌 거래내역(kt00015)에 기록이 없어 ${t.kind}으로 추정한 건">추정</span>` : "");
       return `
         <div class="holding-row">
           <div class="h-left">
@@ -2314,9 +2454,10 @@
     function renderTransferPanels() {
       const ts = payload.transfer_summary || {};
       const allList = payload.transfers || [];
-      const key = currentAcct === "kiwoom" ? "kiwoom" : (currentAcct === "okx" ? "okx" : "all");
+      const key = acctKeyOf(currentAcct);
       const s = ts[key] || { deposit_krw: 0, withdraw_krw: 0, net_krw: 0, deposit_usd: 0, withdraw_usd: 0, net_usd: 0, dep_count: 0, wd_count: 0 };
       const kwSynced = ts.kiwoom_synced;
+      const isaSynced = ts.kiwoom_isa_synced;
 
       const subEl = document.getElementById("transferSummarySub");
       const gridEl = document.getElementById("transferSummaryGrid");
@@ -2337,7 +2478,15 @@
           <div class="stat-item"><div class="stat-k">누적 출금</div><div class="stat-v c-down">${kwSynced ? '-' + s.withdraw_krw.toLocaleString() + '원' : '-'}</div><div class="stat-s">${kwSynced ? s.wd_count + '건' : '대기 중'}</div></div>
           <div class="stat-item"><div class="stat-k">순입금</div><div class="stat-v">${kwSynced ? fmtKrw(s.net_krw) : '-'}</div><div class="stat-s">${kwSynced ? '11.23~ 누적' : 'PC 실행 후 반영'}</div></div>
         `;
-        noteEl.textContent = kwSynced ? `${(ts.since || "").replace("-", ".").replace("-", ".")}(기준자산 시점) 이후 키움 5280-4774 현금 입출금 기준` : "키움 입출금은 자동매매 PC(평일 08:00~17:00) 동기화 후 자동 반영됩니다.";
+        noteEl.textContent = kwSynced ? `${(ts.since || "").replace("-", ".").replace("-", ".")}(기준자산 시점) 이후 키움 일반 5280-4774 현금 입출금 기준` : "키움 입출금은 자동매매 PC(평일 08:00~17:00) 동기화 후 자동 반영됩니다.";
+      } else if (key === "kiwoom_isa") {
+        subEl.textContent = isaSynced ? `입금 ${s.dep_count}건 · 출금 ${s.wd_count}건` : "PC 동기화 대기";
+        gridEl.innerHTML = `
+          <div class="stat-item"><div class="stat-k">누적 입금</div><div class="stat-v c-up">${isaSynced ? '+' + s.deposit_krw.toLocaleString() + '원' : '-'}</div><div class="stat-s">${isaSynced ? s.dep_count + '건' : '대기 중'}</div></div>
+          <div class="stat-item"><div class="stat-k">누적 출금</div><div class="stat-v c-down">${isaSynced ? '-' + s.withdraw_krw.toLocaleString() + '원' : '-'}</div><div class="stat-s">${isaSynced ? s.wd_count + '건' : '대기 중'}</div></div>
+          <div class="stat-item"><div class="stat-k">순입금</div><div class="stat-v">${isaSynced ? fmtKrw(s.net_krw) : '-'}</div><div class="stat-s">${isaSynced ? 'ISA 계좌 입금 합계' : 'PC 실행 후 반영'}</div></div>
+        `;
+        noteEl.textContent = isaSynced ? `${(ts.since || "").replace("-", ".").replace("-", ".")}(기준자산 시점) 이후 키움 ISA 6689-0572 입출금 기준 · 입금은 수익에서 제외됩니다.` : "ISA 입출금은 자동매매 PC 동기화 후 자동 반영됩니다.";
       } else {
         subEl.textContent = `입금 ${s.dep_count}건 · 출금 ${s.wd_count}건`;
         gridEl.innerHTML = `
@@ -2345,15 +2494,16 @@
           <div class="stat-item"><div class="stat-k">누적 출금</div><div class="stat-v c-down">-${s.withdraw_krw.toLocaleString()}원</div><div class="stat-s">${s.wd_count}건</div></div>
           <div class="stat-item"><div class="stat-k">순입금</div><div class="stat-v ${s.net_krw >= 0 ? 'c-up' : 'c-down'}">${fmtKrw(s.net_krw)}</div><div class="stat-s">${kwSynced ? '11.23~ 키움+OKX' : '11.23~ OKX만 반영'}</div></div>
         `;
-        noteEl.textContent = kwSynced ? `${(ts.since || "").replace("-", ".").replace("-", ".")}(기준자산 시점) 이후 키움+OKX 입출금 합산` : `기준자산 시점 이후 OKX ${s.dep_count + s.wd_count}건 반영됨 · 키움은 PC 동기화 후 합산됩니다.`;
+        noteEl.textContent = kwSynced ? `${(ts.since || "").replace("-", ".").replace("-", ".")}(기준자산 시점) 이후 키움 일반+ISA+OKX 입출금 합산` : `기준자산 시점 이후 OKX ${s.dep_count + s.wd_count}건 반영됨 · 키움은 PC 동기화 후 합산됩니다.`;
       }
 
-      const filtered = allList.filter(t => key === "all" || (key === "kiwoom" ? t.source === "키움" : t.source === "OKX"));
+      const filtered = allList.filter(t => key === "all" || t.source === ({ kiwoom: "키움", kiwoom_isa: "키움ISA", okx: "OKX" }[key] || ""));
       const inferCnt = (ts.inferred_count || 0);
       const inferKrw = (ts.inferred_krw || 0);
-      const basisKrw = currentAcct === "kiwoom" ? ((payload.basis || {}).kiwoom_krw || 0) : currentAcct === "okx" ? ((payload.basis || {}).okx_krw || 0) : ((payload.basis || {}).total_krw || 0);
+      const basisMap = { kiwoom: "kiwoom_krw", kiwoom_isa: "kiwoom_isa_krw", okx: "okx_krw" };
+      const basisKrw = key === "all" ? ((payload.basis || {}).total_krw || 0) : ((payload.basis || {})[basisMap[key]] || 0);
       const basisUsd = currentAcct === "okx" && (payload.basis || {}).okx_usd ? ` / $${Number(payload.basis.okx_usd).toFixed(2)}` : "";
-      const basisTxt = payload.basis ? ` · ${currentAcct === "kiwoom" ? "키움" : currentAcct === "okx" ? "OKX" : "전체"} 기준자산 ${Number(basisKrw).toLocaleString()}원${basisUsd}(${payload.basis.label})` : "";
+      const basisTxt = payload.basis ? ` · ${acctNameOf(currentAcct)} 기준자산 ${Number(basisKrw).toLocaleString()}원${basisUsd}(${payload.basis.label})` : "";
       // 거래내역에 없이 예수금만 움직인 건은 입금·출금을 구분해 표기한다(절댓값 합산 금지).
       const infList = Array.isArray(ts.inferred_list) ? ts.inferred_list : [];
       const infDep = infList.filter(f => String(f.kind || "").indexOf("입금") >= 0);
@@ -2376,7 +2526,7 @@
         html += `<button class="date-toggle" style="margin-top:8px;" onclick="showAllTransfers=!showAllTransfers;renderTransferPanels()">${showAllTransfers ? '접기 (최근 10건)' : '전체 ' + filtered.length + '건 보기'}</button>`;
       }
       if (!filtered.length) {
-        html = `<div style="padding:16px 0;text-align:center;color:var(--ink-3);font-size:13px;">${key === "kiwoom" && !kwSynced ? "자동매매 PC 동기화 후 11.23 이후 키움 입출금 내역이 표시됩니다." : "2026.11.23 데이터 시작 이후 입출금 내역이 없습니다."}</div>`;
+        html = `<div style="padding:16px 0;text-align:center;color:var(--ink-3);font-size:13px;">${key === "kiwoom" && !kwSynced ? "자동매매 PC 동기화 후 11.23 이후 키움 입출금 내역이 표시됩니다." : (key === "kiwoom_isa" && !isaSynced ? "자동매매 PC 동기화 후 ISA 입출금 내역이 표시됩니다." : "2026.11.23 데이터 시작 이후 입출금 내역이 없습니다.")}</div>`;
       }
       document.getElementById("transferListRows").innerHTML = html;
     }
@@ -2417,7 +2567,6 @@
       const summaries = payload.symbol_summaries || [];
       const trades = payload.trades || [];
       const okxSyms = summaries.filter(s => s.source === "OKX");
-      const kwDaily = kwDailyRows();
       const rate = usdKrwRate();
 
       const okxSeries = buildRealizedSeries("okx");
@@ -2430,6 +2579,10 @@
       const kwRealized = kwSeries.length ? Math.round(kwSeries[kwSeries.length - 1].cum) : (payload.kw_total_realized_pl || 0);
       const kwUnrealized = payload.latest.kiwoom.tot_pl_krw || 0;
 
+      const isaSeries = buildRealizedSeries("isa");
+      const isaRealized = isaSeries.length ? Math.round(isaSeries[isaSeries.length - 1].cum) : (payload.kw_isa_total_realized_pl || 0);
+      const isaUnrealized = (payload.latest.kiwoom_isa || {}).tot_pl_krw || 0;
+
       const scopedSyms = summaries.filter(s => jSource === "all" || s.source === jSource);
       const settled = scopedSyms.filter(s => s.sell_qty > 0 && s.realized_pl !== 0);
       const wins = settled.filter(s => s.realized_pl > 0).length;
@@ -2439,40 +2592,47 @@
       const kpiEl = document.getElementById("journalKpi");
       const noteEl = document.getElementById("journalNote");
 
+      const stockKpi = (name, realized, unrealized, noteTxt) => {
+        titleEl.textContent = name + " 손익 · 승률 요약";
+        kpiEl.innerHTML = `
+          <div class="stat-item"><div class="stat-k">${name} 누적 실현손익</div><div class="stat-v ${realized >= 0 ? 'c-up' : 'c-down'}">${fmtKrw(realized)}</div></div>
+          <div class="stat-item"><div class="stat-k">${name} 현재 평가손익</div><div class="stat-v ${unrealized >= 0 ? 'c-up' : 'c-down'}">${fmtKrw(unrealized)}</div></div>
+          <div class="stat-item"><div class="stat-k">${name} 합산 손익</div><div class="stat-v ${(realized + unrealized) >= 0 ? 'c-up' : 'c-down'}">${fmtKrw(realized + unrealized)}</div></div>
+          <div class="stat-item"><div class="stat-k">${name} 매도 승률</div><div class="stat-v">${winRate}% (${wins}/${settled.length}종목)</div></div>
+        `;
+        noteEl.textContent = noteTxt;
+      };
+
       if (jSource === "all") {
-        const totRealized = kwRealized + okxRealizedKrw;
-        const totUnrealized = kwUnrealized + okxUnrealizedKrw;
-        titleEl.textContent = "총 합산 손익 · 승률 요약 (키움 + OKX)";
+        const totRealized = kwRealized + isaRealized + okxRealizedKrw;
+        const totUnrealized = kwUnrealized + isaUnrealized + okxUnrealizedKrw;
+        titleEl.textContent = "총 합산 손익 · 승률 요약 (키움 일반 + ISA + OKX)";
         kpiEl.innerHTML = `
           <div class="stat-item"><div class="stat-k">총 누적 실현손익</div><div class="stat-v ${totRealized >= 0 ? 'c-up' : 'c-down'}">${fmtKrw(totRealized)}</div></div>
           <div class="stat-item"><div class="stat-k">총 현재 평가손익</div><div class="stat-v ${totUnrealized >= 0 ? 'c-up' : 'c-down'}">${fmtKrw(totUnrealized)}</div></div>
-          <div class="stat-item"><div class="stat-k">총 합산 (실현+평가)</div><div class="stat-v ${(totRealized+totUnrealized) >= 0 ? 'c-up' : 'c-down'}">${fmtKrw(totRealized + totUnrealized)}</div></div>
+          <div class="stat-item"><div class="stat-k">총 합산 (실현+평가)</div><div class="stat-v ${(totRealized + totUnrealized) >= 0 ? 'c-up' : 'c-down'}">${fmtKrw(totRealized + totUnrealized)}</div></div>
           <div class="stat-item"><div class="stat-k">전체 매도 승률</div><div class="stat-v">${winRate}% (${wins}/${settled.length}종목)</div></div>
         `;
-        noteEl.textContent = `키움 올해(${fmtKrw(kwRealized)}) + OKX(${fmtUsd(okxRealizedUsd)} · 약 ${fmtKrw(okxRealizedKrw)}) 합산`;
+        noteEl.textContent = `키움 일반 올해(${fmtKrw(kwRealized)}) + 키움 ISA(${fmtKrw(isaRealized)}) + OKX(${fmtUsd(okxRealizedUsd)} · 약 ${fmtKrw(okxRealizedKrw)}) 합산`;
       } else if (jSource === "키움") {
-        titleEl.textContent = "키움 5280-4774 손익 · 승률 요약";
-        kpiEl.innerHTML = `
-          <div class="stat-item"><div class="stat-k">키움 올해 실현손익</div><div class="stat-v ${kwRealized >= 0 ? 'c-up' : 'c-down'}">${fmtKrw(kwRealized)}</div></div>
-          <div class="stat-item"><div class="stat-k">키움 현재 평가손익</div><div class="stat-v ${kwUnrealized >= 0 ? 'c-up' : 'c-down'}">${fmtKrw(kwUnrealized)}</div></div>
-          <div class="stat-item"><div class="stat-k">키움 합산 손익</div><div class="stat-v ${(kwRealized+kwUnrealized) >= 0 ? 'c-up' : 'c-down'}">${fmtKrw(kwRealized + kwUnrealized)}</div></div>
-          <div class="stat-item"><div class="stat-k">키움 매도 승률</div><div class="stat-v">${winRate}% (${wins}/${settled.length}종목)</div></div>
-        `;
-        noteEl.textContent = "2026-01-01 ~ 현재 키움 전체 체결 기준";
+        stockKpi("키움 일반", kwRealized, kwUnrealized, "2026-01-01 ~ 현재 키움 일반 5280-4774 전체 체결 기준");
+      } else if (jSource === "키움ISA") {
+        stockKpi("키움 ISA", isaRealized, isaUnrealized, "2026-01-01 ~ 현재 키움 ISA 6689-0572 전체 체결 기준");
       } else {
         titleEl.textContent = "OKX 손익 · 승률 요약";
         kpiEl.innerHTML = `
           <div class="stat-item"><div class="stat-k">OKX 누적 실현손익</div><div class="stat-v ${okxRealizedUsd >= 0 ? 'c-up' : 'c-down'}">${fmtUsd(okxRealizedUsd)} (${fmtKrw(okxRealizedKrw)})</div></div>
           <div class="stat-item"><div class="stat-k">OKX 현재 평가손익</div><div class="stat-v ${okxUnrealizedUsd >= 0 ? 'c-up' : 'c-down'}">${fmtUsd(okxUnrealizedUsd)}</div></div>
-          <div class="stat-item"><div class="stat-k">OKX 기록 코인</div><div class="stat-v">${okxSyms.length}종목 · ${trades.filter(t=>t.source==='OKX').length}건</div></div>
+          <div class="stat-item"><div class="stat-k">OKX 기록 코인</div><div class="stat-v">${okxSyms.length}종목 · ${trades.filter(t => t.source === 'OKX').length}건</div></div>
           <div class="stat-item"><div class="stat-k">OKX 매도 승률</div><div class="stat-v">${winRate}% (${wins}/${settled.length}종목)</div></div>
         `;
         noteEl.textContent = "OKX API 제공 전체 체결분(2025-11 ~ 현재) 기준이며, 이후 내역도 계속 누적됩니다";
       }
 
-      const acctKey = jSource === "키움" ? "kiwoom" : (jSource === "OKX" ? "okx" : "all");
+      const acctCode = jSource === "키움" ? "kiwoom" : (jSource === "키움ISA" ? "isa" : (jSource === "OKX" ? "okx" : "all"));
+      const acctKey = acctKeyOf(acctCode);
       // 매매일지의 KPI는 누적 기준이므로 CAGR·MDD·PF도 '오늘'이 아니라 전체 기간으로 계산한다.
-      const m = computeMetrics(acctKey, null, null, "all");
+      const m = computeMetrics(acctCode, null, null, "all");
       document.getElementById("journalRiskGrid").innerHTML = `
         <div class="stat-item"><div class="stat-k">CAGR<span class="k-x"> (연환산)</span></div><div class="stat-v ${m.cagrStr.startsWith('+') ? 'c-up' : m.cagrStr.startsWith('-') ? 'c-down' : ''}">${m.cagrStr}</div><div class="stat-s">${m.cagrSub}</div></div>
         <div class="stat-item"><div class="stat-k">MDD<span class="k-x"> (최대낙폭)</span></div><div class="stat-v c-down">${m.mddStr}</div><div class="stat-s">${m.mddSub}</div></div>
@@ -2480,14 +2640,16 @@
       `;
 
       const jts = (payload.transfer_summary || {})[acctKey] || { deposit_krw: 0, withdraw_krw: 0, net_krw: 0, deposit_usd: 0, withdraw_usd: 0, net_usd: 0, dep_count: 0, wd_count: 0 };
-      const jKwSynced = (payload.transfer_summary || {}).kiwoom_synced;
-      const jDepTxt = acctKey === "okx" ? `+$${jts.deposit_usd.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}` : (acctKey === "kiwoom" && !jKwSynced ? "-" : `+${jts.deposit_krw.toLocaleString()}원`);
-      const jWdTxt = acctKey === "okx" ? `-$${jts.withdraw_usd.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}` : (acctKey === "kiwoom" && !jKwSynced ? "-" : `-${jts.withdraw_krw.toLocaleString()}원`);
-      const jNetTxt = acctKey === "okx" ? `${jts.net_usd >= 0 ? '+' : '-'}$${Math.abs(jts.net_usd).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}` : (acctKey === "kiwoom" && !jKwSynced ? "-" : fmtKrw(jts.net_krw));
+      const tsAll = payload.transfer_summary || {};
+      const jSynced = acctKey === "kiwoom" ? tsAll.kiwoom_synced : acctKey === "kiwoom_isa" ? tsAll.kiwoom_isa_synced : true;
+      const jDepTxt = acctKey === "okx" ? `+$${jts.deposit_usd.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : (!jSynced ? "-" : `+${jts.deposit_krw.toLocaleString()}원`);
+      const jWdTxt = acctKey === "okx" ? `-$${jts.withdraw_usd.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : (!jSynced ? "-" : `-${jts.withdraw_krw.toLocaleString()}원`);
+      const jNetTxt = acctKey === "okx" ? `${jts.net_usd >= 0 ? '+' : '-'}$${Math.abs(jts.net_usd).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : (!jSynced ? "-" : fmtKrw(jts.net_krw));
+      const jNetSub = acctKey === "okx" ? fmtKrw(jts.net_krw) : (jSynced ? "실측 합계" : "PC 동기화 대기");
       document.getElementById("journalTransferGrid").innerHTML = `
         <div class="stat-item"><div class="stat-k">누적 입금</div><div class="stat-v c-up">${jDepTxt}</div><div class="stat-s">${jts.dep_count}건</div></div>
         <div class="stat-item"><div class="stat-k">누적 출금</div><div class="stat-v c-down">${jWdTxt}</div><div class="stat-s">${jts.wd_count}건</div></div>
-        <div class="stat-item"><div class="stat-k">순입금</div><div class="stat-v">${jNetTxt}</div><div class="stat-s">${acctKey === "okx" ? fmtKrw(jts.net_krw) : (jKwSynced ? "실측 합계" : (acctKey === "kiwoom" ? "PC 동기화 대기" : "OKX 반영됨"))}</div></div>
+        <div class="stat-item"><div class="stat-k">순입금</div><div class="stat-v">${jNetTxt}</div><div class="stat-s">${jNetSub}</div></div>
       `;
 
       const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
@@ -2643,16 +2805,37 @@
             </div>`;
         }).join("") || `<div style="padding:16px 0;text-align:center;color:var(--ink-3);font-size:13px;">해당 조건의 일별 기록이 없습니다</div>`;
       } else {
-        dailyTitle.textContent = jSource === "키움" ? "일별 실현손익 (키움)" : "일별 실현손익 (키움 + OKX)";
-        const combined = kwRealized + (jSource === "all" ? okxRealizedKrw : 0);
+        // 키움 계좌(일반·ISA)는 라벨을 구분해 일별로 합친다.
+        const merged = [];
+        const addStockDaily = (which, label, realized) => {
+          kwDailyRows(which).forEach(d => merged.push({
+            date: d.date, sortKey: 0, label,
+            sub: `${label} · 매도 ${d.sell_amt.toLocaleString()} · 매수 ${d.buy_amt.toLocaleString()}`,
+            pl: d.realized_pl, realized,
+          }));
+        };
+        if (jSource === "키움") {
+          dailyTitle.textContent = "일별 실현손익 (키움 일반)";
+          addStockDaily("kiwoom", "키움 일반", kwRealized);
+        } else if (jSource === "키움ISA") {
+          dailyTitle.textContent = "일별 실현손익 (키움 ISA)";
+          addStockDaily("isa", "키움 ISA", isaRealized);
+        } else {
+          dailyTitle.textContent = "일별 실현손익 (키움 일반 + ISA + OKX)";
+          addStockDaily("kiwoom", "키움 일반", kwRealized);
+          addStockDaily("isa", "키움 ISA", isaRealized);
+          okxDaily.forEach(d => merged.push({
+            date: d.date, sortKey: 1, label: "OKX",
+            sub: `OKX · 매도 $${d.sell.toFixed(2)} · 매수 $${d.buy.toFixed(2)}`,
+            pl: Math.round(d.pl * rate), usd: d.pl, realized: 0,
+          }));
+        }
+        const combined = jSource === "kiwoom" ? kwRealized : (jSource === "키움ISA" ? isaRealized : kwRealized + isaRealized + okxRealizedKrw);
         pnlBadge.textContent = fmtKrw(combined);
         pnlBadge.className = "sec-meta " + (combined > 0 ? "up" : combined < 0 ? "down" : "flat");
-        let merged = kwDaily.map(d => ({ date: d.date, sub: `키움 · 매도 ${d.sell_amt.toLocaleString()} · 매수 ${d.buy_amt.toLocaleString()}`, pl: d.realized_pl }));        if (jSource === "all") {
-          okxDaily.forEach(d => merged.push({ date: d.date, sub: `OKX · 매도 $${d.sell.toFixed(2)} · 매수 $${d.buy.toFixed(2)}`, pl: Math.round(d.pl * rate), usd: d.pl }));
-        }
-        merged = merged.filter(d => jOutcome === "all" || (jOutcome === "win" && d.pl > 0) || (jOutcome === "loss" && d.pl < 0));
-        merged.sort((a, b) => b.date.localeCompare(a.date));
-        document.getElementById("dailyPnlRows").innerHTML = merged.map(d => {
+        const shown = merged.filter(d => jOutcome === "all" || (jOutcome === "win" && d.pl > 0) || (jOutcome === "loss" && d.pl < 0));
+        shown.sort((a, b) => (b.date.localeCompare(a.date)) || (a.sortKey - b.sortKey));
+        document.getElementById("dailyPnlRows").innerHTML = shown.map(d => {
           const cls = d.pl > 0 ? "c-up" : d.pl < 0 ? "c-down" : "c-flat";
           return `
             <div class="holding-row">
@@ -2673,7 +2856,10 @@
           return true;
         });
         document.getElementById("jTransferBadge").textContent = fT.length + "건";
-        document.getElementById("jTransferRows").innerHTML = fT.map(fmtTransferRow).join("") || `<div style="padding:16px 0;text-align:center;color:var(--ink-3);font-size:13px;">${jSource === "키움" && !jKwSynced ? "자동매매 PC 동기화 후 키움 입출금 내역이 표시됩니다." : "해당 조건의 입출금 내역이 없습니다."}</div>`;
+        const emptyTxt = (jSource === "키움" && !tsAll.kiwoom_synced) || (jSource === "키움ISA" && !tsAll.kiwoom_isa_synced)
+          ? "자동매매 PC 동기화 후 해당 계좌 입출금 내역이 표시됩니다."
+          : "해당 조건의 입출금 내역이 없습니다.";
+        document.getElementById("jTransferRows").innerHTML = fT.map(fmtTransferRow).join("") || `<div style="padding:16px 0;text-align:center;color:var(--ink-3);font-size:13px;">${emptyTxt}</div>`;
       }
     }
 
@@ -2771,9 +2957,10 @@
       });
 
       const base = payload.basis || {};
-      const baseKrw = currentAcct === "kiwoom" ? (base.kiwoom_krw || 0) : currentAcct === "okx" ? (base.okx_krw || 0) : (base.total_krw || 0);
+      const baseMap = { kiwoom: "kiwoom_krw", isa: "kiwoom_isa_krw", okx: "okx_krw" };
+      const baseKrw = currentAcct === "all" ? (base.total_krw || 0) : (base[baseMap[currentAcct]] || 0);
       const baseUsd = currentAcct === "okx" && base.okx_usd ? ` / $${Number(base.okx_usd).toFixed(2)}` : "";
-      const baseName = currentAcct === "kiwoom" ? "키움 기준자산" : currentAcct === "okx" ? "OKX 기준자산" : "기준자산";
+      const baseName = currentAcct === "all" ? "기준자산" : `${acctNameOf(currentAcct)} 기준자산`;
       html += `<div class="meta-time" style="margin-top:8px;">순수 투자수익 = 총 자산 변화 − 그 사이 입출금(순입금) · 수익률 = 순수 투자수익 ÷ 기간 평균자산 · 모두 입출금 제외 · ${baseName} ${baseKrw.toLocaleString()}원${baseUsd} (${base.label || "-"})부터 누적</div>`;
       box.innerHTML = html;
     }
@@ -2792,11 +2979,12 @@
     // 차트는 기간 시작점(입출금 제외 누적)을 0으로 놓고 그린다 — 축 숫자가 기간 손익과 맞도록.
     function rebasePoints(points, baseRow) {
       if (!baseRow) return points;
-      const bk = baseRow.kw_inv_krw || 0, bo = baseRow.okx_inv_krw || 0;
+      const bk = baseRow.kw_inv_krw || 0, bo = baseRow.okx_inv_krw || 0, bi = baseRow.kw_isa_inv_krw || 0;
       return points.map(p => {
         const kw = (p.kw_inv_krw || 0) - bk;
+        const isa = (p.kw_isa_inv_krw || 0) - bi;
         const ok = (p.okx_inv_krw || 0) - bo;
-        const out = Object.assign({}, p, { kw_inv_krw: kw, okx_inv_krw: ok, inv_krw: kw + ok });
+        const out = Object.assign({}, p, { kw_inv_krw: kw, kw_isa_inv_krw: isa, okx_inv_krw: ok, inv_krw: kw + isa + ok });
         if (p.okx_inv_usd != null) out.okx_inv_usd = +(p.okx_inv_usd - (baseRow.okx_inv_usd || 0)).toFixed(2);
         return out;
       });
@@ -2901,7 +3089,7 @@
         const inv = invOf(rows[rows.length - 1]) - (rows.length > 1 ? invOf(rows[0]) : 0);
         const base = rows[0];
         // 수익률 분모는 아래 CAGR 서브카드와 같은 '기간 평균자산'을 쓴다(같은 화면에서 %가 엇갈리지 않게).
-        const assetOf = r => currentAcct === "kiwoom" ? (r.kiwoom_krw || 0) : currentAcct === "okx" ? (r.okx_krw || 0) : (r.total_krw || 0);
+        const assetOf = r => assetVal(r, currentAcct);
         const avgAsset = rows.reduce((a, r) => a + assetOf(r), 0) / rows.length;
         const pct = avgAsset ? (inv / avgAsset) * 100 : 0;
         // 고른 기간이 기록 시작 전/이후로 넘치면 실제 기록이 있는 구간을 보여준다.
