@@ -422,6 +422,7 @@
     .isa-status span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
     .sec-meta.is-warn { color: var(--warn); }
     .dash { color: var(--ink-4); font-weight: 500; letter-spacing: 0; }
+    .hero-figure .dash { font-size: 0.55em; line-height: 1; }
     .empty-note {
       margin-top: 2px; padding: 13px 14px; background: var(--sunken); border: 1px solid var(--line);
       border-radius: var(--r-inner); font-size: 12px; color: var(--ink-3); line-height: 1.55; word-break: keep-all;
@@ -1272,6 +1273,8 @@
     function setDeltaPill(pill, cls, label, amount, pct) {
       if (!pill) return;
       pill.className = "delta-tag " + cls;
+      // ISA 조회가 실패해 값이 비어 있을 때 '0원 손익'이라고 단정하지 않는다.
+      pill.style.display = (currentAcct === "isa" && isaStatus().kind === "error") ? "none" : "";
       pill.innerHTML = `<span class="dt-k">${escHtml(label)}</span> <b>${escHtml(amount)}</b>` +
         (pct != null ? ` <span class="dt-p">(${escHtml(pct)})</span>` : "");
     }
@@ -2775,6 +2778,13 @@
       return { kind: "ok", at: "", err: "" };
     }
 
+    // PC가 보내는 사유에는 이미 '실패'가 들어 있는 경우가 많아 접두어를 중복시키지 않는다.
+    function isaErrLine(reason) {
+      const t = String(reason || "").trim();
+      if (!t) return "ISA 조회 실패 · 자동매매 PC가 다음 주기에 다시 시도합니다";
+      return /실패|오류|error/i.test(t) ? t : "ISA 조회 실패 · " + t;
+    }
+
     function setHeroAcct(txt) {
       const el = document.getElementById("heroAcct");
       if (el) el.textContent = txt;
@@ -2820,7 +2830,7 @@
       const isaCash = Number(isa.d2_deposit_krw || 0);
       const isaSt = isaStatus();
       const isaSub = isaSt.kind === "error"
-        ? (isaSt.err ? `ISA 조회 실패 · ${isaSt.err}` : "ISA 조회 실패")
+        ? "ISA 조회 실패 · 다음 동기화에 재시도"
         : (Number(isa.total_est_krw || 0) > 0
           ? `주식 ${isaEvlt.toLocaleString()} + 현금 ${isaCash.toLocaleString()}`
           : (isaSt.kind === "stale" ? "마지막 성공값 · 이후 갱신 없음" : "PC 동기화 대기 (미연동)"));
@@ -2870,7 +2880,7 @@
         if (!Number(isa.total_est_krw || 0) || isaErrVal) {
           heroSub.style.display = "block";
           heroSub.textContent = isaErrVal
-            ? (isaSt.err ? `ISA 조회 실패 · ${isaSt.err}` : "ISA 조회 실패 · 자동매매 PC가 다음 주기에 다시 시도합니다")
+            ? isaErrLine(isaSt.err)
             : (isaSt.kind === "stale" ? "마지막 성공값입니다 · 이후 조회가 갱신되지 않았습니다" : "아직 자동매매 PC가 ISA 계좌를 올리지 않았습니다");
         }
         kpiGrid.innerHTML = `
@@ -2941,7 +2951,7 @@
       }
       if (isaStatusEl) {
         let statusTxt = "";
-        if (isaSt.kind === "error") statusTxt = isaSt.err ? `ISA 조회 실패 · ${isaSt.err}` : "ISA 조회 실패 · 자동매매 PC가 다음 주기에 다시 시도합니다";
+        if (isaSt.kind === "error") statusTxt = isaErrLine(isaSt.err);
         else if (isaSt.kind === "stale") {
           const at = shortTsLabel(isaSt.at) || "";
           statusTxt = `${at ? at + " 값" : "마지막 성공값"} · ${isaSt.err ? "이후 조회 실패" : "이후 갱신 없음"}`;
@@ -3579,7 +3589,12 @@
       }
       const basis = periodBasis(period);
       if (currentAcct === "isa" && !basis.total) {
-        setBasisLine(`ISA 계좌는 아직 잔고 기록이 없습니다 · 현재 <b style="white-space:nowrap">${Number(basis.cur || 0).toLocaleString()}원</b>`);
+        const isaEr = isaStatus();
+        if (isaEr.kind === "error") {
+          setBasisLine("ISA 잔고 기록 없음 · 조회가 실패해 기준 자산을 잡을 수 없습니다");
+        } else {
+          setBasisLine(`ISA 계좌는 아직 잔고 기록이 없습니다 · 현재 <b style="white-space:nowrap">${Number(basis.cur || 0).toLocaleString()}원</b>`);
+        }
       } else {
         setBasisLine(basisLineHtml(basis.label, basis.total, basis.cur,
           currentAcct === "all" ? "" : ` <span class="basis-acct">(${acctNameOf(currentAcct)} 계좌 기준)</span>`));
