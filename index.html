@@ -2961,7 +2961,9 @@
       const meta = document.getElementById("gpCardMeta");
       if (meta) {
         const when = gpWhenLabel(genportLive && genportLive.updated_at);
-        meta.textContent = when ? `2계좌 · ${when} 동기화` : "2계좌 · 동기화 전";
+        // 폰에서는 제목과 시각이 한 줄에 눌리므로 시각을 빼고 계좌 수만 남긴다.
+        const narrow = window.innerWidth <= 640;
+        meta.textContent = when ? (narrow ? "2계좌" : `2계좌 · ${when} 동기화`) : (narrow ? "2계좌" : "2계좌 · 동기화 전");
       }
     }
 
@@ -3364,8 +3366,11 @@
           ? `주식 ${kw.tot_evlt_krw.toLocaleString()} · 현금 ${kwCash.toLocaleString()} · 매도비용·세금 ${kwFeeGap.toLocaleString()}`
           : `주식 ${kw.tot_evlt_krw.toLocaleString()} · 현금 ${kwCash.toLocaleString()}`;
         const okxCash = okx.total_krw || 0;
-        const stkEvlt = (kw.tot_evlt_krw || 0) + isaEvlt;
-        const cashTotal = kwCash + isaCash + okxCash;
+        // ISA 조회가 실패해 숫자를 못 믿을 때는 합산에서 빼 둔다(0원으로 단정하지도, 남은 값으로 더하지도 않는다).
+        const isaEvltX = isaSt.kind === "error" ? 0 : isaEvlt;
+        const isaCashX = isaSt.kind === "error" ? 0 : isaCash;
+        const stkEvlt = (kw.tot_evlt_krw || 0) + isaEvltX;
+        const cashTotal = kwCash + isaCashX + okxCash;
         // 비중의 분모는 '주식 평가금액 + 실제 현금'이다(추정자산은 매도비용·세금을 빼서 작다).
         const ratioBase = stkEvlt + cashTotal;
         const stockRatio = ratioBase ? Math.min(100, (stkEvlt / ratioBase) * 100).toFixed(2) : "0.00";
