@@ -2014,7 +2014,10 @@
     function renderLiveNote() {
       const el = document.getElementById("liveLine");
       if (!el) return;
-      if (!liveApplied || currentAcct === "okx") { el.style.display = "none"; el.innerHTML = ""; return; }
+      // ISA 탭은 동기화 파일에 ISA 값이 실제로 실려 있을 때만 "실시간 반영"을 띄운다.
+      if (!liveApplied || currentAcct === "okx" || (currentAcct === "isa" && !liveApplied.isa)) {
+        el.style.display = "none"; el.innerHTML = ""; return;
+      }
       const qty = liveApplied.qtyChanged ? " · 수량·평단은 동기화 시점 기준" : "";
       el.style.display = "flex";
       el.innerHTML = `<span class="live-dot-sm"></span><span>실시간 <b>${liveApplied.label}</b> 반영 · 자동매매 PC 5분 동기화 기준${qty}</span>`;
@@ -3010,8 +3013,12 @@
         pill.textContent = `${label} 기록 없음`;
       }
       const basis = periodBasis(period);
-      setBasisLine(basisLineHtml(basis.label, basis.total, basis.cur,
-        currentAcct === "all" ? "" : ` <span class="basis-acct">(${acctNameOf(currentAcct)} 계좌 기준)</span>`));
+      if (currentAcct === "isa" && !basis.total) {
+        setBasisLine(`ISA 계좌는 아직 잔고 기록이 없습니다 · 현재 <b style="white-space:nowrap">${Number(basis.cur || 0).toLocaleString()}원</b>`);
+      } else {
+        setBasisLine(basisLineHtml(basis.label, basis.total, basis.cur,
+          currentAcct === "all" ? "" : ` <span class="basis-acct">(${acctNameOf(currentAcct)} 계좌 기준)</span>`));
+      }
       renderRiskGrid(computeMetrics(currentAcct));
 
       // 차트는 언제나 순수 투자수익(입출금 제외) 누적 곡선으로 그린다.
