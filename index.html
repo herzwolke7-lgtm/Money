@@ -2517,7 +2517,7 @@
       const sells = gpRows(port, "sell_targets");
       if (!buys.length && !sells.length) {
         rowsEl.innerHTML = gpSumHtml(0, 0) +
-          `<div class="gp-empty"><span>오늘 예정된 매수·매도 없음</span><span>2분마다 자동 갱신</span></div>`;
+          `<div class="gp-empty"><span>오늘 예정된 매수·매도 없음</span></div>`;
         return;
       }
       rowsEl.innerHTML =
