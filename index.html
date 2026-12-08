@@ -872,10 +872,10 @@
     /* 젠포트 카드 */
     .gp-card { display: flex; flex-direction: column; }
     .gp-acct { align-items: baseline; gap: 8px; margin-top: 14px; padding-top: 0; flex-wrap: wrap; }
-    .gp-acct-main { display: flex; align-items: baseline; gap: 8px; min-width: 0; flex: 1; flex-wrap: wrap; }
-    .gp-acct-name { font-size: 12px; font-weight: 600; letter-spacing: -0.01em; }
+    .gp-acct-main { display: flex; align-items: baseline; gap: 6px 8px; min-width: 0; flex: 1 1 auto; flex-wrap: wrap; }
+    .gp-acct-name { font-size: 12px; font-weight: 600; letter-spacing: -0.01em; flex: 0 0 auto; }
     .gp-acct-name .acct-no { font-weight: 400; color: var(--ink-4); font-size: 10px; margin-left: 4px; }
-    .gp-acct-port { font-size: 9.5px; color: var(--ink-4); letter-spacing: 0.02em; margin-left: auto; }
+    .gp-acct-port { font-size: 9.5px; color: var(--ink-4); letter-spacing: 0.02em; margin-left: auto; white-space: normal; text-align: right; }
     .gp-sync { font-size: 10px; color: var(--ink-4); letter-spacing: 0.01em; }
     .gp-sync i { width: 4px; height: 4px; }
     .gp-body { margin-top: 8px; }
