@@ -353,6 +353,23 @@
       font-variant-numeric: tabular-nums;
     }
 
+    /* ── 젠포트 예정: 투자 탭의 독립 섹션 (계좌 카드에서 분리) ────── */
+    .genport-section { padding: 24px 26px 22px; }
+    .gp-grid { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: 2px; }
+    .gp-col { min-width: 0; }
+    .gp-acct { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .gp-acct-main { min-width: 0; }
+    .gp-acct-name { display: block; font-size: 13px; font-weight: 600; letter-spacing: -0.012em; color: var(--ink); }
+    .gp-acct-port { display: block; margin-top: 3px; font-size: 11.5px; color: var(--ink-3); word-break: keep-all; }
+    @media (min-width: 900px) {
+      .gp-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+      .gp-col { padding-right: 30px; }
+      .gp-col + .gp-col { padding-right: 0; padding-left: 30px; border-left: 1px solid var(--line); }
+    }
+    @media (max-width: 899px) {
+      .gp-col + .gp-col { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+    }
+
     /* ── 젠포트 오늘 매수·매도 예정 (카드의 주인공) ────────────── */
     .gp-block {
       margin-top: 18px; padding: 16px;
@@ -724,165 +741,175 @@
       <button class="pill-btn" onclick="setAcct('okx', this)">OKX</button>
     </div>
 
+    
     <div class="bento">
       <div>
         <section class="panel">
-          <div class="hero-top">
-            <div class="panel-label" id="mainLabel">총 합산 자산</div>
-            <span class="hero-acct" id="heroAcct">키움 일반 + 키움 ISA + OKX</span>
-          </div>
-          <div class="hero-figure" id="totalVal">-</div>
-          <div class="hero-sub" id="heroSub" style="display:none;"></div>
-          <span class="delta-tag flat" id="periodPnl">-</span>
-          <div class="basis-line" id="periodBasis">기준 불러오는 중</div>
-          <div class="live-line" id="liveLine" style="display:none;"></div>
-          <button class="today-strip" id="todayStrip" onclick="openJournalFills()" style="display:none;">
-            <span class="ts-count" id="todayCount">오늘 체결 0건</span>
-            <span class="ts-body" id="todayBody"></span>
-            <span class="ts-more">매매일지 ›</span>
-          </button>
+        <div class="hero-top">
+        <div class="panel-label" id="mainLabel">총 합산 자산</div>
+        <span class="hero-acct" id="heroAcct">키움 일반 + 키움 ISA + OKX</span>
+        </div>
+        <div class="hero-figure" id="totalVal">-</div>
+        <div class="hero-sub" id="heroSub" style="display:none;"></div>
+        <span class="delta-tag flat" id="periodPnl">-</span>
+        <div class="basis-line" id="periodBasis">기준 불러오는 중</div>
+        <div class="live-line" id="liveLine" style="display:none;"></div>
+        <button class="today-strip" id="todayStrip" onclick="openJournalFills()" style="display:none;">
+        <span class="ts-count" id="todayCount">오늘 체결 0건</span>
+        <span class="ts-body" id="todayBody"></span>
+        <span class="ts-more">매매일지 ›</span>
+        </button>
 
-          <div class="alloc-block">
-            <div class="alloc-meta">
-              <span id="allocKwLabel">키움 일반 -%</span>
-              <span id="allocIsaLabel">ISA -%</span>
-              <span id="allocOkxLabel">OKX -%</span>
-            </div>
-            <div class="alloc-track">
-              <div class="alloc-a" id="allocKwBar" style="width: 50%;"></div>
-              <div class="alloc-c" id="allocIsaBar" style="width: 0%;"></div>
-              <div class="alloc-b" id="allocOkxBar" style="width: 50%;"></div>
-            </div>
-          </div>
+        <div class="alloc-block">
+        <div class="alloc-meta">
+        <span id="allocKwLabel">키움 일반 -%</span>
+        <span id="allocIsaLabel">ISA -%</span>
+        <span id="allocOkxLabel">OKX -%</span>
+        </div>
+        <div class="alloc-track">
+        <div class="alloc-a" id="allocKwBar" style="width: 50%;"></div>
+        <div class="alloc-c" id="allocIsaBar" style="width: 0%;"></div>
+        <div class="alloc-b" id="allocOkxBar" style="width: 50%;"></div>
+        </div>
+        </div>
 
-          <div class="stat-grid" id="kpiGrid"></div>
-        </section>
-
-        <section class="panel" id="perfCard">
-          <div class="sec-head">
-            <span class="sec-title">성과 · 수익 추이</span>
-            <span class="sec-meta">입출금 제외</span>
-          </div>
-          <div class="stat-grid-3" id="riskGrid"></div>
-
-          <div class="chart-stage is-flush">
-            <div class="chart-head">
-              <div class="chart-readout">
-                <span class="chart-date" id="hoverDate">-</span>
-                <span class="chart-val" id="hoverVal">-</span>
-              </div>
-              <div class="period-row">
-                <button class="p-btn active" onclick="setPeriod('today', this)">오늘</button>
-                <button class="p-btn" onclick="setPeriod('1w', this)">1주</button>
-                <button class="p-btn" onclick="setPeriod('1m', this)">1달</button>
-                <button class="p-btn" onclick="setPeriod('2m', this)">2달</button>
-                <button class="p-btn" onclick="setPeriod('3m', this)">3달</button>
-                <button class="p-btn" onclick="setPeriod('6m', this)">6달</button>
-                <button class="p-btn" onclick="setPeriod('1y', this)">1년</button>
-                <button class="p-btn" onclick="setPeriod('all', this)">전체</button>
-              </div>
-            </div>
-            <svg id="chartSvg" viewBox="0 0 340 150" style="width:100%;height:auto;display:block;touch-action:none;"></svg>
-            <div class="chart-axis" id="chartAxis">
-              <span id="axisStart">-</span>
-              <span id="axisMid">-</span>
-              <span id="axisEnd">-</span>
-            </div>
-            <div class="chart-note" id="chartNote">불러오는 중</div>
-          </div>
-
-          <button class="date-toggle" onclick="document.getElementById('dateControls').classList.toggle('open')">날짜 직접 조회 ▾</button>
-          <div class="date-controls" id="dateControls">
-            <div class="date-line">
-              <label>특정 날짜</label>
-              <input type="date" id="singleDate" onchange="pickSingleDate(this.value)" />
-            </div>
-            <div class="date-line">
-              <label>기간 조회</label>
-              <div class="date-inputs">
-                <input type="date" id="startDate" onchange="pickRange()" />
-                <span style="font-size:11px;color:var(--ink-3);">~</span>
-                <input type="date" id="endDate" onchange="pickRange()" />
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section class="panel" id="periodPnlTableCard">
-          <div class="sec-head">
-            <span class="sec-title">기간별 손익 비교</span>
-            <span class="sec-meta" id="periodCompSub">입출금 제외</span>
-          </div>
-          <div id="periodCompRows"></div>
-        </section>
-
-        <section class="panel" id="transferSummaryCard">
-          <div class="sec-head">
-            <span class="sec-title">누적 입출금 현황<span class="sec-title-k"> 수익에서 제외</span></span>
-            <span class="sec-meta" id="transferSummarySub">-</span>
-          </div>
-          <div class="stat-grid-3" id="transferSummaryGrid" style="margin-top:0;padding-top:0;border-top:none;"></div>
-          <div class="meta-time" id="transferSyncNote" style="margin-top:8px;"></div>
+        <div class="stat-grid" id="kpiGrid"></div>
         </section>
       </div>
-
       <div>
         <section class="panel" id="kiwoomCard">
-          <div class="sec-head">
-            <span class="sec-title">키움 일반 <span class="acct-no">5280-4774</span><span class="sec-title-k"> 보유 종목</span></span>
-            <span class="sec-meta" id="kwCardSub">-</span>
-          </div>
-          <div id="kwRows"></div>
-          <div class="gp-block" id="kwGenportBlock">
-            <div class="gp-head">
-              <div class="gp-head-main">
-                <span class="gp-title">젠포트 오늘 매수·매도 예정</span>
-                <span class="gp-port" id="kwGenportPort">1. 돈터치 v2.9 no etf</span>
-              </div>
-              <span class="gp-sync" id="kwGenportMeta"><i></i>불러오는 중</span>
-            </div>
-            <div class="gp-body" id="kwGenportRows"></div>
-          </div>
+        <div class="sec-head">
+        <span class="sec-title">키움 일반 <span class="acct-no">5280-4774</span><span class="sec-title-k"> 보유 종목</span></span>
+        <span class="sec-meta" id="kwCardSub">-</span>
+        </div>
+        <div id="kwRows"></div>
         </section>
-
         <section class="panel" id="isaCard">
-          <div class="sec-head">
-            <span class="sec-title">키움 ISA <span class="acct-no">6689-0572</span><span class="sec-title-k"> 보유 종목</span></span>
-            <span class="sec-meta" id="isaCardSub">-</span>
-          </div>
-          <div class="isa-status" id="isaStatusLine" style="display:none;"></div>
-          <div id="isaRows"></div>
-          <div class="gp-block" id="isaGenportBlock">
-            <div class="gp-head">
-              <div class="gp-head-main">
-                <span class="gp-title">젠포트 오늘 매수·매도 예정</span>
-                <span class="gp-port" id="isaGenportPort">3. 자산배분 isa v0.5</span>
-              </div>
-              <span class="gp-sync" id="isaGenportMeta"><i></i>불러오는 중</span>
-            </div>
-            <div class="gp-body" id="isaGenportRows"></div>
-          </div>
+        <div class="sec-head">
+        <span class="sec-title">키움 ISA <span class="acct-no">6689-0572</span><span class="sec-title-k"> 보유 종목</span></span>
+        <span class="sec-meta" id="isaCardSub">-</span>
+        </div>
+        <div class="isa-status" id="isaStatusLine" style="display:none;"></div>
+        <div id="isaRows"></div>
         </section>
-
         <section class="panel" id="okxCard">
-          <div class="sec-head">
-            <span class="sec-title">OKX<span class="sec-title-k"> 보유 현황</span></span>
-            <span class="sec-meta" id="okxCardSub">-</span>
-          </div>
-          <div class="live-line" id="okxLiveLine" style="display:none;"></div>
-          <div class="pos-block" id="okxPosBlock" style="display:none;">
-            <div class="pos-block-head"><span class="pos-block-title">선물 포지션</span><span class="meta-time" id="okxPosMeta"></span></div>
-            <div id="okxPosRows"></div>
-          </div>
-          <div id="okxRows"></div>
+        <div class="sec-head">
+        <span class="sec-title">OKX<span class="sec-title-k"> 보유 현황</span></span>
+        <span class="sec-meta" id="okxCardSub">-</span>
+        </div>
+        <div class="live-line" id="okxLiveLine" style="display:none;"></div>
+        <div class="pos-block" id="okxPosBlock" style="display:none;">
+        <div class="pos-block-head"><span class="pos-block-title">선물 포지션</span><span class="meta-time" id="okxPosMeta"></span></div>
+        <div id="okxPosRows"></div>
+        </div>
+        <div id="okxRows"></div>
         </section>
+      </div>
+    </div>
 
-        <section class="panel" id="transferListCard">
-          <div class="sec-head">
-            <span class="sec-title">입출금 내역</span>
-            <span class="sec-meta" id="transferListCount">-</span>
+    <section class="panel genport-section" id="genportSection">
+      <div class="sec-head">
+        <span class="sec-title">젠포트 오늘 매수·매도 예정</span>
+        <span class="sec-meta">2분마다 자동 갱신</span>
+      </div>
+      <div class="gp-grid">
+        <div class="gp-col">
+          <div class="gp-acct">
+            <div class="gp-acct-main">
+              <span class="gp-acct-name">키움 일반 <span class="acct-no">5280-4774</span></span>
+              <span class="gp-acct-port" id="kwGenportPort">1. 돈터치 v2.9 no etf</span>
+            </div>
+            <span class="gp-sync" id="kwGenportMeta"><i></i>불러오는 중</span>
           </div>
-          <div id="transferListRows"></div>
+          <div class="gp-body" id="kwGenportRows"></div>
+        </div>
+        <div class="gp-col">
+          <div class="gp-acct">
+            <div class="gp-acct-main">
+              <span class="gp-acct-name">키움 ISA <span class="acct-no">6689-0572</span></span>
+              <span class="gp-acct-port" id="isaGenportPort">3. 자산배분 isa v0.5</span>
+            </div>
+            <span class="gp-sync" id="isaGenportMeta"><i></i>불러오는 중</span>
+          </div>
+          <div class="gp-body" id="isaGenportRows"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="bento">
+      <div>
+        <section class="panel" id="perfCard">
+        <div class="sec-head">
+        <span class="sec-title">성과 · 수익 추이</span>
+        <span class="sec-meta">입출금 제외</span>
+        </div>
+        <div class="stat-grid-3" id="riskGrid"></div>
+
+        <div class="chart-stage is-flush">
+        <div class="chart-head">
+        <div class="chart-readout">
+        <span class="chart-date" id="hoverDate">-</span>
+        <span class="chart-val" id="hoverVal">-</span>
+        </div>
+        <div class="period-row">
+        <button class="p-btn active" onclick="setPeriod('today', this)">오늘</button>
+        <button class="p-btn" onclick="setPeriod('1w', this)">1주</button>
+        <button class="p-btn" onclick="setPeriod('1m', this)">1달</button>
+        <button class="p-btn" onclick="setPeriod('2m', this)">2달</button>
+        <button class="p-btn" onclick="setPeriod('3m', this)">3달</button>
+        <button class="p-btn" onclick="setPeriod('6m', this)">6달</button>
+        <button class="p-btn" onclick="setPeriod('1y', this)">1년</button>
+        <button class="p-btn" onclick="setPeriod('all', this)">전체</button>
+        </div>
+        </div>
+        <svg id="chartSvg" viewBox="0 0 340 150" style="width:100%;height:auto;display:block;touch-action:none;"></svg>
+        <div class="chart-axis" id="chartAxis">
+        <span id="axisStart">-</span>
+        <span id="axisMid">-</span>
+        <span id="axisEnd">-</span>
+        </div>
+        <div class="chart-note" id="chartNote">불러오는 중</div>
+        </div>
+
+        <button class="date-toggle" onclick="document.getElementById('dateControls').classList.toggle('open')">날짜 직접 조회 ▾</button>
+        <div class="date-controls" id="dateControls">
+        <div class="date-line">
+        <label>특정 날짜</label>
+        <input type="date" id="singleDate" onchange="pickSingleDate(this.value)" />
+        </div>
+        <div class="date-line">
+        <label>기간 조회</label>
+        <div class="date-inputs">
+        <input type="date" id="startDate" onchange="pickRange()" />
+        <span style="font-size:11px;color:var(--ink-3);">~</span>
+        <input type="date" id="endDate" onchange="pickRange()" />
+        </div>
+        </div>
+        </div>
+        </section>
+        <section class="panel" id="periodPnlTableCard">
+        <div class="sec-head">
+        <span class="sec-title">기간별 손익 비교</span>
+        <span class="sec-meta" id="periodCompSub">입출금 제외</span>
+        </div>
+        <div id="periodCompRows"></div>
+        </section>
+      </div>
+      <div>
+        <section class="panel" id="transferSummaryCard">
+        <div class="sec-head">
+        <span class="sec-title">누적 입출금 현황<span class="sec-title-k"> 수익에서 제외</span></span>
+        <span class="sec-meta" id="transferSummarySub">-</span>
+        </div>
+        <div class="stat-grid-3" id="transferSummaryGrid" style="margin-top:0;padding-top:0;border-top:none;"></div>
+        <div class="meta-time" id="transferSyncNote" style="margin-top:8px;"></div>
+        </section>
+        <section class="panel" id="transferListCard">
+        <div class="sec-head">
+        <span class="sec-title">입출금 내역</span>
+        <span class="sec-meta" id="transferListCount">-</span>
+        </div>
+        <div id="transferListRows"></div>
         </section>
       </div>
     </div>
