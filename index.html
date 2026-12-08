@@ -207,7 +207,8 @@
 
     .sec-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; gap: 8px; }
     .sec-title { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
-    .sec-meta { font-size: 12px; font-weight: 500; padding: 3px 8px; border-radius: 6px; white-space: nowrap; color: var(--ink-2); }
+    .sec-meta { font-size: 12px; font-weight: 500; padding: 3px 8px; border-radius: 6px; white-space: nowrap; }
+    .sec-meta:not(.up):not(.down):not(.flat) { color: var(--ink-2); }
     .badge { display: inline-block; font-size: 10px; font-weight: 500; color: var(--ink-2); background: var(--surface-2); border-radius: 4px; padding: 1px 5px; vertical-align: 1px; letter-spacing: 0; }
     /* 기간별 손익 표의 숫자 칸은 색만 쓰고 배경 블록은 두지 않는다 (표가 알록달록해지지 않게) */
     .pnl-comp-v.up, .pnl-comp-v.down { background: transparent; }
@@ -418,6 +419,11 @@
       .stat-grid-3 .stat-k { grid-column: 1; }
       .stat-grid-3 .stat-v { grid-column: 2; margin-top: 0; text-align: right; }
       .stat-grid-3 .stat-s { grid-column: 1 / -1; margin-top: 0; }
+    }
+    /* 복권 패턴: 넓은 화면에서는 두 묶음을 나란히 두어 오른쪽 빈 공간을 줄인다 */
+    @media (min-width: 760px) {
+      #lotPatternBody { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; align-items: start; }
+      #lotPatternBody > .stat-grid { grid-column: 1 / -1; margin-top: 4px; }
     }
     .routine-chip {
       background: var(--surface); border: 1px solid var(--hairline); border-radius: 10px;
@@ -1664,9 +1670,9 @@
       document.getElementById("seoPortalTbody").innerHTML = (seoData.portal_index_table || []).map(row => `
         <tr>
           <td class="p-name" style="font-weight: 500;white-space:nowrap;">${row.portal}</td>
-          <td class="p-stat num t-num">색인 ${row.indexed}</td>
-          <td class="p-stat num t-num">미색인 ${row.not_indexed}</td>
-          <td class="p-stat num t-num c-up" style="font-weight: 500;"><span class="m-only">색인율 </span>${row.rate}</td>
+          <td class="p-stat num t-num"><span class="m-only">색인 </span>${row.indexed}</td>
+          <td class="p-stat num t-num"><span class="m-only">미색인 </span>${row.not_indexed}</td>
+          <td class="p-stat num t-num" style="font-weight: 600; color: var(--ink);"><span class="m-only">색인율 </span>${row.rate}</td>
           <td class="p-note" style="font-size:12px;color:var(--ink-2);">${row.note}</td>
         </tr>
       `).join("") || `<tr><td colspan="5" style="color:var(--ink-3);font-size:13px;">3포털 색인 비교 데이터가 없습니다.</td></tr>`;
