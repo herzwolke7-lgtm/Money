@@ -2781,6 +2781,8 @@
         if (!cols || !el.clientWidth) return;
         const cells = [...el.querySelectorAll(":scope > .stat-item")];
         if (!cells.length) return;
+        // 좁은 화면에서는 홀수 칸의 마지막 칸이 한 줄을 다 쓰므로(아래 미디어쿼리), 빈 칸을 채우지 않는다.
+        if (window.innerWidth <= 899) return;
         // 한 줄 전체를 차지하는 칸(설명줄)은 '칸'으로 세지 않는다.
         const wide = cells.filter(c => c.getBoundingClientRect().width >= el.clientWidth * 0.9);
         const narrow = cells.filter(c => wide.indexOf(c) < 0);
