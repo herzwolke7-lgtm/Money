@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-09 18:03",
+  "updated_at": "2026-12-09 22:01",
   "basis": {
     "ts": "2026-11-23T22:39:03+09:00",
     "date": "2026-11-23",
@@ -15,14 +15,14 @@
       "from_value_ts": "2026-12-08T17:05:00",
       "from_date": "2026-12-08",
       "from_label": "12/08 17:05",
-      "to_ts": "2026-12-09T18:03:08+09:00",
+      "to_ts": "2026-12-09T22:01:36+09:00",
       "all": {
         "from_total_krw": 6681553,
-        "cur_total_krw": 6689025,
-        "asset_change_krw": 7472,
+        "cur_total_krw": 6689026,
+        "asset_change_krw": 7473,
         "net_flow_krw": 0,
-        "inv_return_krw": 7472,
-        "avg_total_krw": 6699206,
+        "inv_return_krw": 7473,
+        "avg_total_krw": 6697808,
         "inv_pct": 0.11,
         "twr_pct": 0.11,
         "realized_krw": 0
@@ -33,7 +33,7 @@
         "asset_change_krw": 7473,
         "net_flow_krw": 0,
         "inv_return_krw": 7473,
-        "avg_total_krw": 6697824,
+        "avg_total_krw": 6696426,
         "inv_pct": 0.11,
         "twr_pct": 0.11,
         "realized_krw": 0
@@ -51,13 +51,13 @@
       },
       "okx": {
         "from_total_krw": 932,
-        "cur_total_krw": 931,
-        "asset_change_krw": -1,
+        "cur_total_krw": 932,
+        "asset_change_krw": 0,
         "net_flow_krw": 0,
-        "inv_return_krw": -1,
+        "inv_return_krw": 0,
         "avg_total_krw": 932,
-        "inv_pct": -0.11,
-        "twr_pct": -0.11,
+        "inv_pct": 0.0,
+        "twr_pct": 0.0,
         "realized_krw": 0
       }
     },
@@ -66,15 +66,15 @@
       "from_value_ts": "2026-12-02T22:01:15+09:00",
       "from_date": "2026-12-02",
       "from_label": "12/02 22:01",
-      "to_ts": "2026-12-09T18:03:08+09:00",
+      "to_ts": "2026-12-09T22:01:36+09:00",
       "all": {
         "from_total_krw": 7225941,
-        "cur_total_krw": 6689025,
-        "asset_change_krw": -536916,
+        "cur_total_krw": 6689026,
+        "asset_change_krw": -536915,
         "net_flow_krw": 450,
-        "inv_return_krw": -537366,
-        "avg_total_krw": 7847644,
-        "inv_pct": -6.85,
+        "inv_return_krw": -537365,
+        "avg_total_krw": 7820235,
+        "inv_pct": -6.87,
         "twr_pct": -7.44,
         "realized_krw": 418649
       },
@@ -84,8 +84,8 @@
         "asset_change_krw": -115769,
         "net_flow_krw": 0,
         "inv_return_krw": -115769,
-        "avg_total_krw": 7508992,
-        "inv_pct": -1.54,
+        "avg_total_krw": 7489562,
+        "inv_pct": -1.55,
         "twr_pct": -1.7,
         "realized_krw": 418649
       },
@@ -102,14 +102,14 @@
       },
       "okx": {
         "from_total_krw": 422528,
-        "cur_total_krw": 931,
-        "asset_change_krw": -421597,
+        "cur_total_krw": 932,
+        "asset_change_krw": -421596,
         "net_flow_krw": 0,
-        "inv_return_krw": -421597,
-        "avg_total_krw": 338575,
-        "inv_pct": -124.52,
+        "inv_return_krw": -421596,
+        "avg_total_krw": 330588,
+        "inv_pct": -127.53,
         "twr_pct": -99.78,
-        "realized_krw": -387883
+        "realized_krw": -388300
       }
     },
     "1m": {
@@ -117,15 +117,15 @@
       "from_value_ts": "2026-11-23T22:39:03+09:00",
       "from_date": "2026-11-23",
       "from_label": "11/23 22:39",
-      "to_ts": "2026-12-09T18:03:08+09:00",
+      "to_ts": "2026-12-09T22:01:36+09:00",
       "all": {
         "from_total_krw": 7059093,
-        "cur_total_krw": 6689025,
-        "asset_change_krw": -370068,
+        "cur_total_krw": 6689026,
+        "asset_change_krw": -370067,
         "net_flow_krw": 341495,
-        "inv_return_krw": -711563,
-        "avg_total_krw": 7495602,
-        "inv_pct": -9.49,
+        "inv_return_krw": -711562,
+        "avg_total_krw": 7487240,
+        "inv_pct": -9.5,
         "twr_pct": -9.53,
         "realized_krw": 663098
       },
@@ -135,8 +135,8 @@
         "asset_change_krw": 57099,
         "net_flow_krw": 341045,
         "inv_return_krw": -283946,
-        "avg_total_krw": 7107764,
-        "inv_pct": -3.99,
+        "avg_total_krw": 7103409,
+        "inv_pct": -4.0,
         "twr_pct": -3.97,
         "realized_krw": 663098
       },
@@ -153,14 +153,14 @@
       },
       "okx": {
         "from_total_krw": 428548,
-        "cur_total_krw": 931,
-        "asset_change_krw": -427617,
+        "cur_total_krw": 932,
+        "asset_change_krw": -427616,
         "net_flow_krw": 0,
-        "inv_return_krw": -427617,
-        "avg_total_krw": 387805,
-        "inv_pct": -110.27,
+        "inv_return_krw": -427616,
+        "avg_total_krw": 383794,
+        "inv_pct": -111.42,
         "twr_pct": -99.78,
-        "realized_krw": -387883
+        "realized_krw": -388300
       }
     },
     "2m": {
@@ -168,15 +168,15 @@
       "from_value_ts": "2026-11-23T22:39:03+09:00",
       "from_date": "2026-11-23",
       "from_label": "11/23 22:39",
-      "to_ts": "2026-12-09T18:03:08+09:00",
+      "to_ts": "2026-12-09T22:01:36+09:00",
       "all": {
         "from_total_krw": 7059093,
-        "cur_total_krw": 6689025,
-        "asset_change_krw": -370068,
+        "cur_total_krw": 6689026,
+        "asset_change_krw": -370067,
         "net_flow_krw": 341495,
-        "inv_return_krw": -711563,
-        "avg_total_krw": 7495602,
-        "inv_pct": -9.49,
+        "inv_return_krw": -711562,
+        "avg_total_krw": 7487240,
+        "inv_pct": -9.5,
         "twr_pct": -9.53,
         "realized_krw": 663098
       },
@@ -186,8 +186,8 @@
         "asset_change_krw": 57099,
         "net_flow_krw": 341045,
         "inv_return_krw": -283946,
-        "avg_total_krw": 7107764,
-        "inv_pct": -3.99,
+        "avg_total_krw": 7103409,
+        "inv_pct": -4.0,
         "twr_pct": -3.97,
         "realized_krw": 663098
       },
@@ -204,14 +204,14 @@
       },
       "okx": {
         "from_total_krw": 428548,
-        "cur_total_krw": 931,
-        "asset_change_krw": -427617,
+        "cur_total_krw": 932,
+        "asset_change_krw": -427616,
         "net_flow_krw": 0,
-        "inv_return_krw": -427617,
-        "avg_total_krw": 387805,
-        "inv_pct": -110.27,
+        "inv_return_krw": -427616,
+        "avg_total_krw": 383794,
+        "inv_pct": -111.42,
         "twr_pct": -99.78,
-        "realized_krw": -387883
+        "realized_krw": -388300
       }
     },
     "3m": {
@@ -219,15 +219,15 @@
       "from_value_ts": "2026-11-23T22:39:03+09:00",
       "from_date": "2026-11-23",
       "from_label": "11/23 22:39",
-      "to_ts": "2026-12-09T18:03:08+09:00",
+      "to_ts": "2026-12-09T22:01:36+09:00",
       "all": {
         "from_total_krw": 7059093,
-        "cur_total_krw": 6689025,
-        "asset_change_krw": -370068,
+        "cur_total_krw": 6689026,
+        "asset_change_krw": -370067,
         "net_flow_krw": 341495,
-        "inv_return_krw": -711563,
-        "avg_total_krw": 7495602,
-        "inv_pct": -9.49,
+        "inv_return_krw": -711562,
+        "avg_total_krw": 7487240,
+        "inv_pct": -9.5,
         "twr_pct": -9.53,
         "realized_krw": 663098
       },
@@ -237,8 +237,8 @@
         "asset_change_krw": 57099,
         "net_flow_krw": 341045,
         "inv_return_krw": -283946,
-        "avg_total_krw": 7107764,
-        "inv_pct": -3.99,
+        "avg_total_krw": 7103409,
+        "inv_pct": -4.0,
         "twr_pct": -3.97,
         "realized_krw": 663098
       },
@@ -255,14 +255,14 @@
       },
       "okx": {
         "from_total_krw": 428548,
-        "cur_total_krw": 931,
-        "asset_change_krw": -427617,
+        "cur_total_krw": 932,
+        "asset_change_krw": -427616,
         "net_flow_krw": 0,
-        "inv_return_krw": -427617,
-        "avg_total_krw": 387805,
-        "inv_pct": -110.27,
+        "inv_return_krw": -427616,
+        "avg_total_krw": 383794,
+        "inv_pct": -111.42,
         "twr_pct": -99.78,
-        "realized_krw": -387883
+        "realized_krw": -388300
       }
     },
     "6m": {
@@ -270,15 +270,15 @@
       "from_value_ts": "2026-11-23T22:39:03+09:00",
       "from_date": "2026-11-23",
       "from_label": "11/23 22:39",
-      "to_ts": "2026-12-09T18:03:08+09:00",
+      "to_ts": "2026-12-09T22:01:36+09:00",
       "all": {
         "from_total_krw": 7059093,
-        "cur_total_krw": 6689025,
-        "asset_change_krw": -370068,
+        "cur_total_krw": 6689026,
+        "asset_change_krw": -370067,
         "net_flow_krw": 341495,
-        "inv_return_krw": -711563,
-        "avg_total_krw": 7495602,
-        "inv_pct": -9.49,
+        "inv_return_krw": -711562,
+        "avg_total_krw": 7487240,
+        "inv_pct": -9.5,
         "twr_pct": -9.53,
         "realized_krw": 663098
       },
@@ -288,8 +288,8 @@
         "asset_change_krw": 57099,
         "net_flow_krw": 341045,
         "inv_return_krw": -283946,
-        "avg_total_krw": 7107764,
-        "inv_pct": -3.99,
+        "avg_total_krw": 7103409,
+        "inv_pct": -4.0,
         "twr_pct": -3.97,
         "realized_krw": 663098
       },
@@ -306,14 +306,14 @@
       },
       "okx": {
         "from_total_krw": 428548,
-        "cur_total_krw": 931,
-        "asset_change_krw": -427617,
+        "cur_total_krw": 932,
+        "asset_change_krw": -427616,
         "net_flow_krw": 0,
-        "inv_return_krw": -427617,
-        "avg_total_krw": 387805,
-        "inv_pct": -110.27,
+        "inv_return_krw": -427616,
+        "avg_total_krw": 383794,
+        "inv_pct": -111.42,
         "twr_pct": -99.78,
-        "realized_krw": -387883
+        "realized_krw": -388300
       }
     },
     "1y": {
@@ -321,15 +321,15 @@
       "from_value_ts": "2026-11-23T22:39:03+09:00",
       "from_date": "2026-11-23",
       "from_label": "11/23 22:39",
-      "to_ts": "2026-12-09T18:03:08+09:00",
+      "to_ts": "2026-12-09T22:01:36+09:00",
       "all": {
         "from_total_krw": 7059093,
-        "cur_total_krw": 6689025,
-        "asset_change_krw": -370068,
+        "cur_total_krw": 6689026,
+        "asset_change_krw": -370067,
         "net_flow_krw": 341495,
-        "inv_return_krw": -711563,
-        "avg_total_krw": 7495602,
-        "inv_pct": -9.49,
+        "inv_return_krw": -711562,
+        "avg_total_krw": 7487240,
+        "inv_pct": -9.5,
         "twr_pct": -9.53,
         "realized_krw": 663098
       },
@@ -339,8 +339,8 @@
         "asset_change_krw": 57099,
         "net_flow_krw": 341045,
         "inv_return_krw": -283946,
-        "avg_total_krw": 7107764,
-        "inv_pct": -3.99,
+        "avg_total_krw": 7103409,
+        "inv_pct": -4.0,
         "twr_pct": -3.97,
         "realized_krw": 663098
       },
@@ -357,14 +357,14 @@
       },
       "okx": {
         "from_total_krw": 428548,
-        "cur_total_krw": 931,
-        "asset_change_krw": -427617,
+        "cur_total_krw": 932,
+        "asset_change_krw": -427616,
         "net_flow_krw": 0,
-        "inv_return_krw": -427617,
-        "avg_total_krw": 387805,
-        "inv_pct": -110.27,
+        "inv_return_krw": -427616,
+        "avg_total_krw": 383794,
+        "inv_pct": -111.42,
         "twr_pct": -99.78,
-        "realized_krw": -387883
+        "realized_krw": -388300
       }
     },
     "all": {
@@ -372,15 +372,15 @@
       "from_value_ts": "2026-11-23T22:39:03+09:00",
       "from_date": "2026-11-23",
       "from_label": "11/23 22:39",
-      "to_ts": "2026-12-09T18:03:08+09:00",
+      "to_ts": "2026-12-09T22:01:36+09:00",
       "all": {
         "from_total_krw": 7059093,
-        "cur_total_krw": 6689025,
-        "asset_change_krw": -370068,
+        "cur_total_krw": 6689026,
+        "asset_change_krw": -370067,
         "net_flow_krw": 341495,
-        "inv_return_krw": -711563,
-        "avg_total_krw": 7495602,
-        "inv_pct": -9.49,
+        "inv_return_krw": -711562,
+        "avg_total_krw": 7487240,
+        "inv_pct": -9.5,
         "twr_pct": -9.53,
         "realized_krw": 663098
       },
@@ -390,8 +390,8 @@
         "asset_change_krw": 57099,
         "net_flow_krw": 341045,
         "inv_return_krw": -283946,
-        "avg_total_krw": 7107764,
-        "inv_pct": -3.99,
+        "avg_total_krw": 7103409,
+        "inv_pct": -4.0,
         "twr_pct": -3.97,
         "realized_krw": 663098
       },
@@ -408,14 +408,14 @@
       },
       "okx": {
         "from_total_krw": 428548,
-        "cur_total_krw": 931,
-        "asset_change_krw": -427617,
+        "cur_total_krw": 932,
+        "asset_change_krw": -427616,
         "net_flow_krw": 0,
-        "inv_return_krw": -427617,
-        "avg_total_krw": 387805,
-        "inv_pct": -110.27,
+        "inv_return_krw": -427616,
+        "avg_total_krw": 383794,
+        "inv_pct": -111.42,
         "twr_pct": -99.78,
-        "realized_krw": -387883
+        "realized_krw": -388300
       }
     }
   },
@@ -882,13 +882,13 @@
       "okx_inv_usd": -317.54
     },
     {
-      "ts": "2026-12-09T18:03:08+09:00",
+      "ts": "2026-12-09T22:01:36+09:00",
       "date": "2026-12-09",
-      "label": "12/09 18:03",
-      "total_krw": 6689025,
+      "label": "12/09 22:01",
+      "total_krw": 6689026,
       "kiwoom_krw": 6687644,
       "kiwoom_isa_krw": 450,
-      "okx_krw": 931,
+      "okx_krw": 932,
       "okx_usd": 0.69,
       "kiwoom_pnl_krw": -32990,
       "kiwoom_pnl_pct": -1.26,
@@ -896,19 +896,19 @@
       "okx_pnl_pct": -7.3,
       "kw_cash_krw": 110,
       "isa_cash_krw": 450,
-      "value_ts": "2026-12-09T18:03:08+09:00",
+      "value_ts": "2026-12-09T22:01:36+09:00",
       "kw_inv_krw": -283946,
       "kw_net_flow_krw": 341045,
       "kw_twr": 0.9602763119,
-      "okx_inv_krw": -427617,
+      "okx_inv_krw": -427616,
       "okx_net_flow_krw": 0,
-      "okx_twr": 0.0021724521,
+      "okx_twr": 0.0021747856,
       "kw_isa_inv_krw": 0,
       "kw_isa_net_flow_krw": 450,
       "kw_isa_twr": 1.0,
-      "inv_krw": -711563,
+      "inv_krw": -711562,
       "net_flow_krw": 341495,
-      "twr_krw": 0.9046521104,
+      "twr_krw": 0.9046522456,
       "okx_net_flow_usd": 0.0,
       "okx_inv_usd": -317.54
     }
@@ -7426,7 +7426,6 @@
       "okx_pnl_pct": -7.3,
       "kw_cash_krw": 110,
       "isa_cash_krw": 450,
-      "value_ts": "2026-12-09T18:03:08+09:00",
       "kw_inv_krw": -283946,
       "kw_net_flow_krw": 341045,
       "kw_twr": 0.9602763119,
@@ -7439,6 +7438,37 @@
       "inv_krw": -711563,
       "net_flow_krw": 341495,
       "twr_krw": 0.9046521104,
+      "okx_net_flow_usd": 0.0,
+      "okx_inv_usd": -317.54
+    },
+    {
+      "ts": "2026-12-09T22:01:36+09:00",
+      "date": "2026-12-09",
+      "label": "12/09 22:01",
+      "total_krw": 6689026,
+      "kiwoom_krw": 6687644,
+      "kiwoom_isa_krw": 450,
+      "okx_krw": 932,
+      "okx_usd": 0.69,
+      "kiwoom_pnl_krw": -32990,
+      "kiwoom_pnl_pct": -1.26,
+      "okx_pnl_usd": -0.05,
+      "okx_pnl_pct": -7.3,
+      "kw_cash_krw": 110,
+      "isa_cash_krw": 450,
+      "value_ts": "2026-12-09T22:01:36+09:00",
+      "kw_inv_krw": -283946,
+      "kw_net_flow_krw": 341045,
+      "kw_twr": 0.9602763119,
+      "okx_inv_krw": -427616,
+      "okx_net_flow_krw": 0,
+      "okx_twr": 0.0021747856,
+      "kw_isa_inv_krw": 0,
+      "kw_isa_net_flow_krw": 450,
+      "kw_isa_twr": 1.0,
+      "inv_krw": -711562,
+      "net_flow_krw": 341495,
+      "twr_krw": 0.9046522456,
       "okx_net_flow_usd": 0.0,
       "okx_inv_usd": -317.54
     }
@@ -7478,11 +7508,11 @@
     },
     "okx": {
       "total_usd": 0.69,
-      "total_krw": 931,
+      "total_krw": 932,
       "trading_usd": 0.05,
       "trading_krw": 83,
       "funding_usd": 0.64,
-      "funding_krw": 848,
+      "funding_krw": 849,
       "earn_usd": 0.0,
       "pnl_usd": -0.05,
       "pnl_pct": -7.3,
@@ -7499,7 +7529,7 @@
           "name": "USDT (Funding)",
           "sub": "0.64 USDT",
           "usd": 0.64,
-          "krw": 868,
+          "krw": 869,
           "pl_usd": 0.0,
           "rt": 0.0
         },
@@ -24386,7 +24416,7 @@
       "avg_sell": 1.348625,
       "fee_tax": 0.8818,
       "realized_pl": -0.4,
-      "realized_rt": -33.36,
+      "realized_rt": -50.04,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -24937,7 +24967,7 @@
       "avg_sell": 0.074756,
       "fee_tax": 0.1711,
       "realized_pl": -0.54,
-      "realized_rt": -3.7,
+      "realized_rt": -3.57,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -24994,7 +25024,7 @@
       "avg_sell": 0.00011,
       "fee_tax": 57.3551,
       "realized_pl": 0.22,
-      "realized_rt": 2.79,
+      "realized_rt": 2.92,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25032,7 +25062,7 @@
       "avg_sell": 0.004795,
       "fee_tax": 2.4871,
       "realized_pl": -0.32,
-      "realized_rt": -2.16,
+      "realized_rt": -2.11,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25051,7 +25081,7 @@
       "avg_sell": 0.003988,
       "fee_tax": 2.921,
       "realized_pl": -0.65,
-      "realized_rt": -4.49,
+      "realized_rt": -4.3,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25070,7 +25100,7 @@
       "avg_sell": 0.01726,
       "fee_tax": 0.6972,
       "realized_pl": -0.37,
-      "realized_rt": -2.5,
+      "realized_rt": -2.44,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25088,8 +25118,8 @@
       "sell_amt": 72.83,
       "avg_sell": 0.003197,
       "fee_tax": 18.301,
-      "realized_pl": 0.69,
-      "realized_rt": 0.95,
+      "realized_pl": 0.68,
+      "realized_rt": 0.94,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25127,7 +25157,7 @@
       "avg_sell": 0.001872,
       "fee_tax": 4.9628,
       "realized_pl": 0.08,
-      "realized_rt": 0.69,
+      "realized_rt": 0.68,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25165,7 +25195,7 @@
       "avg_sell": 0.3294,
       "fee_tax": 0.0251,
       "realized_pl": 0.1,
-      "realized_rt": 1.29,
+      "realized_rt": 1.32,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25184,7 +25214,7 @@
       "avg_sell": 0.008529,
       "fee_tax": 0.7447,
       "realized_pl": 0.2,
-      "realized_rt": 2.54,
+      "realized_rt": 2.67,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25260,7 +25290,7 @@
       "avg_sell": 0.077017,
       "fee_tax": 0.1748,
       "realized_pl": 0.29,
-      "realized_rt": 1.86,
+      "realized_rt": 1.88,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25279,7 +25309,7 @@
       "avg_sell": 1.8e-05,
       "fee_tax": 592.1601,
       "realized_pl": -1.82,
-      "realized_rt": -13.66,
+      "realized_rt": -12.04,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25298,7 +25328,7 @@
       "avg_sell": 0.025448,
       "fee_tax": 0.4994,
       "realized_pl": 0.24,
-      "realized_rt": 1.56,
+      "realized_rt": 1.57,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25317,7 +25347,7 @@
       "avg_sell": 0.02934,
       "fee_tax": 0.4361,
       "realized_pl": -0.57,
-      "realized_rt": -3.67,
+      "realized_rt": -3.52,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25374,7 +25404,7 @@
       "avg_sell": 0.000993,
       "fee_tax": 11.4701,
       "realized_pl": -1.87,
-      "realized_rt": -13.16,
+      "realized_rt": -11.65,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25412,7 +25442,7 @@
       "avg_sell": 0.028938,
       "fee_tax": 1.3084,
       "realized_pl": 1.15,
-      "realized_rt": 2.5,
+      "realized_rt": 2.49,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25488,7 +25518,7 @@
       "avg_sell": 0.213,
       "fee_tax": 0.0384,
       "realized_pl": 0.27,
-      "realized_rt": 3.21,
+      "realized_rt": 3.34,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25526,7 +25556,7 @@
       "avg_sell": 0.003132,
       "fee_tax": 2.137,
       "realized_pl": 0.19,
-      "realized_rt": 2.28,
+      "realized_rt": 2.37,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25564,7 +25594,7 @@
       "avg_sell": 1.555995,
       "fee_tax": 0.0106,
       "realized_pl": -0.07,
-      "realized_rt": -0.87,
+      "realized_rt": -0.91,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25602,7 +25632,7 @@
       "avg_sell": 0.691685,
       "fee_tax": 0.2799,
       "realized_pl": 3.79,
-      "realized_rt": 2.65,
+      "realized_rt": 2.64,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25621,7 +25651,7 @@
       "avg_sell": 0.01316,
       "fee_tax": 0.4921,
       "realized_pl": -0.16,
-      "realized_rt": -2.0,
+      "realized_rt": -1.91,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -26743,7 +26773,7 @@
       "qty": 342.089697,
       "px_usd": 0.9304,
       "usd": 318.28,
-      "krw": 429447,
+      "krw": 429909,
       "currency": "USD"
     },
     {
@@ -26757,7 +26787,7 @@
       "qty": 61.211875,
       "px_usd": 1.0584,
       "usd": 64.79,
-      "krw": 87420,
+      "krw": 87513,
       "currency": "USD"
     },
     {
@@ -26771,7 +26801,7 @@
       "qty": 12.268307,
       "px_usd": 0.33151,
       "usd": 4.07,
-      "krw": 5492,
+      "krw": 5497,
       "currency": "USD"
     },
     {
@@ -26785,7 +26815,7 @@
       "qty": 133.745271,
       "px_usd": 2.537,
       "usd": 339.31,
-      "krw": 457823,
+      "krw": 458314,
       "currency": "USD"
     },
     {
@@ -26799,7 +26829,7 @@
       "qty": 16.867848,
       "px_usd": 2.8519,
       "usd": 48.11,
-      "krw": 64914,
+      "krw": 64983,
       "currency": "USD"
     },
     {
@@ -26813,7 +26843,7 @@
       "qty": 74.426424,
       "px_usd": 3.0183,
       "usd": 224.64,
-      "krw": 303101,
+      "krw": 303427,
       "currency": "USD"
     },
     {
@@ -26827,7 +26857,7 @@
       "qty": 40.387891,
       "px_usd": 3.0759,
       "usd": 124.23,
-      "krw": 167620,
+      "krw": 167801,
       "currency": "USD"
     },
     {
@@ -26841,7 +26871,7 @@
       "qty": 520.706035,
       "px_usd": 1.0,
       "usd": 520.71,
-      "krw": 702581,
+      "krw": 703336,
       "currency": "USD"
     },
     {
@@ -26855,7 +26885,7 @@
       "qty": 433.89897,
       "px_usd": 1.0,
       "usd": 433.9,
-      "krw": 585451,
+      "krw": 586079,
       "currency": "USD"
     },
     {
@@ -26869,7 +26899,7 @@
       "qty": 266.540632,
       "px_usd": 1.0,
       "usd": 266.54,
-      "krw": 359636,
+      "krw": 360022,
       "currency": "USD"
     },
     {
@@ -26883,7 +26913,7 @@
       "qty": 507.607907,
       "px_usd": 1.0,
       "usd": 507.61,
-      "krw": 684906,
+      "krw": 685641,
       "currency": "USD"
     },
     {
@@ -26897,7 +26927,7 @@
       "qty": 670.591672,
       "px_usd": 1.0,
       "usd": 670.59,
-      "krw": 904811,
+      "krw": 905782,
       "currency": "USD"
     },
     {
@@ -26911,7 +26941,7 @@
       "qty": 163.300736,
       "px_usd": 1.0,
       "usd": 163.3,
-      "krw": 220337,
+      "krw": 220573,
       "currency": "USD"
     },
     {
@@ -26925,7 +26955,7 @@
       "qty": 242.803487,
       "px_usd": 1.0,
       "usd": 242.8,
-      "krw": 327604,
+      "krw": 327956,
       "currency": "USD"
     },
     {
@@ -26939,7 +26969,7 @@
       "qty": 146.4,
       "px_usd": 1.0,
       "usd": 146.4,
-      "krw": 197534,
+      "krw": 197746,
       "currency": "USD"
     },
     {
@@ -26953,7 +26983,7 @@
       "qty": 831.63307,
       "px_usd": 1.0,
       "usd": 831.63,
-      "krw": 1122098,
+      "krw": 1123303,
       "currency": "USD"
     },
     {
@@ -26967,7 +26997,7 @@
       "qty": 276.470705,
       "px_usd": 1.0,
       "usd": 276.47,
-      "krw": 373034,
+      "krw": 373435,
       "currency": "USD"
     },
     {
@@ -26981,7 +27011,7 @@
       "qty": 44.370712,
       "px_usd": 1.0,
       "usd": 44.37,
-      "krw": 59867,
+      "krw": 59932,
       "currency": "USD"
     },
     {
@@ -26995,7 +27025,7 @@
       "qty": 0.00843842,
       "px_usd": 3877.61,
       "usd": 32.72,
-      "krw": 44148,
+      "krw": 44196,
       "currency": "USD"
     },
     {
@@ -27009,7 +27039,7 @@
       "qty": 463.963611,
       "px_usd": 1.0,
       "usd": 463.96,
-      "krw": 626010,
+      "krw": 626682,
       "currency": "USD"
     },
     {
@@ -27023,7 +27053,7 @@
       "qty": 231.25438,
       "px_usd": 1.0,
       "usd": 231.25,
-      "krw": 312020,
+      "krw": 312355,
       "currency": "USD"
     },
     {
@@ -27037,7 +27067,7 @@
       "qty": 134.84741,
       "px_usd": 1.0,
       "usd": 134.85,
-      "krw": 181950,
+      "krw": 182145,
       "currency": "USD"
     },
     {
@@ -27051,7 +27081,7 @@
       "qty": 35.684248,
       "px_usd": 1.0,
       "usd": 35.68,
-      "krw": 48142,
+      "krw": 48194,
       "currency": "USD"
     },
     {
@@ -27065,7 +27095,7 @@
       "qty": 106.795584,
       "px_usd": 1.0,
       "usd": 106.8,
-      "krw": 144103,
+      "krw": 144257,
       "currency": "USD"
     },
     {
@@ -27079,7 +27109,7 @@
       "qty": 71.956927,
       "px_usd": 1.0,
       "usd": 71.96,
-      "krw": 97094,
+      "krw": 97198,
       "currency": "USD"
     },
     {
@@ -27093,7 +27123,7 @@
       "qty": 35.572954,
       "px_usd": 1.0,
       "usd": 35.57,
-      "krw": 47994,
+      "krw": 48045,
       "currency": "USD"
     },
     {
@@ -27107,7 +27137,7 @@
       "qty": 71.239857,
       "px_usd": 1.0,
       "usd": 71.24,
-      "krw": 96122,
+      "krw": 96226,
       "currency": "USD"
     },
     {
@@ -27121,7 +27151,7 @@
       "qty": 188.507905,
       "px_usd": 0.34581,
       "usd": 65.19,
-      "krw": 87959,
+      "krw": 88054,
       "currency": "USD"
     },
     {
@@ -27135,7 +27165,7 @@
       "qty": 155.730871,
       "px_usd": 2.2133,
       "usd": 344.68,
-      "krw": 465068,
+      "krw": 465568,
       "currency": "USD"
     },
     {
@@ -27149,7 +27179,7 @@
       "qty": 561.84266,
       "px_usd": 3.0373,
       "usd": 1706.48,
-      "krw": 2302511,
+      "krw": 2304985,
       "currency": "USD"
     },
     {
@@ -27163,7 +27193,7 @@
       "qty": 197.5,
       "px_usd": 1.0,
       "usd": 197.5,
-      "krw": 266482,
+      "krw": 266768,
       "currency": "USD"
     },
     {
@@ -27177,7 +27207,7 @@
       "qty": 298.3,
       "px_usd": 1.0,
       "usd": 298.3,
-      "krw": 402489,
+      "krw": 402921,
       "currency": "USD"
     },
     {
@@ -27191,7 +27221,7 @@
       "qty": 398.3,
       "px_usd": 1.0,
       "usd": 398.3,
-      "krw": 537416,
+      "krw": 537994,
       "currency": "USD"
     },
     {
@@ -27205,7 +27235,7 @@
       "qty": 398.0,
       "px_usd": 1.0,
       "usd": 398.0,
-      "krw": 537012,
+      "krw": 537588,
       "currency": "USD"
     },
     {
@@ -27219,7 +27249,7 @@
       "qty": 658.0,
       "px_usd": 1.0,
       "usd": 658.0,
-      "krw": 887823,
+      "krw": 888777,
       "currency": "USD"
     },
     {
@@ -27233,7 +27263,7 @@
       "qty": 498.0,
       "px_usd": 1.0,
       "usd": 498.0,
-      "krw": 671939,
+      "krw": 672661,
       "currency": "USD"
     },
     {
@@ -27247,7 +27277,7 @@
       "qty": 35.0,
       "px_usd": 1.0,
       "usd": 35.0,
-      "krw": 47225,
+      "krw": 47275,
       "currency": "USD"
     },
     {
@@ -27261,7 +27291,7 @@
       "qty": 298.0,
       "px_usd": 1.0,
       "usd": 298.0,
-      "krw": 402084,
+      "krw": 402516,
       "currency": "USD"
     },
     {
@@ -27275,7 +27305,7 @@
       "qty": 198.0,
       "px_usd": 1.0,
       "usd": 198.0,
-      "krw": 267157,
+      "krw": 267443,
       "currency": "USD"
     },
     {
@@ -27289,7 +27319,7 @@
       "qty": 262.5,
       "px_usd": 1.0,
       "usd": 262.5,
-      "krw": 354185,
+      "krw": 354565,
       "currency": "USD"
     },
     {
@@ -27303,7 +27333,7 @@
       "qty": 98.0,
       "px_usd": 1.0,
       "usd": 98.0,
-      "krw": 132229,
+      "krw": 132371,
       "currency": "USD"
     },
     {
@@ -27317,7 +27347,7 @@
       "qty": 148.0,
       "px_usd": 1.0,
       "usd": 148.0,
-      "krw": 199693,
+      "krw": 199907,
       "currency": "USD"
     }
   ],
@@ -32644,6 +32674,11 @@
       "ts": "2026-12-09T18:00:52",
       "entr": 110,
       "total": 6756976
+    },
+    {
+      "ts": "2026-12-09T22:01:36",
+      "entr": 110,
+      "total": 6687644
     }
   ],
   "kw_live_series": [
