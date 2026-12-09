@@ -1,5 +1,5 @@
 {
-    "updated_at":  "2026-12-09 09:00",
+    "updated_at":  "2026-12-09 09:04",
     "kw_transfers_isa":  [
                              {
                                  "source":  "키움ISA",
@@ -5528,19 +5528,27 @@
                    ],
     "kw_total_realized_pl":  -477268,
     "kiwoom":  {
-                   "tot_prft_rt":  0,
+                   "tot_prft_rt":  0.7,
                    "ord_alow_krw":  0,
-                   "total_est_krw":  6680171,
+                   "total_est_krw":  6681375,
                    "stocks":  [
-
+                                  {
+                                      "pl":  1444,
+                                      "name":  "에이엘로봇",
+                                      "qty":  12,
+                                      "avg":  17200,
+                                      "evlt":  208320,
+                                      "cur":  17360,
+                                      "rt":  0.7
+                                  }
                               ],
                    "cash_krw":  110,
-                   "d2_deposit_krw":  6680171,
-                   "tot_pur_krw":  0,
-                   "tot_evlt_krw":  0,
+                   "d2_deposit_krw":  6473741,
+                   "tot_pur_krw":  206400,
+                   "tot_evlt_krw":  208320,
                    "account":  "5280-4774",
                    "deposit_krw":  110,
-                   "tot_pl_krw":  0
+                   "tot_pl_krw":  1444
                },
     "trades":  [
                    {
