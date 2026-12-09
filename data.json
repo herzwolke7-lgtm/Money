@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-09 22:01",
+  "updated_at": "2026-12-10 08:09",
   "basis": {
     "ts": "2026-11-23T22:39:03+09:00",
     "date": "2026-11-23",
@@ -11,40 +11,40 @@
   },
   "period_summary": {
     "today": {
-      "from_ts": "2026-12-08T22:01:15+09:00",
-      "from_value_ts": "2026-12-08T17:05:00",
-      "from_date": "2026-12-08",
-      "from_label": "12/08 17:05",
-      "to_ts": "2026-12-09T22:01:36+09:00",
+      "from_ts": "2026-12-09T22:01:36+09:00",
+      "from_value_ts": "2026-12-09T17:09:00",
+      "from_date": "2026-12-09",
+      "from_label": "12/09 17:09",
+      "to_ts": "2026-12-10T08:09:00+09:00",
       "all": {
-        "from_total_krw": 6681553,
-        "cur_total_krw": 6689026,
-        "asset_change_krw": 7473,
-        "net_flow_krw": 0,
-        "inv_return_krw": 7473,
-        "avg_total_krw": 6697808,
-        "inv_pct": 0.11,
-        "twr_pct": 0.11,
+        "from_total_krw": 6689026,
+        "cur_total_krw": 6748278,
+        "asset_change_krw": 59252,
+        "net_flow_krw": -20000,
+        "inv_return_krw": 79252,
+        "avg_total_krw": 6689200,
+        "inv_pct": 1.18,
+        "twr_pct": 1.18,
         "realized_krw": 0
       },
       "kiwoom": {
-        "from_total_krw": 6680171,
-        "cur_total_krw": 6687644,
-        "asset_change_krw": 7473,
-        "net_flow_krw": 0,
-        "inv_return_krw": 7473,
-        "avg_total_krw": 6696426,
-        "inv_pct": 0.11,
-        "twr_pct": 0.11,
+        "from_total_krw": 6687644,
+        "cur_total_krw": 6646896,
+        "asset_change_krw": -40748,
+        "net_flow_krw": -120000,
+        "inv_return_krw": 79252,
+        "avg_total_krw": 6687819,
+        "inv_pct": 1.19,
+        "twr_pct": 1.19,
         "realized_krw": 0
       },
       "kiwoom_isa": {
         "from_total_krw": 450,
-        "cur_total_krw": 450,
-        "asset_change_krw": 0,
-        "net_flow_krw": 0,
+        "cur_total_krw": 100450,
+        "asset_change_krw": 100000,
+        "net_flow_krw": 100000,
         "inv_return_krw": 0,
-        "avg_total_krw": 450,
+        "avg_total_krw": 1228,
         "inv_pct": 0.0,
         "twr_pct": 0.0,
         "realized_krw": 0
@@ -55,59 +55,59 @@
         "asset_change_krw": 0,
         "net_flow_krw": 0,
         "inv_return_krw": 0,
-        "avg_total_krw": 932,
+        "avg_total_krw": 931,
         "inv_pct": 0.0,
         "twr_pct": 0.0,
         "realized_krw": 0
       }
     },
     "1w": {
-      "from_ts": "2026-12-02T22:01:15+09:00",
-      "from_value_ts": "2026-12-02T22:01:15+09:00",
-      "from_date": "2026-12-02",
-      "from_label": "12/02 22:01",
-      "to_ts": "2026-12-09T22:01:36+09:00",
+      "from_ts": "2026-12-03T22:00:56+09:00",
+      "from_value_ts": "2026-12-03T22:00:56+09:00",
+      "from_date": "2026-12-03",
+      "from_label": "12/03 22:00",
+      "to_ts": "2026-12-10T08:09:00+09:00",
       "all": {
-        "from_total_krw": 7225941,
-        "cur_total_krw": 6689026,
-        "asset_change_krw": -536915,
-        "net_flow_krw": 450,
-        "inv_return_krw": -537365,
-        "avg_total_krw": 7820235,
-        "inv_pct": -6.87,
-        "twr_pct": -7.44,
-        "realized_krw": 418649
+        "from_total_krw": 8970786,
+        "cur_total_krw": 6748278,
+        "asset_change_krw": -2222508,
+        "net_flow_krw": -19550,
+        "inv_return_krw": -2202958,
+        "avg_total_krw": 7744565,
+        "inv_pct": -28.45,
+        "twr_pct": -24.56,
+        "realized_krw": -736393
       },
       "kiwoom": {
-        "from_total_krw": 6803413,
-        "cur_total_krw": 6687644,
-        "asset_change_krw": -115769,
-        "net_flow_krw": 0,
-        "inv_return_krw": -115769,
-        "avg_total_krw": 7489562,
-        "inv_pct": -1.55,
-        "twr_pct": -1.7,
-        "realized_krw": 418649
+        "from_total_krw": 8550484,
+        "cur_total_krw": 6646896,
+        "asset_change_krw": -1903588,
+        "net_flow_krw": -120000,
+        "inv_return_krw": -1783588,
+        "avg_total_krw": 7449649,
+        "inv_pct": -23.94,
+        "twr_pct": -20.86,
+        "realized_krw": -736393
       },
       "kiwoom_isa": {
         "from_total_krw": 0,
-        "cur_total_krw": 450,
-        "asset_change_krw": 450,
-        "net_flow_krw": 450,
+        "cur_total_krw": 100450,
+        "asset_change_krw": 100450,
+        "net_flow_krw": 100450,
         "inv_return_krw": 0,
-        "avg_total_krw": 450,
+        "avg_total_krw": 720,
         "inv_pct": 0.0,
         "twr_pct": 0.0,
         "realized_krw": 0
       },
       "okx": {
-        "from_total_krw": 422528,
+        "from_total_krw": 420302,
         "cur_total_krw": 932,
-        "asset_change_krw": -421596,
+        "asset_change_krw": -419370,
         "net_flow_krw": 0,
-        "inv_return_krw": -421596,
-        "avg_total_krw": 330588,
-        "inv_pct": -127.53,
+        "inv_return_krw": -419370,
+        "avg_total_krw": 294792,
+        "inv_pct": -142.26,
         "twr_pct": -99.78,
         "realized_krw": -388300
       }
@@ -117,36 +117,36 @@
       "from_value_ts": "2026-11-23T22:39:03+09:00",
       "from_date": "2026-11-23",
       "from_label": "11/23 22:39",
-      "to_ts": "2026-12-09T22:01:36+09:00",
+      "to_ts": "2026-12-10T08:09:00+09:00",
       "all": {
         "from_total_krw": 7059093,
-        "cur_total_krw": 6689026,
-        "asset_change_krw": -370067,
-        "net_flow_krw": 341495,
-        "inv_return_krw": -711562,
-        "avg_total_krw": 7487240,
-        "inv_pct": -9.5,
-        "twr_pct": -9.53,
-        "realized_krw": 663098
+        "cur_total_krw": 6748278,
+        "asset_change_krw": -310815,
+        "net_flow_krw": 321495,
+        "inv_return_krw": -632310,
+        "avg_total_krw": 7466553,
+        "inv_pct": -8.47,
+        "twr_pct": -8.46,
+        "realized_krw": -487751
       },
       "kiwoom": {
         "from_total_krw": 6630545,
-        "cur_total_krw": 6687644,
-        "asset_change_krw": 57099,
-        "net_flow_krw": 341045,
-        "inv_return_krw": -283946,
-        "avg_total_krw": 7103409,
-        "inv_pct": -4.0,
-        "twr_pct": -3.97,
-        "realized_krw": 663098
+        "cur_total_krw": 6646896,
+        "asset_change_krw": 16351,
+        "net_flow_krw": 221045,
+        "inv_return_krw": -204694,
+        "avg_total_krw": 7092560,
+        "inv_pct": -2.89,
+        "twr_pct": -2.83,
+        "realized_krw": -487751
       },
       "kiwoom_isa": {
         "from_total_krw": 0,
-        "cur_total_krw": 450,
-        "asset_change_krw": 450,
-        "net_flow_krw": 450,
+        "cur_total_krw": 100450,
+        "asset_change_krw": 100450,
+        "net_flow_krw": 100450,
         "inv_return_krw": 0,
-        "avg_total_krw": 450,
+        "avg_total_krw": 720,
         "inv_pct": 0.0,
         "twr_pct": 0.0,
         "realized_krw": 0
@@ -157,8 +157,8 @@
         "asset_change_krw": -427616,
         "net_flow_krw": 0,
         "inv_return_krw": -427616,
-        "avg_total_krw": 383794,
-        "inv_pct": -111.42,
+        "avg_total_krw": 373944,
+        "inv_pct": -114.35,
         "twr_pct": -99.78,
         "realized_krw": -388300
       }
@@ -168,36 +168,36 @@
       "from_value_ts": "2026-11-23T22:39:03+09:00",
       "from_date": "2026-11-23",
       "from_label": "11/23 22:39",
-      "to_ts": "2026-12-09T22:01:36+09:00",
+      "to_ts": "2026-12-10T08:09:00+09:00",
       "all": {
         "from_total_krw": 7059093,
-        "cur_total_krw": 6689026,
-        "asset_change_krw": -370067,
-        "net_flow_krw": 341495,
-        "inv_return_krw": -711562,
-        "avg_total_krw": 7487240,
-        "inv_pct": -9.5,
-        "twr_pct": -9.53,
-        "realized_krw": 663098
+        "cur_total_krw": 6748278,
+        "asset_change_krw": -310815,
+        "net_flow_krw": 321495,
+        "inv_return_krw": -632310,
+        "avg_total_krw": 7466553,
+        "inv_pct": -8.47,
+        "twr_pct": -8.46,
+        "realized_krw": -487751
       },
       "kiwoom": {
         "from_total_krw": 6630545,
-        "cur_total_krw": 6687644,
-        "asset_change_krw": 57099,
-        "net_flow_krw": 341045,
-        "inv_return_krw": -283946,
-        "avg_total_krw": 7103409,
-        "inv_pct": -4.0,
-        "twr_pct": -3.97,
-        "realized_krw": 663098
+        "cur_total_krw": 6646896,
+        "asset_change_krw": 16351,
+        "net_flow_krw": 221045,
+        "inv_return_krw": -204694,
+        "avg_total_krw": 7092560,
+        "inv_pct": -2.89,
+        "twr_pct": -2.83,
+        "realized_krw": -487751
       },
       "kiwoom_isa": {
         "from_total_krw": 0,
-        "cur_total_krw": 450,
-        "asset_change_krw": 450,
-        "net_flow_krw": 450,
+        "cur_total_krw": 100450,
+        "asset_change_krw": 100450,
+        "net_flow_krw": 100450,
         "inv_return_krw": 0,
-        "avg_total_krw": 450,
+        "avg_total_krw": 720,
         "inv_pct": 0.0,
         "twr_pct": 0.0,
         "realized_krw": 0
@@ -208,8 +208,8 @@
         "asset_change_krw": -427616,
         "net_flow_krw": 0,
         "inv_return_krw": -427616,
-        "avg_total_krw": 383794,
-        "inv_pct": -111.42,
+        "avg_total_krw": 373944,
+        "inv_pct": -114.35,
         "twr_pct": -99.78,
         "realized_krw": -388300
       }
@@ -219,36 +219,36 @@
       "from_value_ts": "2026-11-23T22:39:03+09:00",
       "from_date": "2026-11-23",
       "from_label": "11/23 22:39",
-      "to_ts": "2026-12-09T22:01:36+09:00",
+      "to_ts": "2026-12-10T08:09:00+09:00",
       "all": {
         "from_total_krw": 7059093,
-        "cur_total_krw": 6689026,
-        "asset_change_krw": -370067,
-        "net_flow_krw": 341495,
-        "inv_return_krw": -711562,
-        "avg_total_krw": 7487240,
-        "inv_pct": -9.5,
-        "twr_pct": -9.53,
-        "realized_krw": 663098
+        "cur_total_krw": 6748278,
+        "asset_change_krw": -310815,
+        "net_flow_krw": 321495,
+        "inv_return_krw": -632310,
+        "avg_total_krw": 7466553,
+        "inv_pct": -8.47,
+        "twr_pct": -8.46,
+        "realized_krw": -487751
       },
       "kiwoom": {
         "from_total_krw": 6630545,
-        "cur_total_krw": 6687644,
-        "asset_change_krw": 57099,
-        "net_flow_krw": 341045,
-        "inv_return_krw": -283946,
-        "avg_total_krw": 7103409,
-        "inv_pct": -4.0,
-        "twr_pct": -3.97,
-        "realized_krw": 663098
+        "cur_total_krw": 6646896,
+        "asset_change_krw": 16351,
+        "net_flow_krw": 221045,
+        "inv_return_krw": -204694,
+        "avg_total_krw": 7092560,
+        "inv_pct": -2.89,
+        "twr_pct": -2.83,
+        "realized_krw": -487751
       },
       "kiwoom_isa": {
         "from_total_krw": 0,
-        "cur_total_krw": 450,
-        "asset_change_krw": 450,
-        "net_flow_krw": 450,
+        "cur_total_krw": 100450,
+        "asset_change_krw": 100450,
+        "net_flow_krw": 100450,
         "inv_return_krw": 0,
-        "avg_total_krw": 450,
+        "avg_total_krw": 720,
         "inv_pct": 0.0,
         "twr_pct": 0.0,
         "realized_krw": 0
@@ -259,8 +259,8 @@
         "asset_change_krw": -427616,
         "net_flow_krw": 0,
         "inv_return_krw": -427616,
-        "avg_total_krw": 383794,
-        "inv_pct": -111.42,
+        "avg_total_krw": 373944,
+        "inv_pct": -114.35,
         "twr_pct": -99.78,
         "realized_krw": -388300
       }
@@ -270,36 +270,36 @@
       "from_value_ts": "2026-11-23T22:39:03+09:00",
       "from_date": "2026-11-23",
       "from_label": "11/23 22:39",
-      "to_ts": "2026-12-09T22:01:36+09:00",
+      "to_ts": "2026-12-10T08:09:00+09:00",
       "all": {
         "from_total_krw": 7059093,
-        "cur_total_krw": 6689026,
-        "asset_change_krw": -370067,
-        "net_flow_krw": 341495,
-        "inv_return_krw": -711562,
-        "avg_total_krw": 7487240,
-        "inv_pct": -9.5,
-        "twr_pct": -9.53,
-        "realized_krw": 663098
+        "cur_total_krw": 6748278,
+        "asset_change_krw": -310815,
+        "net_flow_krw": 321495,
+        "inv_return_krw": -632310,
+        "avg_total_krw": 7466553,
+        "inv_pct": -8.47,
+        "twr_pct": -8.46,
+        "realized_krw": -487751
       },
       "kiwoom": {
         "from_total_krw": 6630545,
-        "cur_total_krw": 6687644,
-        "asset_change_krw": 57099,
-        "net_flow_krw": 341045,
-        "inv_return_krw": -283946,
-        "avg_total_krw": 7103409,
-        "inv_pct": -4.0,
-        "twr_pct": -3.97,
-        "realized_krw": 663098
+        "cur_total_krw": 6646896,
+        "asset_change_krw": 16351,
+        "net_flow_krw": 221045,
+        "inv_return_krw": -204694,
+        "avg_total_krw": 7092560,
+        "inv_pct": -2.89,
+        "twr_pct": -2.83,
+        "realized_krw": -487751
       },
       "kiwoom_isa": {
         "from_total_krw": 0,
-        "cur_total_krw": 450,
-        "asset_change_krw": 450,
-        "net_flow_krw": 450,
+        "cur_total_krw": 100450,
+        "asset_change_krw": 100450,
+        "net_flow_krw": 100450,
         "inv_return_krw": 0,
-        "avg_total_krw": 450,
+        "avg_total_krw": 720,
         "inv_pct": 0.0,
         "twr_pct": 0.0,
         "realized_krw": 0
@@ -310,8 +310,8 @@
         "asset_change_krw": -427616,
         "net_flow_krw": 0,
         "inv_return_krw": -427616,
-        "avg_total_krw": 383794,
-        "inv_pct": -111.42,
+        "avg_total_krw": 373944,
+        "inv_pct": -114.35,
         "twr_pct": -99.78,
         "realized_krw": -388300
       }
@@ -321,36 +321,36 @@
       "from_value_ts": "2026-11-23T22:39:03+09:00",
       "from_date": "2026-11-23",
       "from_label": "11/23 22:39",
-      "to_ts": "2026-12-09T22:01:36+09:00",
+      "to_ts": "2026-12-10T08:09:00+09:00",
       "all": {
         "from_total_krw": 7059093,
-        "cur_total_krw": 6689026,
-        "asset_change_krw": -370067,
-        "net_flow_krw": 341495,
-        "inv_return_krw": -711562,
-        "avg_total_krw": 7487240,
-        "inv_pct": -9.5,
-        "twr_pct": -9.53,
-        "realized_krw": 663098
+        "cur_total_krw": 6748278,
+        "asset_change_krw": -310815,
+        "net_flow_krw": 321495,
+        "inv_return_krw": -632310,
+        "avg_total_krw": 7466553,
+        "inv_pct": -8.47,
+        "twr_pct": -8.46,
+        "realized_krw": -487751
       },
       "kiwoom": {
         "from_total_krw": 6630545,
-        "cur_total_krw": 6687644,
-        "asset_change_krw": 57099,
-        "net_flow_krw": 341045,
-        "inv_return_krw": -283946,
-        "avg_total_krw": 7103409,
-        "inv_pct": -4.0,
-        "twr_pct": -3.97,
-        "realized_krw": 663098
+        "cur_total_krw": 6646896,
+        "asset_change_krw": 16351,
+        "net_flow_krw": 221045,
+        "inv_return_krw": -204694,
+        "avg_total_krw": 7092560,
+        "inv_pct": -2.89,
+        "twr_pct": -2.83,
+        "realized_krw": -487751
       },
       "kiwoom_isa": {
         "from_total_krw": 0,
-        "cur_total_krw": 450,
-        "asset_change_krw": 450,
-        "net_flow_krw": 450,
+        "cur_total_krw": 100450,
+        "asset_change_krw": 100450,
+        "net_flow_krw": 100450,
         "inv_return_krw": 0,
-        "avg_total_krw": 450,
+        "avg_total_krw": 720,
         "inv_pct": 0.0,
         "twr_pct": 0.0,
         "realized_krw": 0
@@ -361,8 +361,8 @@
         "asset_change_krw": -427616,
         "net_flow_krw": 0,
         "inv_return_krw": -427616,
-        "avg_total_krw": 383794,
-        "inv_pct": -111.42,
+        "avg_total_krw": 373944,
+        "inv_pct": -114.35,
         "twr_pct": -99.78,
         "realized_krw": -388300
       }
@@ -372,36 +372,36 @@
       "from_value_ts": "2026-11-23T22:39:03+09:00",
       "from_date": "2026-11-23",
       "from_label": "11/23 22:39",
-      "to_ts": "2026-12-09T22:01:36+09:00",
+      "to_ts": "2026-12-10T08:09:00+09:00",
       "all": {
         "from_total_krw": 7059093,
-        "cur_total_krw": 6689026,
-        "asset_change_krw": -370067,
-        "net_flow_krw": 341495,
-        "inv_return_krw": -711562,
-        "avg_total_krw": 7487240,
-        "inv_pct": -9.5,
-        "twr_pct": -9.53,
-        "realized_krw": 663098
+        "cur_total_krw": 6748278,
+        "asset_change_krw": -310815,
+        "net_flow_krw": 321495,
+        "inv_return_krw": -632310,
+        "avg_total_krw": 7466553,
+        "inv_pct": -8.47,
+        "twr_pct": -8.46,
+        "realized_krw": -487751
       },
       "kiwoom": {
         "from_total_krw": 6630545,
-        "cur_total_krw": 6687644,
-        "asset_change_krw": 57099,
-        "net_flow_krw": 341045,
-        "inv_return_krw": -283946,
-        "avg_total_krw": 7103409,
-        "inv_pct": -4.0,
-        "twr_pct": -3.97,
-        "realized_krw": 663098
+        "cur_total_krw": 6646896,
+        "asset_change_krw": 16351,
+        "net_flow_krw": 221045,
+        "inv_return_krw": -204694,
+        "avg_total_krw": 7092560,
+        "inv_pct": -2.89,
+        "twr_pct": -2.83,
+        "realized_krw": -487751
       },
       "kiwoom_isa": {
         "from_total_krw": 0,
-        "cur_total_krw": 450,
-        "asset_change_krw": 450,
-        "net_flow_krw": 450,
+        "cur_total_krw": 100450,
+        "asset_change_krw": 100450,
+        "net_flow_krw": 100450,
         "inv_return_krw": 0,
-        "avg_total_krw": 450,
+        "avg_total_krw": 720,
         "inv_pct": 0.0,
         "twr_pct": 0.0,
         "realized_krw": 0
@@ -412,8 +412,8 @@
         "asset_change_krw": -427616,
         "net_flow_krw": 0,
         "inv_return_krw": -427616,
-        "avg_total_krw": 383794,
-        "inv_pct": -111.42,
+        "avg_total_krw": 373944,
+        "inv_pct": -114.35,
         "twr_pct": -99.78,
         "realized_krw": -388300
       }
@@ -896,7 +896,7 @@
       "okx_pnl_pct": -7.3,
       "kw_cash_krw": 110,
       "isa_cash_krw": 450,
-      "value_ts": "2026-12-09T22:01:36+09:00",
+      "value_ts": "2026-12-09T17:09:00",
       "kw_inv_krw": -283946,
       "kw_net_flow_krw": 341045,
       "kw_twr": 0.9602763119,
@@ -909,6 +909,37 @@
       "inv_krw": -711562,
       "net_flow_krw": 341495,
       "twr_krw": 0.9046522456,
+      "okx_net_flow_usd": 0.0,
+      "okx_inv_usd": -317.54
+    },
+    {
+      "ts": "2026-12-10T08:09:00+09:00",
+      "date": "2026-12-10",
+      "label": "12/10 08:09",
+      "total_krw": 6748278,
+      "kiwoom_krw": 6646896,
+      "kiwoom_isa_krw": 100450,
+      "okx_krw": 932,
+      "okx_usd": 0.69,
+      "kiwoom_pnl_krw": 45384,
+      "kiwoom_pnl_pct": 1.73,
+      "okx_pnl_usd": -0.05,
+      "okx_pnl_pct": -7.3,
+      "kw_cash_krw": 6560171,
+      "isa_cash_krw": 100450,
+      "value_ts": "2026-12-10T08:09:00+09:00",
+      "kw_inv_krw": -204694,
+      "kw_net_flow_krw": 221045,
+      "kw_twr": 0.9716560771,
+      "okx_inv_krw": -427616,
+      "okx_net_flow_krw": 0,
+      "okx_twr": 0.0021747856,
+      "kw_isa_inv_krw": 0,
+      "kw_isa_net_flow_krw": 100450,
+      "kw_isa_twr": 1.0,
+      "inv_krw": -632310,
+      "net_flow_krw": 321495,
+      "twr_krw": 0.9153706222,
       "okx_net_flow_usd": 0.0,
       "okx_inv_usd": -317.54
     }
@@ -7456,7 +7487,7 @@
       "okx_pnl_pct": -7.3,
       "kw_cash_krw": 110,
       "isa_cash_krw": 450,
-      "value_ts": "2026-12-09T22:01:36+09:00",
+      "value_ts": "2026-12-09T17:09:00",
       "kw_inv_krw": -283946,
       "kw_net_flow_krw": 341045,
       "kw_twr": 0.9602763119,
@@ -7471,40 +7502,71 @@
       "twr_krw": 0.9046522456,
       "okx_net_flow_usd": 0.0,
       "okx_inv_usd": -317.54
+    },
+    {
+      "ts": "2026-12-10T08:09:00+09:00",
+      "date": "2026-12-10",
+      "label": "12/10 08:09",
+      "total_krw": 6748278,
+      "kiwoom_krw": 6646896,
+      "kiwoom_isa_krw": 100450,
+      "okx_krw": 932,
+      "okx_usd": 0.69,
+      "kiwoom_pnl_krw": 45384,
+      "kiwoom_pnl_pct": 1.73,
+      "okx_pnl_usd": -0.05,
+      "okx_pnl_pct": -7.3,
+      "kw_cash_krw": 6560171,
+      "isa_cash_krw": 100450,
+      "value_ts": "2026-12-10T08:09:00+09:00",
+      "kw_inv_krw": -204694,
+      "kw_net_flow_krw": 221045,
+      "kw_twr": 0.9716560771,
+      "okx_inv_krw": -427616,
+      "okx_net_flow_krw": 0,
+      "okx_twr": 0.0021747856,
+      "kw_isa_inv_krw": 0,
+      "kw_isa_net_flow_krw": 100450,
+      "kw_isa_twr": 1.0,
+      "inv_krw": -632310,
+      "net_flow_krw": 321495,
+      "twr_krw": 0.9153706222,
+      "okx_net_flow_usd": 0.0,
+      "okx_inv_usd": -317.54
     }
   ],
   "latest": {
     "kiwoom": {
-      "tot_prft_rt": -1.26,
+      "tot_prft_rt": 1.73,
       "ord_alow_krw": 0,
-      "total_est_krw": 6687644,
+      "total_est_krw": 6646896,
       "stocks": [
         {
-          "pl": -1272,
+          "pl": 35615,
           "name": "윈스테크넷",
           "qty": 88,
           "avg": 18222,
-          "evlt": 1606000,
-          "cur": 18250,
-          "rt": -0.08
+          "evlt": 1642960,
+          "cur": 18670,
+          "rt": 2.22
         },
         {
-          "pl": -31718,
+          "pl": 9769,
           "name": "한싹",
           "qty": 189,
           "avg": 5415,
-          "evlt": 994140,
-          "cur": 5260,
-          "rt": -3.1
+          "evlt": 1035720,
+          "cur": 5480,
+          "rt": 0.95
         }
       ],
-      "cash_krw": 110,
-      "d2_deposit_krw": 4093962,
+      "cash_krw": 6560171,
+      "d2_deposit_krw": 3973962,
       "tot_pur_krw": 2627160,
-      "tot_evlt_krw": 2600140,
+      "tot_evlt_krw": 2678680,
       "account": "5280-4774",
-      "deposit_krw": 110,
-      "tot_pl_krw": -32990
+      "deposit_krw": 6560171,
+      "tot_pl_krw": 45384
     },
     "okx": {
       "total_usd": 0.69,
@@ -7547,18 +7609,258 @@
     "kiwoom_isa": {
       "tot_prft_rt": 0,
       "ord_alow_krw": 0,
-      "total_est_krw": 450,
+      "total_est_krw": 100450,
       "stocks": [],
-      "cash_krw": 450,
-      "d2_deposit_krw": 450,
+      "cash_krw": 100450,
+      "d2_deposit_krw": 100450,
       "tot_pur_krw": 0,
       "tot_evlt_krw": 0,
       "account": "6689-0572",
-      "deposit_krw": 450,
+      "deposit_krw": 100450,
       "tot_pl_krw": 0
     }
   },
   "trades": [
+    {
+      "tax": 0,
+      "id": "kw_20261210_000000012",
+      "time": "00:00:00",
+      "amount": 1051080,
+      "price": 9220,
+      "currency": "KRW",
+      "side": "매수",
+      "fee": 150,
+      "source": "키움",
+      "symbol": "제주항공",
+      "qty": 114,
+      "instType": "주식",
+      "date": "2026-12-08",
+      "pnl": 0,
+      "date_basis": "settle-2bd",
+      "settle_time": "01:09:15",
+      "time_known": false,
+      "settle_date": "2026-12-10"
+    },
+    {
+      "tax": 0,
+      "id": "kw_20261210_000000011",
+      "time": "00:00:00",
+      "amount": 1166880,
+      "price": 7480,
+      "currency": "KRW",
+      "side": "매수",
+      "fee": 330,
+      "source": "키움",
+      "symbol": "에스피소프트",
+      "qty": 156,
+      "instType": "주식",
+      "date": "2026-12-08",
+      "pnl": 0,
+      "date_basis": "settle-2bd",
+      "settle_time": "01:09:15",
+      "time_known": false,
+      "settle_date": "2026-12-10"
+    },
+    {
+      "tax": 0,
+      "id": "kw_20261210_000000010",
+      "time": "00:00:00",
+      "amount": 1039170,
+      "price": 7370,
+      "currency": "KRW",
+      "side": "매수",
+      "fee": 0,
+      "source": "키움",
+      "symbol": "에스피소프트",
+      "qty": 141,
+      "instType": "주식",
+      "date": "2026-12-08",
+      "pnl": 0,
+      "date_basis": "settle-2bd",
+      "settle_time": "01:09:15",
+      "time_known": false,
+      "settle_date": "2026-12-10"
+    },
+    {
+      "tax": 0,
+      "id": "kw_20261210_000000009",
+      "time": "00:00:00",
+      "amount": 2725275,
+      "price": 4475,
+      "currency": "KRW",
+      "side": "매수",
+      "fee": 550,
+      "source": "키움",
+      "symbol": "한국전자인증",
+      "qty": 609,
+      "instType": "주식",
+      "date": "2026-12-08",
+      "pnl": 0,
+      "date_basis": "settle-2bd",
+      "settle_time": "01:09:15",
+      "time_known": false,
+      "settle_date": "2026-12-10"
+    },
+    {
+      "tax": 0,
+      "id": "kw_20261210_000000008",
+      "time": "00:00:00",
+      "amount": 1003020,
+      "price": 4380,
+      "currency": "KRW",
+      "side": "매수",
+      "fee": 0,
+      "source": "키움",
+      "symbol": "한국전자인증",
+      "qty": 229,
+      "instType": "주식",
+      "date": "2026-12-08",
+      "pnl": 0,
+      "date_basis": "settle-2bd",
+      "settle_time": "01:09:15",
+      "time_known": false,
+      "settle_date": "2026-12-10"
+    },
+    {
+      "tax": 1976,
+      "id": "kw_20261210_000000007",
+      "time": "00:00:00",
+      "amount": 824600,
+      "price": 8680,
+      "currency": "KRW",
+      "side": "매도",
+      "fee": 140,
+      "source": "키움",
+      "symbol": "제주항공",
+      "qty": 95,
+      "instType": "주식",
+      "date": "2026-12-08",
+      "pnl": -53416.0,
+      "date_basis": "settle-2bd",
+      "settle_time": "01:09:15",
+      "time_known": false,
+      "settle_date": "2026-12-10"
+    },
+    {
+      "tax": 0,
+      "id": "kw_20261210_000000006",
+      "time": "00:00:00",
+      "amount": 164540,
+      "price": 8660,
+      "currency": "KRW",
+      "side": "매도",
+      "fee": 0,
+      "source": "키움",
+      "symbol": "제주항공",
+      "qty": 19,
+      "instType": "주식",
+      "date": "2026-12-08",
+      "pnl": -10640.0,
+      "date_basis": "settle-2bd",
+      "settle_time": "01:09:15",
+      "time_known": false,
+      "settle_date": "2026-12-10"
+    },
+    {
+      "tax": 5904,
+      "id": "kw_20261210_000000005",
+      "time": "00:00:00",
+      "amount": 2952000,
+      "price": 20500,
+      "currency": "KRW",
+      "side": "매도",
+      "fee": 440,
+      "source": "키움",
+      "symbol": "대한전선",
+      "qty": 144,
+      "instType": "주식",
+      "date": "2026-12-08",
+      "pnl": -380744.0,
+      "date_basis": "settle-2bd",
+      "settle_time": "01:09:15",
+      "time_known": false,
+      "settle_date": "2026-12-10"
+    },
+    {
+      "tax": 4162,
+      "id": "kw_20261210_000000004",
+      "time": "00:00:00",
+      "amount": 1423030,
+      "price": 7010,
+      "currency": "KRW",
+      "side": "매도",
+      "fee": 310,
+      "source": "키움",
+      "symbol": "에스피소프트",
+      "qty": 203,
+      "instType": "주식",
+      "date": "2026-12-08",
+      "pnl": -94712.0,
+      "date_basis": "settle-2bd",
+      "settle_time": "01:09:15",
+      "time_known": false,
+      "settle_date": "2026-12-10"
+    },
+    {
+      "tax": 0,
+      "id": "kw_20261210_000000003",
+      "time": "00:00:00",
+      "amount": 658000,
+      "price": 7000,
+      "currency": "KRW",
+      "side": "매도",
+      "fee": 0,
+      "source": "키움",
+      "symbol": "에스피소프트",
+      "qty": 94,
+      "instType": "주식",
+      "date": "2026-12-08",
+      "pnl": -34780.0,
+      "date_basis": "settle-2bd",
+      "settle_time": "01:09:15",
+      "time_known": false,
+      "settle_date": "2026-12-10"
+    },
+    {
+      "tax": 8107,
+      "id": "kw_20261210_000000002",
+      "time": "00:00:00",
+      "amount": 4053605,
+      "price": 3415,
+      "currency": "KRW",
+      "side": "매도",
+      "fee": 600,
+      "source": "키움",
+      "symbol": "드림시큐리티",
+      "qty": 1187,
+      "instType": "주식",
+      "date": "2026-12-08",
+      "pnl": -460642.0,
+      "date_basis": "settle-2bd",
+      "settle_time": "01:09:15",
+      "time_known": false,
+      "settle_date": "2026-12-10"
+    },
+    {
+      "tax": 7240,
+      "id": "kw_20261210_000000001",
+      "time": "00:00:00",
+      "amount": 3620160,
+      "price": 4320,
+      "currency": "KRW",
+      "side": "매도",
+      "fee": 540,
+      "source": "키움",
+      "symbol": "한국전자인증",
+      "qty": 838,
+      "instType": "주식",
+      "date": "2026-12-08",
+      "pnl": -115915.0,
+      "date_basis": "settle-2bd",
+      "settle_time": "01:09:14",
+      "time_known": false,
+      "settle_date": "2026-12-10"
+    },
     {
       "id": "okx_4164469066111086593",
       "source": "OKX",
@@ -23238,6 +23540,14 @@
   ],
   "daily_pnl": [
     {
+      "date": "2026-12-08",
+      "buy_amt": 6985425,
+      "sell_amt": 13695935,
+      "realized_pl": -1150849,
+      "fee": 0,
+      "tax": 0
+    },
+    {
       "date": "2026-12-07",
       "buy_amt": 4493165,
       "sell_amt": 4503550,
@@ -24040,7 +24350,7 @@
       "tax": 0
     }
   ],
-  "kw_total_realized_pl": -477268,
+  "kw_total_realized_pl": -435927,
   "kw_isa_total_realized_pl": -141737,
   "symbol_summaries": [
     {
@@ -24050,17 +24360,17 @@
       "buy_qty": 11853.0,
       "buy_amt": 39104855.0,
       "avg_buy": 3299.0,
-      "sell_qty": 10666.0,
-      "sell_amt": 35926890.0,
-      "avg_sell": 3368.0,
-      "fee_tax": 83068.0,
-      "realized_pl": 1250347.0,
-      "realized_rt": 3.61,
+      "sell_qty": 11853.0,
+      "sell_amt": 39980495.0,
+      "avg_sell": 3373.0,
+      "fee_tax": 91775.0,
+      "realized_pl": 789705.0,
+      "realized_rt": 2.02,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
-      "last_date": "2026-12-07",
-      "trade_count": 58
+      "last_date": "2026-12-08",
+      "trade_count": 59
     },
     {
       "source": "키움",
@@ -24069,17 +24379,74 @@
       "buy_qty": 256.0,
       "buy_amt": 5830350.0,
       "avg_buy": 22775.0,
-      "sell_qty": 112.0,
-      "sell_amt": 2354550.0,
-      "avg_sell": 21023.0,
-      "fee_tax": 5927.0,
-      "realized_pl": -154457.0,
-      "realized_rt": -6.17,
+      "sell_qty": 256.0,
+      "sell_amt": 5306550.0,
+      "avg_sell": 20729.0,
+      "fee_tax": 12271.0,
+      "realized_pl": -535201.0,
+      "realized_rt": -9.18,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
-      "last_date": "2026-12-07",
-      "trade_count": 7
+      "last_date": "2026-12-08",
+      "trade_count": 8
+    },
+    {
+      "source": "키움",
+      "symbol": "한국전자인증",
+      "currency": "KRW",
+      "buy_qty": 838.0,
+      "buy_amt": 3728295.0,
+      "avg_buy": 4449.0,
+      "sell_qty": 838.0,
+      "sell_amt": 3620160.0,
+      "avg_sell": 4320.0,
+      "fee_tax": 8330.0,
+      "realized_pl": -115915.0,
+      "realized_rt": -3.11,
+      "holding_qty": 0,
+      "unrealized_pl": 0,
+      "unrealized_rt": 0.0,
+      "last_date": "2026-12-08",
+      "trade_count": 3
+    },
+    {
+      "source": "키움",
+      "symbol": "에스피소프트",
+      "currency": "KRW",
+      "buy_qty": 297.0,
+      "buy_amt": 2206050.0,
+      "avg_buy": 7428.0,
+      "sell_qty": 297.0,
+      "sell_amt": 2081030.0,
+      "avg_sell": 7007.0,
+      "fee_tax": 4802.0,
+      "realized_pl": -129492.0,
+      "realized_rt": -5.87,
+      "holding_qty": 0,
+      "unrealized_pl": 0,
+      "unrealized_rt": 0.0,
+      "last_date": "2026-12-08",
+      "trade_count": 4
+    },
+    {
+      "source": "키움",
+      "symbol": "제주항공",
+      "currency": "KRW",
+      "buy_qty": 114.0,
+      "buy_amt": 1051080.0,
+      "avg_buy": 9220.0,
+      "sell_qty": 114.0,
+      "sell_amt": 989140.0,
+      "avg_sell": 8677.0,
+      "fee_tax": 2266.0,
+      "realized_pl": -64056.0,
+      "realized_rt": -6.09,
+      "holding_qty": 0,
+      "unrealized_pl": 0,
+      "unrealized_rt": 0.0,
+      "last_date": "2026-12-08",
+      "trade_count": 3
     },
     {
       "source": "키움",
@@ -24416,7 +24783,7 @@
       "avg_sell": 1.348625,
       "fee_tax": 0.8818,
       "realized_pl": -0.4,
-      "realized_rt": -50.04,
+      "realized_rt": -33.36,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -24967,7 +25334,7 @@
       "avg_sell": 0.074756,
       "fee_tax": 0.1711,
       "realized_pl": -0.54,
-      "realized_rt": -3.57,
+      "realized_rt": -3.7,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25024,7 +25391,7 @@
       "avg_sell": 0.00011,
       "fee_tax": 57.3551,
       "realized_pl": 0.22,
-      "realized_rt": 2.92,
+      "realized_rt": 2.79,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25062,7 +25429,7 @@
       "avg_sell": 0.004795,
       "fee_tax": 2.4871,
       "realized_pl": -0.32,
-      "realized_rt": -2.11,
+      "realized_rt": -2.16,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25081,7 +25448,7 @@
       "avg_sell": 0.003988,
       "fee_tax": 2.921,
       "realized_pl": -0.65,
-      "realized_rt": -4.3,
+      "realized_rt": -4.49,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25100,7 +25467,7 @@
       "avg_sell": 0.01726,
       "fee_tax": 0.6972,
       "realized_pl": -0.37,
-      "realized_rt": -2.44,
+      "realized_rt": -2.5,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25118,8 +25485,8 @@
       "sell_amt": 72.83,
       "avg_sell": 0.003197,
       "fee_tax": 18.301,
-      "realized_pl": 0.68,
-      "realized_rt": 0.94,
+      "realized_pl": 0.69,
+      "realized_rt": 0.95,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25157,7 +25524,7 @@
       "avg_sell": 0.001872,
       "fee_tax": 4.9628,
       "realized_pl": 0.08,
-      "realized_rt": 0.68,
+      "realized_rt": 0.69,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25195,7 +25562,7 @@
       "avg_sell": 0.3294,
       "fee_tax": 0.0251,
       "realized_pl": 0.1,
-      "realized_rt": 1.32,
+      "realized_rt": 1.29,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25214,7 +25581,7 @@
       "avg_sell": 0.008529,
       "fee_tax": 0.7447,
       "realized_pl": 0.2,
-      "realized_rt": 2.67,
+      "realized_rt": 2.54,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25290,7 +25657,7 @@
       "avg_sell": 0.077017,
       "fee_tax": 0.1748,
       "realized_pl": 0.29,
-      "realized_rt": 1.88,
+      "realized_rt": 1.86,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25309,7 +25676,7 @@
       "avg_sell": 1.8e-05,
       "fee_tax": 592.1601,
       "realized_pl": -1.82,
-      "realized_rt": -12.04,
+      "realized_rt": -13.66,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25328,7 +25695,7 @@
       "avg_sell": 0.025448,
       "fee_tax": 0.4994,
       "realized_pl": 0.24,
-      "realized_rt": 1.57,
+      "realized_rt": 1.56,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25347,7 +25714,7 @@
       "avg_sell": 0.02934,
       "fee_tax": 0.4361,
       "realized_pl": -0.57,
-      "realized_rt": -3.52,
+      "realized_rt": -3.67,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25404,7 +25771,7 @@
       "avg_sell": 0.000993,
       "fee_tax": 11.4701,
       "realized_pl": -1.87,
-      "realized_rt": -11.65,
+      "realized_rt": -13.16,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25442,7 +25809,7 @@
       "avg_sell": 0.028938,
       "fee_tax": 1.3084,
       "realized_pl": 1.15,
-      "realized_rt": 2.49,
+      "realized_rt": 2.5,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25518,7 +25885,7 @@
       "avg_sell": 0.213,
       "fee_tax": 0.0384,
       "realized_pl": 0.27,
-      "realized_rt": 3.34,
+      "realized_rt": 3.21,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25556,7 +25923,7 @@
       "avg_sell": 0.003132,
       "fee_tax": 2.137,
       "realized_pl": 0.19,
-      "realized_rt": 2.37,
+      "realized_rt": 2.28,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25594,7 +25961,7 @@
       "avg_sell": 1.555995,
       "fee_tax": 0.0106,
       "realized_pl": -0.07,
-      "realized_rt": -0.91,
+      "realized_rt": -0.87,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25632,7 +25999,7 @@
       "avg_sell": 0.691685,
       "fee_tax": 0.2799,
       "realized_pl": 3.79,
-      "realized_rt": 2.64,
+      "realized_rt": 2.65,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25651,7 +26018,7 @@
       "avg_sell": 0.01316,
       "fee_tax": 0.4921,
       "realized_pl": -0.16,
-      "realized_rt": -1.91,
+      "realized_rt": -2.0,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -27988,6 +28355,32 @@
       "name": "대체입금",
       "currency": "KRW",
       "krw": 551
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20261210_000000013",
+      "date": "2026-12-10",
+      "qty": 20000,
+      "kind": "출금",
+      "usd": null,
+      "time": "07:27:24",
+      "name": "이체출금",
+      "currency": "KRW",
+      "krw": 20000
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20261210_000000014",
+      "date": "2026-12-10",
+      "qty": 100000,
+      "kind": "출금",
+      "usd": null,
+      "time": "07:31:17",
+      "name": "대체출금",
+      "currency": "KRW",
+      "krw": 100000
     }
   ],
   "kw_transfers_isa": [
@@ -28328,6 +28721,19 @@
       "name": "대체출금",
       "currency": "KRW",
       "krw": 1423
+    },
+    {
+      "source": "키움ISA",
+      "symbol": "KRW",
+      "id": "kwisa_tr_20261210_000000001",
+      "date": "2026-12-10",
+      "qty": 100000,
+      "kind": "입금",
+      "usd": null,
+      "time": "07:31:17",
+      "name": "대체입금",
+      "currency": "KRW",
+      "krw": 100000
     },
     {
       "id": "kwisa_base_20261208",
@@ -32679,1753 +33085,22 @@
       "ts": "2026-12-09T22:01:36",
       "entr": 110,
       "total": 6687644
+    },
+    {
+      "ts": "2026-12-10T08:02:00",
+      "entr": 6560171
+    },
+    {
+      "ts": "2026-12-10T08:05:00",
+      "entr": 6560171
+    },
+    {
+      "ts": "2026-12-10T08:09:00",
+      "entr": 6560171,
+      "total": 6646896
     }
   ],
   "kw_live_series": [
-    {
-      "ts": "2026-12-07T08:01:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7537645,
-      "entr_krw": 1139,
-      "kw_inv_krw": 566055,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T08:05:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7537645,
-      "entr_krw": 1139,
-      "kw_inv_krw": 566055,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T08:08:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7537645,
-      "entr_krw": 1139,
-      "kw_inv_krw": 566055,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T08:10:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7537645,
-      "entr_krw": 1139,
-      "kw_inv_krw": 566055,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T08:12:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7537645,
-      "entr_krw": 1139,
-      "kw_inv_krw": 566055,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T08:15:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7537645,
-      "entr_krw": 1139,
-      "kw_inv_krw": 566055,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T08:17:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7537645,
-      "entr_krw": 1139,
-      "kw_inv_krw": 566055,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T08:20:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7537645,
-      "entr_krw": 1139,
-      "kw_inv_krw": 566055,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T08:22:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7537645,
-      "entr_krw": 1139,
-      "kw_inv_krw": 566055,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T08:25:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7537645,
-      "entr_krw": 1139,
-      "kw_inv_krw": 566055,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T08:27:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7537645,
-      "entr_krw": 1139,
-      "kw_inv_krw": 566055,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T08:30:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7537645,
-      "entr_krw": 1139,
-      "kw_inv_krw": 566055,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T08:32:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7537645,
-      "entr_krw": 1139,
-      "kw_inv_krw": 566055,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T08:35:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7537645,
-      "entr_krw": 1139,
-      "kw_inv_krw": 566055,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T08:37:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7537645,
-      "entr_krw": 1139,
-      "kw_inv_krw": 566055,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T08:40:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7537645,
-      "entr_krw": 1139,
-      "kw_inv_krw": 566055,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T08:42:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7537645,
-      "entr_krw": 1139,
-      "kw_inv_krw": 566055,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T08:45:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7537645,
-      "entr_krw": 1139,
-      "kw_inv_krw": 566055,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T08:47:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7537645,
-      "entr_krw": 1139,
-      "kw_inv_krw": 566055,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T08:50:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7537645,
-      "entr_krw": 1139,
-      "kw_inv_krw": 566055,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T08:52:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7537645,
-      "entr_krw": 1139,
-      "kw_inv_krw": 566055,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T08:55:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7537645,
-      "entr_krw": 1139,
-      "kw_inv_krw": 566055,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T08:57:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7537645,
-      "entr_krw": 1139,
-      "kw_inv_krw": 566055,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T09:00:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7537840,
-      "entr_krw": 1139,
-      "kw_inv_krw": 566250,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T09:02:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7778097,
-      "entr_krw": 1139,
-      "kw_inv_krw": 806507,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T09:05:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7843650,
-      "entr_krw": 1139,
-      "kw_inv_krw": 872060,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T09:07:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7784529,
-      "entr_krw": 1139,
-      "kw_inv_krw": 812939,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T09:10:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7771436,
-      "entr_krw": 1139,
-      "kw_inv_krw": 799846,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T09:12:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7814024,
-      "entr_krw": 1139,
-      "kw_inv_krw": 842434,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T09:15:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7727718,
-      "entr_krw": 1139,
-      "kw_inv_krw": 756128,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T09:17:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7663801,
-      "entr_krw": 1139,
-      "kw_inv_krw": 692211,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T09:20:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7645508,
-      "entr_krw": 1139,
-      "kw_inv_krw": 673918,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T09:22:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7662843,
-      "entr_krw": 1139,
-      "kw_inv_krw": 691253,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T09:25:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7674020,
-      "entr_krw": 1139,
-      "kw_inv_krw": 702430,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T09:27:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7668277,
-      "entr_krw": 1139,
-      "kw_inv_krw": 696687,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T09:30:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7623192,
-      "entr_krw": 1139,
-      "kw_inv_krw": 651602,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T09:32:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7603401,
-      "entr_krw": 1139,
-      "kw_inv_krw": 631811,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T09:35:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7585069,
-      "entr_krw": 1139,
-      "kw_inv_krw": 613479,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T09:37:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7619180,
-      "entr_krw": 1139,
-      "kw_inv_krw": 647590,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T09:40:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7542978,
-      "entr_krw": 1139,
-      "kw_inv_krw": 571388,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T09:42:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7518177,
-      "entr_krw": 1139,
-      "kw_inv_krw": 546587,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T09:45:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7479430,
-      "entr_krw": 1139,
-      "kw_inv_krw": 507840,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T09:47:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7433133,
-      "entr_krw": 1139,
-      "kw_inv_krw": 461543,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T09:50:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7409984,
-      "entr_krw": 1139,
-      "kw_inv_krw": 438394,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T09:52:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7527324,
-      "entr_krw": 1139,
-      "kw_inv_krw": 555734,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T09:55:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7522484,
-      "entr_krw": 1139,
-      "kw_inv_krw": 550894,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T09:57:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7507947,
-      "entr_krw": 1139,
-      "kw_inv_krw": 536357,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T10:00:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7481575,
-      "entr_krw": 1139,
-      "kw_inv_krw": 509985,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T10:02:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7450888,
-      "entr_krw": 1139,
-      "kw_inv_krw": 479298,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T10:05:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7436351,
-      "entr_krw": 1139,
-      "kw_inv_krw": 464761,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T10:07:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7571446,
-      "entr_krw": 1139,
-      "kw_inv_krw": 599856,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T10:10:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7604824,
-      "entr_krw": 1139,
-      "kw_inv_krw": 633234,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T10:12:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7573606,
-      "entr_krw": 1139,
-      "kw_inv_krw": 602016,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T10:15:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7633885,
-      "entr_krw": 1139,
-      "kw_inv_krw": 662295,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T10:17:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7655961,
-      "entr_krw": 1139,
-      "kw_inv_krw": 684371,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T10:20:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7659195,
-      "entr_krw": 1139,
-      "kw_inv_krw": 687605,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T10:22:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7661885,
-      "entr_krw": 1139,
-      "kw_inv_krw": 690295,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T10:25:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7726470,
-      "entr_krw": 1139,
-      "kw_inv_krw": 754880,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T10:27:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7709188,
-      "entr_krw": 1139,
-      "kw_inv_krw": 737598,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T10:30:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7712990,
-      "entr_krw": 1139,
-      "kw_inv_krw": 741400,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T10:32:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7835135,
-      "entr_krw": 1139,
-      "kw_inv_krw": 863545,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T10:35:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7777232,
-      "entr_krw": 1139,
-      "kw_inv_krw": 805642,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T10:37:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7677900,
-      "entr_krw": 1139,
-      "kw_inv_krw": 706310,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T10:40:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7719327,
-      "entr_krw": 1139,
-      "kw_inv_krw": 747737,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T10:42:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7718060,
-      "entr_krw": 1139,
-      "kw_inv_krw": 746470,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T10:45:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7689327,
-      "entr_krw": 1139,
-      "kw_inv_krw": 717737,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T10:47:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7678758,
-      "entr_krw": 1139,
-      "kw_inv_krw": 707168,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T10:50:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7653818,
-      "entr_krw": 1139,
-      "kw_inv_krw": 682228,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T10:52:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7701164,
-      "entr_krw": 1139,
-      "kw_inv_krw": 729574,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T10:55:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7745106,
-      "entr_krw": 1139,
-      "kw_inv_krw": 773516,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T10:57:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7755926,
-      "entr_krw": 1139,
-      "kw_inv_krw": 784336,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T11:00:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7767929,
-      "entr_krw": 1139,
-      "kw_inv_krw": 796339,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T11:02:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7705375,
-      "entr_krw": 1139,
-      "kw_inv_krw": 733785,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T11:05:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7698190,
-      "entr_krw": 1139,
-      "kw_inv_krw": 726600,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T11:07:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7664807,
-      "entr_krw": 1139,
-      "kw_inv_krw": 693217,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T11:10:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7685085,
-      "entr_krw": 1139,
-      "kw_inv_krw": 713495,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T11:12:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7650855,
-      "entr_krw": 1139,
-      "kw_inv_krw": 679265,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T11:15:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7633101,
-      "entr_krw": 1139,
-      "kw_inv_krw": 661511,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T11:17:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7585766,
-      "entr_krw": 1139,
-      "kw_inv_krw": 614176,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T11:20:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7614087,
-      "entr_krw": 1139,
-      "kw_inv_krw": 642497,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T11:22:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7655504,
-      "entr_krw": 1139,
-      "kw_inv_krw": 683914,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T11:25:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7654238,
-      "entr_krw": 1139,
-      "kw_inv_krw": 682648,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T11:27:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7673259,
-      "entr_krw": 1139,
-      "kw_inv_krw": 701669,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T11:30:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7664807,
-      "entr_krw": 1139,
-      "kw_inv_krw": 693217,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T11:32:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7631423,
-      "entr_krw": 1139,
-      "kw_inv_krw": 659833,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T11:35:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7589996,
-      "entr_krw": 1139,
-      "kw_inv_krw": 618406,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T11:37:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7597173,
-      "entr_krw": 1139,
-      "kw_inv_krw": 625583,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T11:40:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7616194,
-      "entr_krw": 1139,
-      "kw_inv_krw": 644604,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T11:42:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7609009,
-      "entr_krw": 1139,
-      "kw_inv_krw": 637419,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T11:45:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7601832,
-      "entr_krw": 1139,
-      "kw_inv_krw": 630242,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T11:47:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7625505,
-      "entr_krw": 1139,
-      "kw_inv_krw": 653915,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T11:50:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7637341,
-      "entr_krw": 1139,
-      "kw_inv_krw": 665751,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T11:52:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7610276,
-      "entr_krw": 1139,
-      "kw_inv_krw": 638686,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T11:55:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7601832,
-      "entr_krw": 1139,
-      "kw_inv_krw": 630242,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T11:57:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7611544,
-      "entr_krw": 1139,
-      "kw_inv_krw": 639954,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T12:00:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7583230,
-      "entr_krw": 1139,
-      "kw_inv_krw": 611640,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T12:02:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7598869,
-      "entr_krw": 1139,
-      "kw_inv_krw": 627279,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T12:05:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7609438,
-      "entr_krw": 1139,
-      "kw_inv_krw": 637848,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T12:07:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7609438,
-      "entr_krw": 1139,
-      "kw_inv_krw": 637848,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T12:10:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7578579,
-      "entr_krw": 1139,
-      "kw_inv_krw": 606989,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T12:15:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7533350,
-      "entr_krw": 1139,
-      "kw_inv_krw": 561760,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T12:17:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7608169,
-      "entr_krw": 1139,
-      "kw_inv_krw": 636579,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T12:20:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7633101,
-      "entr_krw": 1139,
-      "kw_inv_krw": 661511,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T12:22:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7571394,
-      "entr_krw": 1139,
-      "kw_inv_krw": 599804,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T12:25:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7577312,
-      "entr_krw": 1139,
-      "kw_inv_krw": 605722,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T12:27:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7606902,
-      "entr_krw": 1139,
-      "kw_inv_krw": 635312,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T12:30:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7576045,
-      "entr_krw": 1139,
-      "kw_inv_krw": 604455,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T12:32:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7595066,
-      "entr_krw": 1139,
-      "kw_inv_krw": 623476,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T12:35:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7611544,
-      "entr_krw": 1139,
-      "kw_inv_krw": 639954,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T12:37:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7587881,
-      "entr_krw": 1139,
-      "kw_inv_krw": 616291,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T12:40:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7586613,
-      "entr_krw": 1139,
-      "kw_inv_krw": 615023,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T12:42:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7629298,
-      "entr_krw": 1139,
-      "kw_inv_krw": 657708,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T12:45:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7628030,
-      "entr_krw": 1139,
-      "kw_inv_krw": 656440,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T12:47:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7635216,
-      "entr_krw": 1139,
-      "kw_inv_krw": 663626,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T12:50:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7633948,
-      "entr_krw": 1139,
-      "kw_inv_krw": 662358,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T12:52:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7610276,
-      "entr_krw": 1139,
-      "kw_inv_krw": 638686,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T12:55:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7598440,
-      "entr_krw": 1139,
-      "kw_inv_krw": 626850,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T12:57:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7598440,
-      "entr_krw": 1139,
-      "kw_inv_krw": 626850,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T13:00:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7614924,
-      "entr_krw": 1139,
-      "kw_inv_krw": 643334,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T13:02:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7609001,
-      "entr_krw": 1139,
-      "kw_inv_krw": 637411,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T13:05:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7625517,
-      "entr_krw": 1139,
-      "kw_inv_krw": 653927,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T13:07:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7655123,
-      "entr_krw": 1139,
-      "kw_inv_krw": 683533,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T13:10:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7643286,
-      "entr_krw": 1139,
-      "kw_inv_krw": 671696,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T13:12:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7672892,
-      "entr_krw": 1139,
-      "kw_inv_krw": 701302,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T13:15:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7683476,
-      "entr_krw": 1139,
-      "kw_inv_krw": 711886,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T13:17:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7647938,
-      "entr_krw": 1139,
-      "kw_inv_krw": 676348,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T13:20:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7658522,
-      "entr_krw": 1139,
-      "kw_inv_krw": 686932,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T13:22:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7663182,
-      "entr_krw": 1139,
-      "kw_inv_krw": 691592,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T13:25:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7676291,
-      "entr_krw": 1139,
-      "kw_inv_krw": 704701,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T13:27:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7659784,
-      "entr_krw": 1139,
-      "kw_inv_krw": 688194,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T13:30:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7649199,
-      "entr_krw": 1139,
-      "kw_inv_krw": 677609,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T13:32:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7647938,
-      "entr_krw": 1139,
-      "kw_inv_krw": 676348,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T13:35:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7690661,
-      "entr_krw": 1139,
-      "kw_inv_krw": 719071,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T13:37:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7714344,
-      "entr_krw": 1139,
-      "kw_inv_krw": 742754,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T13:40:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7680069,
-      "entr_krw": 1139,
-      "kw_inv_krw": 708479,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T13:42:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7678815,
-      "entr_krw": 1139,
-      "kw_inv_krw": 707225,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T13:45:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7653861,
-      "entr_krw": 1139,
-      "kw_inv_krw": 682271,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T13:47:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7657648,
-      "entr_krw": 1139,
-      "kw_inv_krw": 686058,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T13:50:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7712209,
-      "entr_krw": 1139,
-      "kw_inv_krw": 740619,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T13:52:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7675408,
-      "entr_krw": 1139,
-      "kw_inv_krw": 703818,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T13:55:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7676671,
-      "entr_krw": 1139,
-      "kw_inv_krw": 705081,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T13:57:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7687254,
-      "entr_krw": 1139,
-      "kw_inv_krw": 715664,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T14:00:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7682594,
-      "entr_krw": 1139,
-      "kw_inv_krw": 711004,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T14:02:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7675408,
-      "entr_krw": 1139,
-      "kw_inv_krw": 703818,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T14:05:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7669485,
-      "entr_krw": 1139,
-      "kw_inv_krw": 697895,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T14:07:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7681331,
-      "entr_krw": 1139,
-      "kw_inv_krw": 709741,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T14:10:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7685992,
-      "entr_krw": 1139,
-      "kw_inv_krw": 714402,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T14:12:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7697838,
-      "entr_krw": 1139,
-      "kw_inv_krw": 726248,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T14:15:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7683476,
-      "entr_krw": 1139,
-      "kw_inv_krw": 711886,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T14:17:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7665707,
-      "entr_krw": 1139,
-      "kw_inv_krw": 694117,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T14:20:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7659784,
-      "entr_krw": 1139,
-      "kw_inv_krw": 688194,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T14:22:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7647938,
-      "entr_krw": 1139,
-      "kw_inv_krw": 676348,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T14:25:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7642014,
-      "entr_krw": 1139,
-      "kw_inv_krw": 670424,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T14:27:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7619594,
-      "entr_krw": 1139,
-      "kw_inv_krw": 648004,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T14:30:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7600562,
-      "entr_krw": 1139,
-      "kw_inv_krw": 628972,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T14:32:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7514057,
-      "entr_krw": 1139,
-      "kw_inv_krw": 542467,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T14:35:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7535418,
-      "entr_krw": 1139,
-      "kw_inv_krw": 563828,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T14:37:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7563762,
-      "entr_krw": 1139,
-      "kw_inv_krw": 592172,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T14:40:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7553187,
-      "entr_krw": 1139,
-      "kw_inv_krw": 581597,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T14:42:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7529495,
-      "entr_krw": 1139,
-      "kw_inv_krw": 557905,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T14:45:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7535418,
-      "entr_krw": 1139,
-      "kw_inv_krw": 563828,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T14:47:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7491431,
-      "entr_krw": 1139,
-      "kw_inv_krw": 519841,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T14:50:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7476197,
-      "entr_krw": 1139,
-      "kw_inv_krw": 504607,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T14:52:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7523572,
-      "entr_krw": 1139,
-      "kw_inv_krw": 551982,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T14:55:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7523572,
-      "entr_krw": 1139,
-      "kw_inv_krw": 551982,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T14:57:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7492704,
-      "entr_krw": 1139,
-      "kw_inv_krw": 521114,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T15:00:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7467749,
-      "entr_krw": 1139,
-      "kw_inv_krw": 496159,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T15:02:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7503278,
-      "entr_krw": 1139,
-      "kw_inv_krw": 531688,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T15:05:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7544740,
-      "entr_krw": 1139,
-      "kw_inv_krw": 573150,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T15:07:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7531631,
-      "entr_krw": 1139,
-      "kw_inv_krw": 560041,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T15:10:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7528233,
-      "entr_krw": 1139,
-      "kw_inv_krw": 556643,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T15:12:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7518911,
-      "entr_krw": 1139,
-      "kw_inv_krw": 547321,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T15:15:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7524834,
-      "entr_krw": 1139,
-      "kw_inv_krw": 553244,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T15:17:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7542603,
-      "entr_krw": 1139,
-      "kw_inv_krw": 571013,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T15:20:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7535418,
-      "entr_krw": 1139,
-      "kw_inv_krw": 563828,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T15:22:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7535418,
-      "entr_krw": 1139,
-      "kw_inv_krw": 563828,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T15:25:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7535418,
-      "entr_krw": 1139,
-      "kw_inv_krw": 563828,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T15:27:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7535418,
-      "entr_krw": 1139,
-      "kw_inv_krw": 563828,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T15:30:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7535418,
-      "entr_krw": 1139,
-      "kw_inv_krw": 563828,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T15:32:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7541341,
-      "entr_krw": 1139,
-      "kw_inv_krw": 569751,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T15:35:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7541341,
-      "entr_krw": 1139,
-      "kw_inv_krw": 569751,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T15:37:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7541341,
-      "entr_krw": 1139,
-      "kw_inv_krw": 569751,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T15:40:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7541341,
-      "entr_krw": 1139,
-      "kw_inv_krw": 569751,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T15:42:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7541341,
-      "entr_krw": 1139,
-      "kw_inv_krw": 569751,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T15:45:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7541341,
-      "entr_krw": 1139,
-      "kw_inv_krw": 569751,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T15:47:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7541341,
-      "entr_krw": 1139,
-      "kw_inv_krw": 569751,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T15:50:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7541341,
-      "entr_krw": 1139,
-      "kw_inv_krw": 569751,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T15:52:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7541341,
-      "entr_krw": 1139,
-      "kw_inv_krw": 569751,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T15:55:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7541341,
-      "entr_krw": 1139,
-      "kw_inv_krw": 569751,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T15:57:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7541341,
-      "entr_krw": 1139,
-      "kw_inv_krw": 569751,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T16:00:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7541341,
-      "entr_krw": 1139,
-      "kw_inv_krw": 569751,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T16:02:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7562888,
-      "entr_krw": 1139,
-      "kw_inv_krw": 591298,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T16:05:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7562888,
-      "entr_krw": 1139,
-      "kw_inv_krw": 591298,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T16:07:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7555703,
-      "entr_krw": 1139,
-      "kw_inv_krw": 584113,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T16:10:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7548526,
-      "entr_krw": 1139,
-      "kw_inv_krw": 576936,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T16:12:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7555703,
-      "entr_krw": 1139,
-      "kw_inv_krw": 584113,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T16:15:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7562888,
-      "entr_krw": 1139,
-      "kw_inv_krw": 591298,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T16:17:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7562888,
-      "entr_krw": 1139,
-      "kw_inv_krw": 591298,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T16:20:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7562888,
-      "entr_krw": 1139,
-      "kw_inv_krw": 591298,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T16:22:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7570074,
-      "entr_krw": 1139,
-      "kw_inv_krw": 598484,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T16:25:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7570074,
-      "entr_krw": 1139,
-      "kw_inv_krw": 598484,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T16:27:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7562888,
-      "entr_krw": 1139,
-      "kw_inv_krw": 591298,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T16:30:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7570074,
-      "entr_krw": 1139,
-      "kw_inv_krw": 598484,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T16:32:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7577259,
-      "entr_krw": 1139,
-      "kw_inv_krw": 605669,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T16:35:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7577259,
-      "entr_krw": 1139,
-      "kw_inv_krw": 605669,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T16:37:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7577259,
-      "entr_krw": 1139,
-      "kw_inv_krw": 605669,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T16:40:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7577259,
-      "entr_krw": 1139,
-      "kw_inv_krw": 605669,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T16:42:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7570074,
-      "entr_krw": 1139,
-      "kw_inv_krw": 598484,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T16:45:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7570074,
-      "entr_krw": 1139,
-      "kw_inv_krw": 598484,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T16:47:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7562888,
-      "entr_krw": 1139,
-      "kw_inv_krw": 591298,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T16:50:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7562888,
-      "entr_krw": 1139,
-      "kw_inv_krw": 591298,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T16:52:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7570074,
-      "entr_krw": 1139,
-      "kw_inv_krw": 598484,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T16:55:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7570074,
-      "entr_krw": 1139,
-      "kw_inv_krw": 598484,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T16:57:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7577259,
-      "entr_krw": 1139,
-      "kw_inv_krw": 605669,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T17:00:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7570074,
-      "entr_krw": 1139,
-      "kw_inv_krw": 598484,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T17:02:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7570074,
-      "entr_krw": 1139,
-      "kw_inv_krw": 598484,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T17:07:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7562888,
-      "entr_krw": 1139,
-      "kw_inv_krw": 591298,
-      "kw_net_flow_krw": 341045
-    },
-    {
-      "ts": "2026-12-07T17:47:00",
-      "date": "2026-12-07",
-      "kiwoom_krw": 7577259,
-      "entr_krw": 1139,
-      "kw_inv_krw": 605669,
-      "kw_net_flow_krw": 341045
-    },
     {
       "ts": "2026-12-08T08:01:00",
       "date": "2026-12-08",
@@ -37033,6 +35708,30 @@
       "entr_krw": 110,
       "kw_inv_krw": -283946,
       "kw_net_flow_krw": 341045
+    },
+    {
+      "ts": "2026-12-10T08:02:00",
+      "date": "2026-12-10",
+      "kiwoom_krw": 6646896,
+      "entr_krw": 6560171,
+      "kw_inv_krw": -204694,
+      "kw_net_flow_krw": 221045
+    },
+    {
+      "ts": "2026-12-10T08:05:00",
+      "date": "2026-12-10",
+      "kiwoom_krw": 6646896,
+      "entr_krw": 6560171,
+      "kw_inv_krw": -204694,
+      "kw_net_flow_krw": 221045
+    },
+    {
+      "ts": "2026-12-10T08:07:00",
+      "date": "2026-12-10",
+      "kiwoom_krw": 6646896,
+      "entr_krw": 6560171,
+      "kw_inv_krw": -204694,
+      "kw_net_flow_krw": 221045
     }
   ],
   "kw_isa_live_series": [
@@ -38955,9 +37654,72 @@
       "entr_krw": 450,
       "kw_isa_inv_krw": 0,
       "kw_isa_net_flow_krw": 450
+    },
+    {
+      "ts": "2026-12-10T08:02:00",
+      "date": "2026-12-10",
+      "kiwoom_isa_krw": 100450,
+      "entr_krw": 100450,
+      "kw_isa_inv_krw": 0,
+      "kw_isa_net_flow_krw": 100450
+    },
+    {
+      "ts": "2026-12-10T08:05:00",
+      "date": "2026-12-10",
+      "kiwoom_isa_krw": 100450,
+      "entr_krw": 100450,
+      "kw_isa_inv_krw": 0,
+      "kw_isa_net_flow_krw": 100450
+    },
+    {
+      "ts": "2026-12-10T08:07:00",
+      "date": "2026-12-10",
+      "kiwoom_isa_krw": 100450,
+      "entr_krw": 100450,
+      "kw_isa_inv_krw": 0,
+      "kw_isa_net_flow_krw": 100450
     }
   ],
   "transfers": [
+    {
+      "source": "키움ISA",
+      "symbol": "KRW",
+      "id": "kwisa_tr_20261210_000000001",
+      "date": "2026-12-10",
+      "qty": 100000,
+      "kind": "입금",
+      "usd": null,
+      "time": "07:31:17",
+      "name": "대체입금",
+      "currency": "KRW",
+      "krw": 100000
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20261210_000000014",
+      "date": "2026-12-10",
+      "qty": 100000,
+      "kind": "출금",
+      "usd": null,
+      "time": "07:31:17",
+      "name": "대체출금",
+      "currency": "KRW",
+      "krw": 100000
+    },
+    {
+      "source": "키움",
+      "symbol": "KRW",
+      "id": "kw_tr_20261210_000000013",
+      "date": "2026-12-10",
+      "qty": 20000,
+      "kind": "출금",
+      "usd": null,
+      "time": "07:27:24",
+      "name": "이체출금",
+      "currency": "KRW",
+      "krw": 20000
+    },
     {
       "id": "kwisa_base_20261208",
       "source": "키움ISA",
@@ -39127,33 +37889,33 @@
     "inferred_krw": 0,
     "inferred_list": [],
     "all": {
-      "deposit_krw": 648183,
-      "withdraw_krw": 306688,
-      "net_krw": 341495,
+      "deposit_krw": 748183,
+      "withdraw_krw": 426688,
+      "net_krw": 321495,
       "deposit_usd": 0.0,
       "withdraw_usd": 0.0,
       "net_usd": 0.0,
-      "dep_count": 7,
-      "wd_count": 5
+      "dep_count": 8,
+      "wd_count": 7
     },
     "kiwoom": {
       "deposit_krw": 647733,
-      "withdraw_krw": 306688,
-      "net_krw": 341045,
+      "withdraw_krw": 426688,
+      "net_krw": 221045,
       "deposit_usd": 0.0,
       "withdraw_usd": 0.0,
       "net_usd": 0.0,
       "dep_count": 6,
-      "wd_count": 5
+      "wd_count": 7
     },
     "kiwoom_isa": {
-      "deposit_krw": 450,
+      "deposit_krw": 100450,
       "withdraw_krw": 0,
-      "net_krw": 450,
+      "net_krw": 100450,
       "deposit_usd": 0.0,
       "withdraw_usd": 0,
       "net_usd": 0.0,
-      "dep_count": 1,
+      "dep_count": 2,
       "wd_count": 0
     },
     "okx": {
