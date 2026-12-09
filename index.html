@@ -928,7 +928,7 @@
     .fill-more button:hover { color: var(--ink); }
 
     /* 보유 종목 카드 묶음 */
-    .hold-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; margin-bottom: 20px; }
+    .hold-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; margin-bottom: 0; }
     @media (min-width: 900px) { .hold-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
     .hold-grid > .panel { margin-bottom: 0; }
     .hold-grid .panel:last-child:nth-child(odd) { grid-column: 1 / -1; }
@@ -941,12 +941,13 @@
       .bento > div { display: contents; }
       #portfolioView .hero { grid-column: 1; grid-row: 1; }
       #acctCard { grid-column: 2; grid-row: 1; }
-      #perfCard { grid-column: 1; grid-row: 2; }
-      #genportSection { grid-column: 2; grid-row: 2; }
-      #periodPnlTableCard { grid-column: 1; grid-row: 3; }
-      #riskCard { grid-column: 2; grid-row: 3; }
-      #transferSummaryCard { grid-column: 1 / -1; grid-row: 4; }
-      #transferListCard { grid-column: 1 / -1; grid-row: 5; }
+      #portfolioView .hold-grid { grid-column: 1 / -1; grid-row: 2; }
+      #perfCard { grid-column: 1; grid-row: 3; }
+      #genportSection { grid-column: 2; grid-row: 3; }
+      #periodPnlTableCard { grid-column: 1; grid-row: 4; }
+      #riskCard { grid-column: 2; grid-row: 4; }
+      #transferSummaryCard { grid-column: 1 / -1; grid-row: 5; }
+      #transferListCard { grid-column: 1 / -1; grid-row: 6; }
     }
     .alloc-track > i { display: block; height: 100%; border-radius: 999px; }
 
@@ -956,12 +957,13 @@
       .bento > div { display: contents; }
       #portfolioView .hero { order: 1; }
       #acctCard { order: 2; }
-      #genportSection { order: 3; }
-      #perfCard { order: 4; }
-      #riskCard { order: 5; }
-      #periodPnlTableCard { order: 6; }
-      #transferSummaryCard { order: 7; }
-      #transferListCard { order: 8; }
+      #portfolioView .hold-grid { order: 3; }
+      #genportSection { order: 4; }
+      #perfCard { order: 5; }
+      #riskCard { order: 6; }
+      #periodPnlTableCard { order: 7; }
+      #transferSummaryCard { order: 8; }
+      #transferListCard { order: 9; }
     }
 
     /* 지표 격자: 흰 카드 위 헤어라인 */
@@ -1124,6 +1126,37 @@
           </div>
         </section>
 
+    <!-- 보유 종목 -->
+    <div class="hold-grid">
+      <section class="panel" id="kiwoomCard">
+        <div class="sec-head">
+          <span class="sec-title">키움 일반 <span class="acct-no">5280-4774</span><span class="sec-title-k"> 보유 종목</span></span>
+          <span class="sec-meta" id="kwCardSub">-</span>
+        </div>
+        <div id="kwRows"></div>
+      </section>
+      <section class="panel" id="isaCard">
+        <div class="sec-head">
+          <span class="sec-title">키움 ISA <span class="acct-no">6689-0572</span><span class="sec-title-k"> 보유 종목</span></span>
+          <span class="sec-meta" id="isaCardSub">-</span>
+        </div>
+        <div class="isa-status" id="isaStatusLine" style="display:none;"></div>
+        <div id="isaRows"></div>
+      </section>
+      <section class="panel" id="okxCard">
+        <div class="sec-head">
+          <span class="sec-title">OKX<span class="sec-title-k"> 보유 현황</span></span>
+          <span class="sec-meta" id="okxCardSub">-</span>
+        </div>
+        <div class="live-line" id="okxLiveLine" style="display:none;"></div>
+        <div class="pos-block" id="okxPosBlock" style="display:none;">
+          <div class="pos-block-head"><span class="pos-block-title">선물 포지션</span><span class="meta-time" id="okxPosMeta"></span></div>
+          <div id="okxPosRows"></div>
+        </div>
+        <div id="okxRows"></div>
+      </section>
+    </div>
+
         <!-- 자산 추이 -->
         <section class="panel chart-card" id="perfCard">
           <div class="chart-head">
@@ -1260,36 +1293,6 @@
       </div>
     </div>
 
-    <!-- 보유 종목 -->
-    <div class="hold-grid">
-      <section class="panel" id="kiwoomCard">
-        <div class="sec-head">
-          <span class="sec-title">키움 일반 <span class="acct-no">5280-4774</span><span class="sec-title-k"> 보유 종목</span></span>
-          <span class="sec-meta" id="kwCardSub">-</span>
-        </div>
-        <div id="kwRows"></div>
-      </section>
-      <section class="panel" id="isaCard">
-        <div class="sec-head">
-          <span class="sec-title">키움 ISA <span class="acct-no">6689-0572</span><span class="sec-title-k"> 보유 종목</span></span>
-          <span class="sec-meta" id="isaCardSub">-</span>
-        </div>
-        <div class="isa-status" id="isaStatusLine" style="display:none;"></div>
-        <div id="isaRows"></div>
-      </section>
-      <section class="panel" id="okxCard">
-        <div class="sec-head">
-          <span class="sec-title">OKX<span class="sec-title-k"> 보유 현황</span></span>
-          <span class="sec-meta" id="okxCardSub">-</span>
-        </div>
-        <div class="live-line" id="okxLiveLine" style="display:none;"></div>
-        <div class="pos-block" id="okxPosBlock" style="display:none;">
-          <div class="pos-block-head"><span class="pos-block-title">선물 포지션</span><span class="meta-time" id="okxPosMeta"></span></div>
-          <div id="okxPosRows"></div>
-        </div>
-        <div id="okxRows"></div>
-      </section>
-    </div>
   </main>
 
   <!-- TRADE JOURNAL VIEW -->
