@@ -930,8 +930,9 @@
     /* 보유 종목 카드 묶음 */
     .hold-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; margin-bottom: 0; }
     @media (min-width: 900px) { .hold-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+    @media (min-width: 900px) and (max-width: 1179px) { .hold-grid .panel:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+    @media (min-width: 1180px) { .hold-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
     .hold-grid > .panel { margin-bottom: 0; }
-    .hold-grid .panel:last-child:nth-child(odd) { grid-column: 1 / -1; }
 
     /* 두 칸 그리드 (B: 히어로7 · 계좌5) — 카드가 줄 단위로 나란히 서도록 자리를 잡아 둔다 */
     .bento { gap: 18px; align-items: start; }
