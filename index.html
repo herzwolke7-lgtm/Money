@@ -434,7 +434,7 @@
     .h-pnl { font-size: 11.5px; font-weight: 500; margin-top: 3px; }
 
     /* 보유 종목 줄 안의 배당 한 줄 — 배당률 · 연 수령액 · 받는 시기 */
-    .h-div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 10px; margin-top: 5px; font-size: 11px; color: var(--ink-3); }
+    .h-div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 10px; margin-top: 5px; font-size: 11px; color: var(--ink-3); word-break: keep-all; }
     .h-div b { font-weight: 600; color: var(--ink-2); letter-spacing: -0.01em; }
     .h-div .h-div-when { color: var(--ink-4); }
     .h-div.is-none { color: var(--ink-4); }
@@ -452,7 +452,7 @@
     .div-row .dr-left { min-width: 0; }
     .div-row .dr-name { font-size: 13px; font-weight: 600; letter-spacing: -0.012em; }
     .div-row .dr-name .badge { margin-left: 6px; vertical-align: 1px; }
-    .div-row .dr-sub { margin-top: 3px; font-size: 11.5px; color: var(--ink-3); line-height: 1.55; }
+    .div-row .dr-sub { margin-top: 3px; font-size: 11.5px; color: var(--ink-3); line-height: 1.55; word-break: keep-all; overflow-wrap: anywhere; }
     .div-row .dr-right { text-align: right; flex-shrink: 0; }
     .div-row .dr-amt { font-size: 13px; font-weight: 600; letter-spacing: -0.012em; }
     .div-row .dr-rate { margin-top: 3px; font-size: 11.5px; color: var(--ink-3); }
@@ -3477,7 +3477,7 @@
         if (dv.last) whenParts.push(`지난 ${dvDateLabel(dv.last)}`);
         if (dv.next) {
           const bs = dv.kind === "etf" ? dvBasisShort(dv) : "";
-          whenParts.push(`다음 ${dvDateLabel(dv.next)}${bs ? `(기준 ${bs})` : ""}`);
+          whenParts.push(`다음 ${dvDateLabel(dv.next)}${bs ? ` (기준 ${bs})` : ""}`);
         }
         return `<div class="div-row">
           <div class="dr-left">
