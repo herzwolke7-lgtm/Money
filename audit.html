@@ -82,6 +82,18 @@
         res.views.push(s);
       }
       if (doAudit) {
+        // 매매일지: 요약·리스크·입출금 그리드의 세로선이 같은 위치인지
+        setMode(w, d, 'journal'); await sleep(900); fit();
+        var cellsOf = function (id) {
+          var el = d.getElementById(id);
+          return el ? [].map.call(el.children, function (c) { return Math.round(c.getBoundingClientRect().x); }) : [];
+        };
+        res.journalCols = { kpi: cellsOf('journalKpi'), risk: cellsOf('journalRiskGrid'), transfer: cellsOf('journalTransferGrid') };
+        res.journalCounts = { kpi: cellsOf('journalKpi').length, risk: cellsOf('journalRiskGrid').length, transfer: cellsOf('journalTransferGrid').length };
+        res.journalText = {
+          risk: (d.getElementById('journalRiskGrid') || {}).textContent.replace(/\s+/g, ' ').trim().slice(0, 160),
+          transfer: (d.getElementById('journalTransferGrid') || {}).textContent.replace(/\s+/g, ' ').trim().slice(0, 160)
+        };
         // 자산 현황 탭: 계좌 필터별 넘침
         setMode(w, d, 'portfolio'); await sleep(600);
         var accts = ['전체', '키움 일반', '키움 ISA', '토스 연금', 'OKX'];
