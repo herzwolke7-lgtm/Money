@@ -1777,6 +1777,37 @@
     .rb-per-d.off { color: var(--ink-4); }
     .rb-div-hint { margin-top: 9px; font-size: 11px; line-height: 1.5; color: var(--ink-3); word-break: keep-all; }
     .rb-div-note { margin-top: 10px; font-size: 10.5px; line-height: 1.62; color: var(--ink-4); word-break: keep-all; }
+    /* 물타기 — 종목별 평단·수익률: 좌 넓은 화면은 한 줄(이름 · 평단 · 수익률), 모바일은 두 줄 */
+    .rb-div + .rb-div { margin-top: 10px; }
+    .rb-pos-row {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; align-items: baseline;
+      padding: 5px 0;
+    }
+    .rb-pos-nm { grid-column: 1; grid-row: 1; display: inline-flex; align-items: baseline; gap: 6px; min-width: 0; }
+    .rb-pos-nm .rb-dot { align-self: center; }
+    .rb-pos-short { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; color: var(--ink-2); }
+    .rb-pos-new {
+      flex: 0 0 auto; padding: 1px 4px; border-radius: 4px; background: var(--accent-soft);
+      color: var(--accent); font-size: 9.5px; font-weight: 600; letter-spacing: 0.01em;
+    }
+    .rb-pos-avg {
+      grid-column: 1 / -1; grid-row: 2; font-size: 10.5px; color: var(--ink-3);
+      font-variant-numeric: tabular-nums; white-space: nowrap; letter-spacing: -0.005em;
+    }
+    .rb-pos-avg i { font-style: normal; font-size: 10px; color: var(--ink-4); margin: 0 3px; }
+    .rb-pos-avg b { font-weight: 600; color: var(--ink-2); }
+    .rb-pos-rt {
+      grid-column: 2; grid-row: 1; text-align: right; font-size: 11.5px; color: var(--ink-3);
+      font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+    .rb-pos-rt b { font-weight: 500; color: var(--ink-3); }
+    .rb-pos-rt b.after { font-weight: 600; color: var(--ink); }
+    .rb-pos-rt i { font-style: normal; font-size: 10px; color: var(--ink-4); margin: 0 4px; }
+    @media (min-width: 1130px) {
+      .rb-pos-row { grid-template-columns: minmax(0, 1fr) 148px 118px; padding: 4px 0; }
+      .rb-pos-avg { grid-column: 2; grid-row: 1; text-align: right; }
+      .rb-pos-rt { grid-column: 3; grid-row: 1; }
+    }
     @media (max-width: 639px) {
       .rb-div { padding: 11px 11px 12px; }
       .rb-chg-k { font-size: 11px; }
@@ -2139,6 +2170,7 @@
           <div class="rb-flow" id="rbFlow"></div>
           <div class="rb-rows" id="rbCalc"></div>
           <div class="rb-sum" id="rbSum"></div>
+          <div class="rb-div" id="rbPos"></div>
           <div class="rb-div" id="rbDiv"></div>
         </div>
       </div>
@@ -6075,6 +6107,89 @@
       return parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",") + "." + parts[1];
     }
 
+    // 한 행 = 지표 하나 — 매수 전은 옅게, 매수 후는 진하게, 오른폭은 오른쪽에.
+    // 배당 변화·물타기 두 블록이 같은 컴포넌트를 쓴다.
+    function rbChgRow(k, bTxt, aTxt, dTxt, dSub, mod) {
+      const up = String(dTxt).charAt(0) === "+";
+      return `<div class="rb-chg-row${mod || ""}">
+          <span class="rb-chg-k">${k}</span>
+          <span class="rb-chg-v"><span class="b">${bTxt}</span><i>→</i><span class="a">${aTxt}</span></span>
+          <span class="rb-chg-d${up ? " on" : ""}"><b>${dTxt}</b>${dSub ? `<em>${dSub}</em>` : ""}</span>
+        </div>`;
+    }
+    // 수익률(%): 반올림해서 0이 되면 '-0.00%' 대신 '0.00%'
+    function rbPctSigned(v) {
+      if (v == null || !isFinite(v)) return "—";
+      const n = rb2(v);
+      return (n === 0 ? "0.00" : n.toFixed(2)) + "%";
+    }
+
+    // ── 물타기: 이번 매수가 평단과 평가수익률을 어떻게 바꾸는지 ─────────────────
+    // 추가 매수는 현재가 매수라 기존 평가손익은 그대로고, 매입 원금만 커져 수익률(%)이 희석된다.
+    // 신규 종목(0주)은 현재가로 새로 사므로 수익률 0.00%의 손익이 더해진다.
+    function rbPosModel(plan) {
+      const rows = plan.rows.map(r => {
+        const q = r.qty + r.buyQty;
+        const avgAfter = q > 0 ? (r.avg * r.qty + r.price * r.buyQty) / q : 0;
+        return {
+          ...r, q, avgAfter,
+          rtBefore: (r.qty > 0 && r.avg > 0) ? ((r.price - r.avg) / r.avg) * 100 : null,
+          rtAfter: (q > 0 && avgAfter > 0) ? ((r.price - avgAfter) / avgAfter) * 100 : null,
+          isNew: r.qty === 0 && r.buyQty > 0,
+        };
+      });
+      const costB = rows.reduce((s, r) => s + r.avg * r.qty, 0);
+      const valB = rows.reduce((s, r) => s + r.price * r.qty, 0);
+      const buy = rows.reduce((s, r) => s + r.price * r.buyQty, 0);
+      const costA = costB + buy, valA = valB + buy;
+      const rate = (v, c) => (c > 0 ? ((v - c) / c) * 100 : null);
+      return {
+        rows,
+        before: { cost: costB, value: valB, pl: valB - costB, rt: rate(valB, costB) },
+        after: { cost: costA, value: valA, pl: valA - costA, rt: rate(valA, costA) },
+      };
+    }
+
+    function rbPosHtml(plan) {
+      const d = rbPosModel(plan);
+      const b = d.before, a = d.after;
+      const rtB = b.rt == null ? null : rb2(b.rt);
+      const rtA = a.rt == null ? null : rb2(a.rt);
+      const dRt = (rtB == null || rtA == null) ? null : rtA - rtB;
+      const rowsHtml = d.rows.map(r => {
+        let avgTxt, rtTxt;
+        if (r.isNew) {
+          avgTxt = `평단 ${wonText(r.price)}`;
+          rtTxt = `<b class="after">0.00%</b>`;
+        } else if (r.buyQty > 0) {
+          avgTxt = `평단 ${wonText(r.avg)}<i>→</i><b>${wonText(Math.round(r.avgAfter))}</b>`;
+          rtTxt = `<b>${rbPctSigned(r.rtBefore)}</b><i>→</i><b class="after">${rbPctSigned(r.rtAfter)}</b>`;
+        } else {
+          avgTxt = `평단 ${wonText(r.avg)}`;
+          rtTxt = `<b>${rbPctSigned(r.rtBefore)}</b>`;
+        }
+        return `<div class="rb-pos-row">
+            <span class="rb-pos-nm"><i class="rb-dot" style="background:${r.color}"></i><span class="rb-pos-short">${escHtml(r.short)}</span>${r.isNew ? `<span class="rb-pos-new">신규</span>` : ""}</span>
+            <span class="rb-pos-avg">${avgTxt}</span>
+            <span class="rb-pos-rt">${rtTxt}</span>
+          </div>`;
+      }).join("");
+      const hint = plan.totalBuy <= 0
+        ? `<div class="rb-div-hint">${rbDeposit > 0
+          ? "이 금액으로는 1주도 살 수 없습니다 — 조금만 더 넣으면 평단·수익률이 바뀝니다."
+          : "입금액을 입력하면 매수 후 평단과 수익률이 바로 계산됩니다."}</div>`
+        : "";
+      return `<div class="rb-div-head"><span class="rb-div-title">물타기 · 수익률 변화</span><span class="rb-div-flag">예상</span></div>
+        ${rbChgRow("평가수익률", rbPctSigned(rtB), rbPctSigned(rtA), rbPctpDelta(dRt), "", " is-lead")}
+        ${rbChgRow("총 매입금액", wonText(b.cost), wonText(a.cost), rbWonDelta(a.cost - b.cost))}
+        ${rbChgRow("평가손익<i class=\"rb-chg-u\">현재가 기준</i>", wonText(b.pl), wonText(a.pl), rbWonDelta(a.pl - b.pl), rbWonDelta(a.pl - b.pl) === "—" ? "손익 그대로" : "", " is-last")}
+        <div class="rb-break">
+          <div class="rb-break-head"><span>종목별 평단 · 수익률</span><span class="muted">매수 후 · 예상</span></div>
+          ${rowsHtml}
+        </div>${hint}
+        <div class="rb-div-note">평단은 매입단가 기준이며 수수료·세금은 넣지 않았습니다. 추가 매수는 현재가로 사므로 이미 있는 평가손익은 그대로이고, 총 매입금액이 커진 만큼 수익률(%)만 낮아집니다(물타기). 신규 종목은 현재가 매수라 0.00%로 넣었습니다.</div>`;
+    }
+
     // 보이는 그대로의 '배당 변화' — 매수 전 → 매수 후 · 증가액 · 배당률 변화
     function rbDivHtml(plan) {
       const d = rbDivModel(plan);
@@ -6084,15 +6199,7 @@
       const dRate = b.annual > 0 ? (dA / b.annual) * 100 : null;
       const dMkt = (b.mkt == null || a.mkt == null) ? null : rb2(a.mkt) - rb2(b.mkt);
       const dYoc = (b.yoc == null || a.yoc == null) ? null : rb2(a.yoc) - rb2(b.yoc);
-      // 행 하나 = 지표 하나. 매수 전은 옅게, 매수 후는 진하게, 오른폭은 오른쪽에.
-      const chg = (k, bTxt, aTxt, dTxt, dSub, leadCls) => {
-        const up = String(dTxt).charAt(0) === "+";
-        return `<div class="rb-chg-row${leadCls || ""}">
-          <span class="rb-chg-k">${k}</span>
-          <span class="rb-chg-v"><span class="b">${bTxt}</span><i>→</i><span class="a">${aTxt}</span></span>
-          <span class="rb-chg-d${up ? " on" : ""}"><b>${dTxt}</b>${dSub ? `<em>${dSub}</em>` : ""}</span>
-        </div>`;
-      };
+      const chg = rbChgRow;
       const per = d.rows.filter(r => r.divAfter > 0 || r.divBefore > 0);
       const perHtml = per.length ? `<div class="rb-break">
           <div class="rb-break-head"><span>종목별 연 배당</span><span class="muted">매수 후 · 증가</span></div>
@@ -6148,7 +6255,7 @@
       const m = rbModel();
       if (!m) {
         if (barsEl) barsEl.innerHTML = `<div class="rb-empty">목표 배분 파일을 불러오지 못했습니다 · target_portfolio.json</div>`;
-        ["rbTable", "rbCalc", "rbSum", "rbDiv", "rbNote"].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = ""; });
+        ["rbTable", "rbCalc", "rbSum", "rbPos", "rbDiv", "rbNote"].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = ""; });
         return;
       }
       if (metaEl) metaEl.textContent = `목표 ${m.items.map(x => x.target).join(" : ")}`;
@@ -6206,7 +6313,9 @@
           <div style="text-align:center"><span class="k">입금 후 예수금</span><span class="v">${wonText(plan.rem)}</span></div>
           <div style="text-align:right"><span class="k">지금 예수금</span><span class="v">${wonText(m.cash)}</span></div>`;
       }
-      // ── 배당 변화: 매수 전 → 매수 후 (예상 · 세전 100%) ──────────────
+      // ── 물타기(평단·수익률) → 배당 변화 순서로, 둘 다 '예상' ─────────
+      const posEl = document.getElementById("rbPos");
+      if (posEl) posEl.innerHTML = rbPosHtml(plan);
       const divEl = document.getElementById("rbDiv");
       if (divEl) divEl.innerHTML = rbDivHtml(plan);
       if (noteEl) {
