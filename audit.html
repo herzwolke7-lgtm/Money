@@ -113,13 +113,16 @@
         await sleep(400);
         // 기간 버튼
         var pbtns = d.querySelectorAll('#perfCard .period-row .p-btn');
+        var periods = [];
         for (var k = 0; k < pbtns.length; k++) {
-          pbtns[k].click(); await sleep(250);
+          pbtns[k].click(); await sleep(300);
           var s3 = scan(w, d);
+          periods.push({ p: pbtns[k].textContent.trim(), meta: (d.getElementById('chartMeta') || {}).textContent, val: (d.getElementById('hoverVal') || {}).textContent, axis: (d.getElementById('axisStart') || {}).textContent + '~' + (d.getElementById('axisEnd') || {}).textContent });
           if (s3.over.length || s3.bad.length || s3.scrollW > s3.clientW) {
             res.views.push({ mode: 'period:' + pbtns[k].textContent, scrollW: s3.scrollW, clientW: s3.clientW, over: s3.over, bad: s3.bad });
           }
         }
+        res.periods = periods;
         pbtns[0].click();
         // 12개월 접기 (모바일 폭에서만 보인다)
         setMode(w, d, 'portfolio'); await sleep(500);
