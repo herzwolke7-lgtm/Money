@@ -22,6 +22,7 @@
         if (h && Math.abs(h - parseInt(f.style.height || '0', 10)) > 20) f.style.height = h + 'px';
       } catch (e) {}
     }
+    f.src = './index.html?pv=' + Date.now();
     f.addEventListener('load', fit);
     setInterval(fit, 1500);
   </script>
