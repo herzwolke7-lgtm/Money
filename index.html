@@ -1840,9 +1840,9 @@
     }
 
     /* ⑫ 현재가 · 현재 배당률 (2026-12-11) — '14,725원 · 배당 2.93%'
-       목표표·계산기·종목별 배당이 같은 표기를 쓰고, 숫자는 tabular-nums + nowrap으로
-       390px에서도 두 줄로 갈라지거나 잘리지 않는다. 넓은 화면은 이름 오른쪽,
-       자리가 모자라면 이름 아래로 내려간다(모바일은 처음부터 아래 줄). */
+       목표표·계산기·종목별 배당이 같은 표기를 쓴다. 종목 이름은 첫 줄, 현재가·배당률은
+       둘째 줄(코드 왼쪽 정렬) — 화면 폭과 상관없이 세 줄이 같은 모양이 되게 고정한다.
+       숫자는 tabular-nums + nowrap이라 390px에서도 갈라지거나 잘리지 않는다. */
     .rb-id {
       flex: 1 0 100%; padding-left: 14px; display: flex; flex-wrap: wrap; align-items: baseline;
       min-width: 0; font-size: 11px; letter-spacing: 0.02em;
