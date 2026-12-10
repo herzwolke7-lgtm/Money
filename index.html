@@ -2742,11 +2742,12 @@
       if (!payload) return;
       const kwNow = Number((payload.latest.kiwoom || {}).total_est_krw || 0);
       const isaNow = Number((payload.latest.kiwoom_isa || {}).total_est_krw || 0);
+      const tossNow = Number((payload.latest.toss || {}).total_est_krw || 0);
       const okxNow = Number((payload.latest.okx || {}).total_krw || 0);
       const ps = payload.period_summary || {};
       Object.keys(ps).forEach(pk => {
         const e = ps[pk] || {};
-        const now = { all: kwNow + isaNow + okxNow, kiwoom: kwNow, kiwoom_isa: isaNow, okx: okxNow };
+        const now = { all: kwNow + isaNow + tossNow + okxNow, kiwoom: kwNow, kiwoom_isa: isaNow, toss: tossNow, okx: okxNow };
         Object.keys(now).forEach(k => {
           const a = e[k];
           if (!a) return;
@@ -2815,8 +2816,9 @@
 
       const totalEst = Number((payload.latest.kiwoom || {}).total_est_krw || 0);
       const isaEst = Number((payload.latest.kiwoom_isa || {}).total_est_krw || 0);
+      const tossEst = Number((payload.latest.toss || {}).total_est_krw || 0);
       const okxKrw = Number((payload.latest.okx || {}).total_krw || 0);
-      const newAll = totalEst + isaEst + okxKrw;
+      const newAll = totalEst + isaEst + tossEst + okxKrw;
 
       // ISA가 data.json에서는 0인데 동기화에 처음 나타났다면 그 돈은 대부분 '계좌로 들어온 입금'이다.
       // 입금으로 잡아 두지 않으면 화면이 그 금액을 하루 수익으로 보여 준다.
@@ -2834,13 +2836,15 @@
         const isaNet = Number(last.kw_isa_net_flow_krw || 0);
         last.kiwoom_krw = totalEst;
         last.kiwoom_isa_krw = isaEst;
+        last.toss_krw = tossEst;
         last.okx_krw = okxKrw;
         last.total_krw = newAll;
         last.kw_inv_krw = totalEst - basisKw - kwNet;
         last.kw_isa_inv_krw = isaEst - isaNet;
+        last.toss_inv_krw = Number(last.toss_inv_krw || 0);
         last.okx_inv_krw = Number(last.okx_inv_krw || 0);
-        last.inv_krw = last.kw_inv_krw + last.kw_isa_inv_krw + last.okx_inv_krw;
-        last.net_flow_krw = kwNet + isaNet + Number(last.okx_net_flow_krw || 0);
+        last.inv_krw = last.kw_inv_krw + last.kw_isa_inv_krw + last.toss_inv_krw + last.okx_inv_krw;
+        last.net_flow_krw = kwNet + isaNet + Number(last.toss_net_flow_krw || 0) + Number(last.okx_net_flow_krw || 0);
         const hm = String(kl.updated_at).slice(11, 16);
         const iso = `${liveDate}T${hm}:00+09:00`;
         const pushSeries = (arrKey, row) => {
@@ -3884,7 +3888,7 @@
         ? ` · ${fmtPx(t.qty)} ${t.ccy} (@$${fmtPx(t.px_usd || 0)})`
         : (t.source === "OKX" ? ` · ${Number(t.qty).toFixed(2)} USDT` : "");
       const inferBadge = t.baseline
-        ? ` <span class="badge" title="ISA 계좌를 처음 본 시점의 잔고를 입금으로 잡은 건 — 수익으로 계산하지 않습니다">기준</span>`
+        ? ` <span class="badge" title="계좌를 처음 본 시점의 잔고를 입금으로 잡은 건 — 수익으로 계산하지 않습니다">기준</span>`
         : (t.inferred ? ` <span class="badge" title="예수금이 변했는데 계좌 거래내역(kt00015)에 기록이 없어 ${t.kind}으로 추정한 건">추정</span>` : "");
       return `
         <div class="holding-row">
