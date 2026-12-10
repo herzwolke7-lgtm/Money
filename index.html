@@ -460,6 +460,31 @@
     .div-row.is-none .dr-amt { color: var(--ink-4); font-weight: 500; }
     .div-note { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line-2); font-size: 11px; line-height: 1.6; color: var(--ink-4); word-break: keep-all; }
     .div-note:empty { display: none; }
+
+    /* 월별 배당 흐름 — 지난 12개월(회색) · 앞 12개월(인디고 옅음) */
+    .div-month { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line-2); }
+    .div-month-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+    .dv-sub-title { font-size: 12.5px; font-weight: 600; letter-spacing: -0.01em; }
+    .dv-sub-meta { font-size: 11px; color: var(--ink-4); }
+    #divMonthChart rect.past { fill: #B9BACB; }
+    #divMonthChart rect.future { fill: var(--accent-soft); stroke: #C9CCE6; stroke-width: 0.6; }
+    .dv-axis { display: flex; justify-content: space-between; margin-top: 4px; font-size: 10px; color: var(--ink-4); letter-spacing: 0.02em; }
+    .dv-legend { display: flex; gap: 14px; margin-top: 8px; font-size: 10.5px; color: var(--ink-3); }
+    .dv-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+    .dv-legend i.past { background: #B9BACB; }
+    .dv-legend i.future { background: var(--accent-soft); border: 1px solid #C9CCE6; }
+    .dv-months { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 26px; margin-top: 14px; }
+    @media (min-width: 640px) { .dv-months { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+    .dv-mhead { display: flex; justify-content: space-between; gap: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line-2); font-size: 10.5px; color: var(--ink-3); letter-spacing: 0.01em; }
+    .dv-mhead b { font-weight: 600; color: var(--ink-2); }
+    .dv-mrow { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px solid #F7F5F1; font-size: 11.5px; }
+    .dv-mrow .m { color: var(--ink-3); letter-spacing: 0.01em; }
+    .dv-mrow .v { font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+    .dv-mrow.is-zero .v { color: var(--ink-4); font-weight: 500; }
+    .dv-mrow.is-future .m { color: var(--ink-3); }
+    .dv-mrow.is-future .v { color: var(--accent); }
+    .dv-mrow.is-future.is-zero .v { color: var(--ink-4); }
+    .dv-growth { margin-top: 10px; font-size: 11px; line-height: 1.6; color: var(--ink-4); word-break: keep-all; }
     .isa-status {
       display: flex; align-items: flex-start; gap: 7px;
       margin: -4px 0 12px; font-size: 11.5px; color: var(--ink-3); line-height: 1.5; min-width: 0;
@@ -849,12 +874,14 @@
     .alloc-track { height: 8px; width: 340px; max-width: 100%; border-radius: 999px; background: #EDEBE4; display: flex; gap: 2px; overflow: hidden; margin-top: 11px; box-shadow: none; }
     .alloc-a { background: var(--accent); }
     .alloc-c { background: #9C9DB5; }
+    .alloc-d { background: #6E7180; }
     .alloc-b { background: #CFCFD6; }
     .alloc-legend { display: flex; gap: 7px; margin-top: 12px; flex-wrap: wrap; }
     .lg { display: inline-flex; align-items: center; gap: 7px; background: var(--sunken); border-radius: 999px; padding: 5px 11px 5px 9px; font-size: 11px; color: var(--ink-2); letter-spacing: 0.01em; }
     .lg i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex: 0 0 auto; }
     .lg.l2 i { background: #9C9DB5; }
     .lg.l3 i { background: #CFCFD6; }
+    .lg.l4 i { background: #6E7180; }
     .lg b { font-weight: 600; color: var(--ink); margin-left: 2px; }
     /* 예전 규칙이 라벨 앞에 점을 하나 더 그려서 두 개로 겹쳐 보였다 — 끈다 */
     #allocKwLabel::before, #allocIsaLabel::before, #allocOkxLabel::before { content: none; }
@@ -961,7 +988,7 @@
     .hold-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; margin-bottom: 0; }
     @media (min-width: 900px) { .hold-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
     @media (min-width: 900px) and (max-width: 1179px) { .hold-grid .panel:last-child:nth-child(odd) { grid-column: 1 / -1; } }
-    @media (min-width: 1180px) { .hold-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (min-width: 1180px) { .hold-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
     .hold-grid > .panel { margin-bottom: 0; }
 
     /* 두 칸 그리드 (B: 히어로7 · 계좌5) — 카드가 줄 단위로 나란히 서도록 자리를 잡아 둔다 */
@@ -1118,6 +1145,7 @@
       <button class="pill-btn active" onclick="setAcct('all', this)">전체</button>
       <button class="pill-btn" onclick="setAcct('kiwoom', this)">키움 일반</button>
       <button class="pill-btn" onclick="setAcct('isa', this)">키움 ISA</button>
+      <button class="pill-btn" onclick="setAcct('toss', this)">토스 연금</button>
       <button class="pill-btn" onclick="setAcct('okx', this)">OKX</button>
     </div>
 
@@ -1148,11 +1176,13 @@
             <div class="alloc-track" id="allocTrack">
               <i class="alloc-a" id="allocKwBar" style="width: 50%;"></i>
               <i class="alloc-c" id="allocIsaBar" style="width: 0%;"></i>
+              <i class="alloc-d" id="allocTossBar" style="width: 0%;"></i>
               <i class="alloc-b" id="allocOkxBar" style="width: 50%;"></i>
             </div>
             <div class="alloc-legend">
               <span class="lg"><i></i>키움 일반<b id="allocKwLabel">-%</b></span>
               <span class="lg l2"><i></i>ISA<b id="allocIsaLabel">-%</b></span>
+              <span class="lg l4"><i></i>토스 연금<b id="allocTossLabel">-%</b></span>
               <span class="lg l3"><i></i>OKX<b id="allocOkxLabel">-%</b></span>
             </div>
             <div class="hero-fills" id="allocNote" style="display:none;"></div>
@@ -1175,6 +1205,14 @@
         </div>
         <div class="isa-status" id="isaStatusLine" style="display:none;"></div>
         <div id="isaRows"></div>
+      </section>
+      <section class="panel" id="tossCard">
+        <div class="sec-head">
+          <span class="sec-title">토스 연금저축<span class="sec-title-k"> 보유 종목</span></span>
+          <span class="sec-meta" id="tossCardSub">-</span>
+        </div>
+        <div class="live-line" id="tossPriceLine" style="display:none;"></div>
+        <div id="tossRows"></div>
       </section>
       <section class="panel" id="okxCard">
         <div class="sec-head">
@@ -1199,6 +1237,17 @@
       <div class="stat-grid-3" id="divStats"></div>
       <div class="div-next" id="divNextRows"></div>
       <div class="div-list" id="divRows"></div>
+      <div class="div-month" id="divMonthBlock">
+        <div class="div-month-head">
+          <span class="dv-sub-title">월별 배당 · 분배금</span>
+          <span class="dv-sub-meta" id="divMonthMeta">지난 12개월 실제 · 앞 12개월 예상</span>
+        </div>
+        <svg id="divMonthChart" viewBox="0 0 330 110" preserveAspectRatio="none" style="width:100%;height:110px;display:block;margin-top:10px;" aria-label="월별 배당 막대그래프"></svg>
+        <div class="dv-axis" id="divMonthAxis"><span></span><span></span><span></span></div>
+        <div class="dv-legend"><span><i class="past"></i>지난 12개월</span><span><i class="future"></i>앞 12개월(예상)</span></div>
+        <div class="dv-months" id="divMonthTable"></div>
+        <div class="dv-growth" id="divGrowth"></div>
+      </div>
       <div class="div-note" id="divNote"></div>
     </section>
 
@@ -1689,12 +1738,12 @@
       return n.toLocaleString(undefined, { maximumFractionDigits: maxSmall == null ? 8 : maxSmall });
     }
     // 계좌 코드(kiwoom=일반 5280-4774, isa=ISA 6689-0572, okx=OKX) → data.json 필드 이름
-    const ACCT_TOTAL_KEY = { kiwoom: "kiwoom_krw", isa: "kiwoom_isa_krw", okx: "okx_krw" };
-    const ACCT_INV_KEY = { kiwoom: "kw_inv_krw", isa: "kw_isa_inv_krw", okx: "okx_inv_krw" };
-    const ACCT_FLOW_KEY = { kiwoom: "kw_net_flow_krw", isa: "kw_isa_net_flow_krw", okx: "okx_net_flow_krw" };
-    const ACCT_TWR_KEY = { kiwoom: "kw_twr", isa: "kw_isa_twr", okx: "okx_twr" };
-    const ACCT_PERIOD_KEY = { all: "all", kiwoom: "kiwoom", isa: "kiwoom_isa", okx: "okx" };
-    const ACCT_SOURCE = { kiwoom: "키움", isa: "키움ISA", okx: "OKX" };
+    const ACCT_TOTAL_KEY = { kiwoom: "kiwoom_krw", isa: "kiwoom_isa_krw", toss: "toss_krw", okx: "okx_krw" };
+    const ACCT_INV_KEY = { kiwoom: "kw_inv_krw", isa: "kw_isa_inv_krw", toss: "toss_inv_krw", okx: "okx_inv_krw" };
+    const ACCT_FLOW_KEY = { kiwoom: "kw_net_flow_krw", isa: "kw_isa_net_flow_krw", toss: "toss_net_flow_krw", okx: "okx_net_flow_krw" };
+    const ACCT_TWR_KEY = { kiwoom: "kw_twr", isa: "kw_isa_twr", toss: "toss_twr", okx: "okx_twr" };
+    const ACCT_PERIOD_KEY = { all: "all", kiwoom: "kiwoom", isa: "kiwoom_isa", toss: "toss", okx: "okx" };
+    const ACCT_SOURCE = { kiwoom: "키움", isa: "키움ISA", toss: "토스연금", okx: "OKX" };
     function assetVal(r, acct) {
       if (!r) return 0;
       const k = ACCT_TOTAL_KEY[acct || currentAcct];
@@ -1733,7 +1782,7 @@
       };
     }
     function acctNameOf(acct) {
-      return acct === "kiwoom" ? "키움 일반" : acct === "isa" ? "키움 ISA" : acct === "okx" ? "OKX" : "전체";
+      return acct === "kiwoom" ? "키움 일반" : acct === "isa" ? "키움 ISA" : acct === "toss" ? "토스 연금" : acct === "okx" ? "OKX" : "전체";
     }
     function basisLineHtml(label, totalKrw, curKrw, extra) {
       if (!label) return "기간 기준 시점 기록이 없습니다";
@@ -3418,8 +3467,9 @@
       const grid = document.getElementById("divStats");
       if (!grid) return;
       const card = document.getElementById("divCard");
-      // OKX 탭에는 배당이 없다 — 카드 자체를 잠그고, 계좌 하나를 고른 화면에서는 그 계좌만 보여 준다.
-      if (currentAcct === "okx") { card.style.display = "none"; return; }
+      // 배당·분배금은 오래 들고 가는 돈만 — 키움 일반은 단기 매매라 제외한다(사용자 지시 2026-12-10).
+      // 그래서 키움 일반·OKX 탭에서는 카드 자체를 감춘다.
+      if (currentAcct === "okx" || currentAcct === "kiwoom") { card.style.display = "none"; return; }
       card.style.display = "block";
       const nextWrap = document.getElementById("divNextRows");
       const rowsEl = document.getElementById("divRows");
@@ -3427,9 +3477,9 @@
       const subEl = document.getElementById("divCardSub");
       const items = dividendItems();
       const holds = [];
-      [["kiwoom", "키움 일반"], ["isa", "키움 ISA"]].forEach(([acct, label]) => {
+      [["isa", "키움 ISA", "kiwoom_isa"], ["toss", "토스 연금", "toss"]].forEach(([acct, label, key]) => {
         if (currentAcct !== "all" && currentAcct !== acct) return;
-        const acctObj = ((payload.latest || {})[acct === "isa" ? "kiwoom_isa" : "kiwoom"]) || {};
+        const acctObj = ((payload.latest || {})[key]) || {};
         (acctObj.stocks || []).forEach(s => {
           holds.push({ acct, acctLabel: label, name: s.name, qty: Number(s.qty) || 0, cur: Number(s.cur) || 0, dv: dividendOf(s.name) });
         });
@@ -3441,14 +3491,13 @@
         return;
       }
       const TK = todayKey();
-      let gross = 0, net = 0;
+      let gross = 0;
       const upcoming = [];
       holds.forEach(h => {
         const dv = h.dv;
         if (!dv || dv.pays !== true) return;
         const amt = Number(dv.dps_ttm || 0) * h.qty;
         gross += amt;
-        net += amt * (h.acct === "isa" ? 1 : 0.846);   // ISA는 계좌 안에서 비과세(200만원 한도)
         if (dv.next && dvPayKey(dv.next) >= TK) {
           upcoming.push({ name: h.name, when: dvDateLabel(dv.next), key: dvPayKey(dv.next), amt: Number(dv.next.dps_est || 0) * h.qty });
         }
@@ -3457,9 +3506,9 @@
       const fmtWon = v => Math.round(v).toLocaleString() + "원";
       const first = upcoming[0];
       grid.innerHTML = `
-        <div class="stat-item"><div class="stat-k">연 예상 배당 <span class="k-x">세전</span></div><div class="stat-v">${fmtWon(gross)}</div><div class="stat-s">세후 ${fmtWon(net)}<span class="stat-s-sub">일반 15.4% 원천징수 · ISA 비과세</span></div></div>
-        <div class="stat-item"><div class="stat-k">월 평균 <span class="k-x">세전</span></div><div class="stat-v">${fmtWon(gross / 12)}</div><div class="stat-s">연 배당 ÷ 12</div></div>
-        <div class="stat-item"><div class="stat-k">다음 지급 <span class="k-x">예상</span></div><div class="stat-v">${first ? escHtml(first.when) : "-"}</div><div class="stat-s">${first ? escHtml(first.name) + " " + fmtWon(first.amt) : "예정 없음"}</div></div>`;
+        <div class="stat-item"><div class="stat-k">연 배당 <span class="k-x">최근 12개월</span></div><div class="stat-v">${fmtWon(gross)}</div><div class="stat-s">월 평균 ${fmtWon(gross / 12)}<span class="stat-s-sub">최근 12개월 지급액 기준 · 과세이연</span></div></div>
+        <div class="stat-item"><div class="stat-k">다음 지급 <span class="k-x">예상</span></div><div class="stat-v">${first ? escHtml(first.when) : "-"}</div><div class="stat-s">${first ? escHtml(first.name) + " " + fmtWon(first.amt) : "예정 없음"}</div></div>
+        <div class="stat-item"><div class="stat-k">배당 종목 <span class="k-x">보유</span></div><div class="stat-v">${holds.filter(h => h.dv && h.dv.pays === true).length}종목</div><div class="stat-s">조회 ${holds.length}종목 · 무배당 ${holds.filter(h => h.dv && h.dv.pays === false).length}종목</div></div>`;
       nextWrap.innerHTML = upcoming.slice(0, 3).map(u =>
         `<span class="div-chip"><span class="dc-when">${escHtml(u.when)}</span>${escHtml(u.name)}<span class="dc-amt">${fmtWon(u.amt)}</span></span>`
       ).join("");
@@ -3473,7 +3522,6 @@
           return `<div class="div-row is-none"><div class="dr-left"><div class="dr-name">${escHtml(h.name)} ${badge}</div><div class="dr-sub">${h.qty.toLocaleString()}주 · ${escHtml(dv.note || "무배당")}</div></div><div class="dr-right"><div class="dr-amt">${dv.pays === false ? "0원 (무배당)" : "-"}</div><div class="dr-rate"></div></div></div>`;
         }
         const amt = Number(dv.dps_ttm || 0) * h.qty;
-        const after = amt * (h.acct === "isa" ? 1 : 0.846);
         const yld = h.cur ? (Number(dv.dps_ttm || 0) / h.cur * 100) : Number(dv.yield_pct || 0);
         const whenParts = [];
         if (dv.last) whenParts.push(`지난 ${dvDateLabel(dv.last)}`);
@@ -3488,16 +3536,57 @@
           </div>
           <div class="dr-right">
             <div class="dr-amt">${fmtWon(amt)}</div>
-            <div class="dr-rate">${yld.toFixed(2)}% · 세후 ${fmtWon(after)}</div>
+            <div class="dr-rate">${yld.toFixed(2)}% · ${escHtml(dv.freq_label || "")}</div>
           </div>
         </div>`;
       }).join("");
+      // ── 월별 흐름 ─────────────────────────────────────────────
+      const mKey = currentAcct === "all" ? "all" : (currentAcct === "isa" ? "isa" : "toss");
+      const mv = (((payload.dividends || {}).monthly || {})[mKey]) || { actual: [], forecast: [] };
+      const bars = [...(mv.actual || []).map(r => ({ m: r.month, v: Number(r.krw) || 0, future: false })),
+                    ...(mv.forecast || []).map(r => ({ m: r.month, v: Number(r.krw) || 0, future: true }))];
+      const maxV = Math.max(1, ...bars.map(b => b.v));
+      const W = 330, H = 110, padB = 4, padT = 6, gap = 2;
+      const bw = bars.length ? (W - gap * (bars.length - 1)) / bars.length : 0;
+      const svgEl = document.getElementById("divMonthChart");
+      if (svgEl) svgEl.innerHTML = bars.map((b, i) => {
+        const h = (b.v / maxV) * (H - padB - padT);
+        const x = i * (bw + gap), y = H - padB - h;
+        return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(h, b.v > 0 ? 1.2 : 0).toFixed(1)}" rx="1.2" class="${b.future ? "future" : "past"}"></rect>`;
+      }).join("");
+      const axisEl = document.getElementById("divMonthAxis");
+      if (axisEl) axisEl.innerHTML = bars.length
+        ? `<span>${bars[0].m.replace("-", ".")}</span><span>${bars[Math.floor(bars.length / 2)].m.replace("-", ".")}</span><span>${bars[bars.length - 1].m.replace("-", ".")}</span>`
+        : "";
+      const mtable = document.getElementById("divMonthTable");
+      const mrows = (list, future) => list.map(r => {
+        const z = !r.krw;
+        return `<div class="dv-mrow ${z ? "is-zero" : ""} ${future ? "is-future" : ""}"><span class="m">${String(r.month).replace("-", ".")}</span><span class="v">${z ? "0원" : fmtWon(r.krw)}</span></div>`;
+      }).join("");
+      const aSum = (mv.actual || []).reduce((a, r) => a + (Number(r.krw) || 0), 0);
+      const fSum = (mv.forecast || []).reduce((a, r) => a + (Number(r.krw) || 0), 0);
+      if (mtable) mtable.innerHTML =
+        `<div><div class="dv-mhead"><span>지난 12개월 실제</span><b>합계 ${fmtWon(aSum)}</b></div>${mrows(mv.actual || [], false)}</div>` +
+        `<div><div class="dv-mhead"><span>앞 12개월 예상</span><b>합계 ${fmtWon(fSum)}</b></div>${mrows(mv.forecast || [], true)}</div>`;
+      const growthEl = document.getElementById("divGrowth");
+      const dvHist = ((payload.dividends || {}).history) || [];
+      if (growthEl) {
+        if (dvHist.length >= 2) {
+          const a = dvHist[0], b = dvHist[dvHist.length - 1];
+          const diff = Number(b.annual_krw || 0) - Number(a.annual_krw || 0);
+          growthEl.textContent = `연 예상 배당 성장 기록 · ${a.date} ${fmtWon(a.annual_krw)} → ${b.date} ${fmtWon(b.annual_krw)} (${diff >= 0 ? "+" : ""}${fmtWon(diff)})`;
+        } else if (dvHist.length === 1) {
+          growthEl.textContent = `연 예상 배당 기록 시작 · ${dvHist[0].date} ${fmtWon(dvHist[0].annual_krw)} (보유가 늘면 여기에 쌓입니다)`;
+        } else {
+          growthEl.textContent = "";
+        }
+      }
       const pending = holds.filter(h => h.dv && h.dv.pays === null).map(h => h.name);
       if (subEl) {
         const at = (payload.dividends && payload.dividends.updated_at) || "";
         subEl.textContent = "최근 12개월 지급 기준 · 세전" + (at ? " · " + at.slice(5) + " 갱신" : "");
       }
-      noteEl.innerHTML = "배당률 = 최근 12개월 주당 배당 ÷ 현재가(세전). 다음 지급일은 공시 전이라 최근 지급 패턴으로 계산한 예상입니다. 일반계좌는 배당소득세 15.4%(지방세 포함) 원천징수, ISA는 계좌 안에서 비과세(200만원 한도 · 초과분은 해지 시 9.9% 분리과세). 출처: 야후 파이낸스 배당 이력 · 네이버금융 기업정보"
+      noteEl.innerHTML = "배당률 = 최근 12개월 주당 배당 ÷ 현재가(세전). 다음 지급일은 공시 전이라 최근 지급 패턴으로 계산한 예상입니다. 키움 일반(단기 매매)은 배당 집계에서 제외하고 ISA·토스 연금저축만 셉니다 — 두 계좌 모두 계좌 안에서는 배당소득세를 떼지 않습니다(ISA 200만원 비과세 · 초과분 9.9% 분리과세 / 연금저축은 수령 시 과세). 출처: 야후 파이낸스 배당 이력 · 네이버금융 기업정보"
         + (pending.length ? ` · 확인 중: ${escHtml(pending.join(", "))}` : "");
     }
 
@@ -3508,20 +3597,26 @@
       const isa = payload.latest.kiwoom_isa || { total_est_krw: 0, tot_pur_krw: 0, tot_evlt_krw: 0, tot_pl_krw: 0, tot_prft_rt: 0, deposit_krw: 0, d2_deposit_krw: 0, stocks: [] };
       const isaStocks = isa.stocks || [];
       const okx = payload.latest.okx;
+      const toss = payload.latest.toss || { total_est_krw: 0, tot_pur_krw: 0, tot_evlt_krw: 0, tot_pl_krw: 0, tot_prft_rt: 0,
+                                             cash_krw: 0, stocks: [] };
+      const tossStocks = toss.stocks || [];
 
       const kwV = Number(kw.total_est_krw || 0);
       const isaV = Number(isa.total_est_krw || 0);
+      const tossV = Number(toss.total_est_krw || 0);
       const okxV = Number(okx.total_krw || 0);
-      // 히어로 숫자는 언제나 세 계좌의 합이다(1원 단위까지 계좌 행과 일치).
-      const total = kwV + isaV + okxV;
-      // 소수 둘째 자리까지 — 한 계좌가 99.98%일 때 남은 두 계좌가 0.0%로 사라지지 않게.
+      // 히어로 숫자는 언제나 네 계좌의 합이다(1원 단위까지 계좌 행과 일치).
+      const total = kwV + isaV + tossV + okxV;
+      // 소수 둘째 자리까지 — 한 계좌가 99.98%일 때 남은 계좌가 0.0%로 사라지지 않게.
       const kwPct = total ? ((kwV / total) * 100).toFixed(2) : "0.00";
       const isaPct = total ? ((isaV / total) * 100).toFixed(2) : "0.00";
-      const okxPct = Math.max(0, 100 - parseFloat(kwPct) - parseFloat(isaPct)).toFixed(2);
-      // 계좌 비중 막대는 세 계좌를 합쳐 볼 때만 보여준다 (한 계좌 탭에서는 의미가 없다).
+      const tossPct = total ? ((tossV / total) * 100).toFixed(2) : "0.00";
+      const okxPct = Math.max(0, 100 - parseFloat(kwPct) - parseFloat(isaPct) - parseFloat(tossPct)).toFixed(2);
+      // 계좌 비중 막대는 네 계좌를 합쳐 볼 때만 보여준다 (한 계좌 탭에서는 의미가 없다).
       const allocEl = document.getElementById("allocBlock");
       if (allocEl) allocEl.style.display = currentAcct === "all" ? "block" : "none";
-      [["allocKwBar", parseFloat(kwPct)], ["allocIsaBar", parseFloat(isaPct)], ["allocOkxBar", parseFloat(okxPct)]]
+      [["allocKwBar", parseFloat(kwPct)], ["allocIsaBar", parseFloat(isaPct)],
+       ["allocTossBar", parseFloat(tossPct)], ["allocOkxBar", parseFloat(okxPct)]]
         .forEach(([id, p]) => {
           const el = document.getElementById(id);
           if (!el) return;
@@ -3531,6 +3626,7 @@
       renderPeriodComparison();
       setText("allocKwLabel", kwPct + "%");
       setText("allocIsaLabel", isaPct + "%");
+      setText("allocTossLabel", tossPct + "%");
       setText("allocOkxLabel", okxPct + "%");
 
       const labelEl = document.getElementById("mainLabel");
@@ -3539,10 +3635,11 @@
       const kpiGrid = document.getElementById("kpiGrid");
       const kwCard = document.getElementById("kiwoomCard");
       const isaCard = document.getElementById("isaCard");
+      const tossCard = document.getElementById("tossCard");
       const okxCard = document.getElementById("okxCard");
 
       heroSub.style.display = "none";
-      kwCard.style.display = "none"; isaCard.style.display = "none"; okxCard.style.display = "none";
+      kwCard.style.display = "none"; isaCard.style.display = "none"; tossCard.style.display = "none"; okxCard.style.display = "none";
       const isaEvlt = Number(isa.tot_evlt_krw || 0);
       const isaCash = Number(isa.d2_deposit_krw || 0);
       const isaSt = isaStatus();
@@ -3554,7 +3651,7 @@
 
       if (currentAcct === "all") {
         labelEl.textContent = "총 합산 자산";
-        setHeroAcct("키움 일반 + 키움 ISA + OKX");
+        setHeroAcct("키움 일반 + 키움 ISA + 토스 연금 + OKX");
         setHeroVal(valEl, total);
         // 현금은 계좌별 D+2 추정예수금을 더한다. OKX는 USDT 현금성 자산이 전부.
         const kwCash = kw.d2_deposit_krw || 0;
@@ -3566,8 +3663,10 @@
         // ISA 조회가 실패해 숫자를 못 믿을 때는 합산에서 빼 둔다(0원으로 단정하지도, 남은 값으로 더하지도 않는다).
         const isaEvltX = isaSt.kind === "error" ? 0 : isaEvlt;
         const isaCashX = isaSt.kind === "error" ? 0 : isaCash;
-        const stkEvlt = (kw.tot_evlt_krw || 0) + isaEvltX;
-        const cashTotal = kwCash + isaCashX + okxCash;
+        const tossEvlt = Number(toss.tot_evlt_krw || 0);
+        const tossCash = Number(toss.cash_krw || 0);
+        const stkEvlt = (kw.tot_evlt_krw || 0) + isaEvltX + tossEvlt;
+        const cashTotal = kwCash + isaCashX + tossCash + okxCash;
         // 비중의 분모는 '주식 평가금액 + 실제 현금'이다(추정자산은 매도비용·세금을 빼서 작다).
         const ratioBase = stkEvlt + cashTotal;
         const stockRatio = ratioBase ? Math.min(100, (stkEvlt / ratioBase) * 100).toFixed(2) : "0.00";
@@ -3575,10 +3674,10 @@
         setText("allocSum", `현금 ${cashRatio}% · 주식 ${stockRatio}%`);
         const noteEl = document.getElementById("allocNote");
         if (noteEl) {
-          const single = [kwV, isaV, okxV].filter(v => v > 0).length === 1;
+          const single = [kwV, isaV, tossV, okxV].filter(v => v > 0).length === 1;
           const bits = [];
           if (stkEvlt === 0) bits.push("보유 주식 0종목 · 전액 현금");
-          if (single) bits.push(`한 계좌에 100% (${kwV > 0 ? "키움 일반" : isaV > 0 ? "키움 ISA" : "OKX"})`);
+          if (single) bits.push(`한 계좌에 100% (${kwV > 0 ? "키움 일반" : isaV > 0 ? "키움 ISA" : tossV > 0 ? "토스 연금" : "OKX"})`);
           noteEl.style.display = bits.length ? "block" : "none";
           noteEl.textContent = bits.join(" · ");
         }
@@ -3586,9 +3685,10 @@
         kpiGrid.innerHTML =
           acctRowHtml("키움 일반", "5280-4774", kwCashLine, neVal(kw.total_est_krw)) +
           acctRowHtml("키움 ISA", "6689-0572", isaSub, neVal(isa.total_est_krw, isaSt.kind === "error")) +
+          acctRowHtml("토스 연금저축", "토스증권", `주식 ${tossEvlt.toLocaleString()} · 현금 ${tossCash.toLocaleString()}`, neVal(toss.total_est_krw)) +
           acctRowHtml("OKX", "USDT 현금성", `$${Number(okx.total_usd || 0).toFixed(2)} · ${(okx.positions || []).length ? "선물 " + (okx.positions || []).length + "건" : "선물 포지션 없음"}`, neVal(okx.total_krw)) +
-          acctRowHtml("주식 평가금액", `비중 ${stockRatio}%`, `보유 ${(kw.stocks || []).length + isaStocks.length}종목 · 현금 ${cashTotal.toLocaleString()}원 (${cashRatio}%)`, neVal(stkEvlt));
-        kwCard.style.display = "block"; isaCard.style.display = "block"; okxCard.style.display = "block";
+          acctRowHtml("주식 평가금액", `비중 ${stockRatio}%`, `보유 ${(kw.stocks || []).length + isaStocks.length + tossStocks.length}종목 · 현금 ${cashTotal.toLocaleString()}원 (${cashRatio}%)`, neVal(stkEvlt));
+        kwCard.style.display = "block"; isaCard.style.display = "block"; tossCard.style.display = "block"; okxCard.style.display = "block";
       } else if (currentAcct === "kiwoom") {
         labelEl.textContent = "키움 일반 추정 자산";
         setHeroAcct("5280-4774");
@@ -3621,6 +3721,21 @@
           acctRowHtml("예수금", "", "결제(T+2) 반영 기준", neVal(isa.deposit_krw, isaErrVal)) +
           acctRowHtml("D+2 추정예수금", "", "결제예정 반영 · 실제 주문가능 현금", neVal(isaCash, isaErrVal));
         isaCard.style.display = "block";
+      } else if (currentAcct === "toss") {
+        labelEl.textContent = "토스 연금저축 자산";
+        setHeroAcct("토스증권 · 연금저축");
+        setHeroVal(valEl, toss.total_est_krw);
+        heroSub.style.display = "block";
+        heroSub.textContent = `주식 ${Number(toss.tot_evlt_krw || 0).toLocaleString()}원 · 예수금 ${Number(toss.cash_krw || 0).toLocaleString()}원`
+          + (toss.price_updated_at ? ` · ${toss.price_updated_at} 현재가` : "");
+        setText("allocSum", "연금저축 · 장기 보유");
+        setText("acctCardMeta", "토스증권 · 원화");
+        kpiGrid.innerHTML =
+          acctRowHtml("총 매입금액", "", "전량 현금이면 0원", neVal(toss.tot_pur_krw)) +
+          acctRowHtml("총 평가금액", "", `보유 ${tossStocks.length}종목`, neVal(toss.tot_evlt_krw)) +
+          acctRowHtml("예수금", "", "주문 가능 금액", neVal(toss.cash_krw)) +
+          acctRowHtml("입금 원금", "", "순입금으로 처리 · 수익 아님", neVal(toss.principal_in_krw));
+        tossCard.style.display = "block";
       } else {
         // OKX 탭의 다른 모든 숫자(기준일 줄·기간별 비교표·차트·리스크 카드)는 원화라서
         // 히어로도 원화를 크게 쓰고 달러는 바로 아래 보조줄에 병기한다.
@@ -3648,7 +3763,8 @@
       const stockRowsHtml = (stocks, totalEvlt, acct) => stocks.map(s => {
         const cls = s.pl > 0 ? "c-up" : s.pl < 0 ? "c-down" : "c-flat";
         const weight = totalEvlt ? ((s.evlt / totalEvlt) * 100).toFixed(1) : "0.0";
-        const dv = dividendOf(s.name);
+        // 키움 일반은 단기 매매 계좌라 보유 카드에 배당 줄을 달지 않는다(배당 집계에서도 제외).
+        const dv = acct === "kiwoom" ? null : dividendOf(s.name);
         const dvAmt = dv && dv.pays === true ? Math.round(Number(dv.dps_ttm || 0) * (Number(s.qty) || 0)) : 0;
         // 배당률은 지금 화면의 현재가로 나눈다 — 서버가 계산한 시점의 주가와 어긋나지 않게.
         const dvYield = dv && dv.pays === true ? (Number(s.cur) ? (Number(dv.dps_ttm || 0) / Number(s.cur) * 100) : Number(dv.yield_pct || 0)) : 0;
@@ -3716,6 +3832,16 @@
           : (isaSt.kind === "error"
             ? "ISA 잔고를 읽지 못했습니다 · 마지막 성공값도 없어 숫자를 표시하지 않습니다"
             : (isaSt.kind === "stale" ? "마지막 성공값입니다 · 이후 조회가 갱신되지 않았습니다" : "자동매매 PC 동기화 후 ISA 보유 종목이 표시됩니다")));
+
+      const tossSubEl = document.getElementById("tossCardSub");
+      if (tossSubEl) {
+        const tp = Number(toss.tot_pl_krw || 0), tr = Number(toss.tot_prft_rt || 0);
+        tossSubEl.textContent = tossStocks.length ? fmtKrw(tp) + " (" + fmtPct(tr) + ")" : "보유 종목 없음";
+        tossSubEl.className = "sec-meta " + (tp > 0 ? "up" : tp < 0 ? "down" : "flat");
+      }
+      document.getElementById("tossRows").innerHTML = tossStocks.length
+        ? stockRowsHtml(tossStocks, toss.tot_evlt_krw || 0, "toss")
+        : emptyRows(Number(toss.total_est_krw || 0) > 0 ? "보유 종목 없음 (전액 현금)" : "토스 연금저축 데이터 없음");
 
       const okxSub = document.getElementById("okxCardSub");
       okxSub.textContent = fmtUsd(okx.pnl_usd) + " (" + fmtPct(okx.pnl_pct) + ")";
@@ -3809,14 +3935,23 @@
           <div class="stat-item"><div class="stat-k">순입금</div><div class="stat-v">${isaSynced ? fmtKrw(s.net_krw) : '-'}</div><div class="stat-s">${isaSynced ? 'ISA 계좌 입금 합계' : 'PC 실행 후 반영'}</div></div>
         `;
         noteEl.textContent = isaSynced ? `${(ts.since || "").replace("-", ".").replace("-", ".")}(기준자산 시점) 이후 키움 ISA 6689-0572 입출금 기준 · 입금은 수익에서 제외됩니다.` : "ISA 입출금은 자동매매 PC 동기화 후 자동 반영됩니다.";
+      } else if (key === "toss") {
+        const synced = ts.toss_synced;
+        subEl.textContent = synced ? `입금 ${s.dep_count}건 · 출금 ${s.wd_count}건` : "동기화 대기";
+        gridEl.innerHTML = `
+          <div class="stat-item"><div class="stat-k">입금 원금</div><div class="stat-v c-up">${s.dep_count ? '+' + s.deposit_krw.toLocaleString() + '원' : '-'}</div><div class="stat-s">${s.dep_count ? s.dep_count + '건' : '기록 없음'}</div></div>
+          <div class="stat-item"><div class="stat-k">출금</div><div class="stat-v c-down">${s.wd_count ? '-' + s.withdraw_krw.toLocaleString() + '원' : '0원'}</div><div class="stat-s">${s.wd_count ? s.wd_count + '건' : '없음'}</div></div>
+          <div class="stat-item"><div class="stat-k">순입금</div><div class="stat-v">${fmtKrw(s.net_krw)}</div><div class="stat-s">수익에서 제외</div></div>
+        `;
+        noteEl.textContent = "토스 연금저축은 입금 원금을 순입금으로 세워 수익으로 잡지 않습니다(기준 배지 = 계좌를 처음 본 시점의 입금).";
       } else {
         subEl.textContent = `입금 ${s.dep_count}건 · 출금 ${s.wd_count}건`;
         gridEl.innerHTML = `
           <div class="stat-item"><div class="stat-k">누적 입금</div><div class="stat-v c-up">+${s.deposit_krw.toLocaleString()}원</div><div class="stat-s">${s.dep_count}건</div></div>
           <div class="stat-item"><div class="stat-k">누적 출금</div><div class="stat-v c-down">-${s.withdraw_krw.toLocaleString()}원</div><div class="stat-s">${s.wd_count}건</div></div>
-          <div class="stat-item"><div class="stat-k">순입금</div><div class="stat-v ${s.net_krw >= 0 ? 'c-up' : 'c-down'}">${fmtKrw(s.net_krw)}</div><div class="stat-s">${kwSynced ? '11.23~ 키움 일반+ISA+OKX' : '11.23~ OKX만 반영'}</div></div>
+          <div class="stat-item"><div class="stat-k">순입금</div><div class="stat-v ${s.net_krw >= 0 ? 'c-up' : 'c-down'}">${fmtKrw(s.net_krw)}</div><div class="stat-s">${kwSynced ? '11.23~ 일반+ISA+토스+OKX' : '11.23~ OKX만 반영'}</div></div>
         `;
-        noteEl.textContent = kwSynced ? `${(ts.since || "").replace("-", ".").replace("-", ".")}(기준자산 시점) 이후 키움 일반+ISA+OKX 입출금 합산` : `기준자산 시점 이후 OKX ${s.dep_count + s.wd_count}건 반영됨 · 키움은 PC 동기화 후 합산됩니다.`;
+        noteEl.textContent = kwSynced ? `${(ts.since || "").replace("-", ".").replace("-", ".")}(기준자산 시점) 이후 키움 일반+ISA+토스 연금+OKX 입출금 합산` : `기준자산 시점 이후 OKX ${s.dep_count + s.wd_count}건 반영됨 · 키움은 PC 동기화 후 합산됩니다.`;
       }
 
       const filtered = allList.filter(t => key === "all" || t.source === ({ kiwoom: "키움", kiwoom_isa: "키움ISA", okx: "OKX" }[key] || ""));
