@@ -1,5 +1,5 @@
 {
-    "updated_at":  "2026-12-10 09:36",
+    "updated_at":  "2026-12-10 09:40",
     "kw_transfers_isa":  [
                              {
                                  "source":  "키움ISA",
@@ -1019,36 +1019,36 @@
                          }
                      ],
     "kiwoom_isa":  {
-                       "tot_prft_rt":  -0.26,
+                       "tot_prft_rt":  -0.22,
                        "ord_alow_krw":  0,
-                       "total_est_krw":  100355,
+                       "total_est_krw":  100370,
                        "stocks":  [
                                       {
-                                          "pl":  -55,
+                                          "pl":  -35,
                                           "name":  "KODEX 미국나스닥100",
                                           "qty":  1,
                                           "avg":  23480,
-                                          "evlt":  23425,
-                                          "cur":  23425,
-                                          "rt":  -0.23
+                                          "evlt":  23445,
+                                          "cur":  23445,
+                                          "rt":  -0.15
                                       },
                                       {
-                                          "pl":  -40,
+                                          "pl":  -45,
                                           "name":  "SOL 미국배당다우존스",
                                           "qty":  1,
                                           "avg":  13530,
-                                          "evlt":  13490,
-                                          "cur":  13490,
-                                          "rt":  -0.3
+                                          "evlt":  13485,
+                                          "cur":  13485,
+                                          "rt":  -0.33
                                       }
                                   ],
                        "cash_krw":  100450,
                        "d2_deposit_krw":  63440,
                        "tot_pur_krw":  37010,
-                       "tot_evlt_krw":  36915,
+                       "tot_evlt_krw":  36930,
                        "account":  "6689-0572",
                        "deposit_krw":  100450,
-                       "tot_pl_krw":  -95
+                       "tot_pl_krw":  -80
                    },
     "kw_isa_total_realized_pl":  -141737,
     "kiwoom_isa_error":  null,
@@ -5584,9 +5584,9 @@
                    ],
     "kw_total_realized_pl":  -435927,
     "kiwoom":  {
-                   "tot_prft_rt":  -0.73,
+                   "tot_prft_rt":  -0.74,
                    "ord_alow_krw":  0,
-                   "total_est_krw":  6580555,
+                   "total_est_krw":  6577631,
                    "stocks":  [
                                   {
                                       "pl":  -23218,
@@ -5598,31 +5598,31 @@
                                       "rt":  -1.45
                                   },
                                   {
-                                      "pl":  -2508,
+                                      "pl":  885,
                                       "name":  "이랜시스",
                                       "qty":  85,
                                       "avg":  7123,
-                                      "evlt":  604350,
-                                      "cur":  7110,
-                                      "rt":  -0.41
+                                      "evlt":  607750,
+                                      "cur":  7150,
+                                      "rt":  0.15
                                   },
                                   {
-                                      "pl":  2224,
+                                      "pl":  -1548,
                                       "name":  "한싹",
                                       "qty":  189,
                                       "avg":  5415,
-                                      "evlt":  1028160,
-                                      "cur":  5440,
-                                      "rt":  0.22
+                                      "evlt":  1024380,
+                                      "cur":  5420,
+                                      "rt":  -0.15
                                   }
                               ],
                    "cash_krw":  6560171,
                    "d2_deposit_krw":  3368402,
                    "tot_pur_krw":  3232630,
-                   "tot_evlt_krw":  3216510,
+                   "tot_evlt_krw":  3216130,
                    "account":  "5280-4774",
                    "deposit_krw":  6560171,
-                   "tot_pl_krw":  -23502
+                   "tot_pl_krw":  -23881
                },
     "trades":  [
                    {
