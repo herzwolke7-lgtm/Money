@@ -1827,6 +1827,10 @@
       .rb-per-head { font-size: 10px; }
       .rb-per-y { font-size: 10.5px; }
       .rb-per-d { font-size: 10.5px; }
+      /* 360px대(작은 안드로이드)에서 종목명이 잘리지 않게 숫자 열을 조금 줄인다 */
+      @media (max-width: 380px) {
+        .rb-per-row, .rb-per-head { grid-template-columns: 8px minmax(0, 1fr) 42px 46px 48px; gap: 4px; }
+      }
     }
     /* 넓은 화면: 한 줄 3열 — 라벨 / 전 → 후 / 증가 */
     @media (min-width: 1130px) {
