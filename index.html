@@ -1929,51 +1929,69 @@
     /* ── 방글이 작업일지 ─────────────────────────────────────── */
     /* 알림 메모장(.note-row)·SEO 탭(.stat-grid, .data-table, .seo-sec, .today-strip)과 같은 primitives만 쓴다. */
     .seg-btn { white-space: nowrap; }
-    .wl-lead { font-size: 12.5px; color: var(--ink-2); line-height: 1.65; word-break: keep-all; }
+    .wl-lead { font-size: 13px; color: var(--ink-2); line-height: 1.7; word-break: keep-all; }
     .wl-strip { cursor: default; }
     .wl-strip:hover { background: var(--sunken); border-color: var(--line); }
-    .wl-entry { padding: 16px 0; border-top: 1px solid var(--line); }
+    .wl-entry { padding: 20px 0; border-top: 1px solid var(--line); }
     .wl-entry:first-of-type { border-top: none; padding-top: 2px; }
     .wl-entry:last-of-type { padding-bottom: 0; }
-    .wl-head { display: flex; align-items: flex-start; gap: 9px; }
-    .wl-head .note-dot { margin-top: 8px; }
-    .wl-head .badge { margin-top: 2px; flex: none; }
-    .wl-title { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 600; color: var(--ink); line-height: 1.5; letter-spacing: -0.012em; word-break: keep-all; overflow-wrap: anywhere; }
+    .wl-head { display: flex; align-items: flex-start; gap: 9px; flex-wrap: wrap; row-gap: 6px; }
+    .wl-head .note-dot { margin-top: 9px; }
+    .wl-head .badge { margin-top: 2px; flex: none; font-size: 11px; font-weight: 600; padding: 1px 7px; }
+    .wl-title { flex: 1; min-width: 0; font-size: 14px; font-weight: 700; color: var(--ink); line-height: 1.55; letter-spacing: -0.012em; word-break: keep-all; overflow-wrap: anywhere; }
     .wl-done { color: var(--live); border-color: rgba(47, 125, 91, 0.35); background: rgba(47, 125, 91, 0.07); }
-    .wl-sum { margin-top: 6px; padding-left: 14px; font-size: 12.5px; color: var(--ink-2); line-height: 1.6; word-break: keep-all; overflow-wrap: anywhere; }
-    .wl-ul { margin: 8px 0 0 14px; padding-left: 15px; font-size: 12px; color: var(--ink-2); line-height: 1.65; word-break: keep-all; }
-    .wl-ul li { margin-top: 3px; }
-    .wl-map-wrap { margin: 10px 0 0 14px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    /* 완료 시각은 제목 아래 별도 행의 칩으로 — 좁은 화면에서도 제목이 안 찌그러진다. */
+    .wl-meta { margin: 8px 0 0 45px; display: flex; align-items: center; gap: 8px; }
+    .wl-time { flex: none; display: inline-flex; align-items: center; padding: 3px 10px; border: 1px solid var(--line-2); border-radius: 999px; background: var(--sunken); font-size: 12px; font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .wl-sum { margin-top: 8px; padding-left: 14px; font-size: 13.5px; color: var(--ink-2); line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere; }
+    .wl-ul { margin: 10px 0 0 14px; padding-left: 15px; font-size: 13px; color: var(--ink-2); line-height: 1.7; word-break: keep-all; }
+    .wl-ul li { margin-top: 6px; }
+    /* 본문·표 안의 링크는 밑줄 + 잉크색으로 — 일반 텍스트와 확실히 구분한다. */
+    .wl-ul a, .wl-sum a, .wl-note a, .wl-map-table a { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: rgba(26, 23, 18, 0.35); text-decoration-thickness: 1px; text-underline-offset: 3px; overflow-wrap: anywhere; }
+    .wl-ul a:hover, .wl-sum a:hover, .wl-note a:hover, .wl-map-table a:hover { text-decoration-color: var(--ink); }
+    .wl-map-wrap { margin: 12px 0 0 14px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
     .wl-map-table td { word-break: keep-all; overflow-wrap: anywhere; }
     .wl-map-table .wl-src { color: var(--ink); font-weight: 500; overflow-wrap: anywhere; word-break: break-all; }
     .wl-num { white-space: nowrap; }
-    .wl-link { display: inline-flex; align-items: center; gap: 6px; margin: 12px 0 0 14px; padding: 7px 12px; border: 1px solid var(--line-2); border-radius: var(--r-ctrl); background: var(--surface); box-shadow: var(--sh-ctrl); color: var(--ink); font-size: 12px; font-weight: 500; line-height: 1.4; text-decoration: none; white-space: nowrap; }
+    .wl-link { display: inline-flex; align-items: center; gap: 6px; margin: 14px 0 0 14px; padding: 9px 14px; border: 1px solid var(--line-2); border-radius: var(--r-ctrl); background: var(--surface); box-shadow: var(--sh-ctrl); color: var(--ink); font-size: 12.5px; font-weight: 600; line-height: 1.4; text-decoration: none; white-space: nowrap; }
     .wl-link:hover { border-color: var(--ink-3); }
-    .wl-note { margin: 8px 0 0 14px; font-size: 12px; color: var(--ink-3); line-height: 1.6; word-break: keep-all; }
-    .wl-seq { flex: none; width: 20px; height: 20px; margin-top: 2px; border: 1px solid var(--line-2); border-radius: 50%; background: var(--sunken); color: var(--ink); font-size: 11.5px; font-weight: 700; line-height: 18px; text-align: center; white-space: nowrap; }
-    .wl-time { flex: none; margin-top: 2px; font-size: 12px; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .wl-day-sum { margin-top: 8px; padding: 9px 12px; border: 1px solid var(--line); border-radius: var(--r-ctrl); background: var(--sunken); font-size: 12.5px; color: var(--ink-2); line-height: 1.65; word-break: keep-all; }
+    .wl-note { margin: 10px 0 0 14px; font-size: 12.5px; color: var(--ink-3); line-height: 1.65; word-break: keep-all; }
+    .wl-seq { flex: none; width: 22px; height: 22px; margin-top: 1px; border: 1px solid var(--line-2); border-radius: 50%; background: var(--sunken); color: var(--ink); font-size: 12px; font-weight: 700; line-height: 20px; text-align: center; white-space: nowrap; }
+    .wl-day-sum { margin-top: 10px; padding: 11px 14px; border: 1px solid var(--line); border-radius: var(--r-ctrl); background: var(--sunken); font-size: 13px; color: var(--ink-2); line-height: 1.7; word-break: keep-all; }
     .wl-day-sum b { color: var(--ink); font-weight: 700; }
-    .wl-sub { margin: 16px 0 6px; font-size: 12.5px; font-weight: 700; color: var(--ink); line-height: 1.5; word-break: keep-all; }
+    .wl-sub { margin: 20px 0 8px; padding-left: 9px; border-left: 3px solid var(--ink); font-size: 13px; font-weight: 700; color: var(--ink); line-height: 1.5; word-break: keep-all; }
     .wl-up { color: var(--live); font-weight: 700; }
+    /* H3 하위 목록 — 바깥 ul 안에 직접 중첩돼 있던 것을 li 안으로 옮기고, 왼쪽 선으로 묶는다. */
+    .wl-sublist { margin: 8px 0 2px; padding-left: 12px; border-left: 2px solid var(--line-2); list-style: none; font-size: 12.5px; color: var(--ink-2); line-height: 1.7; word-break: keep-all; }
+    .wl-sublist li { margin-top: 5px; }
+    /* 스킬 20개 — 긴 불릿 목록 대신 칩으로, 좁은 화면에서도 줄바꿈돼 보인다. */
+    .wl-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0 14px; padding: 0; list-style: none; }
+    .wl-chips li { padding: 4px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--sunken); font-size: 12px; font-weight: 500; color: var(--ink-2); line-height: 1.5; word-break: keep-all; white-space: nowrap; }
     .wl-goal { margin-top: 14px; }
-    .wl-goal-head { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; font-weight: 600; color: var(--ink); line-height: 1.5; word-break: keep-all; }
+    .wl-goal-head { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; font-weight: 600; color: var(--ink); line-height: 1.5; word-break: keep-all; }
     .wl-bar { margin-top: 6px; height: 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--sunken); overflow: hidden; }
     .wl-bar-fill { height: 100%; border-radius: 999px; background: var(--live); }
-    .wl-signals { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
-    .wl-signal { padding: 12px; border: 1px solid var(--line); border-radius: var(--r-ctrl); background: var(--sunken); }
+    .wl-signals { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+    .wl-signal { padding: 14px; border: 1px solid var(--line); border-radius: var(--r-ctrl); background: var(--sunken); }
     .wl-signal-k { font-size: 12px; color: var(--ink-2); }
     .wl-signal-v { margin-top: 2px; font-size: 20px; font-weight: 700; line-height: 1.3; word-break: keep-all; }
     .wl-signal-up .wl-signal-v { color: var(--live); }
     .wl-signal-stop .wl-signal-v { color: var(--warn); }
-    .wl-signal-s { margin-top: 4px; font-size: 12px; color: var(--ink-2); line-height: 1.55; word-break: keep-all; }
+    .wl-signal-s { margin-top: 4px; font-size: 12.5px; color: var(--ink-2); line-height: 1.6; word-break: keep-all; }
     .wl-arrow { font-weight: 700; }
     .wl-arrow-down { color: var(--warn); }
     .wl-arrow-flat { color: var(--ink-3); }
-    .wl-date-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-    .wl-date-row label { font-size: 12.5px; font-weight: 600; color: var(--ink); white-space: nowrap; }
+    /* 날짜 선택 — sunken 박스로 묶어 별도 컨트롤로 보이게 한다. */
+    .wl-date-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 14px; padding: 10px 12px; background: var(--sunken); border: 1px solid var(--line); border-radius: var(--r-ctrl); }
+    .wl-date-row label { font-size: 13px; font-weight: 700; color: var(--ink); white-space: nowrap; }
     .wl-date-sel { max-width: 100%; }
-    .wl-date-info { font-size: 12px; color: var(--ink-2); line-height: 1.5; word-break: keep-all; }
+    .wl-date-row .mini-select { height: 36px; font-size: 13px; background-position: calc(100% - 14px) 16px, calc(100% - 9px) 16px; }
+    .wl-date-info { flex: 1 1 100%; font-size: 12.5px; color: var(--ink-2); line-height: 1.6; word-break: keep-all; }
+    @media (max-width: 520px) {
+      .wl-map-wrap { overflow-x: visible; }
+      .wl-map-table td { padding: 9px 8px; }
+      .wl-map-table th { padding-bottom: 7px; }
+    }
     @media (max-width: 520px) {
       .seg-nav { flex-wrap: wrap; }
       .seg-btn { flex: 1 1 44%; }
@@ -2839,7 +2857,8 @@
       <p class="wl-day-sum"><b>목요일</b> · 오늘 작업 <b>6건</b> 중 완료 <b>5건</b> · 확인 필요 <b>1건</b> · 첫 완료 <span class="wl-num">15:12</span> · 마지막 완료 <span class="wl-num">16:06</span></p>
 
       <article class="wl-entry">
-        <div class="wl-head"><span class="wl-seq">1</span><span class="note-dot"></span><div class="wl-title">SEO 보고서 검증 · 매일 자동 확인 일정 설정</div><span class="wl-time">15:12</span><span class="badge wl-done">완료</span></div>
+        <div class="wl-head"><span class="wl-seq">1</span><span class="note-dot"></span><div class="wl-title">SEO 보고서 검증 · 매일 자동 확인 일정 설정</div><span class="badge wl-done">완료</span></div>
+        <div class="wl-meta"><span class="wl-time">15:12</span></div>
         <p class="wl-sum">일일 SEO 보고서의 구글 수치가 서치콘솔과 일치하는지 확인하고, 라이브 404 2건을 직접 확인했습니다. 매일 오전 11시 자동 확인 일정을 만들었습니다.</p>
         <ul class="wl-ul">
           <li>구글 3개월 <span class="wl-num">118클릭</span>·노출 <span class="wl-num">4,895</span>·CTR <span class="wl-num">2.4%</span>·평균 <span class="wl-num">11.2위</span> 서치콘솔과 일치</li>
@@ -2851,7 +2870,8 @@
       </article>
 
       <article class="wl-entry">
-        <div class="wl-head"><span class="wl-seq">2</span><span class="note-dot"></span><div class="wl-title">Search Console 404 리디렉션 정리</div><span class="wl-time">15:12</span><span class="badge wl-done">완료</span></div>
+        <div class="wl-head"><span class="wl-seq">2</span><span class="note-dot"></span><div class="wl-title">Search Console 404 리디렉션 정리</div><span class="badge wl-done">완료</span></div>
+        <div class="wl-meta"><span class="wl-time">15:12</span></div>
         <p class="wl-sum">서치콘솔 404 <span class="wl-num">68개</span> 중 순수 404 <span class="wl-num">14개</span>를 정리해 <span class="wl-num">12개</span>에 301 리디렉션을 확정했습니다(서치콘솔 목록 <span class="wl-num">10개</span> + 라이브 404 <span class="wl-num">2건</span>). <span class="wl-num">?doing_wp_cron=</span> 변형 <span class="wl-num">53개</span>는 robots.txt에서 이미 차단돼 있어 따로 리디렉션하지 않았습니다.</p>
         <div class="wl-map-wrap">
           <table class="data-table wl-map-table">
@@ -2877,7 +2897,8 @@
       </article>
 
       <article class="wl-entry">
-        <div class="wl-head"><span class="wl-seq">3</span><span class="note-dot"></span><div class="wl-title">GitHub 스킬 20개 설치</div><span class="wl-time">15:05 → 15:20</span><span class="badge wl-done">완료</span></div>
+        <div class="wl-head"><span class="wl-seq">3</span><span class="note-dot"></span><div class="wl-title">GitHub 스킬 20개 설치</div><span class="badge wl-done">완료</span></div>
+        <div class="wl-meta"><span class="wl-time">15:05 → 15:20</span></div>
         <p class="wl-sum">스테이앤플랜 운영에 필요한 스킬 <span class="wl-num">20개</span>를 깃허브에서 하나씩 검증해 설치했습니다. 설치 스크립트는 실행하지 않았고, 실행 파일 복사도 없으며, API 키도 넣지 않았습니다.</p>
         <ul class="wl-ul">
           <li>SEO·블로그·AEO·GEO, 주제 클러스터, 콘텐츠 개선</li>
@@ -2887,7 +2908,7 @@
           <li>1차 <span class="wl-num">12개</span> <span class="wl-num">15:05</span> 완료 → 2차 <span class="wl-num">8개</span> 추가 <span class="wl-num">15:20</span>, 총 <span class="wl-num">20개</span></li>
         </ul>
         <p class="wl-sub">설치한 스킬 20개</p>
-        <ul class="wl-ul">
+        <ul class="wl-chips">
           <li>seo-blog-staynplan</li>
           <li>website-audit</li>
           <li>seoagent-persistent</li>
@@ -2913,7 +2934,8 @@
       </article>
 
       <article class="wl-entry">
-        <div class="wl-head"><span class="wl-seq">4</span><span class="note-dot"></span><div class="wl-title">네이버 서치어드바이저 확인</div><span class="wl-time">15:29</span><span class="badge wl-done">완료</span></div>
+        <div class="wl-head"><span class="wl-seq">4</span><span class="note-dot"></span><div class="wl-title">네이버 서치어드바이저 확인</div><span class="badge wl-done">완료</span></div>
+        <div class="wl-meta"><span class="wl-time">15:29</span></div>
         <p class="wl-sum">등록과 소유확인, 사이트맵·RSS 제출을 확인했습니다. 최근 30일 클릭 <span class="wl-num">1,800개</span>, 노출 <span class="wl-num">22.2만</span>, 색인 약 <span class="wl-num">163개</span>입니다.</p>
         <ul class="wl-ul">
           <li>등록일 <span class="wl-num">2026-09-18</span>, 사이트맵·RSS 제출 완료</li>
@@ -2943,21 +2965,23 @@
       </article>
 
       <article class="wl-entry">
-        <div class="wl-head"><span class="wl-seq">5</span><span class="note-dot"></span><div class="wl-title">워드프레스 우선 수정 완료</div><span class="wl-time">16:06</span><span class="badge wl-done">완료</span></div>
+        <div class="wl-head"><span class="wl-seq">5</span><span class="note-dot"></span><div class="wl-title">워드프레스 우선 수정 완료</div><span class="badge wl-done">완료</span></div>
+        <div class="wl-meta"><span class="wl-time">16:06</span></div>
         <p class="wl-sum">제목 교체 2건, 스텐 연마제 글 H3 7개 보강, 라이브 404 2건 301 처리를 마쳤습니다. 리디렉션은 총 <span class="wl-num">22개</span>에서 <span class="wl-num">24개</span>가 됐습니다.</p>
         <ul class="wl-ul">
           <li>요양기관정보마당 제목 교체 — 글 제목 “요양기관정보마당(요양마당) 평가등급 5구간 확인 순서” → “요양기관정보마당 바로가기·공동인증서 로그인 | 평가등급 5구간”, Rank Math SEO 제목도 기존 문구에서 같은 새 제목으로 변경 (프론트엔드 확인) <a href="https://staynplan.com/요양기관정보마당/" target="_blank" rel="noopener">글 보기 →</a></li>
           <li>요양보호사 월급 제목 교체 — 글 제목 “요양보호사 월급 215만6,880원, 209시간 4대보험 공제 후” → “요양보호사 월급 2026 실수령액 | 방문·시설·가족요양 계산”, Rank Math SEO 제목 “요양보호사 월급 실수령 215만6,880원, 4대보험 공제 후” → 같은 새 제목 <a href="https://staynplan.com/요양보호사-월급/" target="_blank" rel="noopener">글 보기 →</a></li>
-          <li>스텐 연마제 제거 H3 보강 — H2 “연마제 제거 방법별 상세 정리” 아래 H3 <span class="wl-num">7개</span> 추가 (Divi 빌더, 기존 본문 유지) <a href="https://staynplan.com/스텐-연마제-제거/" target="_blank" rel="noopener">글 보기 →</a></li>
-          <ul class="wl-ul">
-            <li>H3 — 식용유로 탄화규소부터 닦아내기</li>
-            <li>H3 — 식초와 물 1대 9 비율로 10~15분 끓이기</li>
-            <li>H3 — 중성세제로 스테아린산 녹여 닦기</li>
-            <li>H3 — 초록 수세미와 철수세미는 쓰지 않기</li>
-            <li>H3 — 베이킹소다와 염소계 표백제 주의하기</li>
-            <li>H3 — 키친타월로 닦아 잔여 연마제 확인하기</li>
-            <li>H3 — 깨끗한 물로 헹구고 물기를 완전히 닦아 말리기</li>
-          </ul>
+          <li>스텐 연마제 제거 H3 보강 — H2 “연마제 제거 방법별 상세 정리” 아래 H3 <span class="wl-num">7개</span> 추가 (Divi 빌더, 기존 본문 유지) <a href="https://staynplan.com/스텐-연마제-제거/" target="_blank" rel="noopener">글 보기 →</a>
+            <ul class="wl-sublist">
+              <li>H3 — 식용유로 탄화규소부터 닦아내기</li>
+              <li>H3 — 식초와 물 1대 9 비율로 10~15분 끓이기</li>
+              <li>H3 — 중성세제로 스테아린산 녹여 닦기</li>
+              <li>H3 — 초록 수세미와 철수세미는 쓰지 않기</li>
+              <li>H3 — 베이킹소다와 염소계 표백제 주의하기</li>
+              <li>H3 — 키친타월로 닦아 잔여 연마제 확인하기</li>
+              <li>H3 — 깨끗한 물로 헹구고 물기를 완전히 닦아 말리기</li>
+            </ul>
+          </li>
           <li>라이브 404 2건 301 처리 — <a href="https://staynplan.com/미끄럼방지-매트/">/미끄럼방지-매트/</a> → <a href="https://staynplan.com/미끄럼방지매트/">/미끄럼방지매트/</a>, <a href="https://staynplan.com/방문요양보호사-월급/">/방문요양보호사-월급/</a> → <a href="https://staynplan.com/요양보호사-월급/">/요양보호사-월급/</a></li>
         </ul>
       </article>
