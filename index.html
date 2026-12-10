@@ -3399,11 +3399,19 @@
     }
     function dvDateLabel(next) {
       const s = String((next && next.pay_date) || "");
+      const y = new Date().getFullYear();
       let m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-      if (m) return `${+m[2]}/${+m[3]}`;
+      if (m) return (+m[1] === y) ? `${+m[2]}/${+m[3]}` : `${m[1]}.${+m[2]}.${+m[3]}`;
       m = s.match(/^(\d{4})-(\d{2})$/);
       if (m) return `${m[1]}년 ${+m[2]}월`;
       return s;
+    }
+    // 기준일(배당기준일)은 주식·ETF 모두 공시·규정으로 정해져 있다 — 지급일 예상의 근거로 같이 적는다.
+    function dvBasisShort(it) {
+      const b = String((it && it.next && it.next.basis_date) || "");
+      const m = b.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return "";
+      return `${+m[2]}/${+m[3]}`;
     }
     function renderDividends() {
       const grid = document.getElementById("divStats");
@@ -3467,7 +3475,10 @@
         const after = amt * (h.acct === "isa" ? 1 : 0.846);
         const whenParts = [];
         if (dv.last) whenParts.push(`지난 ${dvDateLabel(dv.last)}`);
-        if (dv.next) whenParts.push(`다음 ${dvDateLabel(dv.next)}`);
+        if (dv.next) {
+          const bs = dv.kind === "etf" ? dvBasisShort(dv) : "";
+          whenParts.push(`다음 ${dvDateLabel(dv.next)}${bs ? `(기준 ${bs})` : ""}`);
+        }
         return `<div class="div-row">
           <div class="dr-left">
             <div class="dr-name">${escHtml(h.name)} ${badge}</div>
