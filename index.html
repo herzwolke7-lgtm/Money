@@ -1436,7 +1436,7 @@
     /* ⑤ 월 적립 계획 — 저장한 목표와 이번 달 실제 입금 대비 진행률 */
     .dv-plan-set { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
     .dv-plan-set .rb-chip { height: 32px; padding: 0 11px; }
-    .dv-plan-set .rb-input-wrap { flex: 0 1 98px; min-width: 88px; }
+    .dv-plan-set .rb-input-wrap { flex: 0 1 112px; min-width: 104px; }
     .dv-plan-set .rb-input { height: 32px; font-size: 12.5px; }
     .dv-plan-view { margin-top: 13px; padding: 13px 14px 12px; background: var(--sunken); border-radius: 10px; }
     .dv-plan-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
@@ -1755,7 +1755,7 @@
           <button class="rb-chip" data-plan="500000" onclick="setDivPlan(500000, this)">50만</button>
           <button class="rb-chip" data-plan="1000000" onclick="setDivPlan(1000000, this)">100만</button>
           <span class="rb-input-wrap">
-            <input type="number" id="divPlanInput" class="rb-input" inputmode="numeric" min="0" max="100000" step="1" placeholder="직접입력" oninput="onDivPlanInput(this)" aria-label="목표 월 적립액(만원)" />
+            <input type="number" id="divPlanInput" class="rb-input" inputmode="numeric" min="0" max="100000" step="1" placeholder="직접" oninput="onDivPlanInput(this)" aria-label="목표 월 적립액(만원)" />
             <span class="rb-unit">만원</span>
           </span>
         </div>

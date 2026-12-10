@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Money audit (임시)</title>
+<style>
+  html, body { margin: 0; background: #d8d6d2; font: 12px/1.4 -apple-system, sans-serif; }
+  #f { border: 0; display: block; width: 390px; height: 844px; margin: 0 auto; background: #fff; }
+  #out { margin: 8px; padding: 8px; background: #111; color: #9f9; white-space: pre-wrap; font: 11px/1.5 monospace; }
+  .hint { position: fixed; right: 8px; top: 8px; background: #fff; padding: 2px 6px; border-radius: 4px; }
+</style>
+</head>
+<body>
+  <span class="hint">audit</span>
+  <iframe id="f" aria-hidden="true" src="./index.html?pv=1210c"></iframe>
+  <pre id="out">running…</pre>
+  <script>
+    var f = document.getElementById('f');
+    var out = document.getElementById('out');
+    var q = new URLSearchParams(location.search);
+    var W = Number(q.get('w')) || 390;
+    var mode = q.get('m') || '';
+    var doAudit = q.get('audit') === '1';
+    f.style.width = W + 'px';
+    f.src = './index.html?pv=' + Date.now();
+
+    function fit() {
+      try {
+        var h = f.contentDocument.documentElement.scrollHeight;
+        if (h && Math.abs(h - parseInt(f.style.height || '0', 10)) > 20) f.style.height = h + 'px';
+      } catch (e) {}
+    }
+    var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+
+    function scan(w, d) {
+      var over = [];
+      d.querySelectorAll('*').forEach(function (el) {
+        if (el.scrollWidth > el.clientWidth + 2 && el.clientWidth > 30) {
+          var cs = w.getComputedStyle(el);
+          if (cs.overflowX === 'visible' || cs.overflowX === 'auto') {
+            over.push((el.id || el.tagName.toLowerCase()) + ':' + el.clientWidth + '<' + el.scrollWidth);
+          }
+        }
+      });
+      var bad = [];
+      d.querySelectorAll('main *').forEach(function (el) {
+        if (el.children.length === 0 && /NaN|undefined|Infinity/.test(el.textContent)) bad.push(el.textContent.trim().slice(0, 30));
+      });
+      return {
+        mode: null,
+        scrollW: d.documentElement.scrollWidth, clientW: d.documentElement.clientWidth,
+        scrollH: d.documentElement.scrollHeight,
+        over: over.slice(0, 8), bad: bad.slice(0, 5)
+      };
+    }
+
+    function setMode(w, d, m) {
+      var grp = m === 'notes' || m === 'seo' ? 'ops' : (m === 'lottery' ? 'lottery' : 'invest');
+      var want = grp === 'ops' ? '메모' : grp === 'lottery' ? '복권' : '투자';
+      var seg = Array.prototype.find.call(d.querySelectorAll('.seg-btn'), function (b) { return b.textContent.indexOf(want) >= 0; });
+      w.setGroup(grp, seg);
+      if (m === 'journal') {
+        var sub = Array.prototype.find.call(d.querySelectorAll('#investSubNav .pill-btn'), function (b) { return b.textContent.indexOf('매매일지') >= 0; });
+        w.setMode('journal', sub);
+      } else if (m === 'seo') {
+        w.setMode('seo', d.querySelectorAll('#opsSubNav .pill-btn')[1]);
+      }
+    }
+
+    async function run() {
+      var w = f.contentWindow, d = f.contentDocument, res = { w: W, views: [], notes: [] };
+      await sleep(2600);
+      if (mode) { setMode(w, d, mode); await sleep(1200); }
+      var views = doAudit ? ['portfolio', 'journal', 'lottery', 'notes', 'seo'] : [mode || 'portfolio'];
+      for (var i = 0; i < views.length; i++) {
+        var m = views[i];
+        setMode(w, d, m);
+        await sleep(m === 'seo' ? 2600 : m === 'notes' ? 2200 : m === 'lottery' ? 1600 : 700);
+        fit();
+        var s = scan(w, d); s.mode = m;
+        res.views.push(s);
+      }
+      if (doAudit) {
+        // 자산 현황 탭: 계좌 필터별 넘침
+        setMode(w, d, 'portfolio'); await sleep(600);
+        var accts = ['전체', '키움 일반', '키움 ISA', '토스 연금', 'OKX'];
+        for (var j = 0; j < accts.length; j++) {
+          var btn = Array.prototype.find.call(d.querySelectorAll('#portfolioView > .pill-row .pill-btn'), function (b) { return b.textContent.trim() === accts[j]; });
+          if (btn) btn.click();
+          await sleep(450);
+          var s2 = scan(w, d);
+          res.views.push({ mode: 'acct:' + accts[j], scrollW: s2.scrollW, clientW: s2.clientW, scrollH: s2.scrollH, over: s2.over, bad: s2.bad });
+        }
+        // 기간 버튼
+        var pbtns = d.querySelectorAll('#perfCard .period-row .p-btn');
+        for (var k = 0; k < pbtns.length; k++) {
+          pbtns[k].click(); await sleep(250);
+          var s3 = scan(w, d);
+          if (s3.over.length || s3.bad.length || s3.scrollW > s3.clientW) {
+            res.views.push({ mode: 'period:' + pbtns[k].textContent, scrollW: s3.scrollW, clientW: s3.clientW, over: s3.over, bad: s3.bad });
+          }
+        }
+        pbtns[0].click();
+        // 12개월 접기 (모바일 폭에서만 보인다)
+        setMode(w, d, 'portfolio'); await sleep(500);
+        var block = d.getElementById('divMonthBlock'), toggle = d.getElementById('divMonthToggle');
+        var collapsedH = d.getElementById('divMonthBody') ? d.getElementById('divMonthBody').getBoundingClientRect().height : -1;
+        var toggleVisible = toggle ? w.getComputedStyle(toggle).display : 'none';
+        res.notes.push({ divMonthBodyCollapsedH: Math.round(collapsedH), toggleDisplay: toggleVisible });
+        if (toggleVisible !== 'none') {
+          toggle.click(); await sleep(900); fit();
+          var expandedH = d.getElementById('divMonthBody').getBoundingClientRect().height;
+          var svgW = d.getElementById('divMonthChart').clientWidth;
+          res.notes.push({ divMonthBodyExpandedH: Math.round(expandedH), chartW: Math.round(svgW), open: block.classList.contains('is-open') });
+          toggle.click(); await sleep(600);
+          res.notes.push({ collapsedAgain: !block.classList.contains('is-open') });
+        }
+        // 목표 역산 · 계획 진행률
+        var goalBtn = Array.prototype.find.call(d.querySelectorAll('#dvGoalBlock .rb-chip'), function (b) { return b.dataset.goal === '500000'; });
+        if (goalBtn) { goalBtn.click(); await sleep(300); res.notes.push({ goal50: d.getElementById('divGoalGrid').textContent.replace(/\s+/g, ' ').trim().slice(0, 120) }); }
+        var planBtn = Array.prototype.find.call(d.querySelectorAll('#dvPlanBlock .rb-chip'), function (b) { return b.dataset.plan === '100000'; });
+        if (planBtn) { planBtn.click(); await sleep(300); res.notes.push({ plan10: d.getElementById('divPlanView').textContent.replace(/\s+/g, ' ').trim().slice(0, 160) }); }
+        fit();
+        res.docH = d.documentElement.scrollHeight;
+        res.errors = (w.__jsErrors || []).slice(0, 5);
+      }
+      out.textContent = 'RESULT ' + JSON.stringify(res);
+    }
+    f.addEventListener('load', function () { fit(); run(); });
+    setInterval(fit, 1500);
+  </script>
+</body>
+</html>
