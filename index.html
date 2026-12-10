@@ -1832,6 +1832,7 @@
     .dv-comp-row .pc { text-align: right; font-size: 12px; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
     .dv-comp-row .amt { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
     .dv-comp-empty { font-size: 11.5px; color: var(--ink-4); }
+    .dv-hold-note { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--ink-4); line-height: 1.6; word-break: keep-all; }
     .dv-pane .div-list { margin-top: 4px; border-top: 0; }
     .dv-pane .dv-tax { margin-top: 22px; }
 
@@ -4570,7 +4571,8 @@
       window.__divGm = gm;
       renderDivHero(gm, gross, first, holds);
       renderDivNext(upcoming);
-      rowsEl.innerHTML = holds.map(h => {
+      // 종목 구성은 배당을 주는 종목만 — 나머지는 아래 한 줄로 (목록이 길어지지 않게)
+      rowsEl.innerHTML = holds.filter(h => h.dv && h.dv.pays === true).map(h => {
         const dv = h.dv;
         const badge = `<span class="badge" style="--badge-c:var(--c-${h.acct})">${escHtml(h.acctLabel)}</span>`;
         if (!dv) {
@@ -4596,7 +4598,12 @@
             <div class="dr-rate">시가 배당률 ${yld.toFixed(2)}%</div>
           </div>
         </div>`;
-      }).join("");
+      }).join("") + (() => {
+        const others = holds.filter(h => !(h.dv && h.dv.pays === true));
+        if (!others.length) return "";
+        const names = others.map(h => `${escHtml(h.name)} ${h.qty.toLocaleString()}주`).join(", ");
+        return `<div class="dv-hold-note">배당 정보 없음 ${others.length}종목 — ${names} · 다음 갱신에 조회</div>`;
+      })();
       // ── 향후 12개월 예상 · 연도별 성장 ──────────────────────────────
       // 과거 '실제 수령' 그래프는 그리지 않는다 — ISA(2026-12-08)·토스(2026-12-10) 모두 이번 달에 생긴
       // 계좌라 지난 12개월 수령 기록이 없다. 사실(예상 흐름 + 수령 0원)만 보여 준다.
