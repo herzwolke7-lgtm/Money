@@ -1019,36 +1019,36 @@
                          }
                      ],
     "kiwoom_isa":  {
-                       "tot_prft_rt":  -0.03,
+                       "tot_prft_rt":  0.03,
                        "ord_alow_krw":  0,
-                       "total_est_krw":  100440,
+                       "total_est_krw":  100445,
                        "stocks":  [
                                       {
-                                          "pl":  10,
+                                          "pl":  25,
                                           "name":  "KODEX 미국나스닥100",
                                           "qty":  1,
                                           "avg":  23480,
-                                          "evlt":  23490,
-                                          "cur":  23490,
-                                          "rt":  0.04
+                                          "evlt":  23505,
+                                          "cur":  23505,
+                                          "rt":  0.11
                                       },
                                       {
-                                          "pl":  -20,
+                                          "pl":  -15,
                                           "name":  "SOL 미국배당다우존스",
                                           "qty":  1,
                                           "avg":  13530,
-                                          "evlt":  13510,
-                                          "cur":  13510,
-                                          "rt":  -0.15
+                                          "evlt":  13515,
+                                          "cur":  13515,
+                                          "rt":  -0.11
                                       }
                                   ],
                        "cash_krw":  100450,
                        "d2_deposit_krw":  63440,
                        "tot_pur_krw":  37010,
-                       "tot_evlt_krw":  37000,
+                       "tot_evlt_krw":  37020,
                        "account":  "6689-0572",
                        "deposit_krw":  100450,
-                       "tot_pl_krw":  -10
+                       "tot_pl_krw":  10
                    },
     "kw_isa_total_realized_pl":  -141737,
     "kiwoom_isa_error":  null,
@@ -5584,9 +5584,9 @@
                    ],
     "kw_total_realized_pl":  -435927,
     "kiwoom":  {
-                   "tot_prft_rt":  -5.07,
+                   "tot_prft_rt":  -5.57,
                    "ord_alow_krw":  0,
-                   "total_est_krw":  6468263,
+                   "total_est_krw":  6453174,
                    "stocks":  [
                                   {
                                       "pl":  -86441,
@@ -5598,22 +5598,22 @@
                                       "rt":  -5.39
                                   },
                                   {
-                                      "pl":  -46808,
+                                      "pl":  -60011,
                                       "name":  "한싹",
                                       "qty":  189,
                                       "avg":  5415,
-                                      "evlt":  979020,
-                                      "cur":  5180,
-                                      "rt":  -4.57
+                                      "evlt":  965790,
+                                      "cur":  5110,
+                                      "rt":  -5.86
                                   }
                               ],
                    "cash_krw":  6560171,
                    "d2_deposit_krw":  3973962,
                    "tot_pur_krw":  2627160,
-                   "tot_evlt_krw":  2499660,
+                   "tot_evlt_krw":  2486430,
                    "account":  "5280-4774",
                    "deposit_krw":  6560171,
-                   "tot_pl_krw":  -133249
+                   "tot_pl_krw":  -146452
                },
     "trades":  [
                    {
