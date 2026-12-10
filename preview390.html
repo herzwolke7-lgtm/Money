@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>390 미리보기</title>
+<style>
+  html, body { margin: 0; background: #d8d6d2; }
+  #frame { border: 0; display: block; width: 390px; height: 844px; margin: 0 auto; background: #fff; }
+  .hint { position: fixed; left: 8px; top: 8px; font: 11px/1.4 sans-serif; color: #444; background: #fff; padding: 3px 6px; border-radius: 4px; }
+</style>
+</head>
+<body>
+  <div class="hint">390 미리보기 (임시)</div>
+  <iframe id="frame" src="./index.html?pv=1210a" width="390" height="844"></iframe>
+  <script>
+    var f = document.getElementById('frame');
+    function fit() {
+      try {
+        var h = f.contentDocument.documentElement.scrollHeight;
+        if (h && Math.abs(h - parseInt(f.style.height || '0', 10)) > 20) f.style.height = h + 'px';
+      } catch (e) {}
+    }
+    f.src = './index.html?pv=' + Date.now();
+    f.addEventListener('load', fit);
+    setInterval(fit, 1500);
+  </script>
+</body>
+</html>
