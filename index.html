@@ -3978,7 +3978,7 @@
         noteEl.textContent = kwSynced ? `${(ts.since || "").replace("-", ".").replace("-", ".")}(기준자산 시점) 이후 키움 일반+ISA+토스 연금+OKX 입출금 합산` : `기준자산 시점 이후 OKX ${s.dep_count + s.wd_count}건 반영됨 · 키움은 PC 동기화 후 합산됩니다.`;
       }
 
-      const filtered = allList.filter(t => key === "all" || t.source === ({ kiwoom: "키움", kiwoom_isa: "키움ISA", okx: "OKX" }[key] || ""));
+      const filtered = allList.filter(t => key === "all" || t.source === (ACCT_SOURCE[key] || ""));
       const inferCnt = (ts.inferred_count || 0);
       const inferKrw = (ts.inferred_krw || 0);
       const basisMap = { kiwoom: "kiwoom_krw", kiwoom_isa: "kiwoom_isa_krw", okx: "okx_krw" };
