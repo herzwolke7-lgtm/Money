@@ -1853,9 +1853,9 @@
     .dv-pane .sim-cell, .dv-pane .goal-cell { padding: 12px 12px 11px 0; }
     .dv-pane .sim-cell:nth-child(even), .dv-pane .goal-cell:nth-child(even) { padding-right: 0; padding-left: 13px; }
 
-    /* 세제 혜택은 회색 상자 대신 한 줄씩 */
-    .dv-pane .tax-chips { gap: 0; }
-    .dv-pane .tax-chip { background: transparent; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 9px 0; font-size: 11.5px; }
+    /* 세제 혜택은 회색 상자 대신 한 줄씩 (PC에서도 가로로 붙지 않게) */
+    .dv-pane .tax-chips { flex-direction: column; gap: 0; }
+    .dv-pane .tax-chip { display: block; background: transparent; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 9px 0; font-size: 11.5px; }
 
     /* ── PC: 달력은 차트 ↔ 상세 2단, 시뮬·목표는 나란히 ─────── */
     @media (min-width: 940px) {
