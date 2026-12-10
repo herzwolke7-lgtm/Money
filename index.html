@@ -452,7 +452,8 @@
     .div-row .dr-left { min-width: 0; }
     .div-row .dr-name { font-size: 13px; font-weight: 600; letter-spacing: -0.012em; }
     .div-row .dr-name .badge { margin-left: 6px; vertical-align: 1px; }
-    .div-row .dr-sub { margin-top: 3px; font-size: 11.5px; color: var(--ink-3); line-height: 1.55; word-break: keep-all; overflow-wrap: anywhere; }
+    .div-row .dr-sub { margin-top: 3px; font-size: 11.5px; color: var(--ink-3); line-height: 1.55; word-break: keep-all; overflow-wrap: break-word; }
+    .nw { white-space: nowrap; }
     .div-row .dr-right { text-align: right; flex-shrink: 0; }
     .div-row .dr-amt { font-size: 13px; font-weight: 600; letter-spacing: -0.012em; }
     .div-row .dr-rate { margin-top: 3px; font-size: 11.5px; color: var(--ink-3); }
@@ -3477,12 +3478,12 @@
         if (dv.last) whenParts.push(`지난 ${dvDateLabel(dv.last)}`);
         if (dv.next) {
           const bs = dv.kind === "etf" ? dvBasisShort(dv) : "";
-          whenParts.push(`다음 ${dvDateLabel(dv.next)}${bs ? ` (기준 ${bs})` : ""}`);
+          whenParts.push(`다음 ${dvDateLabel(dv.next)}${bs ? ` <span class="nw">(기준 ${bs})</span>` : ""}`);
         }
         return `<div class="div-row">
           <div class="dr-left">
             <div class="dr-name">${escHtml(h.name)} ${badge}</div>
-            <div class="dr-sub">${h.qty.toLocaleString()}주 · 주당 ${Number(dv.dps_ttm || 0).toLocaleString()}원 · ${escHtml(dv.freq_label || "")}<br>${whenParts.join(" · ")}${dv.next && dv.next.pay_prec === "month" ? " (주총 후)" : ""}</div>
+            <div class="dr-sub">${h.qty.toLocaleString()}주 · 주당 ${Number(dv.dps_ttm || 0).toLocaleString()}원 · ${escHtml(dv.freq_label || "")}<br>${whenParts.join(" · ")}${dv.next && dv.next.pay_prec === "month" ? " <span class=\"nw\">(주총 후)</span>" : ""}</div>
           </div>
           <div class="dr-right">
             <div class="dr-amt">${fmtWon(amt)}</div>
