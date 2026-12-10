@@ -6156,7 +6156,9 @@
       const rtB = b.rt == null ? null : rb2(b.rt);
       const rtA = a.rt == null ? null : rb2(a.rt);
       const dRt = (rtB == null || rtA == null) ? null : rtA - rtB;
-      const rowsHtml = d.rows.map(r => {
+      // 한 주도 없고 이번에도 안 사는 종목은 목록에서 뺀다(평단 0원 · — 오류 같은 줄이 생긴다).
+      const shown = d.rows.filter(r => r.qty > 0 || r.buyQty > 0);
+      const rowsHtml = shown.map(r => {
         let avgTxt, rtTxt;
         if (r.isNew) {
           avgTxt = `평단 ${wonText(r.price)}`;
