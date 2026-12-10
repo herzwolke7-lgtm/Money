@@ -1341,16 +1341,20 @@
     .dv-block-lead b { color: var(--ink-2); font-weight: 600; }
 
     /* ① 원금 대비 배당률 (YoC) vs 현재가 배당률 */
-    .yoc-row { display: flex; justify-content: space-between; gap: 18px; padding: 13px 0; border-bottom: 1px solid #F7F5F1; }
+    .yoc-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 13px 0; border-bottom: 1px solid #F7F5F1; }
     .yoc-row:last-child { border-bottom: none; padding-bottom: 0; }
-    .yoc-main { flex: 1 1 auto; min-width: 0; }
+    @media (min-width: 760px) {
+      .yoc-row { grid-template-columns: minmax(0, 1fr) minmax(220px, 420px) 84px; gap: 28px; align-items: center; }
+    }
+    .yoc-id { min-width: 0; }
     .yoc-top { display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; }
     .yoc-name { font-size: 13px; font-weight: 600; letter-spacing: -0.012em; word-break: keep-all; }
     .yoc-diff { font-size: 10.5px; font-weight: 600; padding: 1px 7px; border-radius: 999px; background: var(--sunken); color: var(--ink-3); font-variant-numeric: tabular-nums; }
     .yoc-diff.up { background: #EDF5F1; color: #1E6B4C; }
     .yoc-diff.down { background: #FAEEEC; color: #A83A2C; }
     .yoc-sub { margin-top: 3px; font-size: 11.5px; color: var(--ink-3); word-break: keep-all; }
-    .yoc-bars { margin-top: 8px; display: flex; flex-direction: column; gap: 5px; max-width: 430px; }
+    .yoc-bars { display: flex; flex-direction: column; gap: 5px; max-width: 430px; }
+    @media (min-width: 760px) { .yoc-bars { max-width: none; } }
     .yoc-barline { display: grid; grid-template-columns: 54px minmax(0, 1fr) 54px; gap: 8px; align-items: center; }
     .yoc-bk { font-size: 11px; color: var(--ink-4); white-space: nowrap; }
     .yoc-bar { height: 6px; border-radius: 999px; background: #F0EEE9; overflow: hidden; }
@@ -1358,7 +1362,8 @@
     .yoc-barline.is-mkt .yoc-bar > i { background: #B4ADA0; }
     .yoc-bv { text-align: right; font-size: 11.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
     .yoc-barline.is-mkt .yoc-bv { color: var(--ink-3); font-weight: 500; }
-    .yoc-amt { text-align: right; flex: 0 0 auto; padding-top: 1px; }
+    .yoc-amt { display: flex; align-items: baseline; gap: 6px; }
+    @media (min-width: 760px) { .yoc-amt { display: block; text-align: right; } }
     .yoc-amt b { display: block; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
     .yoc-amt span { display: block; margin-top: 2px; font-size: 10.5px; color: var(--ink-4); }
 
@@ -1421,10 +1426,8 @@
       #divStats > .stat-item { padding: 11px 12px; }
       #divStats > .stat-item:nth-child(odd) { padding-left: 0; }
       #divStats > .stat-item:nth-child(even) { padding-right: 0; }
-      .yoc-row { flex-direction: column; gap: 4px; }
+      .yoc-row { gap: 7px; }
       .yoc-bars { max-width: none; }
-      .yoc-amt { text-align: left; display: flex; align-items: baseline; gap: 6px; padding-top: 0; }
-      .yoc-amt span { margin-top: 0; }
       .dv-mile-now { gap: 9px; }
       .dv-mile-now .mv { font-size: 23px; }
       .dv-sim { margin-left: -8px; margin-right: -8px; padding: 14px 12px 13px; }
@@ -4123,13 +4126,13 @@
         const badge = `<span class="badge" style="--badge-c:var(--c-${r.acct})">${escHtml(r.acctLabel)}</span>`;
         const w = v => Math.max(1.5, Math.min(100, (v / maxR) * 100)).toFixed(1);
         return `<div class="yoc-row">
-          <div class="yoc-main">
+          <div class="yoc-id">
             <div class="yoc-top"><span class="yoc-name">${escHtml(r.name)}</span>${badge}${dTxt ? `<span class="yoc-diff${dCls}" title="내 매입단가 기준 − 현재가 기준">${dTxt}</span>` : ""}</div>
             <div class="yoc-sub">${r.qty.toLocaleString()}주 · 평단 ${r.avg.toLocaleString()} · 현재 ${r.cur.toLocaleString()} · 주당 ${r.dps.toLocaleString()}원</div>
-            <div class="yoc-bars">
-              <div class="yoc-barline"><span class="yoc-bk">매입단가</span><span class="yoc-bar"><i style="width:${r.yoc == null ? 0 : w(r.yoc)}%"></i></span><span class="yoc-bv">${r.yoc == null ? "-" : r.yoc.toFixed(2) + "%"}</span></div>
-              <div class="yoc-barline is-mkt"><span class="yoc-bk">현재가</span><span class="yoc-bar"><i style="width:${r.mkt == null ? 0 : w(r.mkt)}%"></i></span><span class="yoc-bv">${r.mkt == null ? "-" : r.mkt.toFixed(2) + "%"}</span></div>
-            </div>
+          </div>
+          <div class="yoc-bars">
+            <div class="yoc-barline"><span class="yoc-bk">매입단가</span><span class="yoc-bar"><i style="width:${r.yoc == null ? 0 : w(r.yoc)}%"></i></span><span class="yoc-bv">${r.yoc == null ? "-" : r.yoc.toFixed(2) + "%"}</span></div>
+            <div class="yoc-barline is-mkt"><span class="yoc-bk">현재가</span><span class="yoc-bar"><i style="width:${r.mkt == null ? 0 : w(r.mkt)}%"></i></span><span class="yoc-bv">${r.mkt == null ? "-" : r.mkt.toFixed(2) + "%"}</span></div>
           </div>
           <div class="yoc-amt"><b>${Math.round(r.annual).toLocaleString()}원</b><span>연 배당</span></div>
         </div>`;
@@ -4265,7 +4268,7 @@
 
     // 보유 카드 하단 — 계좌별 월 배당과 다음 지급 한 줄 (전체 탭의 빈 공간을 정보로 채운다)
     function renderAcctDivFeet() {
-      [["isa", "isaDivFoot"], ["toss", "tossDivFoot"]].forEach(([key, id]) => {
+      [["kiwoom_isa", "isaDivFoot"], ["toss", "tossDivFoot"]].forEach(([key, id]) => {
         const el = document.getElementById(id);
         if (!el) return;
         const st = ((payload.latest || {})[key] || {}).stocks || [];
