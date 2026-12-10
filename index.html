@@ -3431,7 +3431,7 @@
         if (currentAcct !== "all" && currentAcct !== acct) return;
         const acctObj = ((payload.latest || {})[acct === "isa" ? "kiwoom_isa" : "kiwoom"]) || {};
         (acctObj.stocks || []).forEach(s => {
-          holds.push({ acct, acctLabel: label, name: s.name, qty: Number(s.qty) || 0, dv: dividendOf(s.name) });
+          holds.push({ acct, acctLabel: label, name: s.name, qty: Number(s.qty) || 0, cur: Number(s.cur) || 0, dv: dividendOf(s.name) });
         });
       });
       if (!items.length) {
@@ -3474,6 +3474,7 @@
         }
         const amt = Number(dv.dps_ttm || 0) * h.qty;
         const after = amt * (h.acct === "isa" ? 1 : 0.846);
+        const yld = h.cur ? (Number(dv.dps_ttm || 0) / h.cur * 100) : Number(dv.yield_pct || 0);
         const whenParts = [];
         if (dv.last) whenParts.push(`지난 ${dvDateLabel(dv.last)}`);
         if (dv.next) {
@@ -3487,7 +3488,7 @@
           </div>
           <div class="dr-right">
             <div class="dr-amt">${fmtWon(amt)}</div>
-            <div class="dr-rate">${Number(dv.yield_pct || 0).toFixed(2)}% · 세후 ${fmtWon(after)}</div>
+            <div class="dr-rate">${yld.toFixed(2)}% · 세후 ${fmtWon(after)}</div>
           </div>
         </div>`;
       }).join("");
@@ -3649,9 +3650,11 @@
         const weight = totalEvlt ? ((s.evlt / totalEvlt) * 100).toFixed(1) : "0.0";
         const dv = dividendOf(s.name);
         const dvAmt = dv && dv.pays === true ? Math.round(Number(dv.dps_ttm || 0) * (Number(s.qty) || 0)) : 0;
+        // 배당률은 지금 화면의 현재가로 나눈다 — 서버가 계산한 시점의 주가와 어긋나지 않게.
+        const dvYield = dv && dv.pays === true ? (Number(s.cur) ? (Number(dv.dps_ttm || 0) / Number(s.cur) * 100) : Number(dv.yield_pct || 0)) : 0;
         const dvLine = dv
           ? (dv.pays === true
-            ? `<div class="h-div">배당 <b>${Number(dv.yield_pct || 0).toFixed(2)}%</b><span>연 ${dvAmt.toLocaleString()}원</span>${dv.next ? `<span class="h-div-when">${dvDateLabel(dv.next)} 지급</span>` : `<span class="h-div-when">${escHtml(dv.freq_label || "일정 확인 중")}</span>`}</div>`
+            ? `<div class="h-div">배당 <b>${dvYield.toFixed(2)}%</b><span>연 ${dvAmt.toLocaleString()}원</span>${dv.next ? `<span class="h-div-when">${dvDateLabel(dv.next)} 지급</span>` : `<span class="h-div-when">${escHtml(dv.freq_label || "일정 확인 중")}</span>`}</div>`
             : (dv.pays === false
               ? `<div class="h-div is-none">무배당</div>`
               : `<div class="h-div is-none">${escHtml(dv.note || "배당 확인 중")}</div>`))
