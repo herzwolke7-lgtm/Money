@@ -43,19 +43,19 @@
      "reason": "찾을 수 없음 (404)",
      "count": 68,
      "status": "실질 해소(스테일 수치)",
-     "action": "내역에 ?doing_wp_cron 크론 URL 다수 + 410 처리된 /en/·/ja/·/en/watermark-eraser/·/ja/watermark-eraser/·제미나이-워터마크-제거-방법 포함. 라이브 404는 /미끄럼방지-매트/(16일째)·/방문요양보호사-월급/(11일째) 2건 — 12/08 GET 재확인"
+     "action": "내역에 ?doing_wp_cron 크론 URL 다수 + 410 처리된 /en/·/ja/·/en/watermark-eraser/·/ja/watermark-eraser/·제미나이-워터마크-제거-방법 포함. 라이브 404는 /미끄럼방지-매트/(18일째)·/방문요양보호사-월급/(13일째) 2건 — 12/10 GET 404 재확인"
     },
     {
      "reason": "크롤링됨 - 현재 색인이 생성되지 않음",
      "count": 50,
      "status": "노이즈 판명",
-     "action": "50건 전부 /tag/*/feed/ RSS 피드(12/08 드릴다운 확인). robots.txt가 막고 있지 않음 — Disallow 추가는 알림을 없애지 못하고 차단 목록만 늘림"
+     "action": "50건 전부 /tag/*/feed/ RSS 피드(12/10 드릴다운 확인). robots.txt가 막고 있지 않음 — Disallow 추가는 알림을 없애지 못하고 차단 목록만 늘림"
     },
     {
      "reason": "리디렉션 포함 페이지",
      "count": 32,
      "status": "참고",
-     "action": "사이트맵에 제출된 영어 슬러그 URL이 한글 슬러그로 301(예: toilet-unclog-without-plunger → 뚫어뻥-없이-변기-뚫는-법). 12/07 알림의 실제 대상"
+     "action": "사이트맵에 제출된 영어 슬러그 URL이 한글 슬러그로 301(예: toilet-unclog-without-plunger → 뚫어뻥-없이-변기-뚫는-법). 12/07 알림의 실제 대상, 12/10 기준 32건 유지"
     },
     {
      "reason": "적절한 표준 태그 포함 대체 페이지",
@@ -67,7 +67,7 @@
      "reason": "사용자가 선택한 표준이 없는 중복 페이지",
      "count": 5,
      "status": "점검",
-     "action": "화장실 변기 교체 2건 canonical 통합 유지. post-sitemap 중복 URL 4일째 그대로"
+     "action": "화장실 변기 교체 2건 canonical 통합 유지. post-sitemap 중복 URL(/화장실-변기-교체-기준/) 6일째 그대로"
     },
     {
      "reason": "robots.txt에 의해 차단됨",
@@ -79,7 +79,7 @@
      "reason": "발견됨 - 현재 색인이 생성되지 않음",
      "count": 1,
      "status": "참고",
-     "action": "11/23 이후 실측 미해당(스테일)"
+     "action": "오늘 정체 확인(12/10): https://staynplan.com/category/uncategorized/ — 카테고리 아카이브. 사이트맵 밖 URL이라 색인 요청 대상 아님(글 손실 아님)"
     },
     {
      "reason": "리디렉션 오류",
