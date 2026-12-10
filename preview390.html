@@ -12,17 +12,37 @@
 </head>
 <body>
   <div class="hint">390 미리보기 (임시)</div>
-  <iframe id="frame" src="./index.html?pv=1210a" width="390" height="844"></iframe>
+  <iframe id="frame" src="./index.html?pv=1210b" width="390" height="844"></iframe>
   <script>
     var f = document.getElementById('frame');
+    var mode = (new URLSearchParams(location.search).get('m') || '').trim();
     function fit() {
       try {
         var h = f.contentDocument.documentElement.scrollHeight;
         if (h && Math.abs(h - parseInt(f.style.height || '0', 10)) > 20) f.style.height = h + 'px';
       } catch (e) {}
     }
-    f.src = './index.html?pv=' + Date.now();
-    f.addEventListener('load', fit);
+    function applyMode() {
+      try {
+        var w = f.contentWindow, d = f.contentDocument;
+        if (!mode) return;
+        var grp = mode === 'notes' || mode === 'seo' ? 'ops' : (mode === 'lottery' ? 'lottery' : 'invest');
+        var want = grp === 'ops' ? '메모' : grp === 'lottery' ? '복권' : '투자';
+        if (w.setGroup) {
+          var seg = Array.prototype.find.call(d.querySelectorAll('.seg-btn'), function (b) {
+            return b.textContent.indexOf(want) >= 0;
+          });
+          w.setGroup(grp, seg);
+        }
+        if (mode === 'journal' && w.setMode) {
+          var sub = Array.prototype.find.call(d.querySelectorAll('#investSubNav .pill-btn'), function (b) { return b.textContent.indexOf('매매일지') >= 0; });
+          w.setMode('journal', sub);
+        }
+        if (mode === 'seo' && w.setMode) w.setMode('seo', d.querySelectorAll('#opsSubNav .pill-btn')[1]);
+        fit();
+      } catch (e) {}
+    }
+    f.addEventListener('load', function () { fit(); applyMode(); setTimeout(fit, 1200); });
     setInterval(fit, 1500);
   </script>
 </body>
