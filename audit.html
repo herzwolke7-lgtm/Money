@@ -143,6 +143,11 @@
         fit();
         res.docH = d.documentElement.scrollHeight;
         res.errors = (w.__jsErrors || []).slice(0, 5);
+        try {
+          res.badRes = w.performance.getEntriesByType('resource')
+            .filter(function (r) { return r.responseStatus && r.responseStatus >= 400; })
+            .map(function (r) { return r.name.split('/').pop().slice(0, 30) + ':' + r.responseStatus; });
+        } catch (e) { res.badRes = 'n/a'; }
       }
       out.textContent = 'RESULT ' + JSON.stringify(res);
     }
