@@ -1159,7 +1159,7 @@
         <section class="panel hero">
           <div class="hero-top">
             <div class="panel-label" id="mainLabel">총 합산 자산</div>
-            <span class="hero-acct" id="heroAcct">키움 일반 + 키움 ISA + OKX</span>
+            <span class="hero-acct" id="heroAcct">키움 일반 + 키움 ISA + 토스 연금 + OKX</span>
           </div>
           <div class="hero-figure" id="totalVal">-</div>
           <div class="hero-sub" id="heroSub" style="display:none;"></div>
@@ -3578,8 +3578,10 @@
           const z = !Number(r.krw);
           return `<div class="dv-mrow ${z ? "is-zero" : ""} is-future"><span class="m">${String(r.month).replace("-", ".")}</span><span class="v">${z ? "0원" : fmtWon(r.krw)}</span></div>`;
         }).join("");
+        // 이 화면에 보이는 계좌만 적는다 — ISA 탭에서 토스 시작일이 섞이지 않게.
         const st = dvObj.started_at || {};
-        const startTxt = [st.isa ? `ISA ${st.isa}` : null, st.toss ? `토스 ${st.toss}` : null].filter(Boolean).join(" · ");
+        const shownAccts = Array.from(new Set(holds.map(h => h.acct)));
+        const startTxt = shownAccts.map(a => a === "isa" ? (st.isa ? `ISA ${st.isa}` : null) : (st.toss ? `토스 ${st.toss}` : null)).filter(Boolean).join(" · ");
         const received = ((dvObj.monthly || {}).received) || [];
         const recRows = received.length
           ? received.map(r => `<div class="dv-mrow"><span class="m">${String(r.month).replace("-", ".")}</span><span class="v">${fmtWon(r.krw)}</span></div>`).join("")
@@ -3592,12 +3594,12 @@
       const growthEl = document.getElementById("divGrowth");
       const dvHist = dvObj.history || [];
       if (growthEl) {
-        if (dvHist.length >= 2) {
+        if (dvHist.length >= 2 && currentAcct === "all") {
           const a = dvHist[0], b = dvHist[dvHist.length - 1];
           const diff = Number(b.expected_annual_krw || 0) - Number(a.expected_annual_krw || 0);
           growthEl.textContent = `연 예상 배당 기록 · ${a.date} ${fmtWon(a.expected_annual_krw)} → ${b.date} ${fmtWon(b.expected_annual_krw)} (${diff >= 0 ? "+" : ""}${fmtWon(diff)})`;
-        } else if (dvHist.length === 1) {
-          growthEl.textContent = `연 예상 배당 기록 시작 · ${dvHist[0].date} ${fmtWon(dvHist[0].expected_annual_krw)} (보유가 늘면 여기에 쌓입니다)`;
+        } else if (dvHist.length >= 1) {
+          growthEl.textContent = `연 예상 배당 기록 시작 · ${dvHist[0].date} · 지금 이 화면 합계 ${fmtWon(gross)} (보유가 늘면 여기에 쌓입니다)`;
         } else {
           growthEl.textContent = "";
         }
