@@ -1777,7 +1777,10 @@
     .rb-break-head .muted { font-size: 10.5px; color: var(--ink-4); }
     .rb-break-bar { display: flex; gap: 2px; height: 6px; margin: 8px 0 7px; }
     .rb-break-bar > i { display: block; height: 100%; border-radius: 2px; min-width: 2px; }
-    .rb-per-row { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto 58px; gap: 7px; align-items: baseline; padding: 3px 0; font-size: 11.5px; }
+    .rb-per-row { display: grid; grid-template-columns: 8px minmax(0, 1fr) 46px 56px 58px; gap: 7px; align-items: baseline; padding: 3px 0; font-size: 11.5px; }
+    .rb-per-head { display: grid; grid-template-columns: 8px minmax(0, 1fr) 46px 56px 58px; gap: 7px; align-items: baseline; padding: 6px 0 2px; font-size: 10.5px; color: var(--ink-4); letter-spacing: 0; }
+    .rb-per-head > span:nth-child(n+3) { text-align: right; }
+    .rb-per-y { text-align: right; font-size: 11px; font-weight: 500; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
     .rb-per-nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); }
     .rb-per-v { font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .rb-per-d { text-align: right; font-size: 11px; font-weight: 500; color: #3F7B60; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -1820,7 +1823,9 @@
       .rb-chg-k { font-size: 11px; }
       .rb-chg-k .rb-chg-u { font-size: 9.5px; }
       .rb-chg-row.is-lead .rb-chg-v .a { font-size: 16px; }
-      .rb-per-row { grid-template-columns: 8px minmax(0, 1fr) auto 54px; gap: 6px; font-size: 11px; }
+      .rb-per-row, .rb-per-head { grid-template-columns: 8px minmax(0, 1fr) 42px 52px 54px; gap: 6px; font-size: 11px; }
+      .rb-per-head { font-size: 10px; }
+      .rb-per-y { font-size: 10.5px; }
       .rb-per-d { font-size: 10.5px; }
     }
     /* 넓은 화면: 한 줄 3열 — 라벨 / 전 → 후 / 증가 */
@@ -1828,6 +1833,26 @@
       .rb-chg-row { grid-template-columns: 118px minmax(0, 1fr) 96px; gap: 10px; padding: 8px 0; }
       .rb-chg-v { grid-column: 2; grid-row: 1; text-align: right; }
       .rb-chg-d { grid-column: 3; grid-row: 1; }
+    }
+
+    /* ⑫ 현재가 · 현재 배당률 (2026-12-11) — '14,725원 · 배당 2.93%'
+       목표표·계산기·종목별 배당이 같은 표기를 쓰고, 숫자는 tabular-nums + nowrap으로
+       390px에서도 두 줄로 갈라지거나 잘리지 않는다. 넓은 화면은 이름 오른쪽,
+       자리가 모자라면 이름 아래로 내려간다(모바일은 처음부터 아래 줄). */
+    .rb-id {
+      flex: 1 0 100%; padding-left: 14px; display: flex; flex-wrap: wrap; align-items: baseline;
+      min-width: 0; font-size: 11px; letter-spacing: 0.02em;
+    }
+    /* 매수 계산기도 같은 두 줄 — 종목 이름 아래에 현재가 · 배당률 (좁은 화면은 위 ⑨ 규칙이 grid로 잡는다) */
+    .rb-name > .rb-code { flex: 1 0 100%; padding-left: 14px; }
+    .rb-px, .rb-yld { white-space: nowrap; font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
+    .rb-px { color: var(--ink-3); font-weight: 500; }
+    .rb-yld { color: var(--ink); font-weight: 600; }
+    .rb-pxsep { font-style: normal; color: var(--ink-4); margin: 0 5px; white-space: nowrap; }
+    @media (max-width: 639px) {
+      .rb-id { grid-column: 2; grid-row: 2; padding-left: 0; font-size: 11px; }
+      .rb-name > .rb-code { padding-left: 0; }
+      .rb-pxsep { margin: 0 4px; }
     }
 
     /* ══════════════════════════════════════════════════════════════
@@ -6108,6 +6133,20 @@
       return n === 0 ? "—" : (n > 0 ? "+" : "−") + Math.abs(n).toFixed(2) + "%p";
     }
     function rbPctText(v) { return (v == null || !isFinite(v)) ? "—" : v.toFixed(2) + "%"; }
+    // ── 현재가 · 현재 배당률 — 목표표·계산기·종목별 배당이 모두 같은 표기를 쓴다 ─────────
+    // 배당률 = (최근 12개월 주당 분배금 ÷ 현재가) × 100 — 배당 변화 표의 '시가 배당률'과 같은 식.
+    // 배당률이 보이면 '낮다 → 투입금을 더 넣자'는 판단을 입금액을 넣기 전에 할 수 있다.
+    function rbYieldOf(r) {
+      const dps = Number(r && r.dps != null ? r.dps : rbDpsOf(r && r.code, r && r.name)) || 0;
+      const px = Number(r && r.price) || 0;
+      return (px > 0 && dps > 0) ? (dps / px) * 100 : null;
+    }
+    function rbPxText(r) { return (Number(r && r.price) || 0) > 0 ? wonText(r.price) : "시세 대기"; }
+    function rbPxYieldHtml(r) {
+      const y = rbYieldOf(r);
+      return `<span class="rb-px">${rbPxText(r)}</span>`
+        + (y == null ? "" : `<i class="rb-pxsep">·</i><span class="rb-yld">배당 ${y.toFixed(2)}%</span>`);
+    }
     // 표에 보이는 값과 증가폭이 서로 맞아떨어져야 한다 — 표시값(소수 둘째 자리)에서 뺄셈한다.
     function rb2(v) { return Math.round(Number(v) * 100) / 100; }
     function rbPct1(v) {
@@ -6211,11 +6250,13 @@
       const dMkt = (b.mkt == null || a.mkt == null) ? null : rb2(a.mkt) - rb2(b.mkt);
       const dYoc = (b.yoc == null || a.yoc == null) ? null : rb2(a.yoc) - rb2(b.yoc);
       const chg = rbChgRow;
-      const per = d.rows.filter(r => r.divAfter > 0 || r.divBefore > 0);
+      // 보유 0주·입금 0원이어도 세 종목을 모두 보여준다 — 배당률을 먼저 보고 입금액을 정할 수 있게.
+      const per = d.rows;
       const perHtml = per.length ? `<div class="rb-break">
           <div class="rb-break-head"><span>종목별 연 배당</span><span class="muted">매수 후 · 증가</span></div>
-          <div class="rb-break-bar">${per.map(r => `<i style="width:${(a.annual > 0 ? (r.divAfter / a.annual) * 100 : 0).toFixed(2)}%;background:${r.color}"></i>`).join("")}</div>
-          ${per.map(r => `<div class="rb-per-row"><i class="rb-dot" style="background:${r.color}"></i><span class="rb-per-nm">${escHtml(r.short)}</span><span class="rb-per-v">${wonText(r.divAfter)}</span><span class="rb-per-d${r.divAdd > 0 ? "" : " off"}">${rbWonDelta(r.divAdd)}</span></div>`).join("")}
+          <div class="rb-break-bar">${per.filter(r => r.divAfter > 0).map(r => `<i style="width:${(a.annual > 0 ? (r.divAfter / a.annual) * 100 : 0).toFixed(2)}%;background:${r.color}"></i>`).join("")}</div>
+          <div class="rb-per-head"><span></span><span></span><span>배당률</span><span>연 배당</span><span>증가</span></div>
+          ${per.map(r => `<div class="rb-per-row"><i class="rb-dot" style="background:${r.color}"></i><span class="rb-per-nm">${escHtml(r.short)}</span><span class="rb-per-y">${rbPctText(rbYieldOf(r))}</span><span class="rb-per-v">${wonText(r.divAfter)}</span><span class="rb-per-d${r.divAdd > 0 ? "" : " off"}">${rbWonDelta(r.divAdd)}</span></div>`).join("")}
         </div>` : "";
       const hint = plan.totalBuy <= 0
         ? `<div class="rb-div-hint">${rbDeposit > 0
@@ -6285,7 +6326,7 @@
             const gap = curPct[i] - x.target;
             const cls = gap > 0.05 ? "over" : gap < -0.05 ? "under" : "";
             return `<div class="rb-row">
-              <div class="rb-name"><i class="rb-dot" style="background:${x.color}"></i><span class="rb-nm">${escHtml(x.name)}</span><span class="rb-code">${escHtml(x.code)}</span></div>
+              <div class="rb-name"><i class="rb-dot" style="background:${x.color}"></i><span class="rb-nm">${escHtml(x.name)}</span><span class="rb-id"><span class="rb-code">${escHtml(x.code)}</span><i class="rb-pxsep">·</i>${rbPxYieldHtml(x)}</span></div>
               <div class="rb-num">${curPct[i].toFixed(1)}%</div>
               <div class="rb-num muted">${x.target}%</div>
               <div class="rb-gap ${cls}">${gap > 0 ? "+" : ""}${gap.toFixed(1)}%p</div>
@@ -6311,7 +6352,7 @@
           + plan.rows.map(r => {
             const after = r.qty + r.buyQty;
             return `<div class="rb-row rb-buy">
-              <div class="rb-name"><i class="rb-dot" style="background:${r.color}"></i><span class="rb-nm">${escHtml(r.short)}</span><span class="rb-code">${r.price ? wonText(r.price) : "시세 대기"}</span></div>
+              <div class="rb-name"><i class="rb-dot" style="background:${r.color}"></i><span class="rb-nm">${escHtml(r.short)}</span><span class="rb-code">${rbPxYieldHtml(r)}</span></div>
               <div class="rb-stat rb-have"><span class="rb-k">보유</span><span class="rb-v">${r.qty}주</span></div>
               <div class="rb-stat rb-add"><span class="rb-k">추가 매수</span><span class="rb-v${r.buyQty ? "" : " off"}">${r.buyQty ? "+" + r.buyQty + "주" : "없음"}</span></div>
               <div class="rb-stat rb-amt"><span class="rb-k">예상 금액</span><span class="rb-v">${r.buyQty ? wonText(r.buyAmt) : "—"}</span></div>
