@@ -6105,7 +6105,7 @@
           : "입금액을 입력하면 매수 후 배당이 바로 계산됩니다."}</div>`
         : "";
       return `<div class="rb-div-head"><span class="rb-div-title">배당 변화</span><span class="rb-div-flag">예상 · 세전</span></div>
-        ${chg("예상 연 배당금", wonText(b.annual), wonText(a.annual), rbWonDelta(dA), dA === 0 ? "" : `${dA > 0 ? "+" : "−"}${rbPct1(dRate)}%`, " is-lead")}
+        ${chg("예상 연 배당금", wonText(b.annual), wonText(a.annual), rbWonDelta(dA), dA === 0 ? "" : (b.annual > 0 ? `${dA > 0 ? "+" : "−"}${rbPct1(dRate)}%` : "신규"), " is-lead")}
         ${chg("월 평균 배당금", wonText(b.monthly), wonText(a.monthly), rbWonDelta(dM))}
         ${chg("시가 배당률<i class=\"rb-chg-u\">평가금액 기준</i>", rbPctText(b.mkt), rbPctText(a.mkt), rbPctpDelta(dMkt))}
         ${chg("원금 대비 배당률<i class=\"rb-chg-u\">YoC</i>", rbPctText(b.yoc), rbPctText(a.yoc), rbPctpDelta(dYoc), "", " is-last")}
