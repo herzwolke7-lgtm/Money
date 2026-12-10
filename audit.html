@@ -47,10 +47,12 @@
       d.querySelectorAll('main *').forEach(function (el) {
         if (el.children.length === 0 && /NaN|undefined|Infinity/.test(el.textContent)) bad.push(el.textContent.trim().slice(0, 30));
       });
+      var vis = [];
+      d.querySelectorAll('main').forEach(function (m) { if (m.offsetParent !== null) vis.push(m.id + ':' + Math.round(m.getBoundingClientRect().height)); });
       return {
         mode: null,
         scrollW: d.documentElement.scrollWidth, clientW: d.documentElement.clientWidth,
-        scrollH: d.documentElement.scrollHeight,
+        scrollH: d.documentElement.scrollHeight, vis: vis,
         over: over.slice(0, 8), bad: bad.slice(0, 5)
       };
     }
@@ -104,6 +106,10 @@
           var s2 = scan(w, d);
           res.views.push({ mode: 'acct:' + accts[j], scrollW: s2.scrollW, clientW: s2.clientW, scrollH: s2.scrollH, over: s2.over, bad: s2.bad });
         }
+        // 계좌 필터를 전체로 되돌린다 (다음 검사가 한 계좌에 갇히지 않게)
+        var allBtn = Array.prototype.find.call(d.querySelectorAll('#portfolioView > .pill-row .pill-btn'), function (b) { return b.textContent.trim() === '전체'; });
+        if (allBtn) allBtn.click();
+        await sleep(400);
         // 기간 버튼
         var pbtns = d.querySelectorAll('#perfCard .period-row .p-btn');
         for (var k = 0; k < pbtns.length; k++) {

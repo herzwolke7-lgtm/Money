@@ -4610,7 +4610,7 @@
       view.innerHTML = `
         <div class="dv-plan-top"><span class="k">${monthTxt} 적립 달성률 <span style="color:var(--ink-4)">(실제 입금 ÷ 목표)</span></span><b>${pct.toFixed(0)}<small>%</small></b></div>
         <div class="dv-plan-track"><i class="${done ? "is-done" : ""}" style="width:${shown.toFixed(1)}%"></i></div>
-        <div class="dv-plan-detail">입금 <b>${wonText(d.actualSum)}</b> / 목표 <b>${wonText(target)}</b> · ${done ? `목표 달성 (+${wonText(d.actualSum - target)})` : `남은 ${wonText(left)}`}<br>${breakdown}${baseNote}${forward}</div>`;
+        <div class="dv-plan-detail">입금 <b>${wonText(d.actualSum)}</b> / 목표 <b>${wonText(target)}</b> · ${done ? `목표 달성${d.actualSum > target ? ` (+${wonText(d.actualSum - target)})` : ""}` : `남은 ${wonText(left)}`}<br>${breakdown}${baseNote}${forward}</div>`;
     }
 
     // 향후 12개월 상세 — 모바일에서만 접힌다(데스크톱은 항상 보인다).
