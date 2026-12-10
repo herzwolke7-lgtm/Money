@@ -1262,7 +1262,7 @@
     }
     .rb-bars { display: flex; flex-direction: column; gap: 9px; }
     .rb-barline { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 10px; align-items: center; }
-    .rb-bark { font-size: 10.5px; color: var(--ink-3); font-weight: 500; letter-spacing: 0.02em; }
+    .rb-bark { font-size: 11px; color: var(--ink-3); font-weight: 500; letter-spacing: 0.02em; }
     .rb-bar { display: flex; height: 11px; border-radius: 999px; overflow: hidden; background: #EFEEE9; gap: 2px; }
     .rb-bar > i { display: block; height: 100%; border-radius: 999px; min-width: 0; transition: width 220ms var(--ease-out); }
     .rb-bar.is-target > i { opacity: 0.42; }
@@ -1275,7 +1275,7 @@
     .rb-row:last-child { border-bottom: none; }
     .rb-row.rb-head {
       padding: 0 0 8px; border-bottom: 1px solid var(--line-2);
-      font-size: 10.5px; color: var(--ink-3); font-weight: 500; letter-spacing: 0.01em;
+      font-size: 11px; color: var(--ink-3); font-weight: 500; letter-spacing: 0.01em;
     }
     .rb-row.rb-head > span:not(:first-child) { text-align: right; }
     /* 계산기 표는 열이 하나 더 많다(예상 금액) — 좁은 화면에서만 그 열을 감춘다 */
@@ -1283,7 +1283,7 @@
     .rb-name { min-width: 0; display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; }
     .rb-dot { width: 7px; height: 7px; border-radius: 2px; flex: 0 0 auto; align-self: center; }
     .rb-nm { font-size: 12.5px; font-weight: 600; letter-spacing: -0.01em; }
-    .rb-code { font-size: 10px; color: var(--ink-4); font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+    .rb-code { font-size: 11px; color: var(--ink-4); font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
     .rb-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .rb-num.muted { color: var(--ink-3); font-weight: 500; }
     .rb-num b { font-weight: 600; }
@@ -1313,17 +1313,16 @@
       display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 12px;
     }
     .rb-sum > div { display: flex; flex-direction: column; gap: 2px; }
-    .rb-sum .k { font-size: 10.5px; color: var(--ink-3); letter-spacing: 0.01em; }
+    .rb-sum .k { font-size: 11px; color: var(--ink-3); letter-spacing: 0.01em; }
     .rb-sum .v { font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.012em; }
     .rb-sum .v.accent { color: var(--accent); }
     .rb-note { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line-2); font-size: 11px; line-height: 1.65; color: var(--ink-4); word-break: keep-all; }
     .rb-empty { font-size: 12px; color: var(--ink-3); line-height: 1.6; padding: 10px 0; }
     @media (max-width: 640px) {
       .rb-row { grid-template-columns: minmax(0, 1fr) 44px 44px 56px; gap: 6px; font-size: 11.5px; }
-      #rbCalc .rb-row { grid-template-columns: minmax(0, 1fr) 50px 58px; }
       .rb-row > .rb-hide-m, .rb-row.rb-head > .rb-hide-m { display: none; }
       .rb-nm { font-size: 12px; }
-      .rb-code { font-size: 9.5px; }
+      .rb-code { font-size: 11px; }
       .rb-rows { margin-top: 14px; }
       .rb-quick { gap: 5px; }
       .rb-chip { padding: 0 9px; font-size: 11px; }
@@ -1681,12 +1680,54 @@
       .rb-quick .rb-chip { width: 100%; padding: 0 4px; }
       .rb-quick .rb-chip:last-child { grid-row: 1; grid-column: 4; }
       .rb-quick .rb-input-wrap { grid-column: 1 / -1; grid-row: 2; width: 100%; min-width: 0; flex: none; }
-      .rb-num::before, .rb-gap::before { color: var(--ink-4); font-weight: 500; font-size: 10.5px; margin-right: 4px; }
+      .rb-num::before, .rb-gap::before { color: var(--ink-4); font-weight: 500; font-size: 11px; margin-right: 4px; }
       #rbTable .rb-row > .rb-num:nth-child(2)::before { content: "현재"; }
       #rbTable .rb-row > .rb-num:nth-child(3)::before { content: "목표"; }
       #rbTable .rb-row > .rb-gap::before { content: "괴리"; }
-      #rbCalc .rb-row > .rb-num:nth-child(2)::before { content: "권장"; }
-      #rbCalc .rb-row > .rb-num:nth-child(4)::before { content: "매수 후"; }
+    }
+
+    /* ⑩ 윤종's 매수 계산기 — '몇 주 갖고 있고, 몇 주 더 사서, 몇 주가 되는지'
+       (2026-12-10) 계산기 행은 5열(종목 · 보유 · 추가 매수 · 예상 금액 · 매수 후),
+       모바일은 이름 한 줄 + 3열(보유 · 추가 매수 · 매수 후) 스택으로 내린다. */
+    #rbCalc .rb-row { grid-template-columns: minmax(0, 1fr) 52px 88px 88px 104px; }
+    #rbCalc .rb-row.rb-head > span:nth-child(n+2) { text-align: right; }
+    .rb-stat {
+      min-width: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 1px;
+      font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+    .rb-k { display: none; font-size: 11px; font-weight: 500; color: var(--ink-4); letter-spacing: 0.01em; }
+    .rb-v { font-size: 12.5px; font-weight: 600; letter-spacing: -0.012em; color: var(--ink); }
+    .rb-have .rb-v { color: var(--ink-2); font-weight: 500; }
+    /* 매수 행동 — 이 카드에서 가장 먼저 눈에 들어와야 하는 숫자 */
+    .rb-add .rb-v { font-size: 14px; font-weight: 700; letter-spacing: -0.022em; color: var(--accent); }
+    .rb-add .rb-v.off { font-size: 12.5px; font-weight: 500; letter-spacing: -0.012em; color: var(--ink-4); }
+    .rb-amt .rb-v { color: var(--ink-3); font-weight: 500; }
+    .rb-after .rb-v { display: inline-flex; align-items: baseline; gap: 5px; }
+    .rb-after .rb-v b { font-weight: 600; }
+    .rb-after .rb-v em { font-style: normal; font-size: 11.5px; font-weight: 500; color: var(--ink-3); }
+    /* 한 줄 요약: 보유 → 추가 매수 → 매수 후 (합계 기준) */
+    .rb-flow {
+      display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 7px;
+      margin: 0 0 12px; font-size: 11.5px; color: var(--ink-2); line-height: 1.5; word-break: keep-all;
+    }
+    .rb-flow .k { color: var(--ink-4); font-size: 11px; }
+    .rb-flow b { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .rb-flow b.on { color: var(--accent); }
+    .rb-flow i.ar { font-style: normal; color: var(--ink-4); font-size: 11px; }
+    @media (max-width: 639px) {
+      #rbCalc .rb-row.rb-buy:not(.rb-head) { grid-template-columns: 54px 86px minmax(0, 1fr); }
+      #rbCalc .rb-row.rb-buy > .rb-name { grid-column: 1 / -1; }
+      #rbCalc .rb-row.rb-buy > .rb-have { grid-column: 1; align-items: flex-start; }
+      #rbCalc .rb-row.rb-buy > .rb-add { grid-column: 2; align-items: flex-start; }
+      #rbCalc .rb-row.rb-buy > .rb-after { grid-column: 3; align-items: flex-end; }
+      #rbCalc .rb-row.rb-buy > .rb-amt { display: none; }
+      #rbCalc .rb-k { display: block; }
+      .rb-flow { margin-bottom: 10px; }
+    }
+    /* 900~1129px 은 좌우 2단이라 계산기 폭이 좁다 — 예상 금액만 접는다 */
+    @media (min-width: 900px) and (max-width: 1129px) {
+      #rbCalc .rb-row { grid-template-columns: minmax(0, 1fr) 48px 78px 100px; }
+      #rbCalc .rb-amt { display: none; }
     }
 
     /* ══════════════════════════════════════════════════════════════
@@ -1953,6 +1994,7 @@
             </span>
             <button class="rb-chip" onclick="setRbDeposit(0, this)">초기화</button>
           </div>
+          <div class="rb-flow" id="rbFlow"></div>
           <div class="rb-rows" id="rbCalc"></div>
           <div class="rb-sum" id="rbSum"></div>
         </div>
@@ -5626,16 +5668,31 @@
           }).join("");
       }
 
-      // 추가 입금 → 종목별 권장 수량
+      // 추가 입금 → 종목별 매수 계획: 보유 몇 주 → 몇 주 더 사서 → 몇 주가 되는지
       const plan = rbPlan(m, rbDeposit);
+      const flowEl = document.getElementById("rbFlow");
+      const haveAll = plan.rows.reduce((a, r) => a + r.qty, 0);
+      const buyAll = plan.rows.reduce((a, r) => a + r.buyQty, 0);
+      if (flowEl) {
+        // 합계 한 줄 — 행을 읽지 않아도 '몇 주 있고, 몇 주 더 사서, 몇 주가 되는지'가 바로 보이게.
+        flowEl.innerHTML = `<span><span class="k">보유</span> <b>${haveAll}주</b></span>`
+          + `<i class="ar">→</i>`
+          + `<span><span class="k">추가 매수</span> <b class="${buyAll ? "on" : ""}">${buyAll ? "+" + buyAll + "주" : "없음"}</b></span>`
+          + `<i class="ar">→</i>`
+          + `<span><span class="k">매수 후</span> <b>${haveAll + buyAll}주</b></span>`;
+      }
       if (calcEl) {
-        calcEl.innerHTML = `<div class="rb-row rb-head"><span>종목</span><span>권장 수량</span><span class="rb-hide-m">예상 금액</span><span>매수 후</span></div>`
-          + plan.rows.map(r => `<div class="rb-row">
+        calcEl.innerHTML = `<div class="rb-row rb-head"><span>종목</span><span>보유</span><span>추가 매수</span><span class="rb-amt">예상 금액</span><span>매수 후</span></div>`
+          + plan.rows.map(r => {
+            const after = r.qty + r.buyQty;
+            return `<div class="rb-row rb-buy">
               <div class="rb-name"><i class="rb-dot" style="background:${r.color}"></i><span class="rb-nm">${escHtml(r.short)}</span><span class="rb-code">${r.price ? wonText(r.price) : "시세 대기"}</span></div>
-              <div class="rb-num"><b>${r.buyQty ? r.buyQty + "주" : "—"}</b></div>
-              <div class="rb-num muted rb-hide-m">${r.buyQty ? wonText(r.buyAmt) : "—"}</div>
-              <div class="rb-num">${r.postPct.toFixed(1)}%</div>
-            </div>`).join("");
+              <div class="rb-stat rb-have"><span class="rb-k">보유</span><span class="rb-v">${r.qty}주</span></div>
+              <div class="rb-stat rb-add"><span class="rb-k">추가 매수</span><span class="rb-v${r.buyQty ? "" : " off"}">${r.buyQty ? "+" + r.buyQty + "주" : "없음"}</span></div>
+              <div class="rb-stat rb-amt"><span class="rb-k">예상 금액</span><span class="rb-v">${r.buyQty ? wonText(r.buyAmt) : "—"}</span></div>
+              <div class="rb-stat rb-after"><span class="rb-k">매수 후</span><span class="rb-v"><b>${after}주</b><em>· ${r.postPct.toFixed(1)}%</em></span></div>
+            </div>`;
+          }).join("");
       }
       if (sumEl) {
         sumEl.innerHTML = `<div><span class="k">예상 매수 합계</span><span class="v accent">${wonText(plan.totalBuy)}</span></div>
@@ -5645,7 +5702,7 @@
       if (noteEl) {
         const updated = tossTarget.updated_at ? ` · 현재가 ${escHtml(tossTarget.updated_at)} 갱신` : "";
         const otherTxt = m.other.length ? ` 목표에 없는 보유 ${escHtml(m.other.map(s => s.name).join(", "))}(${wonText(m.otherVal)})는 비중에서 뺐습니다.` : "";
-        noteEl.innerHTML = `현재 비중은 종목 평가금액 + 예수금 기준입니다${updated}. 입금액을 예수금과 합쳐 1주 단위로 목표 비중에 가장 가깝게(편차 합 최소) 배분하므로, 주당 가격 때문에 목표와 약간 어긋날 수 있습니다.${otherTxt}`;
+        noteEl.innerHTML = `‘추가 매수’는 지금 보유한 수량에 더해 이번 입금으로 사는 수량, ‘매수 후’는 그 결과(보유 + 추가 매수)입니다. 현재 비중은 종목 평가금액 + 예수금 기준입니다${updated}. 입금액을 예수금과 합쳐 1주 단위로 목표 비중에 가장 가깝게(편차 합 최소) 배분하므로, 주당 가격 때문에 목표와 약간 어긋날 수 있습니다.${otherTxt}`;
       }
       rbSyncChips();
     }
