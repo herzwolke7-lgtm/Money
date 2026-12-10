@@ -1,15 +1,14 @@
 {
  "basis": "연도별 마지막 기록의 연 예상 배당 · 실수령은 지급 내역 누적 · 세전",
- "note": "2026년은 계좌(ISA 2026-12-08 · 토스 2026-12-10)가 만들어진 기준 연도입니다. 2027년 기록이 쌓이면 이 파일에서 전년 대비 성장액·성장률이 자동으로 계산됩니다.",
  "years": [
   {
    "year": 2026,
-   "annual_expected_krw": 1118,
-   "annual_expected_first_krw": 1118,
+   "samples": 1,
+   "annual_expected_krw": 1549,
+   "annual_expected_first_krw": 1549,
    "received_krw": 0,
    "first_date": "2026-12-10",
-   "last_date": "2026-12-10",
-   "samples": 1
+   "last_date": "2026-12-10"
   }
  ]
 }
