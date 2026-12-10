@@ -1950,6 +1950,16 @@
     .wl-link { display: inline-flex; align-items: center; gap: 6px; margin: 12px 0 0 14px; padding: 7px 12px; border: 1px solid var(--line-2); border-radius: var(--r-ctrl); background: var(--surface); box-shadow: var(--sh-ctrl); color: var(--ink); font-size: 12px; font-weight: 500; line-height: 1.4; text-decoration: none; white-space: nowrap; }
     .wl-link:hover { border-color: var(--ink-3); }
     .wl-note { margin: 8px 0 0 14px; font-size: 12px; color: var(--ink-3); line-height: 1.6; word-break: keep-all; }
+    .wl-seq { flex: none; width: 20px; height: 20px; margin-top: 2px; border: 1px solid var(--line-2); border-radius: 50%; background: var(--sunken); color: var(--ink); font-size: 11.5px; font-weight: 700; line-height: 18px; text-align: center; white-space: nowrap; }
+    .wl-time { flex: none; margin-top: 2px; font-size: 12px; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .wl-day-sum { margin-top: 8px; padding: 9px 12px; border: 1px solid var(--line); border-radius: var(--r-ctrl); background: var(--sunken); font-size: 12.5px; color: var(--ink-2); line-height: 1.65; word-break: keep-all; }
+    .wl-day-sum b { color: var(--ink); font-weight: 700; }
+    .wl-sub { margin: 16px 0 6px; font-size: 12.5px; font-weight: 700; color: var(--ink); line-height: 1.5; word-break: keep-all; }
+    .wl-up { color: var(--live); font-weight: 700; }
+    .wl-goal { margin-top: 14px; }
+    .wl-goal-head { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; font-weight: 600; color: var(--ink); line-height: 1.5; word-break: keep-all; }
+    .wl-bar { margin-top: 6px; height: 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--sunken); overflow: hidden; }
+    .wl-bar-fill { height: 100%; border-radius: 999px; background: var(--live); }
     @media (max-width: 520px) {
       .seg-nav { flex-wrap: wrap; }
       .seg-btn { flex: 1 1 44%; }
@@ -2730,7 +2740,7 @@
         <span class="sec-title">방글이 작업일지</span>
         <span class="meta-time">뮤즈 AI · 날짜별 작업 기록</span>
       </div>
-      <p class="wl-lead">스테이앤플랜 블로그를 세계 1등으로, 하루 애드센스 <span class="wl-num">$100</span>을 목표로 뮤즈 AI가 한 작업을 날짜별로 기록합니다. 무엇을 바꿨는지, 링크는 어디인지 함께 남깁니다.</p>
+      <p class="wl-lead">스테이앤플랜 블로그를 세계 1등으로, 하루 애드센스 <span class="wl-num">$100</span>을 목표로 뮤즈 AI가 한 작업을 날짜별로 기록합니다. 무엇을 바꿨는지, 언제·어떤 순서로 했는지, 링크는 어디인지 함께 남깁니다.</p>
       <div class="stat-grid stat-grid--wide">
         <div class="stat-item">
           <div class="stat-k">설치한 스킬</div>
@@ -2759,23 +2769,24 @@
     <section class="panel">
       <div class="sec-head">
         <span class="sec-title">2026-12-10 <span class="sec-title-k">목요일</span></span>
-        <span class="meta-time">작업 4건 · 완료 4건</span>
+        <span class="meta-time">오늘 작업 4건 · 완료 4건</span>
       </div>
+      <p class="wl-day-sum"><b>목요일</b> · 오늘 작업 <b>4건</b> 중 완료 <b>4건</b> · 첫 완료 <span class="wl-num">15:12</span> · 마지막 완료 <span class="wl-num">15:29</span></p>
 
       <article class="wl-entry">
-        <div class="wl-head"><span class="note-dot"></span><div class="wl-title">GitHub 스킬 20개 설치</div><span class="badge wl-done">완료</span></div>
-        <p class="wl-sum">스테이앤플랜 운영에 필요한 스킬 <span class="wl-num">20개</span>를 깃허브에서 하나씩 검증해 설치했습니다. 설치 스크립트는 실행하지 않았고, 실행 파일 복사도 없으며, API 키도 넣지 않았습니다.</p>
+        <div class="wl-head"><span class="wl-seq">1</span><span class="note-dot"></span><div class="wl-title">SEO 보고서 검증 · 매일 자동 확인 일정 설정</div><span class="wl-time">15:12</span><span class="badge wl-done">완료</span></div>
+        <p class="wl-sum">일일 SEO 보고서의 구글 수치가 서치콘솔과 일치하는지 확인하고, 라이브 404 2건을 직접 확인했습니다. 매일 오전 11시 자동 확인 일정을 만들었습니다.</p>
         <ul class="wl-ul">
-          <li>SEO·블로그·AEO·GEO, 주제 클러스터, 콘텐츠 개선</li>
-          <li>네이버·다음·빙 검색엔진, 스키마, 이미지 SEO, E-E-A-T 감사</li>
-          <li>뉴스레터, 소셜 재활용 초안 (게시 자동화 없음)</li>
-          <li>워드프레스 유지보수, 애드센스 최적화</li>
+          <li>구글 3개월 <span class="wl-num">118클릭</span>·노출 <span class="wl-num">4,895</span>·CTR <span class="wl-num">2.4%</span>·평균 <span class="wl-num">11.2위</span> 서치콘솔과 일치</li>
+          <li>라이브 404 <span class="wl-num">/미끄럼방지-매트/</span>·<span class="wl-num">/방문요양보호사-월급/</span> 직접 확인</li>
+          <li>네이버·다음·GA4 수치는 직접 확인이 어려워 미검증으로 구분</li>
+          <li>매일 오전 11시 보고서 확인·작업 일정 설정</li>
         </ul>
-        <a class="wl-link" href="https://staynplan.com/" target="_blank" rel="noopener">staynplan.com 바로가기 →</a>
+        <a class="wl-link" href="https://herzwolke7-lgtm.github.io/Money/" target="_blank" rel="noopener">SEO 보고서(메모 · SEO 탭) 바로가기 →</a>
       </article>
 
       <article class="wl-entry">
-        <div class="wl-head"><span class="note-dot"></span><div class="wl-title">Search Console 404 리디렉션 정리</div><span class="badge wl-done">완료</span></div>
+        <div class="wl-head"><span class="wl-seq">2</span><span class="note-dot"></span><div class="wl-title">Search Console 404 리디렉션 정리</div><span class="wl-time">15:12</span><span class="badge wl-done">완료</span></div>
         <p class="wl-sum">서치콘솔 404 <span class="wl-num">68개</span> 중 순수 404 <span class="wl-num">14개</span>를 정리해 <span class="wl-num">10개</span>에 301 리디렉션을 확정했습니다. <span class="wl-num">?doing_wp_cron=</span> 변형 <span class="wl-num">53개</span>는 robots.txt에서 이미 차단돼 있어 따로 리디렉션하지 않았습니다.</p>
         <div class="wl-map-wrap">
           <table class="data-table wl-map-table">
@@ -2799,7 +2810,20 @@
       </article>
 
       <article class="wl-entry">
-        <div class="wl-head"><span class="note-dot"></span><div class="wl-title">네이버 서치어드바이저 확인</div><span class="badge wl-done">완료</span></div>
+        <div class="wl-head"><span class="wl-seq">3</span><span class="note-dot"></span><div class="wl-title">GitHub 스킬 20개 설치</div><span class="wl-time">15:05 → 15:20</span><span class="badge wl-done">완료</span></div>
+        <p class="wl-sum">스테이앤플랜 운영에 필요한 스킬 <span class="wl-num">20개</span>를 깃허브에서 하나씩 검증해 설치했습니다. 설치 스크립트는 실행하지 않았고, 실행 파일 복사도 없으며, API 키도 넣지 않았습니다.</p>
+        <ul class="wl-ul">
+          <li>SEO·블로그·AEO·GEO, 주제 클러스터, 콘텐츠 개선</li>
+          <li>네이버·다음·빙 검색엔진, 스키마, 이미지 SEO, E-E-A-T 감사</li>
+          <li>뉴스레터, 소셜 재활용 초안 (게시 자동화 없음)</li>
+          <li>워드프레스 유지보수, 애드센스 최적화</li>
+          <li>1차 <span class="wl-num">12개</span> <span class="wl-num">15:05</span> 완료 → 2차 <span class="wl-num">8개</span> 추가 <span class="wl-num">15:20</span>, 총 <span class="wl-num">20개</span></li>
+        </ul>
+        <a class="wl-link" href="https://staynplan.com/" target="_blank" rel="noopener">staynplan.com 바로가기 →</a>
+      </article>
+
+      <article class="wl-entry">
+        <div class="wl-head"><span class="wl-seq">4</span><span class="note-dot"></span><div class="wl-title">네이버 서치어드바이저 확인</div><span class="wl-time">15:29</span><span class="badge wl-done">완료</span></div>
         <p class="wl-sum">등록과 소유확인, 사이트맵·RSS 제출을 확인했습니다. 최근 30일 클릭 <span class="wl-num">1,800개</span>, 노출 <span class="wl-num">22.2만</span>, 색인 약 <span class="wl-num">163개</span>입니다.</p>
         <ul class="wl-ul">
           <li>등록일 <span class="wl-num">2026-09-18</span>, 사이트맵·RSS 제출 완료</li>
@@ -2809,18 +2833,75 @@
         </ul>
         <a class="wl-link" href="https://searchadvisor.naver.com/" target="_blank" rel="noopener">네이버 서치어드바이저 바로가기 →</a>
       </article>
+    </section>
 
-      <article class="wl-entry">
-        <div class="wl-head"><span class="note-dot"></span><div class="wl-title">SEO 보고서 검증 · 매일 자동 확인 일정 설정</div><span class="badge wl-done">완료</span></div>
-        <p class="wl-sum">일일 SEO 보고서의 구글 수치가 서치콘솔과 일치하는지 확인하고, 라이브 404 2건을 직접 확인했습니다. 매일 오전 11시 자동 확인 일정을 만들었습니다.</p>
-        <ul class="wl-ul">
-          <li>구글 3개월 <span class="wl-num">118클릭</span>·노출 <span class="wl-num">4,895</span>·CTR <span class="wl-num">2.4%</span>·평균 <span class="wl-num">11.2위</span> 서치콘솔과 일치</li>
-          <li>라이브 404 <span class="wl-num">/미끄럼방지-매트/</span>·<span class="wl-num">/방문요양보호사-월급/</span> 직접 확인</li>
-          <li>네이버·다음·GA4 수치는 직접 확인이 어려워 미검증으로 구분</li>
-          <li>매일 오전 11시 보고서 확인·작업 일정 설정</li>
-        </ul>
-        <a class="wl-link" href="https://herzwolke7-lgtm.github.io/Money/" target="_blank" rel="noopener">SEO 보고서(메모 · SEO 탭) 바로가기 →</a>
-      </article>
+    <section class="panel">
+      <div class="sec-head">
+        <span class="sec-title">스테이앤플랜 성장표</span>
+        <span class="meta-time">기준 2026-12-10</span>
+      </div>
+      <p class="wl-lead">블로그가 얼마나 오르고 있는지 한눈에 보는 표입니다. 확인된 숫자만 적었고, 애드센스 승인 전이라 수익은 <span class="wl-num">$0</span>입니다. 매일 오전 11시 자동 확인으로 업데이트됩니다.</p>
+      <div class="stat-grid stat-grid--wide">
+        <div class="stat-item">
+          <div class="stat-k">네이버 30일 클릭</div>
+          <div class="stat-v"><span class="wl-num">1,800개</span> <span class="wl-up">▲</span></div>
+          <div class="stat-s">전월 대비 +629.8% · 노출 +363%</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-k">구글 28일 클릭</div>
+          <div class="stat-v"><span class="wl-num">42개</span></div>
+          <div class="stat-s">노출 2,182 · CTR 1.9% · 평균 12.3위</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-k">발행 글</div>
+          <div class="stat-v"><span class="wl-num">179개</span></div>
+          <div class="stat-s">전체 238개 · 초안 59개 · 최신 2026-11-29</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-k">애드센스 수익</div>
+          <div class="stat-v"><span class="wl-num">$0</span></div>
+          <div class="stat-s">심사 대기 중 · 목표 하루 $100</div>
+        </div>
+      </div>
+      <p class="wl-sub">포털별 검색 성과</p>
+      <div class="wl-map-wrap">
+        <table class="data-table wl-map-table">
+          <thead><tr><th>포털</th><th>기간</th><th>클릭</th><th>노출</th><th>CTR</th><th>평균 순위</th></tr></thead>
+          <tbody>
+            <tr><td>구글</td><td><span class="wl-num">28일</span></td><td><span class="wl-num">42</span></td><td><span class="wl-num">2,182</span></td><td><span class="wl-num">1.9%</span></td><td><span class="wl-num">12.3위</span></td></tr>
+            <tr><td>구글</td><td><span class="wl-num">3개월</span></td><td><span class="wl-num">118</span></td><td><span class="wl-num">4,895</span></td><td><span class="wl-num">2.4%</span></td><td><span class="wl-num">11.2위</span></td></tr>
+            <tr><td>네이버</td><td><span class="wl-num">30일</span></td><td><span class="wl-num">1,800</span> <span class="wl-up">▲ +629.8%</span></td><td><span class="wl-num">22.2만</span> <span class="wl-up">▲ +363%</span></td><td><span class="wl-num">0.8%</span></td><td>—</td></tr>
+            <tr><td>다음</td><td><span class="wl-num">일평균</span></td><td>—</td><td><span class="wl-num">29</span></td><td>—</td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="wl-ul">
+        <li>다음 주평균 노출 <span class="wl-num">364</span></li>
+        <li>GA4 7일 세션 <span class="wl-num">569</span> (일 <span class="wl-num">81</span>) · 활성 사용자 <span class="wl-num">539</span></li>
+      </ul>
+      <p class="wl-sub">색인 현황</p>
+      <div class="wl-map-wrap">
+        <table class="data-table wl-map-table">
+          <thead><tr><th>포털</th><th>색인</th><th>전체</th><th>색인율</th></tr></thead>
+          <tbody>
+            <tr><td>구글</td><td><span class="wl-num">178</span></td><td><span class="wl-num">179</span></td><td><span class="wl-num">99.4%</span></td></tr>
+            <tr><td>네이버</td><td>약 <span class="wl-num">163</span></td><td><span class="wl-num">179</span></td><td>약 <span class="wl-num">91%</span></td></tr>
+            <tr><td>다음</td><td><span class="wl-num">159</span></td><td><span class="wl-num">179</span></td><td><span class="wl-num">88.8%</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="wl-sub">목표 달성률</p>
+      <div class="wl-goal">
+        <div class="wl-goal-head"><span>애드센스 수익 목표</span><span class="wl-num">$0 / $100 · 0%</span></div>
+        <div class="wl-bar"><div class="wl-bar-fill" style="width:0%"></div></div>
+        <p class="wl-note">심사 대기 중이라 아직 수익이 없습니다. 승인 후 광고가 나가면 수익이 쌓입니다.</p>
+      </div>
+      <div class="wl-goal">
+        <div class="wl-goal-head"><span>트래픽 목표 (일 PV)</span><span class="wl-num">0.3~0.6%</span></div>
+        <div class="wl-bar"><div class="wl-bar-fill" style="width:0.6%"></div></div>
+        <p class="wl-note">목표 일 PV <span class="wl-num">12,000</span> · RPM <span class="wl-num">$4~8</span> 기준 필요 일 PV <span class="wl-num">12,500~25,000</span> · 현재는 그중 <span class="wl-num">0.3~0.6%</span> 수준 (GA4 7일 세션 <span class="wl-num">569</span>, 일 <span class="wl-num">81</span>)</p>
+      </div>
+      <p class="wl-note">기준 <span class="wl-num">2026-12-10</span> · 매일 오전 11시 자동 확인으로 업데이트됩니다. 숫자는 서치콘솔·서치어드바이저·GA4에서 확인된 값만 사용했습니다.</p>
     </section>
   </main>
 
