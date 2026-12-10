@@ -1210,7 +1210,7 @@
     .dv-gsum { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
     .dv-gk { font-size: 11px; color: var(--ink-3); font-weight: 500; letter-spacing: 0.01em; }
     .dv-gv { font-size: 15px; font-weight: 600; letter-spacing: -0.018em; font-variant-numeric: tabular-nums; }
-    .dv-gv small { font-size: 10.5px; font-weight: 500; color: var(--ink-3); margin-left: 5px; letter-spacing: 0; }
+    .dv-gv small { font-size: 10.5px; font-weight: 500; color: var(--ink-3); margin-left: 7px; letter-spacing: 0; }
     .dv-gcap { margin-top: 6px; font-size: 11.5px; color: var(--ink-3); line-height: 1.55; word-break: keep-all; }
 
     /* 연도별 배당 성장 (YoY) */
@@ -3930,7 +3930,7 @@
     }
     function dvShortDate(s) {
       const m = String(s || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
-      return m ? `${+m[2]}/${+m[3]}` : String(s || "");
+      return m ? `${m[2]}/${m[3]}` : String(s || "");
     }
     function dvDateLabel(next) {
       const s = String((next && next.pay_date) || "");
