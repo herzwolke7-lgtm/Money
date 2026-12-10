@@ -1927,23 +1927,29 @@
     }
 
     /* ── 방글이 작업일지 ─────────────────────────────────────── */
+    /* 알림 메모장(.note-row)·SEO 탭(.stat-grid, .data-table, .seo-sec, .today-strip)과 같은 primitives만 쓴다. */
     .seg-btn { white-space: nowrap; }
-    .wl-lead { margin-top: 10px; font-size: 13px; color: var(--ink-2); line-height: 1.65; word-break: keep-all; }
-    .wl-status { display: flex; gap: 8px; align-items: flex-start; margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: #f4f1ea; font-size: 12px; color: var(--ink-2); line-height: 1.6; word-break: keep-all; }
-    .wl-status-tag { flex: none; font-size: 11px; font-weight: 700; color: var(--accent); white-space: nowrap; }
-    .wl-entry { padding: 14px 0; border-top: 1px solid var(--line-2); }
-    .wl-entry:first-of-type { border-top: none; padding-top: 4px; }
-    .wl-title { font-size: 14px; font-weight: 700; color: var(--ink); line-height: 1.5; word-break: keep-all; }
-    .wl-sum { margin-top: 6px; font-size: 13px; color: var(--ink-2); line-height: 1.65; word-break: keep-all; }
-    .wl-list { margin: 8px 0 0; padding-left: 18px; font-size: 12.5px; color: var(--ink-2); line-height: 1.7; word-break: keep-all; }
-    .wl-list li { margin-top: 2px; }
-    .wl-map { margin: 8px 0 0; padding: 0; list-style: none; font-size: 12.5px; color: var(--ink-2); line-height: 1.7; }
-    .wl-map li { padding: 3px 0; border-top: 1px dashed var(--line-2); word-break: keep-all; }
-    .wl-map li:first-child { border-top: none; }
-    .wl-map .wl-src { color: var(--ink); }
+    .wl-lead { font-size: 12.5px; color: var(--ink-2); line-height: 1.65; word-break: keep-all; }
+    .wl-strip { cursor: default; }
+    .wl-strip:hover { background: var(--sunken); border-color: var(--line); }
+    .wl-entry { padding: 16px 0; border-top: 1px solid var(--line); }
+    .wl-entry:first-of-type { border-top: none; padding-top: 2px; }
+    .wl-entry:last-of-type { padding-bottom: 0; }
+    .wl-head { display: flex; align-items: flex-start; gap: 9px; }
+    .wl-head .note-dot { margin-top: 8px; }
+    .wl-head .badge { margin-top: 2px; flex: none; }
+    .wl-title { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 600; color: var(--ink); line-height: 1.5; letter-spacing: -0.012em; word-break: keep-all; overflow-wrap: anywhere; }
+    .wl-done { color: var(--live); border-color: rgba(47, 125, 91, 0.35); background: rgba(47, 125, 91, 0.07); }
+    .wl-sum { margin-top: 6px; padding-left: 14px; font-size: 12.5px; color: var(--ink-2); line-height: 1.6; word-break: keep-all; overflow-wrap: anywhere; }
+    .wl-ul { margin: 8px 0 0 14px; padding-left: 15px; font-size: 12px; color: var(--ink-2); line-height: 1.65; word-break: keep-all; }
+    .wl-ul li { margin-top: 3px; }
+    .wl-map-wrap { margin: 10px 0 0 14px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .wl-map-table td { word-break: keep-all; overflow-wrap: anywhere; }
+    .wl-map-table .wl-src { color: var(--ink); font-weight: 500; overflow-wrap: anywhere; word-break: break-all; }
     .wl-num { white-space: nowrap; }
-    .wl-link { display: inline-block; margin-top: 10px; font-size: 12px; color: var(--accent); overflow-wrap: anywhere; word-break: break-all; }
-    .wl-note { margin-top: 8px; font-size: 12px; color: var(--ink-3); line-height: 1.6; word-break: keep-all; }
+    .wl-link { display: inline-flex; align-items: center; gap: 6px; margin: 12px 0 0 14px; padding: 7px 12px; border: 1px solid var(--line-2); border-radius: var(--r-ctrl); background: var(--surface); box-shadow: var(--sh-ctrl); color: var(--ink); font-size: 12px; font-weight: 500; line-height: 1.4; text-decoration: none; white-space: nowrap; }
+    .wl-link:hover { border-color: var(--ink-3); }
+    .wl-note { margin: 8px 0 0 14px; font-size: 12px; color: var(--ink-3); line-height: 1.6; word-break: keep-all; }
     @media (max-width: 520px) {
       .seg-nav { flex-wrap: wrap; }
       .seg-btn { flex: 1 1 44%; }
@@ -2725,68 +2731,95 @@
         <span class="meta-time">뮤즈 AI · 날짜별 작업 기록</span>
       </div>
       <p class="wl-lead">스테이앤플랜 블로그를 세계 1등으로, 하루 애드센스 <span class="wl-num">$100</span>을 목표로 뮤즈 AI가 한 작업을 날짜별로 기록합니다. 무엇을 바꿨는지, 링크는 어디인지 함께 남깁니다.</p>
-      <div class="wl-status"><span class="wl-status-tag">진행 중</span><span>워드프레스 우선 수정 중입니다. 요양기관정보마당·요양보호사 월급 제목 교체, 스텐 연마제 글 h3 보강, 라이브 404 2건 정리, H1·alt 정리입니다. 끝나면 아래 기록에 추가합니다.</span></div>
+      <div class="stat-grid stat-grid--wide">
+        <div class="stat-item">
+          <div class="stat-k">설치한 스킬</div>
+          <div class="stat-v"><span class="wl-num">20개</span></div>
+          <div class="stat-s">SEO · AEO · GEO · 네이버 · 다음 · 빙</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-k">301 리디렉션 확정</div>
+          <div class="stat-v"><span class="wl-num">10개</span></div>
+          <div class="stat-s">순수 404 14개 중 · cron 변형 제외</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-k">네이버 30일 클릭</div>
+          <div class="stat-v"><span class="wl-num">1,800개</span></div>
+          <div class="stat-s">노출 22.2만 · CTR 0.8%</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-k">네이버 색인</div>
+          <div class="stat-v">약 <span class="wl-num">163개</span></div>
+          <div class="stat-s">179개 발행 글 중 · 12월 8일 기준</div>
+        </div>
+      </div>
+      <div class="today-strip wl-strip"><span class="live-dot-sm"></span><span class="ts-count">진행 중</span><span class="ts-body">워드프레스 우선 수정 중입니다. 요양기관정보마당·요양보호사 월급 제목 교체, 스텐 연마제 글 h3 보강, 라이브 404 2건 정리, H1·alt 정리입니다. 끝나면 아래 기록에 추가합니다.</span></div>
     </section>
 
     <section class="panel">
       <div class="sec-head">
-        <span class="sec-title">2026-12-10</span>
-        <span class="meta-time">작업 4건</span>
+        <span class="sec-title">2026-12-10 <span class="sec-title-k">목요일</span></span>
+        <span class="meta-time">작업 4건 · 완료 4건</span>
       </div>
 
       <article class="wl-entry">
-        <div class="wl-title">GitHub 스킬 20개 설치</div>
+        <div class="wl-head"><span class="note-dot"></span><div class="wl-title">GitHub 스킬 20개 설치</div><span class="badge wl-done">완료</span></div>
         <p class="wl-sum">스테이앤플랜 운영에 필요한 스킬 <span class="wl-num">20개</span>를 깃허브에서 하나씩 검증해 설치했습니다. 설치 스크립트는 실행하지 않았고, 실행 파일 복사도 없으며, API 키도 넣지 않았습니다.</p>
-        <ul class="wl-list">
+        <ul class="wl-ul">
           <li>SEO·블로그·AEO·GEO, 주제 클러스터, 콘텐츠 개선</li>
           <li>네이버·다음·빙 검색엔진, 스키마, 이미지 SEO, E-E-A-T 감사</li>
           <li>뉴스레터, 소셜 재활용 초안 (게시 자동화 없음)</li>
           <li>워드프레스 유지보수, 애드센스 최적화</li>
         </ul>
-        <a class="wl-link" href="https://staynplan.com/" target="_blank" rel="noopener">staynplan.com 바로가기</a>
+        <a class="wl-link" href="https://staynplan.com/" target="_blank" rel="noopener">staynplan.com 바로가기 →</a>
       </article>
 
       <article class="wl-entry">
-        <div class="wl-title">Search Console 404 리디렉션 정리</div>
+        <div class="wl-head"><span class="note-dot"></span><div class="wl-title">Search Console 404 리디렉션 정리</div><span class="badge wl-done">완료</span></div>
         <p class="wl-sum">서치콘솔 404 <span class="wl-num">68개</span> 중 순수 404 <span class="wl-num">14개</span>를 정리해 <span class="wl-num">10개</span>에 301 리디렉션을 확정했습니다. <span class="wl-num">?doing_wp_cron=</span> 변형 <span class="wl-num">53개</span>는 robots.txt에서 이미 차단돼 있어 따로 리디렉션하지 않았습니다.</p>
-        <ul class="wl-map">
-          <li><span class="wl-src">/en/</span> → 홈페이지</li>
-          <li><span class="wl-src">/ja/</span> → 홈페이지</li>
-          <li><span class="wl-src">/tag/훈련장려금/</span> → 홈 &amp; 머니 카테고리</li>
-          <li><span class="wl-src">/tag/틈새-브러시/</span> → 스마트 리빙 카테고리</li>
-          <li><span class="wl-src">/제습기-물통-청소/</span> → 화장실-제습기 글</li>
-          <li><span class="wl-src">/욕실-미끄러링-원인/</span> → 욕실-미끄럼-원인 글</li>
-          <li><span class="wl-src">/연봉-계산기/</span> → 연봉-실수령액-계산기 글</li>
-          <li><span class="wl-src">/시급-계산기/</span> → 시급계산기 글</li>
-          <li><span class="wl-src">/미끄럼방지매트-바닥재/</span> → 미끄럼방지매트 글</li>
-          <li><span class="wl-src">/long-term-care-insurance-benefit-guide/</span> → 요양등급-신청 글</li>
-        </ul>
+        <div class="wl-map-wrap">
+          <table class="data-table wl-map-table">
+            <thead><tr><th>변경 전 · 404</th><th>변경 후 · 301</th></tr></thead>
+            <tbody>
+              <tr><td class="wl-src">/en/</td><td>홈페이지</td></tr>
+              <tr><td class="wl-src">/ja/</td><td>홈페이지</td></tr>
+              <tr><td class="wl-src">/tag/훈련장려금/</td><td>홈 &amp; 머니 카테고리</td></tr>
+              <tr><td class="wl-src">/tag/틈새-브러시/</td><td>스마트 리빙 카테고리</td></tr>
+              <tr><td class="wl-src">/제습기-물통-청소/</td><td>화장실-제습기 글</td></tr>
+              <tr><td class="wl-src">/욕실-미끄러링-원인/</td><td>욕실-미끄럼-원인 글</td></tr>
+              <tr><td class="wl-src">/연봉-계산기/</td><td>연봉-실수령액-계산기 글</td></tr>
+              <tr><td class="wl-src">/시급-계산기/</td><td>시급계산기 글</td></tr>
+              <tr><td class="wl-src">/미끄럼방지매트-바닥재/</td><td>미끄럼방지매트 글</td></tr>
+              <tr><td class="wl-src">/long-term-care-insurance-benefit-guide/</td><td>요양등급-신청 글</td></tr>
+            </tbody>
+          </table>
+        </div>
         <p class="wl-note">육아휴직-급여 글은 이미 발행돼 있어 조치하지 않았습니다. 워터마크 제거 글은 초안이라 리디렉션을 만들지 않았습니다.</p>
-        <a class="wl-link" href="https://staynplan.com/" target="_blank" rel="noopener">staynplan.com 바로가기</a>
+        <a class="wl-link" href="https://staynplan.com/" target="_blank" rel="noopener">staynplan.com 바로가기 →</a>
       </article>
 
       <article class="wl-entry">
-        <div class="wl-title">네이버 서치어드바이저 확인</div>
+        <div class="wl-head"><span class="note-dot"></span><div class="wl-title">네이버 서치어드바이저 확인</div><span class="badge wl-done">완료</span></div>
         <p class="wl-sum">등록과 소유확인, 사이트맵·RSS 제출을 확인했습니다. 최근 30일 클릭 <span class="wl-num">1,800개</span>, 노출 <span class="wl-num">22.2만</span>, 색인 약 <span class="wl-num">163개</span>입니다.</p>
-        <ul class="wl-list">
+        <ul class="wl-ul">
           <li>등록일 <span class="wl-num">2026-09-18</span>, 사이트맵·RSS 제출 완료</li>
           <li>최근 30일 클릭 <span class="wl-num">1,800개(+629.8%)</span>, 노출 <span class="wl-num">22.2만(+363%)</span>, 평균 CTR <span class="wl-num">0.8%</span></li>
           <li>1위 글 요양보호사 월급 <span class="wl-num">96클릭</span>, 스텐 연마제 제거 <span class="wl-num">86클릭</span></li>
           <li>H1 2개 이상 5건, alt 누락 6건은 추후 정리 예정</li>
         </ul>
-        <a class="wl-link" href="https://searchadvisor.naver.com/" target="_blank" rel="noopener">네이버 서치어드바이저 바로가기</a>
+        <a class="wl-link" href="https://searchadvisor.naver.com/" target="_blank" rel="noopener">네이버 서치어드바이저 바로가기 →</a>
       </article>
 
       <article class="wl-entry">
-        <div class="wl-title">SEO 보고서 검증 · 매일 자동 확인 일정 설정</div>
+        <div class="wl-head"><span class="note-dot"></span><div class="wl-title">SEO 보고서 검증 · 매일 자동 확인 일정 설정</div><span class="badge wl-done">완료</span></div>
         <p class="wl-sum">일일 SEO 보고서의 구글 수치가 서치콘솔과 일치하는지 확인하고, 라이브 404 2건을 직접 확인했습니다. 매일 오전 11시 자동 확인 일정을 만들었습니다.</p>
-        <ul class="wl-list">
+        <ul class="wl-ul">
           <li>구글 3개월 <span class="wl-num">118클릭</span>·노출 <span class="wl-num">4,895</span>·CTR <span class="wl-num">2.4%</span>·평균 <span class="wl-num">11.2위</span> 서치콘솔과 일치</li>
           <li>라이브 404 <span class="wl-num">/미끄럼방지-매트/</span>·<span class="wl-num">/방문요양보호사-월급/</span> 직접 확인</li>
           <li>네이버·다음·GA4 수치는 직접 확인이 어려워 미검증으로 구분</li>
           <li>매일 오전 11시 보고서 확인·작업 일정 설정</li>
         </ul>
-        <a class="wl-link" href="https://herzwolke7-lgtm.github.io/Money/" target="_blank" rel="noopener">SEO 보고서(메모 · SEO 탭) 바로가기</a>
+        <a class="wl-link" href="https://herzwolke7-lgtm.github.io/Money/" target="_blank" rel="noopener">SEO 보고서(메모 · SEO 탭) 바로가기 →</a>
       </article>
     </section>
   </main>
