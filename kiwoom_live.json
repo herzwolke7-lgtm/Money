@@ -1,5 +1,5 @@
 {
-    "updated_at":  "2026-12-10 14:06",
+    "updated_at":  "2026-12-10 14:10",
     "kw_transfers_isa":  [
                              {
                                  "source":  "키움ISA",
@@ -1019,18 +1019,18 @@
                          }
                      ],
     "kiwoom_isa":  {
-                       "tot_prft_rt":  -0.89,
+                       "tot_prft_rt":  -1,
                        "ord_alow_krw":  0,
-                       "total_est_krw":  100120,
+                       "total_est_krw":  100080,
                        "stocks":  [
                                       {
-                                          "pl":  -280,
+                                          "pl":  -320,
                                           "name":  "KODEX 미국나스닥100",
                                           "qty":  1,
                                           "avg":  23480,
-                                          "evlt":  23200,
-                                          "cur":  23200,
-                                          "rt":  -1.19
+                                          "evlt":  23160,
+                                          "cur":  23160,
+                                          "rt":  -1.36
                                       },
                                       {
                                           "pl":  -50,
@@ -1045,10 +1045,10 @@
                        "cash_krw":  100450,
                        "d2_deposit_krw":  63440,
                        "tot_pur_krw":  37010,
-                       "tot_evlt_krw":  36680,
+                       "tot_evlt_krw":  36640,
                        "account":  "6689-0572",
                        "deposit_krw":  100450,
-                       "tot_pl_krw":  -330
+                       "tot_pl_krw":  -370
                    },
     "kw_isa_total_realized_pl":  -141737,
     "kiwoom_isa_error":  null,
@@ -5584,9 +5584,9 @@
                    ],
     "kw_total_realized_pl":  -435927,
     "kiwoom":  {
-                   "tot_prft_rt":  0.22,
+                   "tot_prft_rt":  0.28,
                    "ord_alow_krw":  0,
-                   "total_est_krw":  6664720,
+                   "total_est_krw":  6665509,
                    "stocks":  [
                                   {
                                       "pl":  -1753,
@@ -5607,22 +5607,22 @@
                                       "rt":  0.58
                                   },
                                   {
-                                      "pl":  4220,
+                                      "pl":  6236,
                                       "name":  "이랜시스",
                                       "qty":  202,
                                       "avg":  7042,
-                                      "evlt":  1430160,
-                                      "cur":  7080,
-                                      "rt":  0.3
+                                      "evlt":  1432180,
+                                      "cur":  7090,
+                                      "rt":  0.44
                                   }
                               ],
                    "cash_krw":  6555447,
                    "d2_deposit_krw":  3416059,
                    "tot_pur_krw":  3241080,
-                   "tot_evlt_krw":  3255650,
+                   "tot_evlt_krw":  3257670,
                    "account":  "5280-4774",
                    "deposit_krw":  6555447,
-                   "tot_pl_krw":  7101
+                   "tot_pl_krw":  9117
                },
     "trades":  [
                    {
