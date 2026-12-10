@@ -1747,7 +1747,8 @@
     const ACCT_FLOW_KEY = { kiwoom: "kw_net_flow_krw", isa: "kw_isa_net_flow_krw", toss: "toss_net_flow_krw", okx: "okx_net_flow_krw" };
     const ACCT_TWR_KEY = { kiwoom: "kw_twr", isa: "kw_isa_twr", toss: "toss_twr", okx: "okx_twr" };
     const ACCT_PERIOD_KEY = { all: "all", kiwoom: "kiwoom", isa: "kiwoom_isa", toss: "toss", okx: "okx" };
-    const ACCT_SOURCE = { kiwoom: "키움", isa: "키움ISA", toss: "토스연금", okx: "OKX" };
+    // 거래 원장의 source 표기. 화면 탭 코드(isa)와 원장 코드(kiwoom_isa)가 달라 둘 다 둔다.
+    const ACCT_SOURCE = { kiwoom: "키움", isa: "키움ISA", kiwoom_isa: "키움ISA", toss: "토스연금", okx: "OKX" };
     function assetVal(r, acct) {
       if (!r) return 0;
       const k = ACCT_TOTAL_KEY[acct || currentAcct];
