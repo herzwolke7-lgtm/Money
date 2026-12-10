@@ -672,6 +672,9 @@
     /* ── 유틸 ───────────────────────────────────────────────── */
     .m-only { display: none; }
     @media (max-width: 640px) { .m-only { display: inline; } }
+    /* 가로로 긴 표는 좁은 화면에서 밀어 보야 한다 — 그 사실을 한 줄로 알려 준다 */
+    .tbl-hint { display: none; }
+    @media (max-width: 640px) { .tbl-hint { display: block; margin: 2px 0 8px; font-size: 11px; color: var(--ink-3); line-height: 1.5; } }
     @media (max-width: 900px) { .pc-only { display: none; } }
 
     /* ── 좁은 화면 ──────────────────────────────────────────── */
@@ -2180,6 +2183,7 @@
         <span class="sec-title">기간별 성장 비교표 (어제 ~ 1년 전 대비)</span>
         <span class="meta-time" id="seoHistCount">-</span>
       </div>
+      <div class="tbl-hint">좌우로 밀면 발행글 · 구글 · 네이버 · 다음 지표를 모두 볼 수 있습니다</div>
       <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;">
         <table class="data-table scroll-table">
           <thead><tr><th>비교 기준</th><th class="num">발행글</th><th class="num">구글 클릭</th><th class="num">구글 색인</th><th class="num">네이버 클릭</th><th class="num">네이버 노출</th><th class="num">다음 노출</th></tr></thead>
