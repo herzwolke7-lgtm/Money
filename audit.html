@@ -23,6 +23,7 @@
     var mode = q.get('m') || '';
     var doAudit = q.get('audit') === '1';
     f.style.width = W + 'px';
+    f.style.visibility = q.get('show') === '1' ? 'visible' : 'hidden';
     f.src = './index.html?pv=' + Date.now();
 
     function fit() {
