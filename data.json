@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-10 08:09",
+  "updated_at": "2026-12-10 09:50",
   "basis": {
     "ts": "2026-11-23T22:39:03+09:00",
     "date": "2026-11-23",
@@ -15,49 +15,49 @@
       "from_value_ts": "2026-12-09T17:09:00",
       "from_date": "2026-12-09",
       "from_label": "12/09 17:09",
-      "to_ts": "2026-12-10T08:09:00+09:00",
+      "to_ts": "2026-12-10T09:50:03+09:00",
       "all": {
         "from_total_krw": 6689026,
-        "cur_total_krw": 6748278,
-        "asset_change_krw": 59252,
+        "cur_total_krw": 6681126,
+        "asset_change_krw": -7900,
         "net_flow_krw": -20000,
-        "inv_return_krw": 79252,
-        "avg_total_krw": 6689200,
-        "inv_pct": 1.18,
-        "twr_pct": 1.18,
+        "inv_return_krw": 12100,
+        "avg_total_krw": 6686800,
+        "inv_pct": 0.18,
+        "twr_pct": 0.18,
         "realized_krw": 0
       },
       "kiwoom": {
         "from_total_krw": 6687644,
-        "cur_total_krw": 6646896,
-        "asset_change_krw": -40748,
+        "cur_total_krw": 6579796,
+        "asset_change_krw": -107848,
         "net_flow_krw": -120000,
-        "inv_return_krw": 79252,
-        "avg_total_krw": 6687819,
-        "inv_pct": 1.19,
-        "twr_pct": 1.19,
+        "inv_return_krw": 12152,
+        "avg_total_krw": 6675324,
+        "inv_pct": 0.18,
+        "twr_pct": 0.16,
         "realized_krw": 0
       },
       "kiwoom_isa": {
         "from_total_krw": 450,
-        "cur_total_krw": 100450,
-        "asset_change_krw": 100000,
+        "cur_total_krw": 100400,
+        "asset_change_krw": 99950,
         "net_flow_krw": 100000,
-        "inv_return_krw": 0,
-        "avg_total_krw": 1228,
-        "inv_pct": 0.0,
-        "twr_pct": 0.0,
+        "inv_return_krw": -50,
+        "avg_total_krw": 11243,
+        "inv_pct": -0.44,
+        "twr_pct": -0.05,
         "realized_krw": 0
       },
       "okx": {
         "from_total_krw": 932,
-        "cur_total_krw": 932,
-        "asset_change_krw": 0,
+        "cur_total_krw": 930,
+        "asset_change_krw": -2,
         "net_flow_krw": 0,
-        "inv_return_krw": 0,
+        "inv_return_krw": -2,
         "avg_total_krw": 931,
-        "inv_pct": 0.0,
-        "twr_pct": 0.0,
+        "inv_pct": -0.21,
+        "twr_pct": -0.21,
         "realized_krw": 0
       }
     },
@@ -66,50 +66,50 @@
       "from_value_ts": "2026-12-03T22:00:56+09:00",
       "from_date": "2026-12-03",
       "from_label": "12/03 22:00",
-      "to_ts": "2026-12-10T08:09:00+09:00",
+      "to_ts": "2026-12-10T09:50:03+09:00",
       "all": {
         "from_total_krw": 8970786,
-        "cur_total_krw": 6748278,
-        "asset_change_krw": -2222508,
+        "cur_total_krw": 6681126,
+        "asset_change_krw": -2289660,
         "net_flow_krw": -19550,
-        "inv_return_krw": -2202958,
-        "avg_total_krw": 7744565,
-        "inv_pct": -28.45,
-        "twr_pct": -24.56,
+        "inv_return_krw": -2270110,
+        "avg_total_krw": 7732901,
+        "inv_pct": -29.36,
+        "twr_pct": -25.31,
         "realized_krw": -736393
       },
       "kiwoom": {
         "from_total_krw": 8550484,
-        "cur_total_krw": 6646896,
-        "asset_change_krw": -1903588,
+        "cur_total_krw": 6579796,
+        "asset_change_krw": -1970688,
         "net_flow_krw": -120000,
-        "inv_return_krw": -1783588,
-        "avg_total_krw": 7449649,
-        "inv_pct": -23.94,
-        "twr_pct": -20.86,
+        "inv_return_krw": -1850688,
+        "avg_total_krw": 7440077,
+        "inv_pct": -24.87,
+        "twr_pct": -21.66,
         "realized_krw": -736393
       },
       "kiwoom_isa": {
         "from_total_krw": 0,
-        "cur_total_krw": 100450,
-        "asset_change_krw": 100450,
+        "cur_total_krw": 100400,
+        "asset_change_krw": 100400,
         "net_flow_krw": 100450,
-        "inv_return_krw": 0,
-        "avg_total_krw": 720,
-        "inv_pct": 0.0,
-        "twr_pct": 0.0,
+        "inv_return_krw": -50,
+        "avg_total_krw": 4462,
+        "inv_pct": -1.12,
+        "twr_pct": -0.05,
         "realized_krw": 0
       },
       "okx": {
         "from_total_krw": 420302,
-        "cur_total_krw": 932,
-        "asset_change_krw": -419370,
+        "cur_total_krw": 930,
+        "asset_change_krw": -419372,
         "net_flow_krw": 0,
-        "inv_return_krw": -419370,
-        "avg_total_krw": 294792,
-        "inv_pct": -142.26,
+        "inv_return_krw": -419372,
+        "avg_total_krw": 291616,
+        "inv_pct": -143.81,
         "twr_pct": -99.78,
-        "realized_krw": -388300
+        "realized_krw": -387467
       }
     },
     "1m": {
@@ -117,50 +117,50 @@
       "from_value_ts": "2026-11-23T22:39:03+09:00",
       "from_date": "2026-11-23",
       "from_label": "11/23 22:39",
-      "to_ts": "2026-12-10T08:09:00+09:00",
+      "to_ts": "2026-12-10T09:50:03+09:00",
       "all": {
         "from_total_krw": 7059093,
-        "cur_total_krw": 6748278,
-        "asset_change_krw": -310815,
+        "cur_total_krw": 6681126,
+        "asset_change_krw": -377967,
         "net_flow_krw": 321495,
-        "inv_return_krw": -632310,
-        "avg_total_krw": 7466553,
-        "inv_pct": -8.47,
-        "twr_pct": -8.46,
+        "inv_return_krw": -699462,
+        "avg_total_krw": 7463138,
+        "inv_pct": -9.37,
+        "twr_pct": -9.37,
         "realized_krw": -487751
       },
       "kiwoom": {
         "from_total_krw": 6630545,
-        "cur_total_krw": 6646896,
-        "asset_change_krw": 16351,
+        "cur_total_krw": 6579796,
+        "asset_change_krw": -50749,
         "net_flow_krw": 221045,
-        "inv_return_krw": -204694,
-        "avg_total_krw": 7092560,
-        "inv_pct": -2.89,
-        "twr_pct": -2.83,
+        "inv_return_krw": -271794,
+        "avg_total_krw": 7090308,
+        "inv_pct": -3.83,
+        "twr_pct": -3.82,
         "realized_krw": -487751
       },
       "kiwoom_isa": {
         "from_total_krw": 0,
-        "cur_total_krw": 100450,
-        "asset_change_krw": 100450,
+        "cur_total_krw": 100400,
+        "asset_change_krw": 100400,
         "net_flow_krw": 100450,
-        "inv_return_krw": 0,
-        "avg_total_krw": 720,
-        "inv_pct": 0.0,
-        "twr_pct": 0.0,
+        "inv_return_krw": -50,
+        "avg_total_krw": 4462,
+        "inv_pct": -1.12,
+        "twr_pct": -0.05,
         "realized_krw": 0
       },
       "okx": {
         "from_total_krw": 428548,
-        "cur_total_krw": 932,
-        "asset_change_krw": -427616,
+        "cur_total_krw": 930,
+        "asset_change_krw": -427618,
         "net_flow_krw": 0,
-        "inv_return_krw": -427616,
-        "avg_total_krw": 373944,
-        "inv_pct": -114.35,
+        "inv_return_krw": -427618,
+        "avg_total_krw": 372355,
+        "inv_pct": -114.84,
         "twr_pct": -99.78,
-        "realized_krw": -388300
+        "realized_krw": -387467
       }
     },
     "2m": {
@@ -168,50 +168,50 @@
       "from_value_ts": "2026-11-23T22:39:03+09:00",
       "from_date": "2026-11-23",
       "from_label": "11/23 22:39",
-      "to_ts": "2026-12-10T08:09:00+09:00",
+      "to_ts": "2026-12-10T09:50:03+09:00",
       "all": {
         "from_total_krw": 7059093,
-        "cur_total_krw": 6748278,
-        "asset_change_krw": -310815,
+        "cur_total_krw": 6681126,
+        "asset_change_krw": -377967,
         "net_flow_krw": 321495,
-        "inv_return_krw": -632310,
-        "avg_total_krw": 7466553,
-        "inv_pct": -8.47,
-        "twr_pct": -8.46,
+        "inv_return_krw": -699462,
+        "avg_total_krw": 7463138,
+        "inv_pct": -9.37,
+        "twr_pct": -9.37,
         "realized_krw": -487751
       },
       "kiwoom": {
         "from_total_krw": 6630545,
-        "cur_total_krw": 6646896,
-        "asset_change_krw": 16351,
+        "cur_total_krw": 6579796,
+        "asset_change_krw": -50749,
         "net_flow_krw": 221045,
-        "inv_return_krw": -204694,
-        "avg_total_krw": 7092560,
-        "inv_pct": -2.89,
-        "twr_pct": -2.83,
+        "inv_return_krw": -271794,
+        "avg_total_krw": 7090308,
+        "inv_pct": -3.83,
+        "twr_pct": -3.82,
         "realized_krw": -487751
       },
       "kiwoom_isa": {
         "from_total_krw": 0,
-        "cur_total_krw": 100450,
-        "asset_change_krw": 100450,
+        "cur_total_krw": 100400,
+        "asset_change_krw": 100400,
         "net_flow_krw": 100450,
-        "inv_return_krw": 0,
-        "avg_total_krw": 720,
-        "inv_pct": 0.0,
-        "twr_pct": 0.0,
+        "inv_return_krw": -50,
+        "avg_total_krw": 4462,
+        "inv_pct": -1.12,
+        "twr_pct": -0.05,
         "realized_krw": 0
       },
       "okx": {
         "from_total_krw": 428548,
-        "cur_total_krw": 932,
-        "asset_change_krw": -427616,
+        "cur_total_krw": 930,
+        "asset_change_krw": -427618,
         "net_flow_krw": 0,
-        "inv_return_krw": -427616,
-        "avg_total_krw": 373944,
-        "inv_pct": -114.35,
+        "inv_return_krw": -427618,
+        "avg_total_krw": 372355,
+        "inv_pct": -114.84,
         "twr_pct": -99.78,
-        "realized_krw": -388300
+        "realized_krw": -387467
       }
     },
     "3m": {
@@ -219,50 +219,50 @@
       "from_value_ts": "2026-11-23T22:39:03+09:00",
       "from_date": "2026-11-23",
       "from_label": "11/23 22:39",
-      "to_ts": "2026-12-10T08:09:00+09:00",
+      "to_ts": "2026-12-10T09:50:03+09:00",
       "all": {
         "from_total_krw": 7059093,
-        "cur_total_krw": 6748278,
-        "asset_change_krw": -310815,
+        "cur_total_krw": 6681126,
+        "asset_change_krw": -377967,
         "net_flow_krw": 321495,
-        "inv_return_krw": -632310,
-        "avg_total_krw": 7466553,
-        "inv_pct": -8.47,
-        "twr_pct": -8.46,
+        "inv_return_krw": -699462,
+        "avg_total_krw": 7463138,
+        "inv_pct": -9.37,
+        "twr_pct": -9.37,
         "realized_krw": -487751
       },
       "kiwoom": {
         "from_total_krw": 6630545,
-        "cur_total_krw": 6646896,
-        "asset_change_krw": 16351,
+        "cur_total_krw": 6579796,
+        "asset_change_krw": -50749,
         "net_flow_krw": 221045,
-        "inv_return_krw": -204694,
-        "avg_total_krw": 7092560,
-        "inv_pct": -2.89,
-        "twr_pct": -2.83,
+        "inv_return_krw": -271794,
+        "avg_total_krw": 7090308,
+        "inv_pct": -3.83,
+        "twr_pct": -3.82,
         "realized_krw": -487751
       },
       "kiwoom_isa": {
         "from_total_krw": 0,
-        "cur_total_krw": 100450,
-        "asset_change_krw": 100450,
+        "cur_total_krw": 100400,
+        "asset_change_krw": 100400,
         "net_flow_krw": 100450,
-        "inv_return_krw": 0,
-        "avg_total_krw": 720,
-        "inv_pct": 0.0,
-        "twr_pct": 0.0,
+        "inv_return_krw": -50,
+        "avg_total_krw": 4462,
+        "inv_pct": -1.12,
+        "twr_pct": -0.05,
         "realized_krw": 0
       },
       "okx": {
         "from_total_krw": 428548,
-        "cur_total_krw": 932,
-        "asset_change_krw": -427616,
+        "cur_total_krw": 930,
+        "asset_change_krw": -427618,
         "net_flow_krw": 0,
-        "inv_return_krw": -427616,
-        "avg_total_krw": 373944,
-        "inv_pct": -114.35,
+        "inv_return_krw": -427618,
+        "avg_total_krw": 372355,
+        "inv_pct": -114.84,
         "twr_pct": -99.78,
-        "realized_krw": -388300
+        "realized_krw": -387467
       }
     },
     "6m": {
@@ -270,50 +270,50 @@
       "from_value_ts": "2026-11-23T22:39:03+09:00",
       "from_date": "2026-11-23",
       "from_label": "11/23 22:39",
-      "to_ts": "2026-12-10T08:09:00+09:00",
+      "to_ts": "2026-12-10T09:50:03+09:00",
       "all": {
         "from_total_krw": 7059093,
-        "cur_total_krw": 6748278,
-        "asset_change_krw": -310815,
+        "cur_total_krw": 6681126,
+        "asset_change_krw": -377967,
         "net_flow_krw": 321495,
-        "inv_return_krw": -632310,
-        "avg_total_krw": 7466553,
-        "inv_pct": -8.47,
-        "twr_pct": -8.46,
+        "inv_return_krw": -699462,
+        "avg_total_krw": 7463138,
+        "inv_pct": -9.37,
+        "twr_pct": -9.37,
         "realized_krw": -487751
       },
       "kiwoom": {
         "from_total_krw": 6630545,
-        "cur_total_krw": 6646896,
-        "asset_change_krw": 16351,
+        "cur_total_krw": 6579796,
+        "asset_change_krw": -50749,
         "net_flow_krw": 221045,
-        "inv_return_krw": -204694,
-        "avg_total_krw": 7092560,
-        "inv_pct": -2.89,
-        "twr_pct": -2.83,
+        "inv_return_krw": -271794,
+        "avg_total_krw": 7090308,
+        "inv_pct": -3.83,
+        "twr_pct": -3.82,
         "realized_krw": -487751
       },
       "kiwoom_isa": {
         "from_total_krw": 0,
-        "cur_total_krw": 100450,
-        "asset_change_krw": 100450,
+        "cur_total_krw": 100400,
+        "asset_change_krw": 100400,
         "net_flow_krw": 100450,
-        "inv_return_krw": 0,
-        "avg_total_krw": 720,
-        "inv_pct": 0.0,
-        "twr_pct": 0.0,
+        "inv_return_krw": -50,
+        "avg_total_krw": 4462,
+        "inv_pct": -1.12,
+        "twr_pct": -0.05,
         "realized_krw": 0
       },
       "okx": {
         "from_total_krw": 428548,
-        "cur_total_krw": 932,
-        "asset_change_krw": -427616,
+        "cur_total_krw": 930,
+        "asset_change_krw": -427618,
         "net_flow_krw": 0,
-        "inv_return_krw": -427616,
-        "avg_total_krw": 373944,
-        "inv_pct": -114.35,
+        "inv_return_krw": -427618,
+        "avg_total_krw": 372355,
+        "inv_pct": -114.84,
         "twr_pct": -99.78,
-        "realized_krw": -388300
+        "realized_krw": -387467
       }
     },
     "1y": {
@@ -321,50 +321,50 @@
       "from_value_ts": "2026-11-23T22:39:03+09:00",
       "from_date": "2026-11-23",
       "from_label": "11/23 22:39",
-      "to_ts": "2026-12-10T08:09:00+09:00",
+      "to_ts": "2026-12-10T09:50:03+09:00",
       "all": {
         "from_total_krw": 7059093,
-        "cur_total_krw": 6748278,
-        "asset_change_krw": -310815,
+        "cur_total_krw": 6681126,
+        "asset_change_krw": -377967,
         "net_flow_krw": 321495,
-        "inv_return_krw": -632310,
-        "avg_total_krw": 7466553,
-        "inv_pct": -8.47,
-        "twr_pct": -8.46,
+        "inv_return_krw": -699462,
+        "avg_total_krw": 7463138,
+        "inv_pct": -9.37,
+        "twr_pct": -9.37,
         "realized_krw": -487751
       },
       "kiwoom": {
         "from_total_krw": 6630545,
-        "cur_total_krw": 6646896,
-        "asset_change_krw": 16351,
+        "cur_total_krw": 6579796,
+        "asset_change_krw": -50749,
         "net_flow_krw": 221045,
-        "inv_return_krw": -204694,
-        "avg_total_krw": 7092560,
-        "inv_pct": -2.89,
-        "twr_pct": -2.83,
+        "inv_return_krw": -271794,
+        "avg_total_krw": 7090308,
+        "inv_pct": -3.83,
+        "twr_pct": -3.82,
         "realized_krw": -487751
       },
       "kiwoom_isa": {
         "from_total_krw": 0,
-        "cur_total_krw": 100450,
-        "asset_change_krw": 100450,
+        "cur_total_krw": 100400,
+        "asset_change_krw": 100400,
         "net_flow_krw": 100450,
-        "inv_return_krw": 0,
-        "avg_total_krw": 720,
-        "inv_pct": 0.0,
-        "twr_pct": 0.0,
+        "inv_return_krw": -50,
+        "avg_total_krw": 4462,
+        "inv_pct": -1.12,
+        "twr_pct": -0.05,
         "realized_krw": 0
       },
       "okx": {
         "from_total_krw": 428548,
-        "cur_total_krw": 932,
-        "asset_change_krw": -427616,
+        "cur_total_krw": 930,
+        "asset_change_krw": -427618,
         "net_flow_krw": 0,
-        "inv_return_krw": -427616,
-        "avg_total_krw": 373944,
-        "inv_pct": -114.35,
+        "inv_return_krw": -427618,
+        "avg_total_krw": 372355,
+        "inv_pct": -114.84,
         "twr_pct": -99.78,
-        "realized_krw": -388300
+        "realized_krw": -387467
       }
     },
     "all": {
@@ -372,50 +372,50 @@
       "from_value_ts": "2026-11-23T22:39:03+09:00",
       "from_date": "2026-11-23",
       "from_label": "11/23 22:39",
-      "to_ts": "2026-12-10T08:09:00+09:00",
+      "to_ts": "2026-12-10T09:50:03+09:00",
       "all": {
         "from_total_krw": 7059093,
-        "cur_total_krw": 6748278,
-        "asset_change_krw": -310815,
+        "cur_total_krw": 6681126,
+        "asset_change_krw": -377967,
         "net_flow_krw": 321495,
-        "inv_return_krw": -632310,
-        "avg_total_krw": 7466553,
-        "inv_pct": -8.47,
-        "twr_pct": -8.46,
+        "inv_return_krw": -699462,
+        "avg_total_krw": 7463138,
+        "inv_pct": -9.37,
+        "twr_pct": -9.37,
         "realized_krw": -487751
       },
       "kiwoom": {
         "from_total_krw": 6630545,
-        "cur_total_krw": 6646896,
-        "asset_change_krw": 16351,
+        "cur_total_krw": 6579796,
+        "asset_change_krw": -50749,
         "net_flow_krw": 221045,
-        "inv_return_krw": -204694,
-        "avg_total_krw": 7092560,
-        "inv_pct": -2.89,
-        "twr_pct": -2.83,
+        "inv_return_krw": -271794,
+        "avg_total_krw": 7090308,
+        "inv_pct": -3.83,
+        "twr_pct": -3.82,
         "realized_krw": -487751
       },
       "kiwoom_isa": {
         "from_total_krw": 0,
-        "cur_total_krw": 100450,
-        "asset_change_krw": 100450,
+        "cur_total_krw": 100400,
+        "asset_change_krw": 100400,
         "net_flow_krw": 100450,
-        "inv_return_krw": 0,
-        "avg_total_krw": 720,
-        "inv_pct": 0.0,
-        "twr_pct": 0.0,
+        "inv_return_krw": -50,
+        "avg_total_krw": 4462,
+        "inv_pct": -1.12,
+        "twr_pct": -0.05,
         "realized_krw": 0
       },
       "okx": {
         "from_total_krw": 428548,
-        "cur_total_krw": 932,
-        "asset_change_krw": -427616,
+        "cur_total_krw": 930,
+        "asset_change_krw": -427618,
         "net_flow_krw": 0,
-        "inv_return_krw": -427616,
-        "avg_total_krw": 373944,
-        "inv_pct": -114.35,
+        "inv_return_krw": -427618,
+        "avg_total_krw": 372355,
+        "inv_pct": -114.84,
         "twr_pct": -99.78,
-        "realized_krw": -388300
+        "realized_krw": -387467
       }
     }
   },
@@ -913,33 +913,33 @@
       "okx_inv_usd": -317.54
     },
     {
-      "ts": "2026-12-10T08:09:00+09:00",
+      "ts": "2026-12-10T09:50:03+09:00",
       "date": "2026-12-10",
-      "label": "12/10 08:09",
-      "total_krw": 6748278,
-      "kiwoom_krw": 6646896,
-      "kiwoom_isa_krw": 100450,
-      "okx_krw": 932,
+      "label": "12/10 09:50",
+      "total_krw": 6681126,
+      "kiwoom_krw": 6579796,
+      "kiwoom_isa_krw": 100400,
+      "okx_krw": 930,
       "okx_usd": 0.69,
-      "kiwoom_pnl_krw": 45384,
-      "kiwoom_pnl_pct": 1.73,
+      "kiwoom_pnl_krw": -22564,
+      "kiwoom_pnl_pct": -0.7,
       "okx_pnl_usd": -0.05,
-      "okx_pnl_pct": -7.3,
+      "okx_pnl_pct": -7.29,
       "kw_cash_krw": 6560171,
       "isa_cash_krw": 100450,
-      "value_ts": "2026-12-10T08:09:00+09:00",
-      "kw_inv_krw": -204694,
+      "value_ts": "2026-12-10T09:50:03+09:00",
+      "kw_inv_krw": -271794,
       "kw_net_flow_krw": 221045,
-      "kw_twr": 0.9716560771,
-      "okx_inv_krw": -427616,
+      "kw_twr": 0.9618472697,
+      "okx_inv_krw": -427618,
       "okx_net_flow_krw": 0,
-      "okx_twr": 0.0021747856,
-      "kw_isa_inv_krw": 0,
+      "okx_twr": 0.0021701186,
+      "kw_isa_inv_krw": -50,
       "kw_isa_net_flow_krw": 100450,
-      "kw_isa_twr": 1.0,
-      "inv_krw": -632310,
+      "kw_isa_twr": 0.9995022399,
+      "inv_krw": -699462,
       "net_flow_krw": 321495,
-      "twr_krw": 0.9153706222,
+      "twr_krw": 0.9062617847,
       "okx_net_flow_usd": 0.0,
       "okx_inv_usd": -317.54
     }
@@ -7518,7 +7518,6 @@
       "okx_pnl_pct": -7.3,
       "kw_cash_krw": 6560171,
       "isa_cash_krw": 100450,
-      "value_ts": "2026-12-10T08:09:00+09:00",
       "kw_inv_krw": -204694,
       "kw_net_flow_krw": 221045,
       "kw_twr": 0.9716560771,
@@ -7533,51 +7532,151 @@
       "twr_krw": 0.9153706222,
       "okx_net_flow_usd": 0.0,
       "okx_inv_usd": -317.54
+    },
+    {
+      "ts": "2026-12-10T09:02:45+09:00",
+      "date": "2026-12-10",
+      "label": "12/10 09:02",
+      "total_krw": 6748277,
+      "kiwoom_krw": 6646896,
+      "kiwoom_isa_krw": 100450,
+      "okx_krw": 931,
+      "okx_usd": 0.69,
+      "kiwoom_pnl_krw": 45384,
+      "kiwoom_pnl_pct": 1.73,
+      "okx_pnl_usd": -0.05,
+      "okx_pnl_pct": -7.28,
+      "kw_cash_krw": 6560171,
+      "isa_cash_krw": 100450,
+      "kw_inv_krw": -204694,
+      "kw_net_flow_krw": 221045,
+      "kw_twr": 0.9716560771,
+      "okx_inv_krw": -427617,
+      "okx_net_flow_krw": 0,
+      "okx_twr": 0.0021724521,
+      "kw_isa_inv_krw": 0,
+      "kw_isa_net_flow_krw": 100450,
+      "kw_isa_twr": 1.0,
+      "inv_krw": -632311,
+      "net_flow_krw": 321495,
+      "twr_krw": 0.9153704866,
+      "okx_net_flow_usd": 0.0,
+      "okx_inv_usd": -317.54
+    },
+    {
+      "ts": "2026-12-10T09:06:50+09:00",
+      "date": "2026-12-10",
+      "label": "12/10 09:06",
+      "total_krw": 6554550,
+      "kiwoom_krw": 6453174,
+      "kiwoom_isa_krw": 100445,
+      "okx_krw": 931,
+      "okx_usd": 0.69,
+      "kiwoom_pnl_krw": -146452,
+      "kiwoom_pnl_pct": -5.57,
+      "okx_pnl_usd": -0.05,
+      "okx_pnl_pct": -7.28,
+      "kw_cash_krw": 6560171,
+      "isa_cash_krw": 100450,
+      "kw_inv_krw": -398416,
+      "kw_net_flow_krw": 221045,
+      "kw_twr": 0.9433374215,
+      "okx_inv_krw": -427617,
+      "okx_net_flow_krw": 0,
+      "okx_twr": 0.0021724521,
+      "kw_isa_inv_krw": -5,
+      "kw_isa_net_flow_krw": 100450,
+      "kw_isa_twr": 0.999950224,
+      "inv_krw": -826038,
+      "net_flow_krw": 321495,
+      "twr_krw": 0.8890923747,
+      "okx_net_flow_usd": 0.0,
+      "okx_inv_usd": -317.54
+    },
+    {
+      "ts": "2026-12-10T09:50:03+09:00",
+      "date": "2026-12-10",
+      "label": "12/10 09:50",
+      "total_krw": 6681126,
+      "kiwoom_krw": 6579796,
+      "kiwoom_isa_krw": 100400,
+      "okx_krw": 930,
+      "okx_usd": 0.69,
+      "kiwoom_pnl_krw": -22564,
+      "kiwoom_pnl_pct": -0.7,
+      "okx_pnl_usd": -0.05,
+      "okx_pnl_pct": -7.29,
+      "kw_cash_krw": 6560171,
+      "isa_cash_krw": 100450,
+      "value_ts": "2026-12-10T09:50:03+09:00",
+      "kw_inv_krw": -271794,
+      "kw_net_flow_krw": 221045,
+      "kw_twr": 0.9618472697,
+      "okx_inv_krw": -427618,
+      "okx_net_flow_krw": 0,
+      "okx_twr": 0.0021701186,
+      "kw_isa_inv_krw": -50,
+      "kw_isa_net_flow_krw": 100450,
+      "kw_isa_twr": 0.9995022399,
+      "inv_krw": -699462,
+      "net_flow_krw": 321495,
+      "twr_krw": 0.9062617847,
+      "okx_net_flow_usd": 0.0,
+      "okx_inv_usd": -317.54
     }
   ],
   "latest": {
     "kiwoom": {
-      "tot_prft_rt": 1.73,
+      "tot_prft_rt": -0.7,
       "ord_alow_krw": 0,
-      "total_est_krw": 6646896,
+      "total_est_krw": 6579796,
       "stocks": [
         {
-          "pl": 35615,
+          "pl": -23218,
           "name": "윈스테크넷",
           "qty": 88,
           "avg": 18222,
-          "evlt": 1642960,
-          "cur": 18670,
-          "rt": 2.22
+          "evlt": 1584000,
+          "cur": 18000,
+          "rt": -1.45
         },
         {
-          "pl": 9769,
+          "pl": 5975,
+          "name": "이랜시스",
+          "qty": 85,
+          "avg": 7123,
+          "evlt": 612850,
+          "cur": 7210,
+          "rt": 0.99
+        },
+        {
+          "pl": -5321,
           "name": "한싹",
           "qty": 189,
           "avg": 5415,
-          "evlt": 1035720,
-          "cur": 5480,
-          "rt": 0.95
+          "evlt": 1020600,
+          "cur": 5400,
+          "rt": -0.52
         }
       ],
       "cash_krw": 6560171,
-      "d2_deposit_krw": 3973962,
-      "tot_pur_krw": 2627160,
-      "tot_evlt_krw": 2678680,
+      "d2_deposit_krw": 3368402,
+      "tot_pur_krw": 3232630,
+      "tot_evlt_krw": 3217450,
       "account": "5280-4774",
       "deposit_krw": 6560171,
-      "tot_pl_krw": 45384
+      "tot_pl_krw": -22564
     },
     "okx": {
       "total_usd": 0.69,
-      "total_krw": 932,
+      "total_krw": 930,
       "trading_usd": 0.05,
       "trading_krw": 83,
       "funding_usd": 0.64,
-      "funding_krw": 849,
+      "funding_krw": 847,
       "earn_usd": 0.0,
       "pnl_usd": -0.05,
-      "pnl_pct": -7.3,
+      "pnl_pct": -7.29,
       "holdings": [
         {
           "name": "USDT (Trading)",
@@ -7591,7 +7690,7 @@
           "name": "USDT (Funding)",
           "sub": "0.64 USDT",
           "usd": 0.64,
-          "krw": 869,
+          "krw": 867,
           "pl_usd": 0.0,
           "rt": 0.0
         },
@@ -7607,17 +7706,36 @@
       "positions": []
     },
     "kiwoom_isa": {
-      "tot_prft_rt": 0,
+      "tot_prft_rt": -0.14,
       "ord_alow_krw": 0,
-      "total_est_krw": 100450,
-      "stocks": [],
+      "total_est_krw": 100400,
+      "stocks": [
+        {
+          "pl": -25,
+          "name": "KODEX 미국나스닥100",
+          "qty": 1,
+          "avg": 23480,
+          "evlt": 23455,
+          "cur": 23455,
+          "rt": -0.11
+        },
+        {
+          "pl": -25,
+          "name": "SOL 미국배당다우존스",
+          "qty": 1,
+          "avg": 13530,
+          "evlt": 13505,
+          "cur": 13505,
+          "rt": -0.18
+        }
+      ],
       "cash_krw": 100450,
-      "d2_deposit_krw": 100450,
-      "tot_pur_krw": 0,
-      "tot_evlt_krw": 0,
+      "d2_deposit_krw": 63440,
+      "tot_pur_krw": 37010,
+      "tot_evlt_krw": 36960,
       "account": "6689-0572",
       "deposit_krw": 100450,
-      "tot_pl_krw": 0
+      "tot_pl_krw": -50
     }
   },
   "trades": [
@@ -24355,6 +24473,25 @@
   "symbol_summaries": [
     {
       "source": "키움",
+      "symbol": "이랜시스",
+      "currency": "KRW",
+      "buy_qty": 2.0,
+      "buy_amt": 15980.0,
+      "avg_buy": 7990.0,
+      "sell_qty": 2.0,
+      "sell_amt": 17750.0,
+      "avg_sell": 8875.0,
+      "fee_tax": 34.0,
+      "realized_pl": 1736.0,
+      "realized_rt": 10.86,
+      "holding_qty": 85,
+      "unrealized_pl": 5975,
+      "unrealized_rt": 0.99,
+      "last_date": "2026-05-11",
+      "trade_count": 4
+    },
+    {
+      "source": "키움",
       "symbol": "드림시큐리티",
       "currency": "KRW",
       "buy_qty": 11853.0,
@@ -24783,7 +24920,7 @@
       "avg_sell": 1.348625,
       "fee_tax": 0.8818,
       "realized_pl": -0.4,
-      "realized_rt": -33.36,
+      "realized_rt": -50.04,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25334,7 +25471,7 @@
       "avg_sell": 0.074756,
       "fee_tax": 0.1711,
       "realized_pl": -0.54,
-      "realized_rt": -3.7,
+      "realized_rt": -3.57,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25391,7 +25528,7 @@
       "avg_sell": 0.00011,
       "fee_tax": 57.3551,
       "realized_pl": 0.22,
-      "realized_rt": 2.79,
+      "realized_rt": 2.92,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25429,7 +25566,7 @@
       "avg_sell": 0.004795,
       "fee_tax": 2.4871,
       "realized_pl": -0.32,
-      "realized_rt": -2.16,
+      "realized_rt": -2.11,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25448,7 +25585,7 @@
       "avg_sell": 0.003988,
       "fee_tax": 2.921,
       "realized_pl": -0.65,
-      "realized_rt": -4.49,
+      "realized_rt": -4.3,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25467,7 +25604,7 @@
       "avg_sell": 0.01726,
       "fee_tax": 0.6972,
       "realized_pl": -0.37,
-      "realized_rt": -2.5,
+      "realized_rt": -2.44,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25485,8 +25622,8 @@
       "sell_amt": 72.83,
       "avg_sell": 0.003197,
       "fee_tax": 18.301,
-      "realized_pl": 0.69,
-      "realized_rt": 0.95,
+      "realized_pl": 0.68,
+      "realized_rt": 0.94,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25524,7 +25661,7 @@
       "avg_sell": 0.001872,
       "fee_tax": 4.9628,
       "realized_pl": 0.08,
-      "realized_rt": 0.69,
+      "realized_rt": 0.68,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25562,7 +25699,7 @@
       "avg_sell": 0.3294,
       "fee_tax": 0.0251,
       "realized_pl": 0.1,
-      "realized_rt": 1.29,
+      "realized_rt": 1.32,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25581,7 +25718,7 @@
       "avg_sell": 0.008529,
       "fee_tax": 0.7447,
       "realized_pl": 0.2,
-      "realized_rt": 2.54,
+      "realized_rt": 2.67,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25657,7 +25794,7 @@
       "avg_sell": 0.077017,
       "fee_tax": 0.1748,
       "realized_pl": 0.29,
-      "realized_rt": 1.86,
+      "realized_rt": 1.88,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25676,7 +25813,7 @@
       "avg_sell": 1.8e-05,
       "fee_tax": 592.1601,
       "realized_pl": -1.82,
-      "realized_rt": -13.66,
+      "realized_rt": -12.04,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25695,7 +25832,7 @@
       "avg_sell": 0.025448,
       "fee_tax": 0.4994,
       "realized_pl": 0.24,
-      "realized_rt": 1.56,
+      "realized_rt": 1.57,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25714,7 +25851,7 @@
       "avg_sell": 0.02934,
       "fee_tax": 0.4361,
       "realized_pl": -0.57,
-      "realized_rt": -3.67,
+      "realized_rt": -3.52,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25771,7 +25908,7 @@
       "avg_sell": 0.000993,
       "fee_tax": 11.4701,
       "realized_pl": -1.87,
-      "realized_rt": -13.16,
+      "realized_rt": -11.65,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25809,7 +25946,7 @@
       "avg_sell": 0.028938,
       "fee_tax": 1.3084,
       "realized_pl": 1.15,
-      "realized_rt": 2.5,
+      "realized_rt": 2.49,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25885,7 +26022,7 @@
       "avg_sell": 0.213,
       "fee_tax": 0.0384,
       "realized_pl": 0.27,
-      "realized_rt": 3.21,
+      "realized_rt": 3.34,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25923,7 +26060,7 @@
       "avg_sell": 0.003132,
       "fee_tax": 2.137,
       "realized_pl": 0.19,
-      "realized_rt": 2.28,
+      "realized_rt": 2.37,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25961,7 +26098,7 @@
       "avg_sell": 1.555995,
       "fee_tax": 0.0106,
       "realized_pl": -0.07,
-      "realized_rt": -0.87,
+      "realized_rt": -0.91,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -25999,7 +26136,7 @@
       "avg_sell": 0.691685,
       "fee_tax": 0.2799,
       "realized_pl": 3.79,
-      "realized_rt": 2.65,
+      "realized_rt": 2.64,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -26018,7 +26155,7 @@
       "avg_sell": 0.01316,
       "fee_tax": 0.4921,
       "realized_pl": -0.16,
-      "realized_rt": -2.0,
+      "realized_rt": -1.91,
       "holding_qty": 0,
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
@@ -26365,25 +26502,6 @@
       "unrealized_pl": 0,
       "unrealized_rt": 0.0,
       "last_date": "2026-05-13",
-      "trade_count": 4
-    },
-    {
-      "source": "키움",
-      "symbol": "이랜시스",
-      "currency": "KRW",
-      "buy_qty": 2.0,
-      "buy_amt": 15980.0,
-      "avg_buy": 7990.0,
-      "sell_qty": 2.0,
-      "sell_amt": 17750.0,
-      "avg_sell": 8875.0,
-      "fee_tax": 34.0,
-      "realized_pl": 1736.0,
-      "realized_rt": 10.86,
-      "holding_qty": 0,
-      "unrealized_pl": 0,
-      "unrealized_rt": 0.0,
-      "last_date": "2026-05-11",
       "trade_count": 4
     },
     {
@@ -27140,7 +27258,7 @@
       "qty": 342.089697,
       "px_usd": 0.9304,
       "usd": 318.28,
-      "krw": 429909,
+      "krw": 428986,
       "currency": "USD"
     },
     {
@@ -27154,7 +27272,7 @@
       "qty": 61.211875,
       "px_usd": 1.0584,
       "usd": 64.79,
-      "krw": 87513,
+      "krw": 87326,
       "currency": "USD"
     },
     {
@@ -27168,7 +27286,7 @@
       "qty": 12.268307,
       "px_usd": 0.33151,
       "usd": 4.07,
-      "krw": 5497,
+      "krw": 5486,
       "currency": "USD"
     },
     {
@@ -27182,7 +27300,7 @@
       "qty": 133.745271,
       "px_usd": 2.537,
       "usd": 339.31,
-      "krw": 458314,
+      "krw": 457331,
       "currency": "USD"
     },
     {
@@ -27196,7 +27314,7 @@
       "qty": 16.867848,
       "px_usd": 2.8519,
       "usd": 48.11,
-      "krw": 64983,
+      "krw": 64844,
       "currency": "USD"
     },
     {
@@ -27210,7 +27328,7 @@
       "qty": 74.426424,
       "px_usd": 3.0183,
       "usd": 224.64,
-      "krw": 303427,
+      "krw": 302776,
       "currency": "USD"
     },
     {
@@ -27224,7 +27342,7 @@
       "qty": 40.387891,
       "px_usd": 3.0759,
       "usd": 124.23,
-      "krw": 167801,
+      "krw": 167440,
       "currency": "USD"
     },
     {
@@ -27238,7 +27356,7 @@
       "qty": 520.706035,
       "px_usd": 1.0,
       "usd": 520.71,
-      "krw": 703336,
+      "krw": 701827,
       "currency": "USD"
     },
     {
@@ -27252,7 +27370,7 @@
       "qty": 433.89897,
       "px_usd": 1.0,
       "usd": 433.9,
-      "krw": 586079,
+      "krw": 584822,
       "currency": "USD"
     },
     {
@@ -27266,7 +27384,7 @@
       "qty": 266.540632,
       "px_usd": 1.0,
       "usd": 266.54,
-      "krw": 360022,
+      "krw": 359250,
       "currency": "USD"
     },
     {
@@ -27280,7 +27398,7 @@
       "qty": 507.607907,
       "px_usd": 1.0,
       "usd": 507.61,
-      "krw": 685641,
+      "krw": 684170,
       "currency": "USD"
     },
     {
@@ -27294,7 +27412,7 @@
       "qty": 670.591672,
       "px_usd": 1.0,
       "usd": 670.59,
-      "krw": 905782,
+      "krw": 903839,
       "currency": "USD"
     },
     {
@@ -27308,7 +27426,7 @@
       "qty": 163.300736,
       "px_usd": 1.0,
       "usd": 163.3,
-      "krw": 220573,
+      "krw": 220100,
       "currency": "USD"
     },
     {
@@ -27322,7 +27440,7 @@
       "qty": 242.803487,
       "px_usd": 1.0,
       "usd": 242.8,
-      "krw": 327956,
+      "krw": 327252,
       "currency": "USD"
     },
     {
@@ -27336,7 +27454,7 @@
       "qty": 146.4,
       "px_usd": 1.0,
       "usd": 146.4,
-      "krw": 197746,
+      "krw": 197322,
       "currency": "USD"
     },
     {
@@ -27350,7 +27468,7 @@
       "qty": 831.63307,
       "px_usd": 1.0,
       "usd": 831.63,
-      "krw": 1123303,
+      "krw": 1120893,
       "currency": "USD"
     },
     {
@@ -27364,7 +27482,7 @@
       "qty": 276.470705,
       "px_usd": 1.0,
       "usd": 276.47,
-      "krw": 373435,
+      "krw": 372633,
       "currency": "USD"
     },
     {
@@ -27378,7 +27496,7 @@
       "qty": 44.370712,
       "px_usd": 1.0,
       "usd": 44.37,
-      "krw": 59932,
+      "krw": 59803,
       "currency": "USD"
     },
     {
@@ -27392,7 +27510,7 @@
       "qty": 0.00843842,
       "px_usd": 3877.61,
       "usd": 32.72,
-      "krw": 44196,
+      "krw": 44101,
       "currency": "USD"
     },
     {
@@ -27406,7 +27524,7 @@
       "qty": 463.963611,
       "px_usd": 1.0,
       "usd": 463.96,
-      "krw": 626682,
+      "krw": 625337,
       "currency": "USD"
     },
     {
@@ -27420,7 +27538,7 @@
       "qty": 231.25438,
       "px_usd": 1.0,
       "usd": 231.25,
-      "krw": 312355,
+      "krw": 311685,
       "currency": "USD"
     },
     {
@@ -27434,7 +27552,7 @@
       "qty": 134.84741,
       "px_usd": 1.0,
       "usd": 134.85,
-      "krw": 182145,
+      "krw": 181754,
       "currency": "USD"
     },
     {
@@ -27448,7 +27566,7 @@
       "qty": 35.684248,
       "px_usd": 1.0,
       "usd": 35.68,
-      "krw": 48194,
+      "krw": 48090,
       "currency": "USD"
     },
     {
@@ -27462,7 +27580,7 @@
       "qty": 106.795584,
       "px_usd": 1.0,
       "usd": 106.8,
-      "krw": 144257,
+      "krw": 143948,
       "currency": "USD"
     },
     {
@@ -27476,7 +27594,7 @@
       "qty": 71.956927,
       "px_usd": 1.0,
       "usd": 71.96,
-      "krw": 97198,
+      "krw": 96990,
       "currency": "USD"
     },
     {
@@ -27490,7 +27608,7 @@
       "qty": 35.572954,
       "px_usd": 1.0,
       "usd": 35.57,
-      "krw": 48045,
+      "krw": 47942,
       "currency": "USD"
     },
     {
@@ -27504,7 +27622,7 @@
       "qty": 71.239857,
       "px_usd": 1.0,
       "usd": 71.24,
-      "krw": 96226,
+      "krw": 96019,
       "currency": "USD"
     },
     {
@@ -27518,7 +27636,7 @@
       "qty": 188.507905,
       "px_usd": 0.34581,
       "usd": 65.19,
-      "krw": 88054,
+      "krw": 87865,
       "currency": "USD"
     },
     {
@@ -27532,7 +27650,7 @@
       "qty": 155.730871,
       "px_usd": 2.2133,
       "usd": 344.68,
-      "krw": 465568,
+      "krw": 464569,
       "currency": "USD"
     },
     {
@@ -27546,7 +27664,7 @@
       "qty": 561.84266,
       "px_usd": 3.0373,
       "usd": 1706.48,
-      "krw": 2304985,
+      "krw": 2300038,
       "currency": "USD"
     },
     {
@@ -27560,7 +27678,7 @@
       "qty": 197.5,
       "px_usd": 1.0,
       "usd": 197.5,
-      "krw": 266768,
+      "krw": 266196,
       "currency": "USD"
     },
     {
@@ -27574,7 +27692,7 @@
       "qty": 298.3,
       "px_usd": 1.0,
       "usd": 298.3,
-      "krw": 402921,
+      "krw": 402057,
       "currency": "USD"
     },
     {
@@ -27588,7 +27706,7 @@
       "qty": 398.3,
       "px_usd": 1.0,
       "usd": 398.3,
-      "krw": 537994,
+      "krw": 536839,
       "currency": "USD"
     },
     {
@@ -27602,7 +27720,7 @@
       "qty": 398.0,
       "px_usd": 1.0,
       "usd": 398.0,
-      "krw": 537588,
+      "krw": 536435,
       "currency": "USD"
     },
     {
@@ -27616,7 +27734,7 @@
       "qty": 658.0,
       "px_usd": 1.0,
       "usd": 658.0,
-      "krw": 888777,
+      "krw": 886870,
       "currency": "USD"
     },
     {
@@ -27630,7 +27748,7 @@
       "qty": 498.0,
       "px_usd": 1.0,
       "usd": 498.0,
-      "krw": 672661,
+      "krw": 671217,
       "currency": "USD"
     },
     {
@@ -27644,7 +27762,7 @@
       "qty": 35.0,
       "px_usd": 1.0,
       "usd": 35.0,
-      "krw": 47275,
+      "krw": 47174,
       "currency": "USD"
     },
     {
@@ -27658,7 +27776,7 @@
       "qty": 298.0,
       "px_usd": 1.0,
       "usd": 298.0,
-      "krw": 402516,
+      "krw": 401652,
       "currency": "USD"
     },
     {
@@ -27672,7 +27790,7 @@
       "qty": 198.0,
       "px_usd": 1.0,
       "usd": 198.0,
-      "krw": 267443,
+      "krw": 266870,
       "currency": "USD"
     },
     {
@@ -27686,7 +27804,7 @@
       "qty": 262.5,
       "px_usd": 1.0,
       "usd": 262.5,
-      "krw": 354565,
+      "krw": 353804,
       "currency": "USD"
     },
     {
@@ -27700,7 +27818,7 @@
       "qty": 98.0,
       "px_usd": 1.0,
       "usd": 98.0,
-      "krw": 132371,
+      "krw": 132087,
       "currency": "USD"
     },
     {
@@ -27714,7 +27832,7 @@
       "qty": 148.0,
       "px_usd": 1.0,
       "usd": 148.0,
-      "krw": 199907,
+      "krw": 199478,
       "currency": "USD"
     }
   ],
@@ -33098,6 +33216,75 @@
       "ts": "2026-12-10T08:09:00",
       "entr": 6560171,
       "total": 6646896
+    },
+    {
+      "ts": "2026-12-10T08:15:00",
+      "entr": 6560171
+    },
+    {
+      "ts": "2026-12-10T08:20:00",
+      "entr": 6560171
+    },
+    {
+      "ts": "2026-12-10T08:25:00",
+      "entr": 6560171
+    },
+    {
+      "ts": "2026-12-10T08:30:00",
+      "entr": 6560171
+    },
+    {
+      "ts": "2026-12-10T08:35:00",
+      "entr": 6560171
+    },
+    {
+      "ts": "2026-12-10T08:40:00",
+      "entr": 6560171
+    },
+    {
+      "ts": "2026-12-10T08:45:00",
+      "entr": 6560171
+    },
+    {
+      "ts": "2026-12-10T08:50:00",
+      "entr": 6560171
+    },
+    {
+      "ts": "2026-12-10T08:55:00",
+      "entr": 6560171
+    },
+    {
+      "ts": "2026-12-10T09:00:00",
+      "entr": 6560171
+    },
+    {
+      "ts": "2026-12-10T09:05:00",
+      "entr": 6560171
+    },
+    {
+      "ts": "2026-12-10T09:10:00",
+      "entr": 6560171
+    },
+    {
+      "ts": "2026-12-10T09:15:00",
+      "entr": 6560171
+    },
+    {
+      "ts": "2026-12-10T09:20:00",
+      "entr": 6560171
+    },
+    {
+      "ts": "2026-12-10T09:25:00",
+      "entr": 6560171
+    },
+    {
+      "ts": "2026-12-10T09:30:00",
+      "entr": 6560171
+    },
+    {
+      "ts": "2026-12-10T09:50:03",
+      "entr": 6560171,
+      "total": 6579796
     }
   ],
   "kw_live_series": [
@@ -35732,6 +35919,150 @@
       "entr_krw": 6560171,
       "kw_inv_krw": -204694,
       "kw_net_flow_krw": 221045
+    },
+    {
+      "ts": "2026-12-10T08:10:00",
+      "date": "2026-12-10",
+      "kiwoom_krw": 6646896,
+      "entr_krw": 6560171,
+      "kw_inv_krw": -204694,
+      "kw_net_flow_krw": 221045
+    },
+    {
+      "ts": "2026-12-10T08:11:00",
+      "date": "2026-12-10",
+      "kiwoom_krw": 6646896,
+      "entr_krw": 6560171,
+      "kw_inv_krw": -204694,
+      "kw_net_flow_krw": 221045
+    },
+    {
+      "ts": "2026-12-10T08:15:00",
+      "date": "2026-12-10",
+      "kiwoom_krw": 6646896,
+      "entr_krw": 6560171,
+      "kw_inv_krw": -204694,
+      "kw_net_flow_krw": 221045
+    },
+    {
+      "ts": "2026-12-10T08:20:00",
+      "date": "2026-12-10",
+      "kiwoom_krw": 6646896,
+      "entr_krw": 6560171,
+      "kw_inv_krw": -204694,
+      "kw_net_flow_krw": 221045
+    },
+    {
+      "ts": "2026-12-10T08:25:00",
+      "date": "2026-12-10",
+      "kiwoom_krw": 6646896,
+      "entr_krw": 6560171,
+      "kw_inv_krw": -204694,
+      "kw_net_flow_krw": 221045
+    },
+    {
+      "ts": "2026-12-10T08:30:00",
+      "date": "2026-12-10",
+      "kiwoom_krw": 6646896,
+      "entr_krw": 6560171,
+      "kw_inv_krw": -204694,
+      "kw_net_flow_krw": 221045
+    },
+    {
+      "ts": "2026-12-10T08:35:00",
+      "date": "2026-12-10",
+      "kiwoom_krw": 6646896,
+      "entr_krw": 6560171,
+      "kw_inv_krw": -204694,
+      "kw_net_flow_krw": 221045
+    },
+    {
+      "ts": "2026-12-10T08:40:00",
+      "date": "2026-12-10",
+      "kiwoom_krw": 6646896,
+      "entr_krw": 6560171,
+      "kw_inv_krw": -204694,
+      "kw_net_flow_krw": 221045
+    },
+    {
+      "ts": "2026-12-10T08:45:00",
+      "date": "2026-12-10",
+      "kiwoom_krw": 6646896,
+      "entr_krw": 6560171,
+      "kw_inv_krw": -204694,
+      "kw_net_flow_krw": 221045
+    },
+    {
+      "ts": "2026-12-10T08:50:00",
+      "date": "2026-12-10",
+      "kiwoom_krw": 6646896,
+      "entr_krw": 6560171,
+      "kw_inv_krw": -204694,
+      "kw_net_flow_krw": 221045
+    },
+    {
+      "ts": "2026-12-10T08:55:00",
+      "date": "2026-12-10",
+      "kiwoom_krw": 6646896,
+      "entr_krw": 6560171,
+      "kw_inv_krw": -204694,
+      "kw_net_flow_krw": 221045
+    },
+    {
+      "ts": "2026-12-10T09:00:00",
+      "date": "2026-12-10",
+      "kiwoom_krw": 6524840,
+      "entr_krw": 6560171,
+      "kw_inv_krw": -326750,
+      "kw_net_flow_krw": 221045
+    },
+    {
+      "ts": "2026-12-10T09:05:00",
+      "date": "2026-12-10",
+      "kiwoom_krw": 6468263,
+      "entr_krw": 6560171,
+      "kw_inv_krw": -383327,
+      "kw_net_flow_krw": 221045
+    },
+    {
+      "ts": "2026-12-10T09:10:00",
+      "date": "2026-12-10",
+      "kiwoom_krw": 6479581,
+      "entr_krw": 6560171,
+      "kw_inv_krw": -372009,
+      "kw_net_flow_krw": 221045
+    },
+    {
+      "ts": "2026-12-10T09:15:00",
+      "date": "2026-12-10",
+      "kiwoom_krw": 6485239,
+      "entr_krw": 6560171,
+      "kw_inv_krw": -366351,
+      "kw_net_flow_krw": 221045
+    },
+    {
+      "ts": "2026-12-10T09:20:00",
+      "date": "2026-12-10",
+      "kiwoom_krw": 6499929,
+      "entr_krw": 6560171,
+      "kw_inv_krw": -351661,
+      "kw_net_flow_krw": 221045
+    },
+    {
+      "ts": "2026-12-10T09:25:00",
+      "date": "2026-12-10",
+      "kiwoom_krw": 6503470,
+      "entr_krw": 6560171,
+      "kw_inv_krw": -348120,
+      "kw_net_flow_krw": 221045
+    },
+    {
+      "ts": "2026-12-10T09:30:00",
+      "date": "2026-12-10",
+      "kiwoom_krw": 6509408,
+      "entr_krw": 6560171,
+      "kw_inv_krw": -342182,
+      "kw_net_flow_krw": 221045
     }
   ],
   "kw_isa_live_series": [
@@ -37678,6 +38009,150 @@
       "entr_krw": 100450,
       "kw_isa_inv_krw": 0,
       "kw_isa_net_flow_krw": 100450
+    },
+    {
+      "ts": "2026-12-10T08:10:00",
+      "date": "2026-12-10",
+      "kiwoom_isa_krw": 100450,
+      "entr_krw": 100450,
+      "kw_isa_inv_krw": 0,
+      "kw_isa_net_flow_krw": 100450
+    },
+    {
+      "ts": "2026-12-10T08:11:00",
+      "date": "2026-12-10",
+      "kiwoom_isa_krw": 100450,
+      "entr_krw": 100450,
+      "kw_isa_inv_krw": 0,
+      "kw_isa_net_flow_krw": 100450
+    },
+    {
+      "ts": "2026-12-10T08:15:00",
+      "date": "2026-12-10",
+      "kiwoom_isa_krw": 100450,
+      "entr_krw": 100450,
+      "kw_isa_inv_krw": 0,
+      "kw_isa_net_flow_krw": 100450
+    },
+    {
+      "ts": "2026-12-10T08:20:00",
+      "date": "2026-12-10",
+      "kiwoom_isa_krw": 100450,
+      "entr_krw": 100450,
+      "kw_isa_inv_krw": 0,
+      "kw_isa_net_flow_krw": 100450
+    },
+    {
+      "ts": "2026-12-10T08:25:00",
+      "date": "2026-12-10",
+      "kiwoom_isa_krw": 100450,
+      "entr_krw": 100450,
+      "kw_isa_inv_krw": 0,
+      "kw_isa_net_flow_krw": 100450
+    },
+    {
+      "ts": "2026-12-10T08:30:00",
+      "date": "2026-12-10",
+      "kiwoom_isa_krw": 100450,
+      "entr_krw": 100450,
+      "kw_isa_inv_krw": 0,
+      "kw_isa_net_flow_krw": 100450
+    },
+    {
+      "ts": "2026-12-10T08:35:00",
+      "date": "2026-12-10",
+      "kiwoom_isa_krw": 100450,
+      "entr_krw": 100450,
+      "kw_isa_inv_krw": 0,
+      "kw_isa_net_flow_krw": 100450
+    },
+    {
+      "ts": "2026-12-10T08:40:00",
+      "date": "2026-12-10",
+      "kiwoom_isa_krw": 100450,
+      "entr_krw": 100450,
+      "kw_isa_inv_krw": 0,
+      "kw_isa_net_flow_krw": 100450
+    },
+    {
+      "ts": "2026-12-10T08:45:00",
+      "date": "2026-12-10",
+      "kiwoom_isa_krw": 100450,
+      "entr_krw": 100450,
+      "kw_isa_inv_krw": 0,
+      "kw_isa_net_flow_krw": 100450
+    },
+    {
+      "ts": "2026-12-10T08:50:00",
+      "date": "2026-12-10",
+      "kiwoom_isa_krw": 100450,
+      "entr_krw": 100450,
+      "kw_isa_inv_krw": 0,
+      "kw_isa_net_flow_krw": 100450
+    },
+    {
+      "ts": "2026-12-10T08:55:00",
+      "date": "2026-12-10",
+      "kiwoom_isa_krw": 100450,
+      "entr_krw": 100450,
+      "kw_isa_inv_krw": 0,
+      "kw_isa_net_flow_krw": 100450
+    },
+    {
+      "ts": "2026-12-10T09:00:00",
+      "date": "2026-12-10",
+      "kiwoom_isa_krw": 100450,
+      "entr_krw": 100450,
+      "kw_isa_inv_krw": 0,
+      "kw_isa_net_flow_krw": 100450
+    },
+    {
+      "ts": "2026-12-10T09:05:00",
+      "date": "2026-12-10",
+      "kiwoom_isa_krw": 100440,
+      "entr_krw": 100450,
+      "kw_isa_inv_krw": -10,
+      "kw_isa_net_flow_krw": 100450
+    },
+    {
+      "ts": "2026-12-10T09:10:00",
+      "date": "2026-12-10",
+      "kiwoom_isa_krw": 100475,
+      "entr_krw": 100450,
+      "kw_isa_inv_krw": 25,
+      "kw_isa_net_flow_krw": 100450
+    },
+    {
+      "ts": "2026-12-10T09:15:00",
+      "date": "2026-12-10",
+      "kiwoom_isa_krw": 100450,
+      "entr_krw": 100450,
+      "kw_isa_inv_krw": 0,
+      "kw_isa_net_flow_krw": 100450
+    },
+    {
+      "ts": "2026-12-10T09:20:00",
+      "date": "2026-12-10",
+      "kiwoom_isa_krw": 100465,
+      "entr_krw": 100450,
+      "kw_isa_inv_krw": 15,
+      "kw_isa_net_flow_krw": 100450
+    },
+    {
+      "ts": "2026-12-10T09:25:00",
+      "date": "2026-12-10",
+      "kiwoom_isa_krw": 100395,
+      "entr_krw": 100450,
+      "kw_isa_inv_krw": -55,
+      "kw_isa_net_flow_krw": 100450
+    },
+    {
+      "ts": "2026-12-10T09:30:00",
+      "date": "2026-12-10",
+      "kiwoom_isa_krw": 100400,
+      "entr_krw": 100450,
+      "kw_isa_inv_krw": -50,
+      "kw_isa_net_flow_krw": 100450
     }
   ],
   "transfers": [
@@ -37928,5 +38403,228 @@
       "dep_count": 0,
       "wd_count": 0
     }
+  },
+  "dividends": {
+    "updated_at": "2026-12-10 09:51",
+    "basis": "최근 12개월 지급 기준 · 세전",
+    "items": [
+      {
+        "name": "윈스테크넷",
+        "code": "136540",
+        "kind": "stock",
+        "pays": true,
+        "dps_ttm": 800.0,
+        "yield_pct": 4.44,
+        "yield_ref": 4.29,
+        "dps_ref": 800.0,
+        "price": 18000,
+        "freq": "연",
+        "freq_label": "연 1회(결산배당)",
+        "last": {
+          "basis_date": "2025-12-31",
+          "pay_date": "2026-04",
+          "pay_prec": "month",
+          "dps": 800.0
+        },
+        "next": {
+          "basis_date": "2026-12-31",
+          "pay_date": "2027-04",
+          "pay_prec": "month",
+          "note": "주총 승인 후 1개월 내 지급(통상 4월)",
+          "dps_est": 800.0,
+          "estimated": true
+        },
+        "hist": [
+          [
+            "2024-12-27",
+            800.0
+          ],
+          [
+            "2025-12-29",
+            800.0
+          ]
+        ],
+        "source": "야후 파이낸스 배당 이력 · 네이버금융"
+      },
+      {
+        "name": "이랜시스",
+        "code": "264850",
+        "kind": "stock",
+        "pays": true,
+        "dps_ttm": 50.0,
+        "yield_pct": 0.69,
+        "yield_ref": 0.7,
+        "dps_ref": 50.0,
+        "price": 7210,
+        "freq": "연",
+        "freq_label": "연 1회(결산배당)",
+        "last": {
+          "basis_date": "2025-12-31",
+          "pay_date": "2026-04",
+          "pay_prec": "month",
+          "dps": 50.0
+        },
+        "next": {
+          "basis_date": "2026-12-31",
+          "pay_date": "2027-04",
+          "pay_prec": "month",
+          "note": "주총 승인 후 1개월 내 지급(통상 4월)",
+          "dps_est": 50.0,
+          "estimated": true
+        },
+        "hist": [
+          [
+            "2024-12-27",
+            50.0
+          ],
+          [
+            "2025-12-29",
+            50.0
+          ]
+        ],
+        "source": "야후 파이낸스 배당 이력 · 네이버금융"
+      },
+      {
+        "name": "한싹",
+        "code": "430690",
+        "kind": "stock",
+        "pays": false,
+        "dps_ttm": 0,
+        "yield_pct": 0.0,
+        "yield_ref": null,
+        "dps_ref": null,
+        "price": 5400,
+        "freq": null,
+        "freq_label": null,
+        "last": null,
+        "next": null,
+        "hist": [],
+        "source": "야후 파이낸스 배당 이력",
+        "note": "무배당 · 최근 12개월 지급 이력 없음"
+      },
+      {
+        "name": "KODEX 미국나스닥100",
+        "code": "379810",
+        "kind": "etf",
+        "pays": true,
+        "dps_ttm": 290.0,
+        "yield_pct": 1.24,
+        "yield_ref": null,
+        "dps_ref": null,
+        "price": 23455,
+        "freq": "분기",
+        "freq_label": "분기 1회(분기 말 기준)",
+        "last": {
+          "basis_date": "2026-10-30",
+          "pay_date": "2026-11-03",
+          "pay_prec": "day",
+          "dps": 71.0
+        },
+        "next": {
+          "basis_date": "2027-01-29",
+          "pay_date": "2027-02-02",
+          "pay_prec": "day",
+          "pay_lag_bd": 2,
+          "note": "기준일 다음 2영업일 지급(최근 지급 이력)",
+          "dps_est": 74.0,
+          "estimated": true
+        },
+        "hist": [
+          [
+            "2025-04-29",
+            33.0
+          ],
+          [
+            "2025-07-30",
+            59.0
+          ],
+          [
+            "2025-10-30",
+            63.0
+          ],
+          [
+            "2026-01-29",
+            68.0
+          ],
+          [
+            "2026-04-29",
+            68.0
+          ],
+          [
+            "2026-07-30",
+            83.0
+          ],
+          [
+            "2026-10-29",
+            71.0
+          ]
+        ],
+        "source": "야후 파이낸스 배당 이력"
+      },
+      {
+        "name": "SOL 미국배당다우존스",
+        "code": "446720",
+        "kind": "etf",
+        "pays": true,
+        "dps_ttm": 397.0,
+        "yield_pct": 2.94,
+        "yield_ref": null,
+        "dps_ref": null,
+        "price": 13505,
+        "freq": "월",
+        "freq_label": "월 1회(매월 말 기준)",
+        "last": {
+          "basis_date": "2026-11-30",
+          "pay_date": "2026-12-01",
+          "pay_prec": "day",
+          "dps": 26.0
+        },
+        "next": {
+          "basis_date": "2026-12-30",
+          "pay_date": "2026-12-31",
+          "pay_prec": "day",
+          "pay_lag_bd": 1,
+          "note": "기준일 다음 1영업일 지급(최근 지급 이력)",
+          "dps_est": 31.7,
+          "estimated": true
+        },
+        "hist": [
+          [
+            "2026-04-29",
+            30.0
+          ],
+          [
+            "2026-05-28",
+            33.0
+          ],
+          [
+            "2026-06-29",
+            42.0
+          ],
+          [
+            "2026-07-30",
+            35.0
+          ],
+          [
+            "2026-08-28",
+            27.0
+          ],
+          [
+            "2026-09-29",
+            37.0
+          ],
+          [
+            "2026-10-29",
+            32.0
+          ],
+          [
+            "2026-11-27",
+            26.0
+          ]
+        ],
+        "source": "야후 파이낸스 배당 이력"
+      }
+    ],
+    "warnings": []
   }
 }
