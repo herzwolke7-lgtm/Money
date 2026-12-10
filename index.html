@@ -461,7 +461,7 @@
     .div-note { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line-2); font-size: 11px; line-height: 1.6; color: var(--ink-4); word-break: keep-all; }
     .div-note:empty { display: none; }
 
-    /* 월별 배당 흐름 — 지난 12개월(회색) · 앞 12개월(인디고 옅음) */
+    /* 월별 배당 흐름 — 향후 12개월 예상(인디고 옅음)만 그린다 */
     .div-month { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line-2); }
     .div-month-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
     .dv-sub-title { font-size: 12.5px; font-weight: 600; letter-spacing: -0.01em; }
@@ -485,6 +485,8 @@
     .dv-mrow.is-future .v { color: var(--accent); }
     .dv-mrow.is-future.is-zero .v { color: var(--ink-4); }
     .dv-growth { margin-top: 10px; font-size: 11px; line-height: 1.6; color: var(--ink-4); word-break: keep-all; }
+    .dv-fact { margin-top: 8px; font-size: 11px; line-height: 1.65; color: var(--ink-4); word-break: keep-all; }
+    .dv-fact b { color: var(--ink-2); font-weight: 600; }
     .isa-status {
       display: flex; align-items: flex-start; gap: 7px;
       margin: -4px 0 12px; font-size: 11.5px; color: var(--ink-3); line-height: 1.5; min-width: 0;
@@ -990,6 +992,8 @@
     @media (min-width: 900px) and (max-width: 1179px) { .hold-grid .panel:last-child:nth-child(odd) { grid-column: 1 / -1; } }
     @media (min-width: 1180px) { .hold-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
     .hold-grid > .panel { margin-bottom: 0; }
+    /* 개별 계좌 탭에서는 카드 하나만 보이므로 다열 그리드를 쓰지 않고 폭을 꽉 채운다. */
+    .hold-grid.is-single { grid-template-columns: minmax(0, 1fr); }
 
     /* 두 칸 그리드 (B: 히어로7 · 계좌5) — 카드가 줄 단위로 나란히 서도록 자리를 잡아 둔다 */
     .bento { gap: 18px; align-items: start; }
@@ -1239,12 +1243,12 @@
       <div class="div-list" id="divRows"></div>
       <div class="div-month" id="divMonthBlock">
         <div class="div-month-head">
-          <span class="dv-sub-title">월별 배당 · 분배금</span>
-          <span class="dv-sub-meta" id="divMonthMeta">지난 12개월 실제 · 앞 12개월 예상</span>
+          <span class="dv-sub-title">향후 12개월 예상 배당</span>
+          <span class="dv-sub-meta" id="divMonthMeta">현재 보유 수량 기준 · 예상치</span>
         </div>
         <svg id="divMonthChart" viewBox="0 0 330 110" preserveAspectRatio="none" style="width:100%;height:110px;display:block;margin-top:10px;" aria-label="월별 배당 막대그래프"></svg>
         <div class="dv-axis" id="divMonthAxis"><span></span><span></span><span></span></div>
-        <div class="dv-legend"><span><i class="past"></i>지난 12개월</span><span><i class="future"></i>앞 12개월(예상)</span></div>
+        <div class="dv-legend"><span><i class="future"></i>월별 예상 분배금 (현재 수량 × 최근 12개월 주당 분배금)</span></div>
         <div class="dv-months" id="divMonthTable"></div>
         <div class="dv-growth" id="divGrowth"></div>
       </div>
@@ -3513,7 +3517,7 @@
       const fmtWon = v => Math.round(v).toLocaleString() + "원";
       const first = upcoming[0];
       grid.innerHTML = `
-        <div class="stat-item"><div class="stat-k">연 배당 <span class="k-x">최근 12개월</span></div><div class="stat-v">${fmtWon(gross)}</div><div class="stat-s">월 평균 ${fmtWon(gross / 12)}<span class="stat-s-sub">최근 12개월 지급액 기준 · 과세이연</span></div></div>
+        <div class="stat-item"><div class="stat-k">연 예상 배당 <span class="k-x">현재 수량</span></div><div class="stat-v">${fmtWon(gross)}</div><div class="stat-s">월 평균 ${fmtWon(gross / 12)}<span class="stat-s-sub">현재 수량 × 최근 12개월 주당 분배금(예상)</span></div></div>
         <div class="stat-item"><div class="stat-k">다음 지급 <span class="k-x">예상</span></div><div class="stat-v">${first ? escHtml(first.when) : "-"}</div><div class="stat-s">${first ? escHtml(first.name) + " " + fmtWon(first.amt) : "예정 없음"}</div></div>
         <div class="stat-item"><div class="stat-k">배당 종목 <span class="k-x">보유</span></div><div class="stat-v">${holds.filter(h => h.dv && h.dv.pays === true).length}종목</div><div class="stat-s">조회 ${holds.length}종목 · 무배당 ${holds.filter(h => h.dv && h.dv.pays === false).length}종목</div></div>`;
       nextWrap.innerHTML = upcoming.slice(0, 3).map(u =>
@@ -3531,7 +3535,6 @@
         const amt = Number(dv.dps_ttm || 0) * h.qty;
         const yld = h.cur ? (Number(dv.dps_ttm || 0) / h.cur * 100) : Number(dv.yield_pct || 0);
         const whenParts = [];
-        if (dv.last) whenParts.push(`지난 ${dvDateLabel(dv.last)}`);
         if (dv.next) {
           const bs = dv.kind === "etf" ? dvBasisShort(dv) : "";
           whenParts.push(`다음 ${dvDateLabel(dv.next)}${bs ? ` <span class="nw">(기준 ${bs})</span>` : ""}`);
@@ -3547,43 +3550,54 @@
           </div>
         </div>`;
       }).join("");
-      // ── 월별 흐름 ─────────────────────────────────────────────
+      // ── 향후 12개월 예상 ─────────────────────────────────────────
+      // 과거 '실제 수령' 그래프는 그리지 않는다 — ISA(2026-12-08)·토스(2026-12-10) 모두 이번 달에 생긴
+      // 계좌라 지난 12개월 수령 기록이 없다. 사실(예상 흐름 + 수령 0원)만 보여 준다.
+      const dvObj = payload.dividends || {};
       const mKey = currentAcct === "all" ? "all" : (currentAcct === "isa" ? "isa" : "toss");
-      const mv = (((payload.dividends || {}).monthly || {})[mKey]) || { actual: [], forecast: [] };
-      const bars = [...(mv.actual || []).map(r => ({ m: r.month, v: Number(r.krw) || 0, future: false })),
-                    ...(mv.forecast || []).map(r => ({ m: r.month, v: Number(r.krw) || 0, future: true }))];
-      const maxV = Math.max(1, ...bars.map(b => b.v));
+      const mv = ((dvObj.monthly || {})[mKey]) || { forecast: [] };
+      const fcRows = Array.isArray(mv.forecast) ? mv.forecast : [];
+      const maxV = Math.max(1, ...fcRows.map(r => Number(r.krw) || 0));
       const W = 330, H = 110, padB = 4, padT = 6, gap = 2;
-      const bw = bars.length ? (W - gap * (bars.length - 1)) / bars.length : 0;
+      const bw = fcRows.length ? (W - gap * (fcRows.length - 1)) / fcRows.length : 0;
       const svgEl = document.getElementById("divMonthChart");
-      if (svgEl) svgEl.innerHTML = bars.map((b, i) => {
-        const h = (b.v / maxV) * (H - padB - padT);
+      if (svgEl) svgEl.innerHTML = fcRows.map((b, i) => {
+        const v = Number(b.krw) || 0;
+        const h = (v / maxV) * (H - padB - padT);
         const x = i * (bw + gap), y = H - padB - h;
-        return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(h, b.v > 0 ? 1.2 : 0).toFixed(1)}" rx="1.2" class="${b.future ? "future" : "past"}"></rect>`;
+        return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(h, v > 0 ? 1.2 : 0).toFixed(1)}" rx="1.2" class="future"></rect>`;
       }).join("");
       const axisEl = document.getElementById("divMonthAxis");
-      if (axisEl) axisEl.innerHTML = bars.length
-        ? `<span>${bars[0].m.replace("-", ".")}</span><span>${bars[Math.floor(bars.length / 2)].m.replace("-", ".")}</span><span>${bars[bars.length - 1].m.replace("-", ".")}</span>`
+      if (axisEl) axisEl.innerHTML = fcRows.length
+        ? `<span>${String(fcRows[0].month).replace("-", ".")}</span><span>${String(fcRows[Math.floor(fcRows.length / 2)].month).replace("-", ".")}</span><span>${String(fcRows[fcRows.length - 1].month).replace("-", ".")}</span>`
         : "";
       const mtable = document.getElementById("divMonthTable");
-      const mrows = (list, future) => list.map(r => {
-        const z = !r.krw;
-        return `<div class="dv-mrow ${z ? "is-zero" : ""} ${future ? "is-future" : ""}"><span class="m">${String(r.month).replace("-", ".")}</span><span class="v">${z ? "0원" : fmtWon(r.krw)}</span></div>`;
-      }).join("");
-      const aSum = (mv.actual || []).reduce((a, r) => a + (Number(r.krw) || 0), 0);
-      const fSum = (mv.forecast || []).reduce((a, r) => a + (Number(r.krw) || 0), 0);
-      if (mtable) mtable.innerHTML =
-        `<div><div class="dv-mhead"><span>지난 12개월 실제</span><b>합계 ${fmtWon(aSum)}</b></div>${mrows(mv.actual || [], false)}</div>` +
-        `<div><div class="dv-mhead"><span>앞 12개월 예상</span><b>합계 ${fmtWon(fSum)}</b></div>${mrows(mv.forecast || [], true)}</div>`;
+      const fSum = fcRows.reduce((a, r) => a + (Number(r.krw) || 0), 0);
+      if (mtable) {
+        const rowsHtml = fcRows.map(r => {
+          const z = !Number(r.krw);
+          return `<div class="dv-mrow ${z ? "is-zero" : ""} is-future"><span class="m">${String(r.month).replace("-", ".")}</span><span class="v">${z ? "0원" : fmtWon(r.krw)}</span></div>`;
+        }).join("");
+        const st = dvObj.started_at || {};
+        const startTxt = [st.isa ? `ISA ${st.isa}` : null, st.toss ? `토스 ${st.toss}` : null].filter(Boolean).join(" · ");
+        const received = ((dvObj.monthly || {}).received) || [];
+        const recRows = received.length
+          ? received.map(r => `<div class="dv-mrow"><span class="m">${String(r.month).replace("-", ".")}</span><span class="v">${fmtWon(r.krw)}</span></div>`).join("")
+          : "";
+        mtable.innerHTML =
+          `<div><div class="dv-mhead"><span>향후 12개월 예상 · 현재 수량 기준</span><b>합계 ${fmtWon(fSum)}</b></div>${rowsHtml}</div>` +
+          `<div><div class="dv-mhead"><span>실제 수령</span><b>${fmtWon(received.reduce((a, r) => a + (Number(r.krw) || 0), 0))}</b></div>${recRows}` +
+          `<div class="dv-fact">아직 받은 분배금이 없습니다(수령 내역 0건).<br>계좌 시작 ${escHtml(startTxt || "-")} · 받는 대로 이 표에 쌓입니다.</div></div>`;
+      }
       const growthEl = document.getElementById("divGrowth");
-      const dvHist = ((payload.dividends || {}).history) || [];
+      const dvHist = dvObj.history || [];
       if (growthEl) {
         if (dvHist.length >= 2) {
           const a = dvHist[0], b = dvHist[dvHist.length - 1];
-          const diff = Number(b.annual_krw || 0) - Number(a.annual_krw || 0);
-          growthEl.textContent = `연 예상 배당 성장 기록 · ${a.date} ${fmtWon(a.annual_krw)} → ${b.date} ${fmtWon(b.annual_krw)} (${diff >= 0 ? "+" : ""}${fmtWon(diff)})`;
+          const diff = Number(b.expected_annual_krw || 0) - Number(a.expected_annual_krw || 0);
+          growthEl.textContent = `연 예상 배당 기록 · ${a.date} ${fmtWon(a.expected_annual_krw)} → ${b.date} ${fmtWon(b.expected_annual_krw)} (${diff >= 0 ? "+" : ""}${fmtWon(diff)})`;
         } else if (dvHist.length === 1) {
-          growthEl.textContent = `연 예상 배당 기록 시작 · ${dvHist[0].date} ${fmtWon(dvHist[0].annual_krw)} (보유가 늘면 여기에 쌓입니다)`;
+          growthEl.textContent = `연 예상 배당 기록 시작 · ${dvHist[0].date} ${fmtWon(dvHist[0].expected_annual_krw)} (보유가 늘면 여기에 쌓입니다)`;
         } else {
           growthEl.textContent = "";
         }
@@ -3593,12 +3607,15 @@
         const at = (payload.dividends && payload.dividends.updated_at) || "";
         subEl.textContent = "최근 12개월 지급 기준 · 세전" + (at ? " · " + at.slice(5) + " 갱신" : "");
       }
-      noteEl.innerHTML = "배당률 = 최근 12개월 주당 배당 ÷ 현재가(세전). 다음 지급일은 공시 전이라 최근 지급 패턴으로 계산한 예상입니다. 키움 일반(단기 매매)은 배당 집계에서 제외하고 ISA·토스 연금저축만 셉니다 — 두 계좌 모두 계좌 안에서는 배당소득세를 떼지 않습니다(ISA 200만원 비과세 · 초과분 9.9% 분리과세 / 연금저축은 수령 시 과세). 출처: 야후 파이낸스 배당 이력 · 네이버금융 기업정보"
+      noteEl.innerHTML = "모든 금액은 <b>현재 보유 수량 × 최근 12개월 주당 분배금</b>으로 계산한 예상치입니다(세전). 다음 지급일도 공시 전이라 최근 지급 패턴으로 계산한 예상입니다. 키움 일반(단기 매매)은 집계에서 제외하고 ISA·토스 연금저축만 셉니다 — 두 계좌 모두 계좌 안에서는 배당소득세를 떼지 않습니다(ISA 200만원 비과세 · 초과분 9.9% 분리과세 / 연금저축은 수령 시 과세). 출처: 야후 파이낸스 배당 이력 · 네이버금융 기업정보"
         + (pending.length ? ` · 확인 중: ${escHtml(pending.join(", "))}` : "");
     }
 
     function renderAll() {
       if (!payload) return;
+      // 전체 탭에서만 다열 보유 카드, 개별 계좌 탭에서는 카드 하나가 폭을 꽉 채운다.
+      const holdGrid = document.querySelector("#portfolioView .hold-grid");
+      if (holdGrid) holdGrid.classList.toggle("is-single", currentAcct !== "all");
       const latest = payload.history[payload.history.length - 1];
       const kw = payload.latest.kiwoom;
       const isa = payload.latest.kiwoom_isa || { total_est_krw: 0, tot_pur_krw: 0, tot_evlt_krw: 0, tot_pl_krw: 0, tot_prft_rt: 0, deposit_krw: 0, d2_deposit_krw: 0, stocks: [] };
