@@ -1163,12 +1163,12 @@
     @media (min-width: 940px) { .dv-grid { grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr); gap: 36px; } }
     .dv-panel { min-width: 0; }
     .dv-mlist { columns: 2; column-gap: 26px; }
-    @media (max-width: 560px) { .dv-mlist { columns: 1; } }
+    @media (max-width: 355px) { .dv-mlist { columns: 1; } }
     .dv-mrow { break-inside: avoid; -webkit-column-break-inside: avoid; }
     .dv-side { display: flex; flex-direction: column; gap: 14px; }
     .dv-empty { font-size: 11.5px; color: var(--ink-4); line-height: 1.6; word-break: keep-all; }
 
-    /* 세제 혰택 — 두 계좌 모두 수령 시 원천징수 0원 */
+    /* 세제 혜택 — 두 계좌 모두 수령 시 원천징수 0원 */
     .dv-tax {
       margin-top: 14px; padding: 12px 14px; background: var(--sunken);
       border-radius: var(--r-inner); display: flex; flex-direction: column; gap: 8px;
@@ -1176,14 +1176,17 @@
     .dv-tax:empty { display: none; }
     .tax-lead { font-size: 11.5px; color: var(--ink-2); line-height: 1.55; word-break: keep-all; }
     .tax-lead b { color: var(--ink); font-weight: 600; }
-    .tax-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tax-chips { display: flex; flex-direction: column; gap: 6px; }
     .tax-chip {
-      display: inline-flex; align-items: baseline; gap: 6px; flex-wrap: wrap;
-      font-size: 11px; color: var(--ink-2); background: var(--surface);
-      border: 1px solid var(--line); border-radius: 8px; padding: 5px 9px; line-height: 1.45;
+      display: block; font-size: 11px; color: var(--ink-2); background: var(--surface);
+      border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; line-height: 1.55;
       word-break: keep-all;
     }
-    .tax-chip b { color: var(--ink); font-weight: 600; white-space: nowrap; }
+    .tax-chip b { color: var(--ink); font-weight: 600; margin-right: 7px; white-space: nowrap; }
+    @media (min-width: 720px) {
+      .tax-chips { flex-direction: row; flex-wrap: wrap; }
+      .tax-chip { display: inline-block; }
+    }
 
     /* 연 예상 배당 성장 — 하루 한 줄씩 쌓인 기록의 계단 */
     .dv-gbox { margin-top: 2px; padding: 12px 14px 10px; background: var(--sunken); border-radius: var(--r-inner); }
@@ -1292,7 +1295,9 @@
       .rb-code { font-size: 9.5px; }
       .rb-rows { margin-top: 14px; }
       .rb-quick { gap: 5px; }
-      .rb-chip { padding: 0 10px; font-size: 11.5px; }
+      .rb-chip { padding: 0 9px; font-size: 11px; }
+      .rb-input-wrap { flex: 1 1 100px; min-width: 96px; }
+      .rb-input { font-size: 12px; padding: 0 26px 0 9px; }
       .rb-sum { gap: 8px; }
       .rb-sum .v { font-size: 12.5px; }
     }
@@ -3272,6 +3277,15 @@
 
     // 한 계좌(키움 일반·ISA)의 젠포트 예정을 그린다. 자료가 없거나 오늘 것이 아니어도
     // 깨지지 않고 “PC 동기화 대기 / 오늘 예정 없음”으로 끝낸다.
+    // 젠포트가 주는 포트 이름은 띄어쓰기가 빠져 있다("1.돈터치", "자산배분_isa").
+    // 이름을 바꾸지 않고 보이는 글자만 다듬는다 — 번호 뒤 한 칸, 밑줄은 공백으로.
+    function prettyPortName(s) {
+      return String(s || "")
+        .replace(/_/g, " ")
+        .replace(/^(\d+)\.(?=\S)/, "$1. ")
+        .replace(/\s{2,}/g, " ")
+        .trim();
+    }
     function gpPanel(portKey, fallbackName, metaEl, portEl, rowsEl) {
       if (!metaEl || !rowsEl) return { buy: 0, sell: 0 };
       const when = gpWhenLabel(genportLive && genportLive.updated_at);
@@ -3284,7 +3298,7 @@
         return { buy: 0, sell: 0 };
       }
       const port = genportLive[portKey];
-      const portName = (port && port.port_name) ? String(port.port_name) : fallbackName;
+      const portName = prettyPortName((port && port.port_name) ? String(port.port_name) : fallbackName);
       portEl.textContent = portName;
       if (!port) {
         rowsEl.innerHTML = gpStateHtml("PC 동기화 대기", `${escHtml(portName)} 자료가 아직 없습니다${when ? ` · 마지막 동기화 ${escHtml(when)}` : ""}`);
@@ -3876,9 +3890,12 @@
         if (!Object.keys(per).length) return;
         rows.push({
           name: nm, code: String(it.code || "").trim(), qty, per,
+          annual: Number(it.dps_ttm || 0) * qty,
           color: DIV_ITEM_COLORS[String(it.code || "").trim()] || DIV_FALLBACK[idx % DIV_FALLBACK.length],
         });
       });
+      // 큰 종목을 막대 아래에 둔다 — 쌓임의 순서와 범례 순서를 같게 유지한다.
+      rows.sort((a, b) => b.annual - a.annual);
       const months = divMonthKeys(12);
       const mv = ((payload.dividends || {}).monthly || {})[mKey] || {};
       const fmap = {};
@@ -4072,7 +4089,7 @@
         <div class="yoy-year">${lastY + 1}<em>기록 대기</em></div>
         <div class="yoy-bar"><i style="width:0%"></i></div>
         <div class="yoy-val"><span style="color:var(--ink-4)">—</span><small>내년 이맘때</small></div>
-        <span class="yoy-badge none">전년 대비 자동 집계</span>
+        <span class="yoy-badge none">자동 집계</span>
       </div>`);
       list.innerHTML = rows.join("");
       if (meta) meta.textContent = years.length ? `${years[0].year}년 기준연도` : "기록 대기";
