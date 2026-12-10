@@ -1,5 +1,5 @@
 {
-    "updated_at":  "2026-12-10 12:20",
+    "updated_at":  "2026-12-10 12:25",
     "kw_transfers_isa":  [
                              {
                                  "source":  "키움ISA",
@@ -1019,18 +1019,18 @@
                          }
                      ],
     "kiwoom_isa":  {
-                       "tot_prft_rt":  -0.99,
+                       "tot_prft_rt":  -0.96,
                        "ord_alow_krw":  0,
-                       "total_est_krw":  100085,
+                       "total_est_krw":  100100,
                        "stocks":  [
                                       {
-                                          "pl":  -320,
+                                          "pl":  -310,
                                           "name":  "KODEX 미국나스닥100",
                                           "qty":  1,
                                           "avg":  23480,
-                                          "evlt":  23160,
-                                          "cur":  23160,
-                                          "rt":  -1.36
+                                          "evlt":  23170,
+                                          "cur":  23170,
+                                          "rt":  -1.32
                                       },
                                       {
                                           "pl":  -45,
@@ -1045,10 +1045,10 @@
                        "cash_krw":  100450,
                        "d2_deposit_krw":  63440,
                        "tot_pur_krw":  37010,
-                       "tot_evlt_krw":  36645,
+                       "tot_evlt_krw":  36655,
                        "account":  "6689-0572",
                        "deposit_krw":  100450,
-                       "tot_pl_krw":  -365
+                       "tot_pl_krw":  -355
                    },
     "kw_isa_total_realized_pl":  -141737,
     "kiwoom_isa_error":  null,
@@ -5584,18 +5584,18 @@
                    ],
     "kw_total_realized_pl":  -435927,
     "kiwoom":  {
-                   "tot_prft_rt":  0.59,
+                   "tot_prft_rt":  0.41,
                    "ord_alow_krw":  0,
-                   "total_est_krw":  6675447,
+                   "total_est_krw":  6670886,
                    "stocks":  [
                                   {
-                                      "pl":  5612,
+                                      "pl":  -4209,
                                       "name":  "현대약품",
                                       "qty":  123,
                                       "avg":  8265,
-                                      "evlt":  1024590,
-                                      "cur":  8330,
-                                      "rt":  0.55
+                                      "evlt":  1014750,
+                                      "cur":  8250,
+                                      "rt":  -0.41
                                   },
                                   {
                                       "pl":  21320,
@@ -5607,22 +5607,22 @@
                                       "rt":  2.66
                                   },
                                   {
-                                      "pl":  -7876,
+                                      "pl":  -3844,
                                       "name":  "이랜시스",
                                       "qty":  202,
                                       "avg":  7042,
-                                      "evlt":  1418040,
-                                      "cur":  7020,
-                                      "rt":  -0.55
+                                      "evlt":  1422080,
+                                      "cur":  7040,
+                                      "rt":  -0.27
                                   }
                               ],
                    "cash_krw":  6555447,
                    "d2_deposit_krw":  3416059,
                    "tot_pur_krw":  3241080,
-                   "tot_evlt_krw":  3267630,
+                   "tot_evlt_krw":  3261830,
                    "account":  "5280-4774",
                    "deposit_krw":  6555447,
-                   "tot_pl_krw":  19056
+                   "tot_pl_krw":  13267
                },
     "trades":  [
                    {
