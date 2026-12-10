@@ -7586,9 +7586,10 @@
     function renderLottery() {
       if (!lotData) return;
       const allTickets = getTickets().filter(tk => tk.type === lotType);
-      // 모의 구매(simulated)는 실전 투자·수익률 집계에서 빼고 따로 센다(추첨일 모의 채점만).
-      const tickets = allTickets.filter(tk => !tk.simulated);
-      const simTickets = allTickets.filter(tk => tk.simulated);
+      // 실전 구매(purchased)와 모의 구매(simulated)를 모두 투자금·당첨금·순수익·당첨률 집계에 합산한다.
+      const tickets = allTickets.slice();
+      const realCnt = allTickets.filter(tk => !tk.simulated).length;
+      const simCnt = allTickets.length - realCnt;
       let spent = 0, settledSpent = 0, won = 0, wins = 0, settled = 0;
       let bestWin = null;
       tickets.forEach(tk => {
@@ -7616,7 +7617,7 @@
         <div class="stat-item"><div class="stat-k">순수익</div><div class="stat-v ${net > 0 ? 'c-up' : net < 0 ? 'c-down' : ''}">${fmtKrw(net)}</div><div class="stat-s">추첨 완료 ${settled}게임 · 투자 ${settledSpent.toLocaleString()}원 기준</div></div>
         <div class="stat-item"><div class="stat-k">당첨률 (승률)</div><div class="stat-v">${winRate}% (${wins}/${settled}건)</div><div class="stat-s">추첨 완료 ${settled}게임 기준</div></div>
         <div class="stat-item stat-line"><div class="stat-k">역대 최고 당첨금</div><div class="stat-v">${bestText}</div></div>
-        <div class="stat-item stat-note" style="grid-column:1 / -1;"><div class="stat-s" style="font-size:11px;line-height:1.6;">순수익·당첨률은 <strong style="font-weight:600;color:var(--ink-2);">추첨이 끝난 게임만</strong> 계산합니다. 아직 추첨 전인 ${(spent - settledSpent) / 1000}게임(${(spent - settledSpent).toLocaleString()}원)은 총 투자금에만 넣고 손익에서는 빼두었습니다.${simTickets.length ? ` 모의 구매 ${simTickets.length}게임은 실전 투자·수익률 집계에서 제외하고 추첨일 모의 채점만 합니다.` : ""}</div></div>
+        <div class="stat-item stat-note" style="grid-column:1 / -1;"><div class="stat-s" style="font-size:11px;line-height:1.6;">집계는 <strong style="font-weight:600;color:var(--ink-2);">실전 + 모의 합산 기준</strong>(실전 ${realCnt}건 · 모의 ${simCnt}건)입니다. 순수익·당첨률은 <strong style="font-weight:600;color:var(--ink-2);">추첨이 끝난 게임만</strong> 계산하며, 아직 추첨 전인 ${(spent - settledSpent) / 1000}게임(${(spent - settledSpent).toLocaleString()}원)은 총 투자금에만 넣고 손익에서는 빼두었습니다.</div></div>
       `;
 
       if (lotType === "lotto") {
@@ -7785,7 +7786,9 @@
       const tickets = getTickets().filter(tk => tk.type === lotType);
       const realCnt = tickets.filter(tk => !tk.simulated).length;
       const simCnt = tickets.length - realCnt;
-      document.getElementById("lotTicketCount").textContent = `${realCnt}건` + (simCnt ? ` · 모의 ${simCnt}건` : "");
+      document.getElementById("lotTicketCount").textContent = simCnt
+        ? `총 ${tickets.length}건 (실전 ${realCnt} · 모의 ${simCnt})`
+        : `${realCnt}건`;
       if (!tickets.length) {
         document.getElementById("lotTicketRows").innerHTML = `<div style="padding:12px 0;color:var(--ink-3);font-size:13px;">저장된 구매 내역이 없습니다. 위 추천 번호에서 <strong>구매 저장</strong>을 눌러보세요!</div>`;
         return;
@@ -7794,7 +7797,7 @@
         const g = gradeTicket(tk);
         const cls = g.prize > 0 ? "c-up" : (g.status === "추첨 대기" ? "c-flat" : "c-down");
         const badge = tk.simulated
-          ? `<span class="badge c-flat" style="background:var(--surface-2);" title="실전 구매 없이 기록만 남긴 모의 구매 — 실전 투자·수익률 집계 제외">모의구매</span>`
+          ? `<span class="badge c-flat" style="background:var(--surface-2);" title="실전 구매 없이 기록만 남긴 모의 구매 — 실전과 합산해 투자·수익률 집계에 포함">모의구매</span>`
           : (tk.purchased ? `<span class="badge c-up" style="background:var(--up-bg);">구매완료</span>` : "");
         return `
           <div class="holding-row" style="flex-direction:column;align-items:stretch;gap:6px;">
