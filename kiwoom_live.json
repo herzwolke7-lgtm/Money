@@ -1,5 +1,5 @@
 {
-    "updated_at":  "2026-12-10 17:06",
+    "updated_at":  "2026-12-11 08:06",
     "kw_transfers_isa":  [
                              {
                                  "source":  "키움ISA",
@@ -1016,6 +1016,32 @@
                              "name":  "대체출금",
                              "currency":  "KRW",
                              "krw":  100000
+                         },
+                         {
+                             "source":  "키움",
+                             "symbol":  "KRW",
+                             "id":  "kw_tr_20261210_000000015",
+                             "date":  "2026-12-10",
+                             "qty":  4724,
+                             "kind":  "출금",
+                             "usd":  null,
+                             "time":  "09:51:00",
+                             "name":  "이체오픈뱅킹출금",
+                             "currency":  "KRW",
+                             "krw":  4724
+                         },
+                         {
+                             "source":  "키움",
+                             "symbol":  "KRW",
+                             "id":  "kw_tr_20261210_000000016",
+                             "date":  "2026-12-10",
+                             "qty":  10000,
+                             "kind":  "출금",
+                             "usd":  null,
+                             "time":  "20:26:45",
+                             "name":  "이체오픈뱅킹출금",
+                             "currency":  "KRW",
+                             "krw":  10000
                          }
                      ],
     "kiwoom_isa":  {
@@ -5609,38 +5635,38 @@
                            "pnl":  0
                        }
                    ],
-    "kw_total_realized_pl":  -435927,
+    "kw_total_realized_pl":  -375302,
     "kiwoom":  {
-                   "tot_prft_rt":  0.49,
+                   "tot_prft_rt":  0.34,
                    "ord_alow_krw":  0,
-                   "total_est_krw":  6671337,
+                   "total_est_krw":  6657016,
                    "stocks":  [
                                   {
-                                      "pl":  -10466,
+                                      "pl":  -8739,
                                       "name":  "현대약품",
                                       "qty":  173,
                                       "avg":  8211,
-                                      "evlt":  1413410,
-                                      "cur":  8170,
-                                      "rt":  -0.74
+                                      "evlt":  1415140,
+                                      "cur":  8180,
+                                      "rt":  -0.62
                                   },
                                   {
-                                      "pl":  24380,
+                                      "pl":  18332,
                                       "name":  "이랜시스",
                                       "qty":  202,
                                       "avg":  7042,
-                                      "evlt":  1450360,
-                                      "cur":  7180,
-                                      "rt":  1.71
+                                      "evlt":  1444300,
+                                      "cur":  7150,
+                                      "rt":  1.29
                                   }
                               ],
-                   "cash_krw":  6555447,
-                   "d2_deposit_krw":  3813713,
+                   "cash_krw":  3959238,
+                   "d2_deposit_krw":  3803713,
                    "tot_pur_krw":  2843290,
-                   "tot_evlt_krw":  2863770,
+                   "tot_evlt_krw":  2859440,
                    "account":  "5280-4774",
-                   "deposit_krw":  6555447,
-                   "tot_pl_krw":  13914
+                   "deposit_krw":  3959238,
+                   "tot_pl_krw":  9593
                },
     "trades":  [
                    {
@@ -11145,6 +11171,54 @@
                        "qty":  114,
                        "instType":  "주식",
                        "date":  "2026-12-10",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  1319,
+                       "id":  "kw_20261211_000000001",
+                       "time":  "01:11:42",
+                       "amount":  659880,
+                       "price":  18330,
+                       "currency":  "KRW",
+                       "side":  "매도",
+                       "fee":  90,
+                       "source":  "키움",
+                       "symbol":  "에이엘로봇",
+                       "qty":  36,
+                       "instType":  "주식",
+                       "date":  "2026-12-11",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_20261211_000000002",
+                       "time":  "01:11:42",
+                       "amount":  194920,
+                       "price":  17720,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "윈스테크넷",
+                       "qty":  11,
+                       "instType":  "주식",
+                       "date":  "2026-12-11",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_20261211_000000003",
+                       "time":  "01:11:42",
+                       "amount":  396000,
+                       "price":  18000,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "윈스테크넷",
+                       "qty":  22,
+                       "instType":  "주식",
+                       "date":  "2026-12-11",
                        "pnl":  0
                    }
                ],
