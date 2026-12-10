@@ -166,7 +166,7 @@
     }
 
     .sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 14px; }
-    .sec-title { font-size: 15px; font-weight: 600; letter-spacing: -0.014em; color: var(--ink); line-height: 1.4; }
+    .sec-title { font-size: 15px; font-weight: 600; letter-spacing: -0.014em; color: var(--ink); line-height: 1.4; word-break: keep-all; }
     .sec-meta { font-size: 12px; font-weight: 500; color: var(--ink-3); white-space: nowrap; }
     .sec-meta.up, .sec-meta.down, .sec-meta.flat { background: none; padding: 0; }
     .sec-meta.up { color: var(--up); }
@@ -427,8 +427,8 @@
     .holding-row:first-child { padding-top: 2px; }
     .holding-row:last-child { border-bottom: none; padding-bottom: 0; }
     .h-left { min-width: 0; }
-    .h-name { font-size: 13.5px; font-weight: 600; color: var(--ink); letter-spacing: -0.012em; }
-    .h-sub { font-size: 11.5px; color: var(--ink-3); margin-top: 3px; line-height: 1.5; }
+    .h-name { font-size: 13.5px; font-weight: 600; color: var(--ink); letter-spacing: -0.012em; word-break: keep-all; }
+    .h-sub { font-size: 11.5px; color: var(--ink-3); margin-top: 3px; line-height: 1.5; word-break: keep-all; }
     .h-right { text-align: right; flex-shrink: 0; }
     .h-val { font-size: 13.5px; font-weight: 600; color: var(--ink); letter-spacing: -0.012em; }
     .h-pnl { font-size: 11.5px; font-weight: 500; margin-top: 3px; }
@@ -990,7 +990,9 @@
     .hold-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; margin-bottom: 0; }
     @media (min-width: 900px) { .hold-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
     @media (min-width: 900px) and (max-width: 1179px) { .hold-grid .panel:last-child:nth-child(odd) { grid-column: 1 / -1; } }
-    @media (min-width: 1180px) { .hold-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    /* 보유 종목 카드 — 1240px 안에서 네 장을 한 줄에 우겨넣으면 종목명이 단어 중간에서 끊긴다.
+       넓은 화면에서도 두 장씩, 카드 폭을 충분히 준다. */
+    @media (min-width: 1180px) { .hold-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .hold-grid > .panel { margin-bottom: 0; }
     /* 개별 계좌 탭에서는 카드 하나만 보이므로 다열 그리드를 쓰지 않고 폭을 꽉 채운다. */
     .hold-grid.is-single { grid-template-columns: minmax(0, 1fr); }
@@ -3638,15 +3640,18 @@
       el.innerHTML = `${Number(num || 0).toLocaleString()}<span class="won">원</span>`;
     }
 
-    // 계좌 카드 한 줄 (시안 B: 이름·계좌번호 + 보조 설명, 오른쪽에 금액)
+    /* 계좌 카드 한 줄 (시안 B: 이름·계좌번호 + 보조 설명, 오른쪽에 금액) */
     function neVal(v, err) {
       if (err) return '<span class="dash">—</span>';
       return `${Number(v || 0).toLocaleString()}<small>원</small>`;
     }
+    // 계좌 이름 → 배분 색 — 카드·계좌 줄·배당 뱃지가 같은 색을 쓴다.
+    const ACCT_DOT = { "키움 일반": "kw", "키움 ISA": "isa", "토스 연금저축": "toss", "OKX": "okx" };
     function acctRowHtml(name, no, sub, valHtml, cls) {
+      const dot = ACCT_DOT[name];
       return `<div class="acct">
         <div class="acct-info">
-          <div class="nm">${escHtml(name)}${no ? `<em>${escHtml(no)}</em>` : ""}</div>
+          <div class="nm">${dot ? `<i class="acct-dot ${dot}"></i>` : ""}${escHtml(name)}${no ? `<em>${escHtml(no)}</em>` : ""}</div>
           ${sub ? `<div class="sub">${sub}</div>` : ""}
         </div>
         <div class="val num ${cls || ""}">${valHtml}</div>
@@ -3907,7 +3912,7 @@
       const W = Math.max(300, Math.round(svg.clientWidth || 720));
       const H = 168, padT = 30, padB = 20, slotGap = 7;
       const slot = (W - slotGap * (n - 1)) / n;
-      const bw = Math.max(7, Math.min(42, slot * 0.64));
+      const bw = Math.max(7, Math.min(34, slot * 0.52));
       const baseY = H - padB;
       const hMax = baseY - padT;
       const maxV = Math.max(1, ...totals);
@@ -3947,7 +3952,7 @@
         : `<span class="dv-lg">배당 일정을 확인 중입니다</span>`;
 
       const head = document.getElementById("divMonthHead");
-      if (head) head.innerHTML = `<span>12개월 예상 · 현재 수량 기준</span><b>합계 ${wonText(sum)}</b>`;
+      if (head) head.innerHTML = `<span>12개월 예상 · 다음 지급 예상액 기준</span><b>합계 ${wonText(sum)}</b>`;
       const table = document.getElementById("divMonthTable");
       if (table) table.innerHTML = months.map((k, mi) => {
         const v = totals[mi];
@@ -3973,6 +3978,9 @@
     function renderDivGrowth(dvObj, gross) {
       const box = document.getElementById("divGrowth");
       if (!box) return;
+      // 성장 기록(history)은 네 계좌를 합친 값이다 — 한 계좌 탭에서는 숫자가 어긋나 보이므로 감춘다.
+      if (currentAcct !== "all") { box.style.display = "none"; return; }
+      box.style.display = "block";
       const hist = (dvObj.history || []).filter(h => h && h.date).slice(-200);
       const cur = hist.length ? Number(hist[hist.length - 1].expected_annual_krw || 0) : Number(gross || 0);
       if (!hist.length) {
@@ -3986,13 +3994,14 @@
       const lo = Math.min(...vals), hi = Math.max(...vals);
       const span = (hi - lo) || 1;
       const W = Math.max(220, Math.round((box.clientWidth || 300) - 28)), H = 62, padY = 9;
-      const yOf = v => H - padY - ((v - (hi === lo ? lo - 1 : lo)) / (hi === lo ? 1 : span)) * (H - padY * 2);
+      const single = hist.length <= 1;
+      const yFlat = H * 0.58;
+      const yOf = v => single ? yFlat : H - padY - ((v - (hi === lo ? lo - 1 : lo)) / (hi === lo ? 1 : span)) * (H - padY * 2);
       const n = hist.length;
       const xOf = i => n <= 1 ? W : 3 + (i / (n - 1)) * (W - 6);
       let d;
-      if (n <= 1) {
-        const y = yOf(vals[0]);
-        d = `M0,${y.toFixed(1)} H${W}`;
+      if (single) {
+        d = `M0,${yFlat.toFixed(1)} H${W}`;
       } else {
         d = `M${xOf(0).toFixed(1)},${yOf(vals[0]).toFixed(1)}`;
         for (let i = 1; i < n; i++) d += ` H${xOf(i).toFixed(1)} V${yOf(vals[i]).toFixed(1)}`;
@@ -4003,14 +4012,14 @@
         : `${escHtml(first.date)} ${wonText(vals[0])} → ${escHtml(last.date)} ${wonText(cur)} · 기록 ${n}회`;
       box.innerHTML = `
         <div class="dv-gsum"><span class="dv-gk">연 예상 배당 · 성장 기록</span>
-          <span class="dv-gv">${wonText(cur)}<small>${diff > 0 ? "+" + wonText(diff) : "기준"}</small></span></div>
+          <span class="dv-gv">${wonText(cur)}<small>${diff > 0 ? "+" + wonText(diff) : "기록 시작"}</small></span></div>
         <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:${H}px;display:block;margin-top:4px;" aria-label="연 예상 배당 성장 추이">
           <defs><linearGradient id="dvGrad" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="#2F3B8F" stop-opacity="0.14"/>
             <stop offset="100%" stop-color="#2F3B8F" stop-opacity="0"/>
           </linearGradient></defs>
-          <path d="${d} V${H} H0 Z" fill="url(#dvGrad)"/>
-          <path d="${d}" fill="none" stroke="#2F3B8F" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+          <path d="${d}${single ? "" : ` V${H} H0 Z`}" fill="${single ? "none" : "url(#dvGrad)"}"/>
+          <path d="${d}" fill="none" stroke="#2F3B8F" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"${single ? ' stroke-dasharray="3 3" stroke-opacity="0.55"' : ""}/>
           <circle cx="${n <= 1 ? W - 1 : xOf(n - 1)} " cy="${yOf(vals[n - 1])}" r="2.6" fill="#2F3B8F"/>
         </svg>
         <div class="dv-gcap">${cap}</div>`;
