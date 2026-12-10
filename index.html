@@ -464,7 +464,7 @@
     /* 월별 배당 흐름 — 향후 12개월 예상(인디고 옅음)만 그린다 */
     .div-month { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line-2); }
     .div-month-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-    .dv-sub-title { font-size: 12.5px; font-weight: 600; letter-spacing: -0.01em; }
+    .dv-sub-title { font-size: 13px; font-weight: 600; letter-spacing: -0.012em; }
     .dv-sub-meta { font-size: 11.5px; color: var(--ink-4); }
     #divMonthChart rect.past { fill: #B9BACB; }
     #divMonthChart rect.future { fill: var(--accent-soft); stroke: #C9CCE6; stroke-width: 0.6; }
@@ -1363,7 +1363,7 @@
     .yoc-bv { text-align: right; font-size: 11.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
     .yoc-barline.is-mkt .yoc-bv { color: var(--ink-3); font-weight: 500; }
     .yoc-amt { display: flex; align-items: baseline; gap: 6px; }
-    @media (min-width: 760px) { .yoc-amt { display: block; text-align: right; } }
+    @media (min-width: 760px) { .yoc-amt { flex-direction: column-reverse; align-items: flex-end; gap: 2px; } }
     .yoc-amt b { display: block; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
     .yoc-amt span { display: block; margin-top: 2px; font-size: 10.5px; color: var(--ink-4); }
 
@@ -1416,7 +1416,7 @@
     .stat-v, .stat-k, .stat-s, .stat-s-sub, .dr-amt, .dr-rate, .div-chip span, .h-val,
     .dv-gv, .yoc-amt b, .yoc-bv, .yoc-bk, .dv-step .t, .dv-step em,
     .dv-mile-now .mv, .dv-mile-now .mk, .sim-mv, .sim-av, .sim-when,
-    .yoy-val, .yoy-year, .rb-sum .v, .acct-div-foot span { white-space: nowrap; }
+    .yoy-val, .yoy-year, .rb-sum .v { white-space: nowrap; }
     .stat-s, .stat-s-sub, .dv-block-lead, .dv-sim-foot, .yoc-sub, .acct-div-foot { white-space: normal; word-break: keep-all; overflow-wrap: break-word; }
     .stat-k { word-break: keep-all; }
 
@@ -1431,17 +1431,22 @@
       .dv-mile-now { gap: 9px; }
       .dv-mile-now .mv { font-size: 23px; }
       .dv-sim { margin-left: -8px; margin-right: -8px; padding: 14px 12px 13px; }
-      .dv-sim-quick { gap: 5px; }
-      .dv-sim-quick .rb-chip { height: 34px; padding: 0 10px; }
-      .dv-sim-quick .rb-input-wrap { flex: 1 1 100%; min-width: 0; margin-top: 2px; }
+      .dv-sim-quick { gap: 5px; row-gap: 7px; }
+      .dv-sim-k { flex: 1 0 100%; margin-right: 0; }
+      .dv-sim-quick .rb-chip { height: 32px; padding: 0 9px; font-size: 11.5px; }
+      .dv-sim-quick .rb-input-wrap { flex: 0 0 96px; min-width: 0; margin-top: 0; }
+      .dv-sim-quick .rb-input { font-size: 12px; padding: 0 26px 0 10px; text-align: left; }
+      .dv-sim-quick .rb-unit { right: 8px; font-size: 11px; }
       .dv-sim-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .sim-mv { font-size: 18px; }
       .div-chip { padding: 7px 10px; }
     }
 
     /* 보유 카드 하단 — 계좌별 월 배당 한 줄 */
-    .acct-div-foot { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line-2); display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; font-size: 11.5px; color: var(--ink-3); }
+    .acct-div-foot { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line-2); display: flex; justify-content: space-between; align-items: baseline; gap: 6px 10px; flex-wrap: wrap; font-size: 11.5px; color: var(--ink-3); }
+    @media (max-width: 639px) { .acct-div-foot { flex-direction: column; align-items: flex-start; gap: 3px; } }
     .acct-div-foot b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .acct-div-foot > span { white-space: normal; word-break: keep-all; }
     .acct-div-foot .af-next { color: var(--ink-3); }
 </style>
 </head>
@@ -3852,6 +3857,12 @@
     }
     // 계좌 이름 → 배분 색 — 카드·계좌 줄·배당 뱃지가 같은 색을 쓴다.
     const ACCT_DOT = { "키움 일반": "kw", "키움 ISA": "isa", "토스 연금저축": "toss", "OKX": "okx" };
+    // '주식 3,276,680 · 현금 3,416,059' 처럼 숫자 구간이 줄 끝에서 라벨과 갈라지지 않게
+    // 구간마다 nowrap 을 씀다 — 줄바꿈은 ' · ' 뒤에서만 일어난다.
+    function nwJoin(parts) {
+      return parts.map(p => `<span class="nw">${p}</span>`).join(" · ");
+    }
+
     function acctRowHtml(name, no, sub, valHtml, cls) {
       const dot = ACCT_DOT[name];
       return `<div class="acct">
@@ -3909,6 +3920,17 @@
     function todayKey() {
       const d = new Date();
       return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+    }
+    // 요약 타일·좁은 칸에 쓰는 짧은 종목명 — 풀네임은 아래 표와 칩에 그대로 있다.
+    function dvShortName(n) {
+      return String(n || "")
+        .replace("미국배당다우존스", "배당다우")
+        .replace("미국나스닥100", "나스닥100")
+        .replace("미국S&P500", "S&P500");
+    }
+    function dvShortDate(s) {
+      const m = String(s || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+      return m ? `${+m[2]}/${+m[3]}` : String(s || "");
     }
     function dvDateLabel(next) {
       const s = String((next && next.pay_date) || "");
@@ -3984,7 +4006,7 @@
       grid.innerHTML = `
         <div class="stat-item"><div class="stat-k">연 예상 배당 <span class="k-x">현재 수량</span></div><div class="stat-v">${fmtWon(gross)}</div><div class="stat-s">월 평균 ${fmtWon(gross / 12)}<span class="stat-s-sub">현재 수량 × 최근 12개월 주당 분배금(예상)</span></div></div>
         <div class="stat-item"><div class="stat-k">원금 대비 배당률 <span class="k-x">YoC</span></div><div class="stat-v">${gm.yoc.toFixed(2)}%</div><div class="stat-s">현재가 기준 ${gm.mkt.toFixed(2)}%<span class="stat-s-sub">매입금액 ${fmtWon(gm.cost)} 기준</span></div></div>
-        <div class="stat-item"><div class="stat-k">다음 배당 <span class="k-x">예상</span></div><div class="stat-v">${first ? escHtml(first.dday) : "-"}</div><div class="stat-s">${first ? escHtml(first.when) + " · " + escHtml(first.name) + " " + fmtWon(first.amt) : "예정 없음"}<span class="stat-s-sub">지급일은 공시 전 예상</span></div></div>
+        <div class="stat-item"><div class="stat-k">다음 배당 <span class="k-x">예상</span></div><div class="stat-v">${first ? escHtml(first.dday) : "-"}</div><div class="stat-s">${first ? escHtml(first.when) + " · " + escHtml(dvShortName(first.name)) + " " + fmtWon(first.amt) : "예정 없음"}<span class="stat-s-sub">지급일은 공시 전 예상</span></div></div>
         <div class="stat-item"><div class="stat-k">배당 종목 <span class="k-x">보유</span></div><div class="stat-v">${holds.filter(h => h.dv && h.dv.pays === true).length}종목</div><div class="stat-s">조회 ${holds.length}종목 · 무배당 ${holds.filter(h => h.dv && h.dv.pays === false).length}종목</div></div>`;
       nextWrap.innerHTML = upcoming.slice(0, 3).map((u, i) =>
         `<span class="div-chip${i === 0 ? " is-first" : ""}"><span class="dc-dday">${escHtml(u.dday)}</span><span class="dc-when">${escHtml(u.when)}</span>${escHtml(u.name)}<span class="dc-amt">${fmtWon(u.amt)}</span></span>`
@@ -4122,7 +4144,8 @@
       rowsEl.innerHTML = gm.rows.map(r => {
         const d = (r.yoc != null && r.mkt != null) ? r.yoc - r.mkt : null;
         const dTxt = d == null ? "" : (Math.abs(d) < 0.005 ? "±0.00%p" : `${d > 0 ? "+" : "−"}${Math.abs(d).toFixed(2)}%p`);
-        const dCls = d == null || Math.abs(d) < 0.005 ? "" : (d > 0 ? " up" : " down");
+        // 0.05%p 미만은 색을 안 입힌다 — 0.01%p 차이를 빨간 뱃지로 보이면 사실보다 나빠 보인다.
+        const dCls = d == null || Math.abs(d) < 0.05 ? "" : (d > 0 ? " up" : " down");
         const badge = `<span class="badge" style="--badge-c:var(--c-${r.acct})">${escHtml(r.acctLabel)}</span>`;
         const w = v => Math.max(1.5, Math.min(100, (v / maxR) * 100)).toFixed(1);
         return `<div class="yoc-row">
@@ -4134,7 +4157,7 @@
             <div class="yoc-barline"><span class="yoc-bk">매입단가</span><span class="yoc-bar"><i style="width:${r.yoc == null ? 0 : w(r.yoc)}%"></i></span><span class="yoc-bv">${r.yoc == null ? "-" : r.yoc.toFixed(2) + "%"}</span></div>
             <div class="yoc-barline is-mkt"><span class="yoc-bk">현재가</span><span class="yoc-bar"><i style="width:${r.mkt == null ? 0 : w(r.mkt)}%"></i></span><span class="yoc-bv">${r.mkt == null ? "-" : r.mkt.toFixed(2) + "%"}</span></div>
           </div>
-          <div class="yoc-amt"><b>${Math.round(r.annual).toLocaleString()}원</b><span>연 배당</span></div>
+          <div class="yoc-amt"><span>연 배당</span><b>${Math.round(r.annual).toLocaleString()}원</b></div>
         </div>`;
       }).join("");
     }
@@ -4177,7 +4200,7 @@
         } else {
           const gap = Math.max(0, mm.next.target - gm.monthly);
           leadEl.innerHTML = `${mm.next.idx}단계 <b>월 ${wonText(mm.next.target)}</b>까지 <b>${wonText(gap)}</b>이 더 필요합니다.`
-            + (mm.next.needMore != null ? ` 지금 배당률 <b>${mm.rate.toFixed(2)}%</b>로는 <b>약 ${divMoneyShort(mm.next.needMore)}</b>을 더 넣어야 합니다(평가금액 ${divMoneyShort(gm.value)} 기준).` : "");
+            + (mm.next.needMore != null ? ` 지금 배당률 <b>${mm.rate.toFixed(2)}%</b> 기준으로는 <b>약 ${divMoneyShort(mm.next.needMore)}</b>을 더 넣어야 합니다(평가금액 ${divMoneyShort(gm.value)} 기준).` : "");
         }
       }
       if (stepsEl) stepsEl.innerHTML = mm.stages.map(s => {
@@ -4409,7 +4432,7 @@
             + `height="${Math.max(h, 1.4).toFixed(1)}" fill="${r.color}" rx="${Math.min(2.4, h / 2).toFixed(1)}"`
             + `${h > 4 ? ' stroke="#FFFFFF" stroke-width="0.7"' : ""}></rect>`;
         });
-        out += `<text x="${cx.toFixed(1)}" y="${H - 5}" text-anchor="middle" font-size="9.5" fill="#ABABAE">${Number(k.slice(5, 7))}</text>`;
+        out += `<text x="${cx.toFixed(1)}" y="${H - 5}" text-anchor="middle" font-size="10.5" fill="#8C867C">${Number(k.slice(5, 7))}</text>`;
       });
       svg.innerHTML = out;
 
@@ -4437,7 +4460,7 @@
       if (recEl) {
         const st = dvObj.started_at || {};
         const shown = Array.from(new Set(holds.map(h => h.acct)));
-        const startTxt = shown.map(a => a === "isa" ? (st.isa ? `ISA ${st.isa}` : null) : (st.toss ? `토스 ${st.toss}` : null)).filter(Boolean).join(" · ");
+        const startTxt = shown.map(a => a === "isa" ? (st.isa ? `ISA ${dvShortDate(st.isa)}` : null) : (st.toss ? `토스 ${dvShortDate(st.toss)}` : null)).filter(Boolean).join(" · ");
         const received = ((dvObj.monthly || {}).received) || [];
         const recSum = received.reduce((a, r) => a + (Number(r.krw) || 0), 0);
         recEl.innerHTML = `<div class="dv-mhead"><span>실제 수령</span><b>${wonText(recSum)}</b></div>`
@@ -4485,7 +4508,7 @@
         : `${escHtml(first.date)} ${wonText(vals[0])} → ${escHtml(last.date)} ${wonText(cur)} · 기록 ${n}회`;
       box.innerHTML = `
         <div class="dv-gsum"><span class="dv-gk">연 예상 배당 · 성장 기록</span>
-          <span class="dv-gv">${wonText(cur)}<small>${diff > 0 ? "+" + wonText(diff) : "기록 시작"}</small></span></div>
+          <span class="dv-gv">${wonText(cur)}<small>${diff > 0 ? "+" + wonText(diff) : "· 기록 시작"}</small></span></div>
         <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:${H}px;display:block;margin-top:4px;" aria-label="연 예상 배당 성장 추이">
           <defs><linearGradient id="dvGrad" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="#2F3B8F" stop-opacity="0.14"/>
@@ -4784,7 +4807,7 @@
       const isaSub = isaSt.kind === "error"
         ? "ISA 조회 실패 · 다음 동기화에 재시도"
         : (Number(isa.total_est_krw || 0) > 0
-          ? `주식 ${isaEvlt.toLocaleString()} · 현금 ${isaCash.toLocaleString()}`
+          ? nwJoin([`주식 ${isaEvlt.toLocaleString()}`, `현금 ${isaCash.toLocaleString()}`])
           : (isaSt.kind === "stale" ? "마지막 성공값 · 이후 갱신 없음" : "PC 동기화 대기 (미연동)"));
 
       if (currentAcct === "all") {
@@ -4795,8 +4818,8 @@
         const kwCash = kw.d2_deposit_krw || 0;
         const kwFeeGap = Math.max(0, (kw.tot_evlt_krw || 0) + kwCash - (kw.total_est_krw || 0));
         const kwCashLine = kwFeeGap > 0
-          ? `주식 ${kw.tot_evlt_krw.toLocaleString()} · 현금 ${kwCash.toLocaleString()} · 매도비용·세금 ${kwFeeGap.toLocaleString()}`
-          : `주식 ${kw.tot_evlt_krw.toLocaleString()} · 현금 ${kwCash.toLocaleString()}`;
+          ? nwJoin([`주식 ${kw.tot_evlt_krw.toLocaleString()}`, `현금 ${kwCash.toLocaleString()}`, `매도비용·세금 ${kwFeeGap.toLocaleString()}`])
+          : nwJoin([`주식 ${kw.tot_evlt_krw.toLocaleString()}`, `현금 ${kwCash.toLocaleString()}`]);
         const okxCash = okx.total_krw || 0;
         // ISA 조회가 실패해 숫자를 못 믿을 때는 합산에서 빼 둔다(0원으로 단정하지도, 남은 값으로 더하지도 않는다).
         const isaEvltX = isaSt.kind === "error" ? 0 : isaEvlt;
