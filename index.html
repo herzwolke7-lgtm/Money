@@ -1951,11 +1951,18 @@
     .wl-ul a:hover, .wl-sum a:hover, .wl-note a:hover, .wl-map-table a:hover { text-decoration-color: var(--ink); }
     .wl-map-wrap { margin: 12px 0 0 14px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
     .wl-map-table td { word-break: keep-all; overflow-wrap: anywhere; }
-    .wl-map-table .wl-src { color: var(--ink); font-weight: 500; overflow-wrap: anywhere; word-break: break-all; }
+    .wl-map-table .wl-src { color: var(--ink); font-weight: 500; overflow-wrap: anywhere; word-break: normal; }
+    /* 성장표 — 첫 패널 안에서 날짜 선택 바로 아래, 요약 통계보다 위. 헤어라인으로 구분한다. */
+    .wl-growth { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+    /* 작은 단위(숫자+단위, "글 보기 →")가 줄 끝에서 떨어지지 않게 묶는다. */
+    .wl-keep { white-space: nowrap; }
     .wl-num { white-space: nowrap; }
     .wl-link { display: inline-flex; align-items: center; gap: 6px; margin: 14px 0 0 14px; padding: 9px 14px; border: 1px solid var(--line-2); border-radius: var(--r-ctrl); background: var(--surface); box-shadow: var(--sh-ctrl); color: var(--ink); font-size: 12.5px; font-weight: 600; line-height: 1.4; text-decoration: none; white-space: nowrap; }
     .wl-link:hover { border-color: var(--ink-3); }
-    .wl-note { margin: 10px 0 0 14px; font-size: 12.5px; color: var(--ink-3); line-height: 1.65; word-break: keep-all; }
+    .wl-note { margin: 10px 0 0 14px; font-size: 13px; color: var(--ink-2); line-height: 1.65; word-break: keep-all; }
+    /* 작업일지 안의 옅은 회색 보조 글씨는 한 단계 진하게 — 전역 스타일은 건드리지 않는다. */
+    #worklogView .meta-time { font-size: 12px; color: var(--ink-2); }
+    #worklogView .stat-k, #worklogView .stat-s { font-size: 12px; color: var(--ink-2); }
     .wl-seq { flex: none; width: 22px; height: 22px; margin-top: 1px; border: 1px solid var(--line-2); border-radius: 50%; background: var(--sunken); color: var(--ink); font-size: 12px; font-weight: 700; line-height: 20px; text-align: center; white-space: nowrap; }
     .wl-day-sum { margin-top: 10px; padding: 11px 14px; border: 1px solid var(--line); border-radius: var(--r-ctrl); background: var(--sunken); font-size: 13px; color: var(--ink-2); line-height: 1.7; word-break: keep-all; }
     .wl-day-sum b { color: var(--ink); font-weight: 700; }
@@ -1989,7 +1996,8 @@
     .wl-date-info { flex: 1 1 100%; font-size: 12.5px; color: var(--ink-2); line-height: 1.6; word-break: keep-all; }
     @media (max-width: 520px) {
       .wl-map-wrap { overflow-x: visible; }
-      .wl-map-table td { padding: 9px 8px; }
+      .wl-map-table { font-size: 12px; }
+      .wl-map-table td { padding: 7px 6px; }
       .wl-map-table th { padding-bottom: 7px; }
     }
     @media (max-width: 520px) {
@@ -2776,37 +2784,12 @@
       <div class="wl-date-row">
         <label for="wlDateSel">날짜 선택</label>
         <select id="wlDateSel" class="mini-select wl-date-sel" onchange="wlPickDate()">
-          <option value="2026-12-10" data-info="선택한 날짜: 2026-12-10 목요일 · 작업 6건 (완료 5건 · 확인 필요 1건)" selected>2026-12-10 목요일 · 작업 6건</option>
+          <option value="2026-12-10" data-info="선택한 날짜: 2026-12-10 목요일 · 작업 6건 (완료&nbsp;6건)" selected>2026-12-10 목요일 · 작업 6건</option>
           <option value="all" data-info="모든 날짜의 기록을 보여줍니다.">전체 보기</option>
         </select>
-        <span class="wl-date-info" id="wlDateInfo">선택한 날짜: 2026-12-10 목요일 · 작업 6건 (완료 5건 · 확인 필요 1건)</span>
+        <span class="wl-date-info" id="wlDateInfo">선택한 날짜: 2026-12-10 목요일 · 작업 6건 <span class="wl-num">(완료&nbsp;6건)</span></span>
       </div>
-      <div class="stat-grid stat-grid--wide">
-        <div class="stat-item">
-          <div class="stat-k">설치한 스킬</div>
-          <div class="stat-v"><span class="wl-num">20개</span></div>
-          <div class="stat-s">SEO · AEO · GEO · 네이버 · 다음 · 빙</div>
-        </div>
-        <div class="stat-item">
-          <div class="stat-k">301 리디렉션 확정</div>
-          <div class="stat-v"><span class="wl-num">12개</span></div>
-          <div class="stat-s">순수 404 14개 중 10개 + 라이브 404 2건</div>
-        </div>
-        <div class="stat-item">
-          <div class="stat-k">네이버 30일 클릭</div>
-          <div class="stat-v"><span class="wl-num">1,800개</span></div>
-          <div class="stat-s">노출 22.2만 · CTR 0.8%</div>
-        </div>
-        <div class="stat-item">
-          <div class="stat-k">네이버 색인</div>
-          <div class="stat-v">약 <span class="wl-num">163개</span></div>
-          <div class="stat-s">179개 발행 글 중 · 12월 8일 기준</div>
-        </div>
-      </div>
-      <div class="today-strip wl-strip"><span class="live-dot-sm"></span><span class="ts-count">확인 필요</span><span class="ts-body">네이버 H1 2개 이상 5건·alt 누락 6건의 대상 URL 11개를 확인했습니다(16:09). 언어·워터마크 페이지는 이미 리디렉션돼 있어 재수집 시 해소될 수 있습니다. 이미지 alt 수정 작업이 진행 중입니다.</span></div>
-    </section>
-
-    <section class="panel" data-wl-date="2026-12-10">
+      <div class="wl-growth" data-wl-date="2026-12-10">
       <div class="sec-head">
         <span class="sec-title">스테이앤플랜 성장표</span>
         <span class="meta-time">기준 2026-12-10</span>
@@ -2847,22 +2830,47 @@
         <p class="wl-note">심사 대기 중이라 아직 수익이 없습니다.</p>
       </div>
       <p class="wl-note">기준 <span class="wl-num">2026-12-10</span> · 매일 오전 11시 자동 확인으로 업데이트됩니다. 자세한 수치는 메모·SEO 탭에서 확인하세요.</p>
+      </div>
+      <div class="stat-grid stat-grid--wide">
+        <div class="stat-item">
+          <div class="stat-k">설치한 스킬</div>
+          <div class="stat-v"><span class="wl-num">20개</span></div>
+          <div class="stat-s">SEO · AEO · GEO · 네이버 · 다음 · 빙</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-k">301 리디렉션 확정</div>
+          <div class="stat-v"><span class="wl-num">12개</span></div>
+          <div class="stat-s">순수 404 14개 중 10개 + 라이브 404 2건</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-k">네이버 30일 클릭</div>
+          <div class="stat-v"><span class="wl-num">1,800개</span></div>
+          <div class="stat-s">노출 22.2만 · CTR 0.8%</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-k">네이버 색인</div>
+          <div class="stat-v">약 <span class="wl-num">163개</span></div>
+          <div class="stat-s">179개 발행 글 중 · 12월 8일 기준</div>
+        </div>
+      </div>
+      <div class="today-strip wl-strip"><span class="live-dot-sm"></span><span class="ts-count wl-done">완료</span><span class="ts-body">네이버 H1 2개 이상 5건·alt 누락 6건의 대상 URL 11개를 확인했습니다(16:09). 현재 화면에서는 문제가 재현되지 않아 추가 수정은 없었고, 네이버 수집 요청 10건을 접수했습니다(16:21–16:24).</span></div>
     </section>
+
 
     <section class="panel" data-wl-date="2026-12-10">
       <div class="sec-head">
         <span class="sec-title">2026-12-10 <span class="sec-title-k">목요일</span></span>
-        <span class="meta-time">오늘 작업 6건 · 완료 5건 · 확인 필요 1건</span>
+        <span class="meta-time">오늘 작업 6건 · 완료 6건</span>
       </div>
-      <p class="wl-day-sum"><b>목요일</b> · 오늘 작업 <b>6건</b> 중 완료 <b>5건</b> · 확인 필요 <b>1건</b> · 첫 완료 <span class="wl-num">15:12</span> · 마지막 완료 <span class="wl-num">16:06</span></p>
+      <p class="wl-day-sum"><b>목요일</b> · 오늘 작업 <b>6건</b> 중 완료&nbsp;<b>6건</b> · 첫 완료 <span class="wl-num">15:12</span> · 마지막 완료 <span class="wl-num">16:25</span></p>
 
       <article class="wl-entry">
         <div class="wl-head"><span class="wl-seq">1</span><span class="note-dot"></span><div class="wl-title">SEO 보고서 검증 · 매일 자동 확인 일정 설정</div><span class="badge wl-done">완료</span></div>
         <div class="wl-meta"><span class="wl-time">15:12</span></div>
         <p class="wl-sum">일일 SEO 보고서의 구글 수치가 서치콘솔과 일치하는지 확인하고, 라이브 404 2건을 직접 확인했습니다. 매일 오전 11시 자동 확인 일정을 만들었습니다.</p>
         <ul class="wl-ul">
-          <li>구글 3개월 <span class="wl-num">118클릭</span>·노출 <span class="wl-num">4,895</span>·CTR <span class="wl-num">2.4%</span>·평균 <span class="wl-num">11.2위</span> 서치콘솔과 일치</li>
-          <li>라이브 404 <span class="wl-num">/미끄럼방지-매트/</span>·<span class="wl-num">/방문요양보호사-월급/</span> 직접 확인</li>
+          <li>구글 3개월 <span class="wl-num">118클릭</span> · 노출 <span class="wl-num">4,895</span> · CTR <span class="wl-num">2.4%</span> · 평균 <span class="wl-num">11.2위</span>, 서치콘솔과 일치</li>
+          <li>라이브 404 <span class="wl-num">/미끄럼방지-매트/</span> · <span class="wl-num">/방문요양보호사-월급/</span> 직접 확인</li>
           <li>네이버·다음·GA4 수치는 직접 확인이 어려워 미검증으로 구분</li>
           <li>매일 오전 11시 보고서 확인·작업 일정 설정</li>
         </ul>
@@ -2872,7 +2880,7 @@
       <article class="wl-entry">
         <div class="wl-head"><span class="wl-seq">2</span><span class="note-dot"></span><div class="wl-title">Search Console 404 리디렉션 정리</div><span class="badge wl-done">완료</span></div>
         <div class="wl-meta"><span class="wl-time">15:12</span></div>
-        <p class="wl-sum">서치콘솔 404 <span class="wl-num">68개</span> 중 순수 404 <span class="wl-num">14개</span>를 정리해 <span class="wl-num">12개</span>에 301 리디렉션을 확정했습니다(서치콘솔 목록 <span class="wl-num">10개</span> + 라이브 404 <span class="wl-num">2건</span>). <span class="wl-num">?doing_wp_cron=</span> 변형 <span class="wl-num">53개</span>는 robots.txt에서 이미 차단돼 있어 따로 리디렉션하지 않았습니다.</p>
+        <p class="wl-sum">서치콘솔 404 <span class="wl-num">68개</span> 중 순수 404 <span class="wl-num">14개</span>를 정리해 <span class="wl-num">12개</span>에 301 리디렉션을 확정했습니다(서치콘솔 목록 <span class="wl-num">10개</span> + 라이브 404 <span class="wl-num">2건</span>).</p>
         <div class="wl-map-wrap">
           <table class="data-table wl-map-table">
             <thead><tr><th>변경 전 · 404</th><th>변경 후 · 301</th></tr></thead>
@@ -2893,6 +2901,7 @@
           </table>
         </div>
         <p class="wl-note">육아휴직-급여 글은 이미 발행돼 있어 조치하지 않았습니다. 워터마크 제거 글은 초안이라 리디렉션을 만들지 않았습니다.</p>
+        <p class="wl-note">참고: 워드프레스 내부 주소(?doing_wp_cron=)가 붙은 53개는 이미 차단돼 있어 따로 리디렉션하지 않았습니다.</p>
         <a class="wl-link" href="https://staynplan.com/" target="_blank" rel="noopener">staynplan.com 바로가기 →</a>
       </article>
 
@@ -2905,7 +2914,7 @@
           <li>네이버·다음·빙 검색엔진, 스키마, 이미지 SEO, E-E-A-T 감사</li>
           <li>뉴스레터, 소셜 재활용 초안 (게시 자동화 없음)</li>
           <li>워드프레스 유지보수, 애드센스 최적화</li>
-          <li>1차 <span class="wl-num">12개</span> <span class="wl-num">15:05</span> 완료 → 2차 <span class="wl-num">8개</span> 추가 <span class="wl-num">15:20</span>, 총 <span class="wl-num">20개</span></li>
+          <li>1차 <span class="wl-num">12개</span> <span class="wl-num">15:05</span> 완료&nbsp;→&nbsp;2차 <span class="wl-num">8개</span> 추가 <span class="wl-num">15:20</span>, 총 <span class="wl-num">20개</span></li>
         </ul>
         <p class="wl-sub">설치한 스킬 20개</p>
         <ul class="wl-chips">
@@ -2969,9 +2978,9 @@
         <div class="wl-meta"><span class="wl-time">16:06</span></div>
         <p class="wl-sum">제목 교체 2건, 스텐 연마제 글 H3 7개 보강, 라이브 404 2건 301 처리를 마쳤습니다. 리디렉션은 총 <span class="wl-num">22개</span>에서 <span class="wl-num">24개</span>가 됐습니다.</p>
         <ul class="wl-ul">
-          <li>요양기관정보마당 제목 교체 — 글 제목 “요양기관정보마당(요양마당) 평가등급 5구간 확인 순서” → “요양기관정보마당 바로가기·공동인증서 로그인 | 평가등급 5구간”, Rank Math SEO 제목도 기존 문구에서 같은 새 제목으로 변경 (프론트엔드 확인) <a href="https://staynplan.com/요양기관정보마당/" target="_blank" rel="noopener">글 보기 →</a></li>
-          <li>요양보호사 월급 제목 교체 — 글 제목 “요양보호사 월급 215만6,880원, 209시간 4대보험 공제 후” → “요양보호사 월급 2026 실수령액 | 방문·시설·가족요양 계산”, Rank Math SEO 제목 “요양보호사 월급 실수령 215만6,880원, 4대보험 공제 후” → 같은 새 제목 <a href="https://staynplan.com/요양보호사-월급/" target="_blank" rel="noopener">글 보기 →</a></li>
-          <li>스텐 연마제 제거 H3 보강 — H2 “연마제 제거 방법별 상세 정리” 아래 H3 <span class="wl-num">7개</span> 추가 (Divi 빌더, 기존 본문 유지) <a href="https://staynplan.com/스텐-연마제-제거/" target="_blank" rel="noopener">글 보기 →</a>
+          <li>요양기관정보마당 제목 교체 — 글 제목 “요양기관정보마당(요양마당) 평가등급 5구간 확인 순서” → “요양기관정보마당 바로가기·공동인증서 로그인 | 평가등급 5구간”, Rank Math SEO 제목도 기존 문구에서 같은 새 제목으로 변경 (프론트엔드 확인) <a href="https://staynplan.com/요양기관정보마당/" target="_blank" rel="noopener"><span class="wl-keep">글 보기 →</span></a></li>
+          <li>요양보호사 월급 제목 교체 — 글 제목 “요양보호사 월급 215만6,880원, 209시간 4대보험 공제 후” → “요양보호사 월급 2026 실수령액 | 방문·시설·가족요양 계산”, Rank Math SEO 제목 “요양보호사 월급 실수령 215만6,880원, 4대보험 공제 후” → 같은 새 제목 <a href="https://staynplan.com/요양보호사-월급/" target="_blank" rel="noopener"><span class="wl-keep">글 보기 →</span></a></li>
+          <li>스텐 연마제 제거 H3 보강 — H2 “연마제 제거 방법별 상세 정리” 아래 H3 <span class="wl-num">7개</span> 추가 (Divi 빌더, 기존 본문 유지) <a href="https://staynplan.com/스텐-연마제-제거/" target="_blank" rel="noopener"><span class="wl-keep">글 보기 →</span></a>
             <ul class="wl-sublist">
               <li>H3 — 식용유로 탄화규소부터 닦아내기</li>
               <li>H3 — 식초와 물 1대 9 비율로 10~15분 끓이기</li>
@@ -2982,13 +2991,20 @@
               <li>H3 — 깨끗한 물로 헹구고 물기를 완전히 닦아 말리기</li>
             </ul>
           </li>
-          <li>라이브 404 2건 301 처리 — <a href="https://staynplan.com/미끄럼방지-매트/">/미끄럼방지-매트/</a> → <a href="https://staynplan.com/미끄럼방지매트/">/미끄럼방지매트/</a>, <a href="https://staynplan.com/방문요양보호사-월급/">/방문요양보호사-월급/</a> → <a href="https://staynplan.com/요양보호사-월급/">/요양보호사-월급/</a></li>
+          <li>라이브 404 2건 301 처리 — <a href="https://staynplan.com/미끄럼방지-매트/">/미끄럼방지-매트/</a>&nbsp;→&nbsp;<a href="https://staynplan.com/미끄럼방지매트/">/미끄럼방지매트/</a>, <a href="https://staynplan.com/방문요양보호사-월급/">/방문요양보호사-월급/</a>&nbsp;→&nbsp;<a href="https://staynplan.com/요양보호사-월급/">/요양보호사-월급/</a></li>
         </ul>
       </article>
 
       <article class="wl-entry">
-        <div class="wl-head"><span class="wl-seq">6</span><span class="note-dot"></span><div class="wl-title">네이버 H1·alt 해당 페이지 확인</div><span class="badge">확인 필요</span></div>
-        <p class="wl-sum">네이버 진단 페이지에서 대상 URL 11개를 16:09에 확인했습니다. H1 5건은 언어·워터마크 페이지, alt 6건은 4번 항목에 적힌 페이지입니다. 이미지별 alt 수정 작업이 진행 중입니다.</p>
+        <div class="wl-head"><span class="wl-seq">6</span><span class="note-dot"></span><div class="wl-title">네이버 H1·alt 해당 페이지 확인</div><span class="badge wl-done">완료</span></div>
+        <div class="wl-meta"><span class="wl-time">16:25</span></div>
+        <p class="wl-sum">네이버 진단 대상 URL <span class="wl-num">11개</span>를 모두 확인했습니다(16:09). 현재 화면에서는 문제가 재현되지 않아 새로 바꾼 alt나 리디렉션은 없습니다.</p>
+        <ul class="wl-ul">
+          <li>H1 5건 — <a href="https://staynplan.com/en/">/en/</a> · <a href="https://staynplan.com/ja/">/ja/</a>는 301로 홈페이지 이동, 워터마크 영문·일문은 410, <a href="https://staynplan.com/워터마크-제거/">/워터마크-제거/</a>는 도구 페이지 — 모두 H1 1개</li>
+          <li>alt 6건 — 글 5개 이미지는 한국어 alt를 이미 보유하고 있습니다(11월 16~29일 수정 때 채워짐)</li>
+          <li>네이버 수집 요청 <span class="wl-num">10건</span> 접수(<span class="wl-num">16:21–16:24</span>) — /워터마크-제거/는 두 목록에 중복돼 1건만 등록했습니다. 접수는 수집·색인 완료가 아닙니다.</li>
+        </ul>
+        <a class="wl-link" href="https://searchadvisor.naver.com/" target="_blank" rel="noopener">네이버 서치어드바이저 바로가기 →</a>
       </article>
     </section>
 
