@@ -1,6 +1,15 @@
 {
-  "updated_at": "2026-12-10 16:39",
+  "updated_at": "2026-12-10 16:43",
   "notes": [
+    {
+      "id": "note_20261210_1643_muse",
+      "category": "stock",
+      "title": "[뮤즈 AI] 작업일지 5번 제목 점 표시 통일",
+      "summary": "작업일지 5번 항목 제목에만 빠져 있던 작은 점 표시(note-dot)를 다른 5개 항목과 동일하게 복원했습니다.",
+      "full_text": "변경 파일: index.html 1줄, notes.json 신규 항목 1건. index.html 2977행의 5번 항목 제목(워드프레스 우선 수정 완료)에 <span class=\"note-dot\"></span>을 복원해 6개 항목 제목이 모두 '번호 • 제목' 형태로 통일됐습니다. 다른 항목의 점 표시는 건드리지 않았고, 그 외 변경은 없습니다. 검증: 6개 wl-head 제목 모두 note-dot 보유 확인, 전체 문서 태그 균형 이상 없음, git diff는 index.html 1줄만 변경.",
+      "time": "2026-12-10 16:43",
+      "priority": "normal"
+    },
     {
       "id": "note_20261210_1639_muse",
       "category": "stock",
