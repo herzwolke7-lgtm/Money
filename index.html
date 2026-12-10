@@ -1122,7 +1122,8 @@
       .chart-head { flex-direction: column; align-items: stretch; gap: 10px; }
       .period-row { width: 100%; justify-content: space-between; }
       .p-btn { padding: 6px 6px; font-size: 11px; }
-      .gp-row { grid-template-columns: 34px minmax(0, 1fr) auto; }
+      .gp-row { grid-template-columns: 34px minmax(0, 1fr) auto; align-items: baseline; }
+      .gp-row .gp-amt { align-self: baseline; }
       .gp-row .gp-amt { font-size: 11px; }
       .gp-acct-port { margin-left: 0; flex-basis: 100%; text-align: left; }
       .chart-note { justify-content: flex-start; }
@@ -1519,7 +1520,175 @@
     .acct-div-foot b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
     .acct-div-foot > span { white-space: normal; word-break: keep-all; }
     .acct-div-foot .af-next { color: var(--ink-3); }
-</style>
+
+    /* ══════════════════════════════════════════════════════════════
+       리터칭 v2 (2026-12-10) — 입력 그룹 · 도구 정렬 · 활자/터치 보정
+       위쪽의 옛 규칙(중복 정의 포함)을 이 블록이 마지막으로 덮어쓴다.
+       ══════════════════════════════════════════════════════════════ */
+
+    /* ① 숫자 입력 + 단위 — 단위를 절대배치 대신 형제로 두어 숫자와 간격을 고정(6px) */
+    .rb-input-wrap {
+      position: relative; display: inline-flex; align-items: center; gap: 6px;
+      flex: 1 1 150px; min-width: 140px; padding: 0 9px 0 0;
+      border: 1px solid var(--line-2); border-radius: var(--r-ctrl); background: var(--surface);
+      transition: border-color 140ms ease, box-shadow 140ms ease;
+    }
+    .rb-input {
+      flex: 1 1 auto; width: 100%; min-width: 0; height: 34px;
+      border: 0; border-radius: 0; background: transparent; padding: 0 2px 0 11px;
+      text-align: right;
+    }
+    .rb-input:focus, .rb-input:focus-visible { border: 0; box-shadow: none; outline: none; }
+    .rb-input-wrap:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(47, 59, 143, 0.10); }
+    .rb-unit { position: static; right: auto; margin: 0; font-size: 11px; color: var(--ink-3); white-space: nowrap; flex: 0 0 auto; }
+
+    /* ② 배당 카드 — 겹겹이 쌓인 박스 대신 헤어라인으로 구분 (숫자 → 설명 → 도구) */
+    .dv-sim { margin: 24px 0 0; padding: 20px 0 0; background: none; border: 0; border-top: 1px solid var(--line-2); border-radius: 0; }
+    .dv-plan-view, .dv-plan-view:not(:empty) { margin-top: 12px; padding: 12px 0 0; background: none; border-top: 1px dashed var(--line-2); border-radius: 0; }
+    .dv-tax { margin-top: 16px; padding: 14px 0 0; background: none; border-top: 1px solid var(--line-2); border-radius: 0; }
+    .tax-chip { background: var(--sunken); border-color: transparent; }
+    .dv-sub-title { font-size: 13.5px; }
+
+    /* ③ PC — 시뮬레이터 ↔ 목표 역산을 한 줄에 나란히 (짝 도구) */
+    @media (min-width: 1120px) {
+      .dv-pair {
+        display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line-2);
+      }
+      .dv-pair > .dv-block { margin: 0; padding: 0; border-top: 0; display: flex; flex-direction: column; }
+      .dv-pair > .dv-block:first-child { padding-right: 44px; }
+      .dv-pair > .dv-block + .dv-block { padding-left: 44px; border-left: 1px solid var(--line); }
+      .dv-pair .dv-sim-foot, .dv-pair .dv-goal-foot { margin-top: auto; padding-top: 13px; }
+      .dv-pair .dv-sim-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .dv-pair .dv-goal-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .dv-pair .goal-v { font-size: 17px; }
+    }
+
+    /* ④ 모바일 도구 입력줄 — 라벨 + 입력 / 칩 4개 균등, 세 도구가 같은 리듬 */
+    @media (max-width: 639px) {
+      .dv-sim-quick, .dv-goal-quick, .dv-plan-set {
+        display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px 6px; align-items: center;
+      }
+      .dv-sim-quick > .dv-sim-k, .dv-goal-quick > .dv-sim-k, .dv-plan-set > .dv-sim-k {
+        grid-column: 1 / span 2; grid-row: 1; margin: 0; font-size: 11.5px; align-self: center;
+      }
+      .dv-sim-quick > .rb-input-wrap, .dv-goal-quick > .rb-input-wrap, .dv-plan-set > .rb-input-wrap {
+        grid-column: 3 / -1; grid-row: 1; flex: none; width: 100%; min-width: 0;
+      }
+      .dv-sim-quick > .rb-chip, .dv-goal-quick > .rb-chip, .dv-plan-set > .rb-chip {
+        grid-row: 2; width: 100%; min-width: 0; padding: 0 2px; height: 36px; font-size: 12px;
+      }
+      .dv-sim-quick .rb-input, .dv-goal-quick .rb-input, .dv-plan-set .rb-input {
+        text-align: right; padding: 0 2px 0 10px;
+      }
+      .dv-sim { margin-left: 0; margin-right: 0; padding: 17px 0 0; }
+      .dv-goal-grid { grid-template-columns: minmax(0, 1fr); }
+      /* 목표 역산 3칸: 라벨 왼쪽 · 숫자 오른쪽, 설명은 아래 한 줄 — 세로 길이를 크게 줄인다 */
+      .goal-cell { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 2px 10px; padding: 12px 13px; }
+      .goal-k { grid-column: 1; font-size: 12px; }
+      .goal-v { grid-column: 2; text-align: right; margin: 0; }
+      .goal-s { grid-column: 1 / -1; margin-top: 1px; }
+      .dv-step { padding: 10px 11px; }
+      .dv-step .t { font-size: 12.5px; }
+      .dv-step em { font-size: 11px; }
+      .goal-v { font-size: 17px; }
+      #divCard .sec-head { display: block; }
+      #divCard .sec-meta { display: block; margin-top: 3px; text-align: left; }
+    }
+
+    /* ⑤ 모바일 활자 최소선(캡션 11px · 본문 12px)과 터치 영역 */
+    @media (max-width: 639px) {
+      body { font-size: 13.5px; line-height: 1.58; }
+      .seg-btn { min-height: 38px; display: inline-flex; align-items: center; justify-content: center; }
+      .icon-btn { width: 36px; height: 36px; }
+      #investSubNav .pill-btn, #opsSubNav .pill-btn { height: 36px; }
+      #portfolioView > .pill-row .pill-btn, #notesView > .pill-row .pill-btn,
+      #journalView > .pill-row .pill-btn { height: 38px; }
+      .p-btn { min-height: 36px; display: inline-flex; align-items: center; justify-content: center; }
+      .period-row { padding: 3px; }
+      .pill-row .pill-btn { height: 36px; }
+      .rb-quick .rb-chip { height: 36px; }
+      .rb-input { height: 36px; }
+      .dv-sim-quick .rb-input, .dv-goal-quick .rb-input, .dv-plan-set .rb-input { height: 36px; }
+      #portfolioView > .pill-row .pill-btn, #notesView > .pill-row .pill-btn,
+      #journalView > .pill-row .pill-btn, #lotteryView > .pill-row .pill-btn,
+      #journalView .pill-btn, #seoView .pill-btn { height: 38px; }
+      #seoPostSearch { height: 36px !important; }
+      .div-month-toggle { height: 40px; font-size: 12.5px; }
+      .btn-ghost, .date-toggle { min-height: 36px; display: inline-flex; align-items: center; justify-content: center; }
+      .mini-select { height: 34px; }
+      .search-box { height: 36px; }
+      .div-note-box > summary { padding: 9px 0; }
+      .fill-more button { min-height: 32px; }
+      .tab-scroll .pill-btn { height: 34px; }
+
+      .panel-label, .hero-acct, .alloc-head .cap, .alloc-head .sum, .card-meta,
+      .chart-head .card-meta, .chart-axis, .chart-note, .chart-foot, .acct .sub,
+      .badge, .dv-tag, .yoc-diff, .yoc-amt span, .dv-step b, .dv-legend, .dv-mhead,
+      .note-cat-tag, .side-tag, .sym-flow-col span, .rb-sum .k, .tax-chip, .rb-bark,
+      .gp-code, .gp-sync, .fill-row .t, .fill-row .sd, .stat-s-sub, .yoy-year em,
+      .dv-gv small, .goal-k, .sim-when, .div-chip, .rb-code, .pnl-comp-sub,
+      .gp-sum-k, .gp-group-k, .gp-group-n, .gp-acct-port, .gp-acct-name .acct-no,
+      .gp-row-sub, .gp-seg, .tag, .acct .nm em, .fill-line, .fill-more, .fill-more button { font-size: 11px; }
+      .gp-row .gp-amt { font-size: 12px; }
+      #chartSvg text, #divMonthChart text, .chart-axis text { font-size: 11.5px; }
+      .stat-k, .stat-s { font-size: 12px; }
+      .dv-block-lead, .dv-sim-foot, .dv-goal-foot, .goal-s, .sim-av, .dv-plan-detail,
+      .dv-plan-empty, .yoc-sub, .dr-sub, .dr-rate, .tax-lead, .yoy-note, .div-note { font-size: 12px; line-height: 1.62; }
+      .dv-block { margin-top: 24px; padding-top: 17px; }
+      .dv-sub-title { font-size: 14px; }
+      .routine-chip { padding: 10px 14px; }
+    }
+
+    /* ⑥ 매매일지 — '4건'처럼 한 글자만 다음 줄로 떨어지지 않게 */
+    .sym-sub { word-break: keep-all; }
+    .sym-card-top > div:first-child { min-width: 0; }
+    @media (max-width: 639px) {
+      .sym-card-top { gap: 8px; }
+      .sym-pnl-box { max-width: 44%; }
+      .sym-pnl-rt { white-space: normal; word-break: keep-all; line-height: 1.4; }
+    }
+
+    /* ⑦ SEO 포털 비교표 — 모바일에서 지표 3개를 한 줄로, 칸 들여쓰기 제거 */
+    @media (max-width: 639px) {
+      .portal-table td.p-stat { width: auto; }
+      #seoKpiGrid > .stat-item { padding-left: 0; padding-right: 0; }
+    }
+
+    /* ⑧ 메모 카테고리 — 6개를 3×2로 고르게 (마지막 하나만 다음 줄로 떨어지지 않게) */
+    @media (max-width: 639px) {
+      #notesView > .pill-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+      #notesView > .pill-row .pill-btn { width: 100%; padding: 0 6px; }
+    }
+
+    /* ⑨ 윤종's 표 — 모바일은 이름 한 줄 + 지표 한 줄로 고정 정렬 */
+    @media (max-width: 639px) {
+      .rb-row.rb-head { display: none; }
+      .rb-row:not(.rb-head), #rbTable .rb-row:not(.rb-head), #rbCalc .rb-row:not(.rb-head) {
+        grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 7px; padding: 12px 0;
+      }
+      .rb-row:not(.rb-head) > .rb-name { grid-column: 1 / -1; }
+      .rb-row:not(.rb-head) > *:nth-child(2) { grid-column: 1; text-align: left; }
+      .rb-row:not(.rb-head) > *:nth-child(3) { grid-column: 2; text-align: center; }
+      .rb-row:not(.rb-head) > *:nth-child(4) { grid-column: 3; text-align: right; }
+      .rb-row:not(.rb-head) > .rb-hide-m { display: none; }
+      .rb-name { display: grid; grid-template-columns: 7px minmax(0, 1fr); column-gap: 7px; row-gap: 1px; align-items: baseline; }
+      .rb-dot { grid-column: 1; grid-row: 1; align-self: center; }
+      .rb-nm { grid-column: 2; grid-row: 1; min-width: 0; }
+      .rb-code { grid-column: 2; grid-row: 2; }
+      .rb-quick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; align-items: center; }
+      .rb-quick .rb-chip { width: 100%; padding: 0 4px; }
+      .rb-quick .rb-chip:last-child { grid-row: 1; grid-column: 4; }
+      .rb-quick .rb-input-wrap { grid-column: 1 / -1; grid-row: 2; width: 100%; min-width: 0; flex: none; }
+      .rb-num::before, .rb-gap::before { color: var(--ink-4); font-weight: 500; font-size: 10.5px; margin-right: 4px; }
+      #rbTable .rb-row > .rb-num:nth-child(2)::before { content: "현재"; }
+      #rbTable .rb-row > .rb-num:nth-child(3)::before { content: "목표"; }
+      #rbTable .rb-row > .rb-gap::before { content: "괴리"; }
+      #rbCalc .rb-row > .rb-num:nth-child(2)::before { content: "권장"; }
+      #rbCalc .rb-row > .rb-num:nth-child(4)::before { content: "매수 후"; }
+    }
+</style> 
 </head>
 <body>
   <header class="topbar">
@@ -1708,6 +1877,8 @@
         <div class="dv-steps" id="mileSteps"></div>
       </div>
 
+      <!-- ③④ 도구 묶음: 시뮬레이터 ↔ 목표 역산 (PC에서는 나란히) -->
+      <div class="dv-pair">
       <!-- ③ 배당 성장 시뮬레이터 (가정 · 예상) -->
       <div class="dv-block dv-sim" id="dvSimBlock">
         <div class="dv-block-head">
@@ -1749,6 +1920,7 @@
         <div class="dv-goal-grid" id="divGoalGrid"></div>
         <div class="dv-goal-foot" id="divGoalFoot"></div>
       </div>
+      </div>
 
       <!-- ⑤ 월 적립 계획 — 저장한 목표 vs 이번 달 실제 입금 -->
       <div class="dv-block" id="dvPlanBlock">
@@ -1763,7 +1935,7 @@
           <button class="rb-chip" data-plan="500000" onclick="setDivPlan(500000, this)">50만</button>
           <button class="rb-chip" data-plan="1000000" onclick="setDivPlan(1000000, this)">100만</button>
           <span class="rb-input-wrap">
-            <input type="number" id="divPlanInput" class="rb-input" inputmode="numeric" min="0" max="100000" step="1" placeholder="직접" oninput="onDivPlanInput(this)" aria-label="목표 월 적립액(만원)" />
+            <input type="number" id="divPlanInput" class="rb-input" inputmode="numeric" min="0" max="100000" step="1" placeholder="직접 입력" oninput="onDivPlanInput(this)" aria-label="목표 월 적립액(만원)" />
             <span class="rb-unit">만원</span>
           </span>
         </div>
@@ -1928,7 +2100,7 @@
           <div class="fills">
             <div class="fills-head">
               <span class="card-title" id="fillsCount">오늘 체결 0건</span>
-              <button class="btn-ghost" onclick="openJournalFills()" style="height:22px;padding:0 7px;font-size:10.5px;">매매일지 ›</button>
+              <button class="btn-ghost" onclick="openJournalFills()" style="height:26px;padding:0 8px;font-size:11.5px;">매매일지 ›</button>
             </div>
             <div id="fillsRows"></div>
             <div class="fill-more" id="fillsMore" style="display:none;"></div>
@@ -2061,7 +2233,7 @@
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
         <input type="number" id="manualRound" class="search-box" placeholder="회차" style="width:76px;height:36px;" />
-        <input type="text" id="manualNums" class="search-box" placeholder="로또: 3,12,18,27,34,45 / 연금: 4-051131" style="flex:1;min-width:180px;height:36px;" />
+        <input type="text" id="manualNums" class="search-box" placeholder="로또 6개 번호 / 연금 1조" title="로또: 3,12,18,27,34,45 · 연금: 4-051131" style="flex:1;min-width:180px;height:36px;" />
         <button class="pill-btn active" style="height:36px;" onclick="saveManualTicket()">저장</button>
       </div>
     </section>
@@ -3109,7 +3281,8 @@
       const g = seoData?.ga4;
       const el = document.getElementById("seoGa4Body");
       if (!g || !el) return;
-      document.getElementById("seoGa4Period").textContent = `${g.period || '최근 7일'} · 한국 ${g.active_users_kr || 0}명`;
+      const ga4PeriodEl = document.getElementById("seoGa4Period");
+      ga4PeriodEl.innerHTML = `${g.period || '최근 7일'} · <span class="nw">한국 ${(g.active_users_kr || 0).toLocaleString()}명</span>`;
       const srcs = g.top_sources || [];
       const pages = g.top_pages_7d || g.top_pages || [];
       el.innerHTML = `
@@ -3198,7 +3371,7 @@
         }
         return `
           <tr>
-            <td style="font-weight:600;">${h.label}<div style="font-size:10px;color:var(--ink-3);">${match.date}</div></td>
+            <td style="font-weight:600;">${h.label}<div style="font-size:11px;color:var(--ink-3);">${match.date}</div></td>
             <td class="t-num" style="text-align:right;">${fmtDiff(cur.posts, match.posts)}</td>
             <td class="t-num" style="text-align:right;">${fmtDiff(cur.g_clicks, match.g_clicks)}</td>
             <td class="t-num" style="text-align:right;">${fmtDiff(cur.g_indexed, match.g_indexed)}</td>
@@ -4654,7 +4827,7 @@
         if (!ann) { el.style.display = "none"; el.innerHTML = ""; return; }
         el.style.display = "flex";
         el.innerHTML = `<span>월 배당 <b>${Math.round(ann / 12).toLocaleString()}원</b> · 연 ${Math.round(ann).toLocaleString()}원</span>`
-          + (nx ? `<span class="af-next">다음 ${escHtml(dvDateLabel(nx.next))} ${escHtml(nx.name)} <b>${nx.amt.toLocaleString()}원</b></span>` : "");
+          + (nx ? `<span class="af-next">다음 ${escHtml(dvDateLabel(nx.next))} <span class="nw">${escHtml(nx.name)} <b>${nx.amt.toLocaleString()}원</b></span></span>` : "");
       });
     }
 
