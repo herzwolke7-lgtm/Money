@@ -4106,8 +4106,8 @@
       if (!el) return;
       const accts = Array.from(new Set(holds.map(h => h.acct)));
       const chips = [];
-      if (accts.includes("isa")) chips.push(`<span class="tax-chip"><b>키움 ISA</b>수령 시 비과세 · 만기 200만원 비과세, 초과분 9.9% 분리과세</span>`);
-      if (accts.includes("toss")) chips.push(`<span class="tax-chip"><b>토스 연금</b>수령 시 과세이연 · 55세 이후 연금 수령 시 3.3~5.5% 저율과세</span>`);
+      if (accts.includes("isa")) chips.push(`<span class="tax-chip"><b>키움 ISA</b> 수령 시 비과세 · 만기 200만원 비과세, 초과분 9.9% 분리과세</span>`);
+      if (accts.includes("toss")) chips.push(`<span class="tax-chip"><b>토스 연금</b> 수령 시 과세이연 · 55세 이후 연금 수령 시 3.3~5.5% 저율과세</span>`);
       el.innerHTML = `<div class="tax-lead">예상 배당은 <b>세전 100%</b> 기준입니다 — 두 계좌 모두 배당을 받을 때 원천징수(15.4%)가 없습니다.</div>`
         + `<div class="tax-chips">${chips.join("")}</div>`;
     }
