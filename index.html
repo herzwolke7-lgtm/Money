@@ -991,8 +991,24 @@
     @media (min-width: 900px) { .hold-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
     @media (min-width: 900px) and (max-width: 1179px) { .hold-grid .panel:last-child:nth-child(odd) { grid-column: 1 / -1; } }
     /* 보유 종목 카드 — 1240px 안에서 네 장을 한 줄에 우겨넣으면 종목명이 단어 중간에서 끊긴다.
-       넓은 화면에서도 두 장씩, 카드 폭을 충분히 준다. */
-    @media (min-width: 1180px) { .hold-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+       중간 폭에서는 두 장씩, 넓은 화면에서는 종목명이 끊기지 않는 폭을 확보한 뒤 네 장을 한 줄(4×1)로 세운다. */
+    @media (min-width: 1400px) {
+      body { max-width: 1340px; }
+      .hold-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+      .hold-grid > .panel { padding: 18px 18px 16px; display: flex; flex-direction: column; }
+      .hold-grid .sec-head { align-items: flex-start; gap: 6px; }
+      .hold-grid .sec-title { font-size: 13px; }
+      .hold-grid .sec-title .acct-no { font-size: 10.5px; margin-left: 3px; }
+      .hold-grid .sec-meta { font-size: 11px; }
+      .hold-grid #kwRows, .hold-grid #isaRows, .hold-grid #tossRows, .hold-grid #okxRows { flex: 1; }
+      .hold-grid .holding-row { gap: 10px; padding: 11px 0; }
+      .hold-grid .h-name { font-size: 12.5px; letter-spacing: -0.01em; }
+      .hold-grid .h-sub { font-size: 10.5px; line-height: 1.5; }
+      .hold-grid .h-val { font-size: 12.5px; }
+      .hold-grid .h-pnl { font-size: 10.5px; margin-top: 2px; }
+      .hold-grid .h-div { font-size: 10px; gap: 2px 7px; margin-top: 4px; }
+      .hold-grid .empty-note { font-size: 11.5px; }
+    }
     .hold-grid > .panel { margin-bottom: 0; }
     /* 개별 계좌 탭에서는 카드 하나만 보이므로 다열 그리드를 쓰지 않고 폭을 꽉 채운다. */
     .hold-grid.is-single { grid-template-columns: minmax(0, 1fr); }
