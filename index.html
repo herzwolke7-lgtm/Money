@@ -3424,7 +3424,7 @@
           <div class="seo-sec">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
               <div class="seo-sec-h" style="margin-bottom:0;">7. 헤르메스 AI 복붙용 실행 지시서</div>
-              <button class="pill-btn" onclick="copyHermesPrompt(this)" style="height:28px;padding:0 10px;font-size:11px;">지시서 복사</button>
+              <button class="pill-btn" onclick="copyHermesPrompt(this)" style="height:32px;padding:0 10px;font-size:11.5px;">지시서 복사</button>
             </div>
             <pre id="hermesPromptText" style="margin:0;padding:12px;background:var(--surface-2);border:1px solid var(--hairline);border-radius:8px;font-size:12px;line-height:1.6;color:var(--ink);white-space:pre-wrap;word-break:break-word;font-family:inherit;">${escHtml(r.hermes_prompt)}</pre>
           </div>
@@ -7016,7 +7016,7 @@
               </div>
               <div style="display:flex;align-items:center;gap:8px;">
                 <span class="${cls}" style="font-size:12px;font-weight: 500;">${g.status}</span>
-                <button class="btn-ghost" style="height:22px;padding:0 6px;" onclick="deleteTicket('${tk.id}')">삭제</button>
+                <button class="btn-ghost" style="height:30px;padding:0 8px;font-size:11.5px;" onclick="deleteTicket('${tk.id}')">삭제</button>
               </div>
             </div>
             ${tk.type === "lotto" ? renderLottoBalls(tk.nums) : renderPensionBalls(tk.group, tk.num)}
