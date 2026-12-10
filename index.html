@@ -1688,6 +1688,201 @@
       #rbCalc .rb-row > .rb-num:nth-child(2)::before { content: "권장"; }
       #rbCalc .rb-row > .rb-num:nth-child(4)::before { content: "매수 후"; }
     }
+
+    /* ══════════════════════════════════════════════════════════════
+       배당 카드 v3 (2026-12-10) — 토스·카카오페이증권식 정보 위계
+       히어로 1초 요약 → 세그먼트 4개 → 한 화면에 한 가지
+       (위쪽 v2 규칙을 마지막으로 덮어쓴다)
+       ══════════════════════════════════════════════════════════════ */
+    #divCard { padding-bottom: 20px; }
+    #divCard .sec-head { margin-bottom: 12px; }
+
+    /* ── 히어로 ─────────────────────────────────────────────── */
+    .dv-hero { padding: 0 0 2px; }
+    .dv-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 24px; }
+    .dv-hero-lab { font-size: 12px; font-weight: 500; color: var(--ink-3); letter-spacing: 0.005em; }
+    .dv-hero-lab em { font-style: normal; font-size: 11px; color: var(--ink-4); margin-left: 6px; }
+    .dv-grow-badge {
+      display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 9px;
+      border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap;
+      background: #EDF5F1; color: #1E6B4C; font-variant-numeric: tabular-nums;
+    }
+    .dv-grow-badge em { font-style: normal; font-weight: 500; color: #3F7B60; font-size: 10.5px; }
+    .dv-grow-badge.flat { background: #F1EFE9; color: var(--ink-3); }
+    .dv-grow-badge.flat em { color: var(--ink-4); }
+    .dv-grow-badge.down { background: #FAEEEC; color: #A83A2C; }
+    .dv-grow-badge.down em { color: #A83A2C; }
+    .dv-hero-amt {
+      margin-top: 4px; font-size: 31px; font-weight: 700; letter-spacing: -0.038em; line-height: 1.06;
+      font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+    .dv-hero-amt .u { font-size: 16px; font-weight: 600; margin-left: 3px; letter-spacing: 0; color: var(--ink-2); }
+    .dv-hero-sub { margin-top: 5px; font-size: 12px; color: var(--ink-3); line-height: 1.5; word-break: keep-all; }
+    .dv-hero-keys { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 15px; border-top: 1px solid var(--line); }
+    .dv-key { padding: 11px 0 2px; min-width: 0; }
+    .dv-key + .dv-key { padding-left: 16px; border-left: 1px solid var(--line); }
+    .dv-key .k { display: block; font-size: 11px; color: var(--ink-4); font-weight: 500; }
+    .dv-key .k i { font-style: normal; font-size: 10px; letter-spacing: 0.03em; margin-left: 4px; }
+    .dv-key b { display: block; margin-top: 3px; font-size: 17px; font-weight: 600; letter-spacing: -0.022em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .dv-key .s { display: block; margin-top: 2px; font-size: 11px; color: var(--ink-3); line-height: 1.45; word-break: keep-all; }
+    .dv-hero-proj {
+      display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 7px;
+      margin-top: 13px; padding: 9px 11px; border-radius: 9px; background: var(--accent-soft);
+      font-size: 11.5px; color: var(--ink-2); line-height: 1.45;
+    }
+    .dv-hero-proj .k { color: var(--ink-3); }
+    .dv-hero-proj .v { font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .dv-hero-proj .d { color: var(--ink-4); }
+    .dv-hero-proj .t { font-size: 10.5px; font-weight: 600; color: var(--accent); letter-spacing: 0.02em; }
+    @media (min-width: 940px) { .dv-hero-proj .t { margin-left: auto; } }
+
+    /* ── 세그먼트 4개 ───────────────────────────────────────── */
+    .dv-seg {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px;
+      margin-top: 16px; padding: 3px; background: #F1EFE9; border-radius: 10px;
+    }
+    .dv-seg-btn {
+      height: 38px; min-width: 0; border: 0; border-radius: 8px; background: transparent;
+      font-family: inherit; font-size: 12px; font-weight: 500; letter-spacing: -0.01em;
+      color: var(--ink-3); white-space: nowrap; cursor: pointer;
+      transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out);
+    }
+    .dv-seg-btn:hover { color: var(--ink); }
+    .dv-seg-btn.is-on { background: var(--surface); color: var(--accent); font-weight: 600; box-shadow: 0 1px 2px rgba(26, 23, 18, 0.09); }
+    .dv-seg-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+    @media (min-width: 940px) { .dv-seg { max-width: 640px; } }
+    @media (max-width: 379px) { .dv-seg-btn { font-size: 11px; letter-spacing: -0.03em; } }
+
+    .dv-pane { padding-top: 16px; }
+    .dv-pane[hidden] { display: none; }
+
+    /* ── ① 월별 · 일정 ──────────────────────────────────────── */
+    .dv-cal { display: grid; grid-template-columns: minmax(0, 1fr); }
+    .dv-mhead2 { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+    .dv-mtitle { font-size: 12.5px; color: var(--ink-3); line-height: 1.45; }
+    .dv-mtitle b { color: var(--ink); font-weight: 600; font-size: 14px; font-variant-numeric: tabular-nums; margin-left: 5px; letter-spacing: -0.02em; }
+    .dv-fact { flex: 0 0 auto; font-size: 11px; font-weight: 600; color: var(--ink-4); background: #F1EFE9; border-radius: 999px; padding: 2px 8px; }
+    .dv-mhead2 + .dv-chart { margin-top: 6px; }
+    .dv-chart svg [data-mi] { cursor: pointer; }
+    .dv-cal .dv-legend { margin-top: 10px; gap: 6px 14px; }
+
+    .dv-mdetail { margin-top: 16px; }
+    .dv-md-head { display: flex; align-items: baseline; gap: 8px; padding-bottom: 9px; border-bottom: 1px solid var(--line); }
+    .dv-md-head .m { font-size: 14.5px; font-weight: 600; letter-spacing: -0.018em; white-space: nowrap; }
+    .dv-md-head b { font-size: 16px; font-weight: 600; letter-spacing: -0.025em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .dv-md-head .tag { margin-left: auto; font-size: 10.5px; font-weight: 600; color: var(--ink-3); background: var(--sunken); border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+    .dv-md-row { display: grid; grid-template-columns: 9px minmax(0, 1fr) auto; align-items: center; gap: 9px; padding: 10px 0; border-bottom: 1px solid #F7F5F1; }
+    .dv-md-row:last-child { border-bottom: 0; }
+    .dv-md-row > i { width: 9px; height: 9px; border-radius: 3px; }
+    .dv-md-row .nm { min-width: 0; font-size: 12.5px; font-weight: 500; letter-spacing: -0.01em; word-break: keep-all; }
+    .dv-md-row .nm span { display: block; margin-top: 1px; font-size: 11px; color: var(--ink-4); font-weight: 400; }
+    .dv-md-row .amt { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .dv-md-empty { padding: 14px 0 4px; font-size: 11.5px; color: var(--ink-4); line-height: 1.55; word-break: keep-all; }
+
+    /* 다음 지급 — 칩 대신 한 줄씩 (D-day · 종목 · 금액) */
+    .dv-next { display: block; margin-top: 18px; }
+    .dv-next:empty { display: none; }
+    .dv-next-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 11.5px; font-weight: 500; color: var(--ink-3); padding-bottom: 2px; }
+    .dv-next-head span { font-size: 10.5px; color: var(--ink-4); }
+    .dv-next-row { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #F7F5F1; }
+    .dv-next-row:last-child { border-bottom: 0; }
+    .dv-next-row .dday { font-size: 11.5px; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .dv-next-row .nm { min-width: 0; font-size: 12.5px; font-weight: 500; word-break: keep-all; }
+    .dv-next-row .nm em { display: block; font-style: normal; font-size: 11px; color: var(--ink-4); margin-top: 1px; }
+    .dv-next-row .amt { font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    /* 접이식 · 월별 표 */
+    .dv-fold { margin-top: 14px; border-top: 1px solid var(--line-2); }
+    .dv-fold > summary { display: flex; align-items: center; gap: 6px; min-height: 40px; cursor: pointer; list-style: none; font-size: 12px; font-weight: 500; color: var(--ink-2); }
+    .dv-fold > summary::-webkit-details-marker { display: none; }
+    .dv-fold > summary::after { content: "▾"; margin-left: auto; font-size: 9px; color: var(--ink-4); }
+    .dv-fold[open] > summary::after { content: "▴"; }
+    .dv-fold-sum { font-size: 11px; color: var(--ink-4); font-weight: 400; font-variant-numeric: tabular-nums; }
+    .dv-table { display: grid; grid-template-columns: minmax(0, 1fr); padding-bottom: 4px; }
+    @media (min-width: 640px) { .dv-table { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 34px; } }
+    .dv-table .dv-mrow { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid #F7F5F1; font-size: 12px; }
+    .dv-table .dv-mrow .m { color: var(--ink-3); font-variant-numeric: tabular-nums; }
+    .dv-table .dv-mrow .v { font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .dv-table .dv-mrow.is-zero .v { color: var(--ink-4); font-weight: 500; }
+
+    /* ── ② 배당 성장 ────────────────────────────────────────── */
+    .dv-pane .dv-gbox { margin: 0 0 4px; padding: 0 0 12px; background: none; border-radius: 0; border-bottom: 1px solid var(--line); }
+    .dv-pane .dv-gsum .dv-gv { font-size: 20px; letter-spacing: -0.03em; }
+    .dv-pane #dvYocBlock { margin-top: 18px; border-top: 0; padding-top: 0; }
+    .dv-pane .dv-block:first-of-type { margin-top: 18px; }
+    .dv-pane #dvYocBlock:first-of-type, .dv-gbox + .dv-block { margin-top: 18px; }
+    .dv-pane .dv-block-lead { margin-top: 6px; }
+
+    /* ── ③ 시뮬 · 목표 ──────────────────────────────────────── */
+    .dv-pane .dv-pair { margin-top: 0; padding-top: 0; border-top: 0; }
+    .dv-pane .dv-sim { margin-top: 0; padding-top: 0; background: none; border: 0; }
+    .dv-pane .dv-goal-foot { margin-top: 10px; }
+    .dv-pane .dv-sim-foot { margin-top: 11px; }
+    .dv-pane #dvPlanBlock { margin-top: 26px; }
+    .dv-pane #dvPlanBlock .dv-plan-view { margin-top: 12px; padding: 13px 14px 12px; background: var(--sunken); border: 0; border-radius: 10px; }
+
+    /* ── ④ 종목 구성 ────────────────────────────────────────── */
+    .dv-comp { padding: 2px 0 16px; border-bottom: 1px solid var(--line); }
+    .dv-comp-bar { display: flex; height: 12px; gap: 2px; border-radius: 999px; overflow: hidden; background: #EFEEE9; }
+    .dv-comp-bar i { display: block; height: 100%; min-width: 2px; }
+    .dv-comp-legend { margin-top: 12px; display: flex; flex-direction: column; }
+    .dv-comp-row { display: grid; grid-template-columns: 9px minmax(0, 1fr) 42px auto; align-items: baseline; gap: 9px; padding: 8px 0; }
+    .dv-comp-row > i { width: 9px; height: 9px; border-radius: 3px; align-self: center; }
+    .dv-comp-row .nm { font-size: 12.5px; font-weight: 500; letter-spacing: -0.01em; word-break: keep-all; min-width: 0; }
+    .dv-comp-row .pc { text-align: right; font-size: 12px; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+    .dv-comp-row .amt { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+    .dv-comp-empty { font-size: 11.5px; color: var(--ink-4); }
+    .dv-pane .div-list { margin-top: 4px; border-top: 0; }
+    .dv-pane .dv-tax { margin-top: 22px; }
+
+    /* 히어로 2단(PC) — 큰 숫자 왼쪽, YoC·다음 배당·성장 예상 오른쪽 */
+    .dv-hero { display: grid; grid-template-columns: minmax(0, 1fr); }
+    .dv-hero-side { min-width: 0; }
+    .dv-hero-top { justify-content: flex-start; gap: 9px; }
+    @media (min-width: 940px) {
+      .dv-hero { grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); column-gap: 48px; align-items: start; }
+      .dv-hero-side { border-left: 1px solid var(--line); padding-left: 44px; }
+      .dv-hero-side .dv-hero-keys { margin-top: 2px; border-top: 0; max-width: none; }
+      .dv-hero-side .dv-key { padding-top: 0; }
+      .dv-hero-side .dv-hero-proj { margin-top: 18px; }
+    }
+
+    /* 시뮬·목표 칸은 테두리 상자 대신 헤어라인으로만 나눈다 */
+    .dv-pane .dv-sim-grid, .dv-pane .dv-goal-grid { border: 0; border-radius: 0; }
+    .dv-pane .sim-cell, .dv-pane .goal-cell { padding: 12px 12px 11px 0; }
+    .dv-pane .sim-cell:nth-child(even), .dv-pane .goal-cell:nth-child(even) { padding-right: 0; padding-left: 13px; }
+
+    /* 세제 혜택은 회색 상자 대신 한 줄씩 */
+    .dv-pane .tax-chips { gap: 0; }
+    .dv-pane .tax-chip { background: transparent; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 9px 0; font-size: 11.5px; }
+
+    /* ── PC: 달력은 차트 ↔ 상세 2단, 시뮬·목표는 나란히 ─────── */
+    @media (min-width: 940px) {
+      .dv-cal { grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr); column-gap: 44px; }
+      .dv-cal-side { padding-left: 44px; border-left: 1px solid var(--line); }
+      .dv-cal-side .dv-mdetail { margin-top: 0; }
+      .dv-hero-amt { font-size: 36px; }
+      .dv-hero-keys { max-width: 620px; }
+    }
+    @media (min-width: 1120px) {
+      .dv-pane .dv-pair { gap: 0; }
+      .dv-pane .dv-pair > .dv-block:first-child { padding-right: 44px; }
+      .dv-pane .dv-pair > .dv-block + .dv-block { padding-left: 44px; border-left: 1px solid var(--line); }
+      .dv-pane #dvPlanBlock { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line-2); }
+    }
+
+    /* ── 모바일 미세 조정 ───────────────────────────────────── */
+    @media (max-width: 639px) {
+      .dv-hero-amt { font-size: 30px; }
+      .dv-hero-keys { margin-top: 14px; }
+      .dv-key { padding-top: 10px; }
+      .dv-key b { font-size: 16px; }
+      .dv-seg { margin-top: 14px; }
+      .dv-pane { padding-top: 14px; }
+      .dv-md-head .m { font-size: 14px; }
+      .dv-comp-row { grid-template-columns: 9px minmax(0, 1fr) 38px auto; gap: 8px; }
+      .dv-hero-proj { font-size: 11.5px; }
+    }
 </style> 
 </head>
 <body>
@@ -1846,138 +2041,160 @@
     </div>
 
     <!-- 배당 · 분배금 -->
-    <section class="panel" id="divCard">
+    <section class="panel dv-card" id="divCard">
       <div class="sec-head">
         <span class="sec-title">배당 · 분배금<span class="sec-title-k"> 받는 돈</span></span>
         <span class="sec-meta" id="divCardSub">최근 12개월 지급 기준 · 세전</span>
       </div>
-      <div class="stat-grid" id="divStats"></div>
-      <div class="div-next" id="divNextRows"></div>
-      <div class="div-list" id="divRows"></div>
 
-      <!-- ① 원금 대비 배당률(YoC) vs 현재가 배당률 -->
-      <div class="dv-block" id="dvYocBlock">
-        <div class="dv-block-head">
-          <span class="dv-sub-title">원금 대비 배당률 <span class="dv-k">YoC</span></span>
-          <span class="dv-tag fact">지금 보유 기준</span>
+      <!-- 히어로 — 1초 요약(큰 숫자 · 성장 배지 · 핵심 2칸) -->
+      <div class="dv-hero" id="dvHero">
+        <div class="dv-hero-top">
+          <span class="dv-hero-lab">연 예상 배당<em>세전</em></span>
+          <span class="dv-grow-badge" id="dvHeroBadge" hidden></span>
         </div>
-        <div class="dv-block-lead" id="yocLead"></div>
-        <div id="yocRows"></div>
+        <div class="dv-hero-amt" id="dvHeroAmt">-</div>
+        <div class="dv-hero-sub" id="dvHeroSub"></div>
+        <div class="dv-hero-keys" id="dvHeroKeys"></div>
+        <div class="dv-hero-proj" id="dvHeroProj" hidden></div>
       </div>
 
-      <!-- ② 월 배당 성장 단계 -->
-      <div class="dv-block" id="dvMileBlock">
-        <div class="dv-block-head">
-          <span class="dv-sub-title">월 배당 성장 단계</span>
-          <span class="dv-tag fact">현재 배당률로 계산</span>
-        </div>
-        <div class="dv-mile-now" id="mileNow"></div>
-        <div class="dv-mile-track" id="mileTrack"></div>
-        <div class="dv-block-lead" id="mileLead"></div>
-        <div class="dv-steps" id="mileSteps"></div>
+      <!-- 세그먼트 4개 — 한 번에 한 가지만 -->
+      <div class="dv-seg" id="dvSeg" role="tablist" aria-label="배당 상세 보기">
+        <button class="dv-seg-btn is-on" role="tab" id="dvTabCal" aria-selected="true" aria-controls="dvPaneCal" data-tab="cal" onclick="setDivTab('cal')">월별·일정</button>
+        <button class="dv-seg-btn" role="tab" id="dvTabGrow" aria-selected="false" aria-controls="dvPaneGrow" data-tab="grow" onclick="setDivTab('grow')">배당 성장</button>
+        <button class="dv-seg-btn" role="tab" id="dvTabPlan" aria-selected="false" aria-controls="dvPanePlan" data-tab="plan" onclick="setDivTab('plan')">시뮬·목표</button>
+        <button class="dv-seg-btn" role="tab" id="dvTabHold" aria-selected="false" aria-controls="dvPaneHold" data-tab="hold" onclick="setDivTab('hold')">종목 구성</button>
       </div>
 
-      <!-- ③④ 도구 묶음: 시뮬레이터 ↔ 목표 역산 (PC에서는 나란히) -->
-      <div class="dv-pair">
-      <!-- ③ 배당 성장 시뮬레이터 (가정 · 예상) -->
-      <div class="dv-block dv-sim" id="dvSimBlock">
-        <div class="dv-block-head">
-          <span class="dv-sub-title">현재 속도로 모으면</span>
-          <span class="dv-tag sim">시뮬레이션 · 예상</span>
-        </div>
-        <div class="dv-sim-quick">
-          <span class="dv-sim-k">월 적립</span>
-          <button class="rb-chip" data-amt="100000" onclick="setDivSim(100000, this)">10만</button>
-          <button class="rb-chip" data-amt="300000" onclick="setDivSim(300000, this)">30만</button>
-          <button class="rb-chip" data-amt="500000" onclick="setDivSim(500000, this)">50만</button>
-          <button class="rb-chip" data-amt="1000000" onclick="setDivSim(1000000, this)">100만</button>
-          <span class="rb-input-wrap">
-            <input type="number" id="divSimInput" class="rb-input" inputmode="numeric" min="0" max="100000" step="1" value="10" oninput="onDivSimInput(this)" aria-label="월 적립액(만원)" />
-            <span class="rb-unit">만원</span>
-          </span>
-        </div>
-        <div class="dv-sim-grid" id="divSimGrid"></div>
-        <div class="dv-sim-foot" id="divSimFoot"></div>
-      </div>
-
-      <!-- ④ 목표 배당 역산 (현재 배당률 기준) -->
-      <div class="dv-block" id="dvGoalBlock">
-        <div class="dv-block-head">
-          <span class="dv-sub-title">목표 배당 역산</span>
-          <span class="dv-tag fact">현재 배당률로 계산</span>
-        </div>
-        <div class="dv-goal-quick">
-          <span class="dv-sim-k">월 목표</span>
-          <button class="rb-chip" data-goal="10000" onclick="setDivGoal(10000, this)">1만</button>
-          <button class="rb-chip" data-goal="50000" onclick="setDivGoal(50000, this)">5만</button>
-          <button class="rb-chip" data-goal="100000" onclick="setDivGoal(100000, this)">10만</button>
-          <button class="rb-chip" data-goal="500000" onclick="setDivGoal(500000, this)">50만</button>
-          <span class="rb-input-wrap">
-            <input type="number" id="divGoalInput" class="rb-input" inputmode="numeric" min="0" max="100000" step="1" value="1" oninput="onDivGoalInput(this)" aria-label="목표 월 배당(만원)" />
-            <span class="rb-unit">만원</span>
-          </span>
-        </div>
-        <div class="dv-goal-grid" id="divGoalGrid"></div>
-        <div class="dv-goal-foot" id="divGoalFoot"></div>
-      </div>
-      </div>
-
-      <!-- ⑤ 월 적립 계획 — 저장한 목표 vs 이번 달 실제 입금 -->
-      <div class="dv-block" id="dvPlanBlock">
-        <div class="dv-block-head">
-          <span class="dv-sub-title">월 적립 계획</span>
-          <span class="dv-tag fact">실제 입금 기준</span>
-        </div>
-        <div class="dv-plan-set">
-          <span class="dv-sim-k">목표 월 적립</span>
-          <button class="rb-chip" data-plan="100000" onclick="setDivPlan(100000, this)">10만</button>
-          <button class="rb-chip" data-plan="300000" onclick="setDivPlan(300000, this)">30만</button>
-          <button class="rb-chip" data-plan="500000" onclick="setDivPlan(500000, this)">50만</button>
-          <button class="rb-chip" data-plan="1000000" onclick="setDivPlan(1000000, this)">100만</button>
-          <span class="rb-input-wrap">
-            <input type="number" id="divPlanInput" class="rb-input" inputmode="numeric" min="0" max="100000" step="1" placeholder="직접 입력" oninput="onDivPlanInput(this)" aria-label="목표 월 적립액(만원)" />
-            <span class="rb-unit">만원</span>
-          </span>
-        </div>
-        <div class="dv-plan-view" id="divPlanView"></div>
-      </div>
-
-      <div class="div-month" id="divMonthBlock">
-        <div class="div-month-head">
-          <span class="dv-sub-title">향후 12개월 예상 배당</span>
-          <span class="dv-sub-meta" id="divMonthMeta">현재 보유 수량 기준 · 예상치</span>
-        </div>
-        <div class="div-month-summary" id="divMonthSummary"></div>
-        <button class="div-month-toggle" id="divMonthToggle" type="button" onclick="toggleDivMonth()" aria-expanded="false" aria-controls="divMonthBody">12개월 상세 · 실제 수령 펼치기</button>
-        <div id="divMonthBody">
-        <div class="dv-chart">
-          <svg id="divMonthChart" viewBox="0 0 720 168" style="width:100%;height:168px;display:block;margin-top:10px;" aria-label="월별 배당 막대그래프"></svg>
-        </div>
-        <div class="dv-axis" id="divMonthAxis"><span></span><span></span><span></span></div>
-        <div class="dv-legend" id="divMonthLegend"></div>
-        <div class="dv-grid">
-          <div class="dv-panel">
-            <div class="dv-mhead" id="divMonthHead"></div>
-            <div class="dv-mlist" id="divMonthTable"></div>
+      <!-- ① 월별 · 일정 — 막대를 누르면 그 달 종목이 아래에 펼쳐진다 -->
+      <div class="dv-pane" id="dvPaneCal" role="tabpanel" aria-labelledby="dvTabCal">
+        <div class="dv-cal">
+          <div class="dv-cal-main">
+            <div class="dv-mhead2">
+              <span class="dv-mtitle" id="divMonthHead"></span>
+              <span class="dv-fact">예상</span>
+            </div>
+            <div class="dv-chart">
+              <svg id="divMonthChart" viewBox="0 0 720 168" style="width:100%;height:150px;display:block;" aria-label="월별 배당 막대그래프"></svg>
+            </div>
+            <div class="dv-legend" id="divMonthLegend"></div>
           </div>
-          <div class="dv-side">
-            <div id="divReceived"></div>
-            <div class="dv-gbox" id="divGrowth"></div>
+          <div class="dv-cal-side">
+            <div class="dv-mdetail" id="divMonthDetail"></div>
+            <div class="dv-next" id="divNextRows"></div>
           </div>
+        </div>
+        <details class="dv-fold" id="dvTableFold">
+          <summary>월별 전체 표 보기<span class="dv-fold-sum" id="divTableSum"></span></summary>
+          <div class="dv-table" id="divMonthTable"></div>
+        </details>
+      </div>
+
+      <!-- ② 배당 성장 — 내 배당이 커지고 있다 -->
+      <div class="dv-pane" id="dvPaneGrow" role="tabpanel" aria-labelledby="dvTabGrow" hidden>
+        <div class="dv-gbox" id="divGrowth"></div>
+        <div class="dv-block" id="dvYocBlock">
+          <div class="dv-block-head">
+            <span class="dv-sub-title">원금 대비 배당률<span class="dv-k">YoC</span></span>
+            <span class="dv-tag fact">지금 보유 기준</span>
+          </div>
+          <div class="dv-block-lead" id="yocLead" hidden></div>
+          <div id="yocRows"></div>
+        </div>
+        <div class="dv-block" id="dvMileBlock">
+          <div class="dv-block-head">
+            <span class="dv-sub-title">월 배당 성장 단계</span>
+            <span class="dv-tag fact">현재 배당률로 계산</span>
+          </div>
+          <div class="dv-mile-now" id="mileNow"></div>
+          <div class="dv-mile-track" id="mileTrack"></div>
+          <div class="dv-block-lead" id="mileLead"></div>
+          <div class="dv-steps" id="mileSteps"></div>
         </div>
         <div class="dv-yoy" id="divYoYBlock">
           <div class="dv-yoy-head">
-            <span class="dv-sub-title">연도별 배당 성장 (YoY)<span class="dv-tag fact">실제 기록</span></span>
+            <span class="dv-sub-title">연도별 배당 성장<span class="dv-k">YoY</span><span class="dv-tag fact">실제 기록</span></span>
             <span class="dv-sub-meta" id="divYoYMeta">2026년 기준연도</span>
           </div>
           <div class="yoy-list" id="divYoYList"></div>
           <div class="yoy-note" id="divYoYNote"></div>
         </div>
+      </div>
+
+      <!-- ③ 시뮬 · 목표 — 두 도구 + 월 적립 계획 -->
+      <div class="dv-pane" id="dvPanePlan" role="tabpanel" aria-labelledby="dvTabPlan" hidden>
+        <div class="dv-pair">
+          <div class="dv-block dv-sim" id="dvSimBlock">
+            <div class="dv-block-head">
+              <span class="dv-sub-title">현재 속도로 모으면</span>
+              <span class="dv-tag sim">시뮬레이션 · 예상</span>
+            </div>
+            <div class="dv-sim-quick">
+              <span class="dv-sim-k">월 적립</span>
+              <button class="rb-chip" data-amt="100000" onclick="setDivSim(100000, this)">10만</button>
+              <button class="rb-chip" data-amt="300000" onclick="setDivSim(300000, this)">30만</button>
+              <button class="rb-chip" data-amt="500000" onclick="setDivSim(500000, this)">50만</button>
+              <button class="rb-chip" data-amt="1000000" onclick="setDivSim(1000000, this)">100만</button>
+              <span class="rb-input-wrap">
+                <input type="number" id="divSimInput" class="rb-input" inputmode="numeric" min="0" max="100000" step="1" value="10" oninput="onDivSimInput(this)" aria-label="월 적립액(만원)" />
+                <span class="rb-unit">만원</span>
+              </span>
+            </div>
+            <div class="dv-sim-grid" id="divSimGrid"></div>
+            <div class="dv-sim-foot" id="divSimFoot"></div>
+          </div>
+
+          <div class="dv-block" id="dvGoalBlock">
+            <div class="dv-block-head">
+              <span class="dv-sub-title">목표 배당 역산</span>
+              <span class="dv-tag fact">현재 배당률로 계산</span>
+            </div>
+            <div class="dv-goal-quick">
+              <span class="dv-sim-k">월 목표</span>
+              <button class="rb-chip" data-goal="10000" onclick="setDivGoal(10000, this)">1만</button>
+              <button class="rb-chip" data-goal="50000" onclick="setDivGoal(50000, this)">5만</button>
+              <button class="rb-chip" data-goal="100000" onclick="setDivGoal(100000, this)">10만</button>
+              <button class="rb-chip" data-goal="500000" onclick="setDivGoal(500000, this)">50만</button>
+              <span class="rb-input-wrap">
+                <input type="number" id="divGoalInput" class="rb-input" inputmode="numeric" min="0" max="100000" step="1" value="1" oninput="onDivGoalInput(this)" aria-label="목표 월 배당(만원)" />
+                <span class="rb-unit">만원</span>
+              </span>
+            </div>
+            <div class="dv-goal-grid" id="divGoalGrid"></div>
+            <div class="dv-goal-foot" id="divGoalFoot"></div>
+          </div>
+        </div>
+
+        <div class="dv-block" id="dvPlanBlock">
+          <div class="dv-block-head">
+            <span class="dv-sub-title">월 적립 계획</span>
+            <span class="dv-tag fact">실제 입금 기준</span>
+          </div>
+          <div class="dv-plan-set">
+            <span class="dv-sim-k">목표 월 적립</span>
+            <button class="rb-chip" data-plan="100000" onclick="setDivPlan(100000, this)">10만</button>
+            <button class="rb-chip" data-plan="300000" onclick="setDivPlan(300000, this)">30만</button>
+            <button class="rb-chip" data-plan="500000" onclick="setDivPlan(500000, this)">50만</button>
+            <button class="rb-chip" data-plan="1000000" onclick="setDivPlan(1000000, this)">100만</button>
+            <span class="rb-input-wrap">
+              <input type="number" id="divPlanInput" class="rb-input" inputmode="numeric" min="0" max="100000" step="1" placeholder="직접 입력" oninput="onDivPlanInput(this)" aria-label="목표 월 적립액(만원)" />
+              <span class="rb-unit">만원</span>
+            </span>
+          </div>
+          <div class="dv-plan-view" id="divPlanView"></div>
         </div>
       </div>
-      <div class="dv-tax" id="divTax"></div>
+
+      <!-- ④ 종목 구성 — 비중 바 + 종목별 상세 -->
+      <div class="dv-pane" id="dvPaneHold" role="tabpanel" aria-labelledby="dvTabHold" hidden>
+        <div class="dv-comp" id="dvComp"></div>
+        <div class="div-list" id="divRows"></div>
+        <div class="dv-tax" id="divTax"></div>
+      </div>
+
       <details class="div-note-box">
-        <summary>계산 기준 · 출처</summary>
+        <summary>계산 기준 · 가정 · 출처</summary>
         <div class="div-note" id="divNote"></div>
       </details>
     </section>
@@ -4297,8 +4514,8 @@
       return `${+m[2]}/${+m[3]}`;
     }
     function renderDividends() {
-      const grid = document.getElementById("divStats");
-      if (!grid) return;
+      const hero = document.getElementById("dvHero");
+      if (!hero) return;
       const card = document.getElementById("divCard");
       // 배당·분배금은 오래 들고 가는 돈만 — 키움 일반은 단기 매매라 제외한다(사용자 지시 2026-12-10).
       // 그래서 키움 일반·OKX 탭에서는 카드 자체를 감춘다.
@@ -4318,9 +4535,9 @@
         });
       });
       if (!items.length) {
-        grid.innerHTML = `<div class="stat-item stat-line"><div class="stat-k">배당 정보</div><div class="stat-v">동기화 대기</div><div class="stat-s">아직 배당 데이터가 없습니다 · 다음 자산 업데이트 때 채워집니다</div></div>`;
+        hero.innerHTML = `<div class="dv-hero-top"><span class="dv-hero-lab">연 예상 배당<em>세전</em></span></div><div class="dv-hero-amt">—</div><div class="dv-hero-sub">아직 배당 데이터가 없습니다 · 다음 자산 업데이트 때 채워집니다</div>`;
         nextWrap.innerHTML = ""; rowsEl.innerHTML = ""; noteEl.textContent = "";
-        ["divTax", "divMonthLegend", "divMonthHead", "divMonthTable", "divReceived", "divGrowth", "divYoYList", "divYoYNote", "yocLead", "yocRows", "mileNow", "mileTrack", "mileLead", "mileSteps", "divSimGrid", "divSimFoot", "divGoalGrid", "divGoalFoot", "divPlanView", "divMonthSummary"].forEach(id => {
+        ["divTax", "divMonthLegend", "divMonthHead", "divMonthTable", "divGrowth", "divYoYList", "divYoYNote", "yocLead", "yocRows", "mileNow", "mileTrack", "mileLead", "mileSteps", "divSimGrid", "divSimFoot", "divGoalGrid", "divGoalFoot", "divPlanView"].forEach(id => {
           const el = document.getElementById(id); if (el) el.innerHTML = "";
         });
         ["dvYocBlock", "dvMileBlock", "dvSimBlock", "dvGoalBlock", "dvPlanBlock"].forEach(id => {
@@ -4351,14 +4568,8 @@
       const first = upcoming[0];
       const gm = divGrowthModel(holds);
       window.__divGm = gm;
-      grid.innerHTML = `
-        <div class="stat-item"><div class="stat-k">연 예상 배당 <span class="k-x">현재 수량</span></div><div class="stat-v">${fmtWon(gross)}</div><div class="stat-s">월 평균 ${fmtWon(gross / 12)}<span class="stat-s-sub">현재 수량 × 최근 12개월 주당 분배금(예상)</span></div></div>
-        <div class="stat-item"><div class="stat-k">원금 대비 배당률 <span class="k-x">YoC</span></div><div class="stat-v">${gm.yoc.toFixed(2)}%</div><div class="stat-s">현재가 기준 ${gm.mkt.toFixed(2)}%<span class="stat-s-sub">매입금액 ${fmtWon(gm.cost)} 기준</span></div></div>
-        <div class="stat-item"><div class="stat-k">다음 배당 <span class="k-x">예상</span></div><div class="stat-v">${first ? escHtml(first.dday) : "-"}</div><div class="stat-s">${first ? escHtml(first.when) + " · " + escHtml(dvShortName(first.name)) + " " + fmtWon(first.amt) : "예정 없음"}<span class="stat-s-sub">지급일은 공시 전 예상</span></div></div>
-        <div class="stat-item"><div class="stat-k">배당 종목 <span class="k-x">보유</span></div><div class="stat-v">${holds.filter(h => h.dv && h.dv.pays === true).length}종목</div><div class="stat-s">조회 ${holds.length}종목 · 무배당 ${holds.filter(h => h.dv && h.dv.pays === false).length}종목</div></div>`;
-      nextWrap.innerHTML = upcoming.slice(0, 3).map((u, i) =>
-        `<span class="div-chip${i === 0 ? " is-first" : ""}"><span class="dc-dday">${escHtml(u.dday)}</span><span class="dc-when">${escHtml(u.when)}</span>${escHtml(u.name)}<span class="dc-amt">${fmtWon(u.amt)}</span></span>`
-      ).join("");
+      renderDivHero(gm, gross, first, holds);
+      renderDivNext(upcoming);
       rowsEl.innerHTML = holds.map(h => {
         const dv = h.dv;
         const badge = `<span class="badge" style="--badge-c:var(--c-${h.acct})">${escHtml(h.acctLabel)}</span>`;
@@ -4397,6 +4608,7 @@
       renderDivSim(gm);
       renderDivGoal(gm);
       renderDivPlan(gm);
+      renderDivComp(gm);
       renderAcctDivFeet();
       renderDivMonth(dvObj, holds, mKey);
       renderDivGrowth(dvObj, gross);
@@ -4410,7 +4622,13 @@
         const at = (payload.dividends && payload.dividends.updated_at) || "";
         subEl.textContent = "최근 12개월 지급 기준 · 세전" + (at ? " · " + at.slice(5) + " 갱신" : "");
       }
-      noteEl.innerHTML = "모든 금액은 <b>현재 보유 수량 × 최근 12개월 주당 분배금</b>으로 계산한 예상치입니다(세전). 다음 지급일도 공시 전이라 최근 지급 패턴으로 계산한 예상입니다. 키움 일반(단기 매매)은 집계에서 제외하고 ISA·토스 연금저축만 셉니다 — 두 계좌 모두 계좌 안에서는 배당소득세를 떼지 않습니다(ISA 200만원 비과세 · 초과분 9.9% 분리과세 / 연금저축은 수령 시 과세). 출처: 야후 파이낸스 배당 이력 · 네이버금융 기업정보"
+      noteEl.innerHTML = "모든 금액은 <b>현재 보유 수량 × 최근 12개월 주당 분배금</b>으로 계산한 예상치입니다(세전). "
+        + "다음 지급일은 공시 전이라 최근 지급 패턴으로 계산한 예상입니다. "
+        + "시뮬레이터·목표 역산은 현재 가중 배당률이 그대로 유지되고 배당을 전액 재투자한다고 가정한 단순 계산이며, 세금·수수료는 넣지 않았습니다(주가·배당률이 변하면 기간도 달라집니다). "
+        + "월별 막대는 지급일이 아니라 <b>배당기준일이 속한 달</b>로 묶었습니다 — 실제 입금은 그다음 영업일입니다. "
+        + "성장 기록·연도별 기록은 네 계좌를 합친 값만 있어 한 계좌 탭에서는 감춥니다. "
+        + "키움 일반(단기 매매)은 집계에서 제외하고 ISA·토스 연금저축만 셉니다. "
+        + "출처: 야후 파이낸스 배당 이력 · 네이버금융 기업정보"
         + (pending.length ? ` · 확인 중: ${escHtml(pending.join(", "))}` : "");
     }
 
@@ -4456,6 +4674,7 @@
         if (!qty || !dps) return;
         rows.push({
           name: h.name, acct: h.acct, acctLabel: h.acctLabel, qty, dps, avg, cur,
+          code: String(dv.code || "").trim(), freq: dv.freq || "",
           annual: dps * qty, cost: avg * qty, value: cur * qty,
           yoc: avg > 0 ? (dps / avg) * 100 : null,
           mkt: cur > 0 ? (dps / cur) * 100 : null,
@@ -4470,6 +4689,157 @@
         yoc: cost > 0 ? (annual / cost) * 100 : 0,
         mkt: value > 0 ? (annual / value) * 100 : 0,
       };
+    }
+
+    // ── 히어로: 1초 요약(연 예상 배당 · 성장 배지 · YoC/다음 배당) ──────
+    function renderDivHero(gm, gross, first, holds) {
+      const hero = document.getElementById("dvHero");
+      if (!hero) return;
+      const dvObj = (payload && payload.dividends) || {};
+      const hist = (dvObj.history || []).filter(h => h && h.date);
+      let growHtml = "";
+      if (currentAcct === "all" && hist.length > 1) {
+        const prev = Number(hist[hist.length - 2].expected_annual_krw || 0);
+        const cur = Number(hist[hist.length - 1].expected_annual_krw || 0);
+        const d = cur - prev;
+        const pct = prev > 0 ? (d / prev) * 100 : null;
+        growHtml = `<span class="dv-grow-badge${d > 0 ? "" : d < 0 ? " down" : " flat"}">${d > 0 ? "▲" : d < 0 ? "▼" : "·"} ${wonText(Math.abs(d))}${pct == null ? "" : ` (${d >= 0 ? "+" : "−"}${Math.abs(pct).toFixed(1)}%)`}<em>직전 기록 대비</em></span>`;
+      } else if (currentAcct === "all" && hist.length === 1) {
+        growHtml = `<span class="dv-grow-badge flat">기록 시작<em>${escHtml(hist[0].date.slice(5).replace("-", "."))}</em></span>`;
+      }
+      const add = Math.max(0, Number(divSimMonthly) || 0);
+      let proj = "";
+      if (gm.rows.length && gm.mkt > 0 && add > 0) {
+        const m12 = divSimProject(gm.value, gm.mkt, add, 12) * gm.mkt / 100 / 12;
+        const m60 = divSimProject(gm.value, gm.mkt, add, 60) * gm.mkt / 100 / 12;
+        proj = `<div class="dv-hero-proj"><span class="k">월 ${divMoneyShort(add)}씩 모으면</span>`
+          + `<span class="v">1년 뒤 월 ${wonText(m12)}</span><span class="d">·</span>`
+          + `<span class="v">5년 뒤 월 ${wonText(m60)}</span><span class="t">예상</span></div>`;
+      }
+      hero.innerHTML = `
+        <div class="dv-hero-main">
+          <div class="dv-hero-top">
+            <span class="dv-hero-lab">연 예상 배당<em>세전</em></span>
+            ${growHtml}
+          </div>
+          <div class="dv-hero-amt">${Math.round(gross).toLocaleString()}<span class="u">원</span></div>
+          <div class="dv-hero-sub">월 평균 ${wonText(gross / 12)} · 현재 수량 × 최근 12개월 주당 분배금</div>
+        </div>
+        <div class="dv-hero-side">
+          <div class="dv-hero-keys">
+            <div class="dv-key"><span class="k">원금 대비 배당률<i>YoC</i></span><b>${gm.yoc.toFixed(2)}%</b><span class="s">시가 ${gm.mkt.toFixed(2)}%</span></div>
+            <div class="dv-key"><span class="k">다음 배당</span><b>${first ? escHtml(first.dday) : "—"}</b><span class="s">${first ? escHtml(first.when) + " · " + escHtml(dvShortName(first.name)) + " " + wonText(first.amt) : "예정 없음"}</span></div>
+          </div>
+          ${proj}
+        </div>`;
+      window.__divCtx = { gm, gross, first, holds };
+    }
+
+    // 다음 지급 3건 — D-day · 종목 · 금액을 한 줄씩
+    function renderDivNext(upcoming) {
+      const el = document.getElementById("divNextRows");
+      if (!el) return;
+      if (!upcoming || !upcoming.length) { el.innerHTML = ""; return; }
+      el.innerHTML = `<div class="dv-next-head">다음 지급<span>${upcoming.length}건 예정 · 예상</span></div>`
+        + upcoming.slice(0, 3).map(u =>
+          `<div class="dv-next-row"><span class="dday">${escHtml(u.dday)}</span>`
+          + `<span class="nm">${escHtml(u.name)}<em>${escHtml(u.when)} 지급 예상</em></span>`
+          + `<span class="amt">${wonText(u.amt)}</span></div>`).join("");
+    }
+
+    // 종목 구성 — 배당 비중 누적 바 + 비중/금액 한 줄씩
+    function renderDivComp(gm) {
+      const box = document.getElementById("dvComp");
+      if (!box) return;
+      const rows = (gm.rows || []).slice().sort((a, b) => b.annual - a.annual);
+      const total = rows.reduce((a, r) => a + r.annual, 0);
+      if (!rows.length || total <= 0) {
+        box.innerHTML = `<div class="dv-comp-empty">배당을 주는 종목이 아직 없습니다.</div>`;
+        return;
+      }
+      const colorOf = (r, i) => DIV_ITEM_COLORS[String(r.code || "").trim()] || DIV_FALLBACK[i % DIV_FALLBACK.length];
+      // 비중은 최대잔여법으로 정수 반올림 — 합이 정확히 100%가 되게
+      const raw = rows.map(r => r.annual / total * 100);
+      const pct = raw.map(v => Math.floor(v));
+      let left = 100 - pct.reduce((a, b) => a + b, 0);
+      raw.map((v, i) => ({ i, f: v - Math.floor(v) })).sort((a, b) => b.f - a.f)
+        .slice(0, Math.max(0, left)).forEach(o => { pct[o.i] += 1; });
+      box.innerHTML = `<div class="dv-comp-bar" role="img" aria-label="종목별 배당 비중">`
+        + rows.map((r, i) => `<i style="background:${colorOf(r, i)};width:${raw[i].toFixed(2)}%"></i>`).join("")
+        + `</div><div class="dv-comp-legend">`
+        + rows.map((r, i) => `<div class="dv-comp-row"><i style="background:${colorOf(r, i)}"></i>`
+            + `<span class="nm">${escHtml(r.name)}</span>`
+            + `<span class="pc">${pct[i]}%</span>`
+            + `<span class="amt">${wonText(r.annual)}</span></div>`).join("")
+        + `</div>`;
+    }
+
+    // ── 세그먼트 4개: 월별·일정 / 배당 성장 / 시뮬·목표 / 종목 구성 ──────
+    let divTab = "cal";
+    const DIV_PANES = [["cal", "dvPaneCal"], ["grow", "dvPaneGrow"], ["plan", "dvPanePlan"], ["hold", "dvPaneHold"]];
+
+    function setDivTab(name, silent) {
+      const tabs = document.querySelectorAll("#dvSeg .dv-seg-btn");
+      if (!tabs.length) return;
+      divTab = name;
+      tabs.forEach(b => {
+        const on = b.getAttribute("data-tab") === name;
+        b.classList.toggle("is-on", on);
+        b.setAttribute("aria-selected", on ? "true" : "false");
+        b.setAttribute("tabindex", on ? "0" : "-1");
+      });
+      DIV_PANES.forEach(([k, id]) => {
+        const el = document.getElementById(id);
+        if (el) el.hidden = (k !== name);
+      });
+      // 숨은 동안 폭이 0이던 차트를 다시 그린다
+      if (name === "cal" && window.__dvMonth) {
+        renderDivMonth(window.__dvMonth.dvObj, window.__dvMonth.holds, window.__dvMonth.mKey);
+      }
+    }
+
+    // 세그먼트 키보드 이동(←/→)
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      const btn = document.activeElement;
+      if (!btn || !btn.closest || !btn.closest("#dvSeg")) return;
+      const order = DIV_PANES.map(x => x[0]);
+      const i = order.indexOf(divTab);
+      const nx = order[(i + (e.key === "ArrowRight" ? 1 : order.length - 1)) % order.length];
+      e.preventDefault();
+      setDivTab(nx);
+      const t = document.querySelector(`#dvSeg [data-tab="${nx}"]`);
+      if (t) t.focus();
+    });
+
+    // 막대를 눌러 그 달의 종목을 펼친다 — 토스증권 배당 캘린더 방식
+    function selectDivMonth(mi) {
+      const model = window.__dvMonthModel;
+      if (!model || !(mi >= 0 && mi < model.months.length)) return;
+      window.__dvSelMonth = mi;
+      if (window.__dvMonth) renderDivMonth(window.__dvMonth.dvObj, window.__dvMonth.holds, window.__dvMonth.mKey);
+    }
+
+    function renderDivMonthDetail(model, mi) {
+      const el = document.getElementById("divMonthDetail");
+      if (!el) return;
+      const k = model.months[mi];
+      const tot = model.totals[mi];
+      const nowK = divMonthKeys(1)[0];
+      const tag = k === nowK ? "이번 달 · 예상" : (tot > 0 ? "예상" : "지급 없음");
+      const items = model.rows.map((r, ri) => ({ name: r.name, color: r.color, amt: model.stack[mi][ri], next: r.next, freq: r.freq }))
+        .filter(x => x.amt > 0).sort((a, b) => b.amt - a.amt);
+      el.innerHTML = `<div class="dv-md-head"><span class="m">${Number(k.slice(5, 7))}월</span><b>${wonText(tot)}</b><span class="tag">${tag}</span></div>`
+        + (items.length
+          ? items.map(x => {
+              const pay = (x.next && String(x.next.pay_date || "").slice(0, 7) === k)
+                ? `${dvDateLabel(x.next)} 지급 예상`
+                : (x.freq ? `${x.freq} 1회 지급` : "");
+              return `<div class="dv-md-row"><i style="background:${x.color}"></i>`
+                + `<span class="nm">${escHtml(x.name)}${pay ? `<span>${escHtml(pay)}</span>` : ""}</span>`
+                + `<span class="amt">${wonText(x.amt)}</span></div>`;
+            }).join("")
+          : `<div class="dv-md-empty">이 달에는 지급 예정인 분배금이 없습니다. 위 막대에서 다른 달을 눌러 보세요.</div>`);
     }
 
     // ① 원금 대비 배당률 — 매입단가 기준과 현재가 기준을 나란히
@@ -4591,13 +4961,18 @@
       const inp = document.getElementById("divSimInput");
       if (inp) inp.value = String(Math.round(divSimMonthly / 10000));
       divSimActiveChip(divSimMonthly);
-      if (window.__divGm) { renderDivSim(window.__divGm); renderDivGoal(window.__divGm); }
+      if (window.__divGm) { renderDivSim(window.__divGm); renderDivGoal(window.__divGm); refreshDivHero(); }
     }
     function onDivSimInput(el) {
       const man = Math.max(0, Math.min(100000, Number(el.value) || 0));
       divSimMonthly = Math.round(man * 10000);
       divSimActiveChip(divSimMonthly);
-      if (window.__divGm) { renderDivSim(window.__divGm); renderDivGoal(window.__divGm); }
+      if (window.__divGm) { renderDivSim(window.__divGm); renderDivGoal(window.__divGm); refreshDivHero(); }
+    }
+    // 히어로의 '월 10만씩 모으면' 줄만 다시 그린다 (입력할 때 탭이 바뀌지 않게)
+    function refreshDivHero() {
+      const c = window.__divCtx;
+      if (c) renderDivHero(c.gm, c.gross, c.first, c.holds);
     }
 
     function renderDivSim(gm) {
@@ -4635,7 +5010,7 @@
       if (foot) foot.innerHTML =
         (mm.next ? `${mm.next.idx}단계(<b>월 ${mm.next.target.toLocaleString()}원</b>)까지 <b>${toTxt}</b>` : "4단계까지 달성")
         + (add > 0 && n ? ` · 그때까지 투입 원금 <b>약 ${divMoneyShort(gm.value + add * n)}</b>` : "")
-        + `<br><span style="color:var(--ink-4)">현재 배당률 <b style="color:var(--ink-3)">${rate.toFixed(2)}%</b>가 그대로 유지되고 배당을 전액 재투자한다고 가정한 단순 계산입니다. 실제 배당률·주가는 달라질 수 있고 세금·수수료는 넣지 않았습니다.</span>`;
+        ;
       window.__divSim = { add, rate, start: gm.value, months, balances: vals, monthsToNext: n };
     }
 
@@ -4705,7 +5080,7 @@
         <div class="goal-cell"><div class="goal-k">필요한 총 투자금</div><div class="goal-v">${g.needPrincipal == null ? "-" : wonText(g.needPrincipal)}</div><div class="goal-s">월 ${wonText(g.target)} × 12 ÷ 현재 배당률 ${rate.toFixed(2)}%</div></div>
         <div class="goal-cell"><div class="goal-k">지금에서 더 넣을 돈</div><div class="goal-v">${g.needMore == null ? "-" : (g.needMore <= 0 ? "0원" : wonText(g.needMore))}</div><div class="goal-s">평가금액 ${divMoneyShort(gm.value)} 기준${g.needMore != null && g.needMore <= 0 ? " · 이미 충분" : ""}</div></div>
         <div class="goal-cell"><div class="goal-k">예상 달성</div><div class="goal-v">${escHtml(whenV)}</div><div class="goal-s">${escHtml(whenS)}</div></div>`;
-      if (foot) foot.innerHTML = `월 적립액은 위 시뮬레이터 입력값(<b>${divMoneyShort(add)}</b>)을 따릅니다. 현재 가중 배당률 <b>${rate.toFixed(2)}%</b>가 그대로 유지되고 배당을 전액 재투자한다고 가정한 계산이라, 주가·배당률이 변하면 기간도 달라집니다(세금·수수료 미반영).`;
+      if (foot) foot.innerHTML = `월 적립액은 위 시뮬레이터 값(<b>${divMoneyShort(add)}</b>)을 따릅니다 · 배당률 ${rate.toFixed(2)}% 유지 가정.`;
     }
 
     // ── ⑤ 월 적립 계획 · 이번 달 실제 입금 대비 진행률 ─────────────
@@ -4779,7 +5154,7 @@
       const breakdown = `ISA ${wonText(d.isaSum)} · 토스 ${wonText(d.tossSum)}`;
       const baseNote = d.baseSum > 0 ? ` · 시작 기준금 ${wonText(d.baseSum)}은 달성률에서 제외` : "";
       if (!target) {
-        view.innerHTML = `<div class="dv-plan-empty">이번 달(${monthTxt}) 실제 입금 <b>${wonText(d.actualSum)}</b> — ${breakdown}${baseNote}<br>목표 월 적립액을 고르면 달성률과 진행 바가 이 자리에 표시됩니다(이 브라우저에 저장).</div>`;
+        view.innerHTML = `<div class="dv-plan-empty">이번 달(${monthTxt}) 실제 입금 <b>${wonText(d.actualSum)}</b> — ${breakdown}${baseNote}<br>목표를 고르면 달성률이 여기에 표시됩니다(이 브라우저에 저장).</div>`;
         return;
       }
       const pct = target > 0 ? (d.actualSum / target) * 100 : 0;
@@ -4793,19 +5168,6 @@
         <div class="dv-plan-top"><span class="k">${monthTxt} 적립 달성률 <span style="color:var(--ink-4)">(실제 입금 ÷ 목표)</span></span><b>${pct.toFixed(0)}<small>%</small></b></div>
         <div class="dv-plan-track"><i class="${done ? "is-done" : ""}" style="width:${shown.toFixed(1)}%"></i></div>
         <div class="dv-plan-detail">입금 <b>${wonText(d.actualSum)}</b> / 목표 <b>${wonText(target)}</b> · ${done ? `목표 달성${d.actualSum > target ? ` (+${wonText(d.actualSum - target)})` : ""}` : `남은 ${wonText(left)}`}<br>${breakdown}${baseNote}${forward}</div>`;
-    }
-
-    // 향후 12개월 상세 — 모바일에서만 접힌다(데스크톱은 항상 보인다).
-    function toggleDivMonth() {
-      const block = document.getElementById("divMonthBlock");
-      const btn = document.getElementById("divMonthToggle");
-      if (!block) return;
-      const open = block.classList.toggle("is-open");
-      if (btn) {
-        btn.setAttribute("aria-expanded", open ? "true" : "false");
-        btn.textContent = open ? "12개월 상세 접기" : "12개월 상세 · 실제 수령 펼치기";
-      }
-      if (open && window.__dvMonth) renderDivMonth(window.__dvMonth.dvObj, window.__dvMonth.holds, window.__dvMonth.mKey);
     }
 
     // 보유 카드 하단 — 계좌별 월 배당과 다음 지급 한 줄 (전체 탭의 빈 공간을 정보로 채운다)
@@ -4888,6 +5250,7 @@
         if (!Object.keys(per).length) return;
         rows.push({
           name: nm, code: String(it.code || "").trim(), qty, per,
+          next: it.next || null, freq: it.freq || "",
           annual: Number(it.dps_ttm || 0) * qty,
           color: DIV_ITEM_COLORS[String(it.code || "").trim()] || DIV_FALLBACK[idx % DIV_FALLBACK.length],
         });
@@ -4923,10 +5286,20 @@
       if (!svg) return;
       window.__dvMonth = { dvObj, holds, mKey };
       const model = divStackModel(holds, mKey);
+      window.__dvMonthModel = model;
       const { rows, months, totals, stack, perItem, sum } = model;
       const n = months.length;
+      // 선택한 달 — 기억한 달이 없으면 이번 달, 그것도 0원이면 첫 지급이 있는 달
+      let sel = Number(window.__dvSelMonth);
+      if (!(sel >= 0 && sel < n)) {
+        sel = totals.findIndex(t => t > 0);
+        if (sel < 0) sel = 0;
+      }
+      window.__dvSelMonth = sel;
       const W = Math.max(300, Math.round(svg.clientWidth || 720));
-      const H = 168, padT = 30, padB = 20, slotGap = 7;
+      // 넓은 화면에서는 차트를 조금 더 키운다 — 글자·막대가 작아 보이지 않게
+      const H = W > 520 ? 204 : 168, padT = W > 520 ? 34 : 30, padB = 20, slotGap = 7;
+      svg.style.height = H + "px";
       const slot = (W - slotGap * (n - 1)) / n;
       const bw = Math.max(7, Math.min(34, slot * 0.52));
       const baseY = H - padB;
@@ -4934,6 +5307,9 @@
       const maxV = Math.max(1, ...totals);
       svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
       let out = "";
+      // 선택한 달의 세로 띠 — 어느 달을 보고 있는지 한눈에
+      const bandX = Math.max(0, sel * (slot + slotGap) - slotGap / 2);
+      out += `<rect x="${bandX.toFixed(1)}" y="6" width="${(slot + slotGap).toFixed(1)}" height="${(H - 6).toFixed(1)}" rx="6" fill="#F4F2EC"/>`;
       // 가로 눈금: 바닥 + 중간 + 최고
       [[0, "#E3E0D8"], [0.5, "#F3F1EC"], [1, "#F3F1EC"]].forEach(([t, c]) => {
         const y = baseY - hMax * t;
@@ -4952,12 +5328,21 @@
             + `height="${Math.max(h, 1.4).toFixed(1)}" fill="${r.color}" rx="${Math.min(2.4, h / 2).toFixed(1)}"`
             + `${h > 4 ? ' stroke="#FFFFFF" stroke-width="0.7"' : ""}></rect>`;
         });
-        out += `<text x="${cx.toFixed(1)}" y="${H - 5}" text-anchor="middle" font-size="10.5" fill="#8C867C">${Number(k.slice(5, 7))}</text>`;
+        const isSel = mi === sel;
+        out += `<text x="${cx.toFixed(1)}" y="${H - 5}" text-anchor="middle" font-size="10.5" `
+          + `font-weight="${isSel ? 700 : 400}" fill="${isSel ? "#2F3B8F" : "#8C867C"}">${Number(k.slice(5, 7))}</text>`;
+      });
+      // 누를 수 있는 칸 — 막대보다 넓게 잡아 손가락으로도 정확히
+      months.forEach((k, mi) => {
+        out += `<rect data-mi="${mi}" x="${(mi * (slot + slotGap) - slotGap / 2).toFixed(1)}" y="0" `
+          + `width="${(slot + slotGap).toFixed(1)}" height="${H}" fill="transparent"></rect>`;
       });
       svg.innerHTML = out;
-
-      const axis = document.getElementById("divMonthAxis");
-      if (axis) axis.innerHTML = `<span>${months[0].replace("-", ".")} 시작</span><span>${months[Math.floor(n / 2)].replace("-", ".")}</span><span>${months[n - 1].replace("-", ".")}까지</span>`;
+      svg.onclick = (e) => {
+        const t = e.target && e.target.closest ? e.target.closest("[data-mi]") : null;
+        if (!t) return;
+        selectDivMonth(Number(t.getAttribute("data-mi")));
+      };
 
       const legend = document.getElementById("divMonthLegend");
       if (legend) legend.innerHTML = rows.length
@@ -4968,32 +5353,15 @@
         : `<span class="dv-lg">배당 일정을 확인 중입니다</span>`;
 
       const head = document.getElementById("divMonthHead");
-      if (head) head.innerHTML = `<span>12개월 예상 · 다음 지급 예상액 기준</span><b>합계 ${wonText(sum)}</b>`;
-      // 접혔을 때 보이는 한 줄 요약 (모바일)
-      const smy = document.getElementById("divMonthSummary");
-      if (smy) {
-        const top = totals.indexOf(Math.max(...totals));
-        smy.innerHTML = `향후 12개월 합계 <b>${wonText(sum)}</b> · 월 평균 <b>${wonText(sum / 12)}</b> · 최다 <b>${wonText(maxV)}</b>${top >= 0 && totals[top] ? ` (${months[top].replace("-", ".")})` : ""}`;
-      }
+      if (head) head.innerHTML = `<span>향후 12개월 예상</span><b>합계 ${wonText(sum)}</b>`;
+      const tsum = document.getElementById("divTableSum");
+      if (tsum) tsum.textContent = `${n}개월 ${wonText(sum)}`;
       const table = document.getElementById("divMonthTable");
       if (table) table.innerHTML = months.map((k, mi) => {
         const v = totals[mi];
         return `<div class="dv-mrow is-future${v ? "" : " is-zero"}"><span class="m">${k.replace("-", ".")}</span><span class="v">${v ? wonText(v) : "0원"}</span></div>`;
       }).join("");
-
-      // 실제 수령 — 받는 대로 이 자리에 쌓인다
-      const recEl = document.getElementById("divReceived");
-      if (recEl) {
-        const st = dvObj.started_at || {};
-        const shown = Array.from(new Set(holds.map(h => h.acct)));
-        const startTxt = shown.map(a => a === "isa" ? (st.isa ? `ISA ${dvShortDate(st.isa)}` : null) : (st.toss ? `토스 ${dvShortDate(st.toss)}` : null)).filter(Boolean).join(" · ");
-        const received = ((dvObj.monthly || {}).received) || [];
-        const recSum = received.reduce((a, r) => a + (Number(r.krw) || 0), 0);
-        recEl.innerHTML = `<div class="dv-mhead"><span>실제 수령</span><b>${wonText(recSum)}</b></div>`
-          + (received.length
-            ? received.map(r => `<div class="dv-mrow"><span class="m">${String(r.month).replace("-", ".")}</span><span class="v">${wonText(r.krw)}</span></div>`).join("")
-            : `<div class="dv-empty">아직 받은 분배금이 없습니다(수령 내역 0건). 계좌 시작 ${escHtml(startTxt || "-")} · 받는 대로 이 자리에 쌓입니다.</div>`);
-      }
+      renderDivMonthDetail(model, sel);
     }
 
     // 연 예상 배당이 얼마나 빨리 느는지 — 하루 한 줄 기록의 계단
@@ -5015,9 +5383,10 @@
       const diff = cur - vals[0];
       const lo = Math.min(...vals), hi = Math.max(...vals);
       const span = (hi - lo) || 1;
-      const W = Math.max(220, Math.round((box.clientWidth || 300) - 28)), H = 62, padY = 9;
-      const single = hist.length <= 1;
-      const yFlat = H * 0.58;
+      const singleRec = hist.length <= 1;
+      const W = Math.max(220, Math.round((box.clientWidth || 300) - 28)), H = singleRec ? 34 : 62, padY = 9;
+      const single = singleRec;
+      const yFlat = H * 0.62;
       const yOf = v => single ? yFlat : H - padY - ((v - (hi === lo ? lo - 1 : lo)) / (hi === lo ? 1 : span)) * (H - padY * 2);
       const n = hist.length;
       const xOf = i => n <= 1 ? W : 3 + (i / (n - 1)) * (W - 6);
