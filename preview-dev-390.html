@@ -3,6 +3,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Money 미리보기</title>
 <style>
   html, body { margin: 0; padding: 0; background: #d9d7d2; }
@@ -10,6 +11,10 @@
 </style>
 </head>
 <body>
-<iframe id="f" src="index.html?v=preview" title="미리보기"></iframe>
+<iframe id="f" src="about:blank" title="미리보기"></iframe>
+<script>
+  // Pages CDN 이 index.html?v=preview 를 캐시하므로 매번 다른 쿼리로 부른다.
+  document.getElementById('f').src = 'index.html?cb=' + Date.now();
+</script>
 </body>
 </html>
