@@ -2490,9 +2490,10 @@
     .tm-cell.is-tiny .n { display: none; }
     .tm-cell.is-tiny .p { font-size: 11px; line-height: 1.3; }
     .tm-cell.is-tiny .w { display: none; }
+    .tm-cell.is-compact .w { display: none; }
     .tm-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--ink-3); }
     .tm-note { margin-top: 10px; font-size: 11px; line-height: 1.6; color: var(--ink-4); word-break: keep-all; }
-    @media (max-width: 760px) { .tm-wrap { height: 300px; } .tm-card { padding: 17px 15px 14px; } }
+    @media (max-width: 760px) { .tm-wrap { height: 360px; } .tm-card { padding: 17px 15px 14px; } }
 
     /* ══════════════════════════════════════════════════════════════
        역대 손익 랭킹 (매매일지 전체 · 투자 요약)
@@ -8221,7 +8222,7 @@
         statsEl.innerHTML =
           `<div class="intra-stat"><div class="k">오늘 장중 최고</div><div class="v">${eq.hi.toLocaleString()}원</div><div class="s">${at}</div></div>` +
           `<div class="intra-stat"><div class="k">오늘 장중 최저</div><div class="v">${eq.lo.toLocaleString()}원</div><div class="s">${ot}</div></div>` +
-          `<div class="intra-stat"><div class="k">지금 위치</div><div class="v">${Math.round(eq.hiPos)}%</div><div class="s">장중 고점·저점 사이</div></div>`;
+          `<div class="intra-stat"><div class="k">지금 위치</div><div class="v">${Math.round(eq.hiPos)}%</div><div class="s">고점·저점 사이</div></div>`;
       }
       if (benchEl) {
         const k = QT.indices || {};
@@ -8282,26 +8283,41 @@
     }
 
     // ── 포트폴리오 히트맵 (트리맵) ─────────────────────────────────
-    function moBinary(items, x, y, w, h, out) {
-      if (!items.length) return;
-      if (items.length === 1) { out.push(Object.assign({}, items[0], { x, y, w, h })); return; }
-      if (w <= 0 || h <= 0) return;
-      const total = items.reduce((a, b) => a + b.a, 0);
-      let acc = 0, k = 0;
-      for (; k < items.length - 1; k++) { acc += items[k].a; if (acc >= total / 2) break; }
-      // 양쪽이 모두 비어 있지 않도록 한다 — 한 쪽이 비면 같은 배열로 무한 재귀한다.
-      if (k >= items.length - 1) k = items.length - 2;
-      const left = items.slice(0, k + 1), right = items.slice(k + 1);
-      const lsum = left.reduce((a, b) => a + b.a, 0);
-      const fr = total ? lsum / total : 0.5;
-      if (w >= h) {
-        const lw = w * fr;
-        moBinary(left, x, y, lw, h, out);
-        moBinary(right, x + lw, y, w - lw, h, out);
-      } else {
-        const lh = h * fr;
-        moBinary(left, x, y, w, lh, out);
-        moBinary(right, x, y + lh, w, h - lh, out);
+    // 트리맵 — 정사각형에 가깝게 나누는 squarify(Bruls). 면적 비율은 그대로 두고 모양만 고른다.
+    function moWorstRatio(row, side) {
+      const sum = row.reduce((a, r) => a + r.a, 0);
+      let mx = -Infinity, mn = Infinity;
+      row.forEach(r => { if (r.a > mx) mx = r.a; if (r.a < mn) mn = r.a; });
+      if (!sum || !side || !mn) return Infinity;
+      const s2 = side * side;
+      return Math.max((s2 * mx) / (sum * sum), (sum * sum) / (s2 * mn));
+    }
+    function moTreemap(items, x, y, w, h, out) {
+      let rest = items.slice();
+      let guard = 0;
+      while (rest.length && guard++ < 400) {
+        if (w <= 0.5 || h <= 0.5) { rest.forEach(r => out.push(Object.assign({}, r, { x, y, w: 0, h: 0 }))); return; }
+        const side = Math.min(w, h);
+        let row = [rest[0]], i = 1, cur = moWorstRatio(row, side);
+        while (i < rest.length) {
+          const next = row.concat([rest[i]]);
+          const nr = moWorstRatio(next, side);
+          if (nr > cur) break;
+          row = next; cur = nr; i++;
+        }
+        const sum = row.reduce((a, r) => a + r.a, 0);
+        if (w >= h) {
+          const cw = sum / h;
+          let cy = y;
+          row.forEach(r => { const rh = r.a / (cw || 1); out.push(Object.assign({}, r, { x, y: cy, w: cw, h: rh })); cy += rh; });
+          x += cw; w -= cw;
+        } else {
+          const rh = sum / w;
+          let cx = x;
+          row.forEach(r => { const rw = r.a / (rh || 1); out.push(Object.assign({}, r, { x: cx, y, w: rw, h: rh })); cx += rw; });
+          y += rh; h -= rh;
+        }
+        rest = rest.slice(i);
       }
     }
     function moSetHoldView(v, btn) {
@@ -8334,12 +8350,16 @@
       const rect = wrap.getBoundingClientRect();
       const W = Math.max(260, Math.round(rect.width || 720));
       const H = Math.max(200, Math.round(rect.height || 360));
+      // 작은 종목이 종이처럼 얇게 찢어지지 않도록 최소 면적만 살짝 올려 준다(칸 안 숫자는 실제 비중).
+      const floor = sumEv * 0.012;
       const items = holds.map(h => Object.assign({}, h, {
-        a: Math.max(Math.max(1, sumEv * 0.012), h.evlt || 0),
+        w: Math.max(floor, h.evlt || 0),
         weight: sumEv ? (h.evlt / sumEv) * 100 : 0,
-      })).sort((a, b) => b.evlt - a.evlt);
+      })).sort((a, b) => b.w - a.w);
+      const wSum = items.reduce((a, h) => a + h.w, 0) || 1;
+      items.forEach(h => { h.a = (h.w / wSum) * W * H; });
       const out = [];
-      moBinary(items, 0, 0, W, H, out);
+      moTreemap(items, 0, 0, W, H, out);
       const maxAbs = Math.max(1, ...items.map(h => Math.abs(Number(h.pct) || 0)));
       wrap.innerHTML = out.map(r => {
         const p = r.pct;
@@ -8348,12 +8368,15 @@
         const bg = p == null ? "rgba(23,21,15,0.045)"
           : p > 0 ? `rgba(191,59,47,${alpha.toFixed(3)})`
           : p < 0 ? `rgba(32,90,158,${alpha.toFixed(3)})` : "rgba(23,21,15,0.05)";
-        const tiny = r.w * r.h < W * H * 0.032;
-        const pTxt = p == null ? "—" : (p > 0 ? "+" : "") + p.toFixed(2) + "%";
+        const tiny = r.w < 64 || r.h < 34;
+        const compact = !tiny && (r.w < 92 || r.h < 58);
+        const short = r.w < 58;
+        const pTxt = p == null ? "—"
+          : (p > 0 ? "+" : p < 0 ? "−" : "") + (short ? Math.abs(p).toFixed(0) : Math.abs(p).toFixed(2)) + "%";
         const pCls = p == null || p === 0 ? "flat" : p > 0 ? "up" : "down";
-        return `<div class="tm-cell${tiny ? " is-tiny" : ""}" role="button" tabindex="0" data-k="${escHtml(r.acct + ":" + r.name)}"` +
+        return `<div class="tm-cell${tiny ? " is-tiny" : compact ? " is-compact" : ""}" role="button" tabindex="0" data-k="${escHtml(r.acct + ":" + r.name)}"` +
           ` style="left:${(r.x / W * 100).toFixed(3)}%;top:${(r.y / H * 100).toFixed(3)}%;width:${(r.w / W * 100).toFixed(3)}%;height:${(r.h / H * 100).toFixed(3)}%;background:${bg}"` +
-          ` title="${escHtml(r.name)} · ${r.qty}주 · 비중 ${r.weight.toFixed(1)}% · ${r.evlt.toLocaleString()}원${p == null ? "" : " · 오늘 " + pTxt}"` +
+          ` title="${escHtml(r.name)} · ${r.qty}주 · 비중 ${r.weight.toFixed(1)}% · ${r.evlt.toLocaleString()}원${p == null ? "" : " · 오늘 " + (p > 0 ? "+" : "") + p.toFixed(2) + "%"}"` +
           ` aria-label="${escHtml(r.name)} 상세">` +
           `<div class="n">${escHtml(r.name)}</div>` +
           `<div class="p ${pCls}">${pTxt}</div>` +
