@@ -10404,6 +10404,11 @@
       // 오늘 탭은 장중 최고·최저를 아래 요약 줄이 시각과 함께 보여 준다 — 여기서 또 쓰지 않는다.
       const isTodayView = isIntraday && !multiDayAxis && currentPeriod === "today";
       const modeTxt = mode === "inv" ? "순수 투자수익(입출금 제외)" : "총자산";
+      // 발문구도 지금 보는 값에 맞춘다 — '순수 투자수익 기준'이라고 써 놓고 총자산을 그리면 안 된다.
+      const footLeft = document.getElementById("chartFootLeft");
+      if (footLeft) footLeft.textContent = isIntraday
+        ? `오늘 분 단위 기록 · ${modeTxt} 기준`
+        : `${cleanPts.length}일 기록 · ${modeTxt} 기준`;
       document.getElementById("chartNote").innerHTML = isTodayView
         ? `<span style="white-space:nowrap">${modeTxt} · 수익률 ÷ 기간 평균자산 ${avgAssetLabel(avgAsset)}</span>` +
           `<span style="white-space:nowrap">· 시간을 짚으면 그 분의 자산</span>`
