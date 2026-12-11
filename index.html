@@ -11803,10 +11803,11 @@
       }).join("");
       const xA = csLabel(bars[0][0], tf), xB = csLabel(lastBar[0], tf);
       const maLast = mas.map(m => ({ n: m.n, v: m.vals[n - 1], col: maColors[m.n] }));
+      const refKeys = refs.map(r => r.k);   // 차트에 실제로 그린 선만 범례에 남긴다(밖이면 아래 줄이 알려 준다)
       const legend = `<div class="cs-legend" id="csLegend">` +
         maLast.map(m => `<span style="color:${m.col}"><i></i>MA${m.n} <b style="color:var(--ink-2)" data-ma="${m.n}">${m.v == null ? "—" : m.v.toLocaleString("ko-KR", { maximumFractionDigits: 0 })}</b></span>`).join("") +
-        (avg > 0 ? `<span style="color:var(--cs-avg)"><i class="dash"></i>내 평단 <b style="color:var(--ink-2)">${avg.toLocaleString()}</b></span>` : "") +
-        (tgt > 0 ? `<span style="color:var(--cs-tgt)"><i class="dash"></i>목표 <b style="color:var(--ink-2)">${tgt.toLocaleString()}</b></span>` : "") +
+        (avg > 0 && refKeys.indexOf("avg") >= 0 ? `<span style="color:var(--cs-avg)"><i class="dash"></i>내 평단 <b style="color:var(--ink-2)">${avg.toLocaleString()}</b></span>` : "") +
+        (tgt > 0 && refKeys.indexOf("tgt") >= 0 ? `<span style="color:var(--cs-tgt)"><i class="dash"></i>목표 <b style="color:var(--ink-2)">${tgt.toLocaleString()}</b></span>` : "") +
         `</div>`;
       const ohlcRow = `<div class="cs-ohlc" id="csOhlc" data-last="${n - 1}">${csOhlcHtml(lastBar, ser.prevClose, tf)}</div>`;
       const note = tf === "min"
