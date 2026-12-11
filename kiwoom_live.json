@@ -1,5 +1,5 @@
 {
-    "updated_at":  "2026-12-11 09:00",
+    "updated_at":  "2026-12-11 09:10",
     "kw_transfers_isa":  [
                              {
                                  "source":  "키움ISA",
@@ -1045,63 +1045,63 @@
                          }
                      ],
     "kiwoom_isa":  {
-                       "tot_prft_rt":  -2.03,
+                       "tot_prft_rt":  -2.34,
                        "ord_alow_krw":  0,
-                       "total_est_krw":  98425,
+                       "total_est_krw":  98115,
                        "stocks":  [
                                       {
-                                          "pl":  -115,
+                                          "pl":  -460,
                                           "name":  "PLUS 글로벌휴머노이드로봇액티브",
                                           "qty":  1,
                                           "avg":  17150,
-                                          "evlt":  17035,
-                                          "cur":  17035,
-                                          "rt":  -0.67
+                                          "evlt":  16690,
+                                          "cur":  16690,
+                                          "rt":  -2.68
                                       },
                                       {
-                                          "pl":  -395,
+                                          "pl":  -360,
                                           "name":  "TIGER 미국S\u0026P500",
                                           "qty":  1,
                                           "avg":  23600,
-                                          "evlt":  23205,
-                                          "cur":  23205,
-                                          "rt":  -1.67
+                                          "evlt":  23240,
+                                          "cur":  23240,
+                                          "rt":  -1.53
                                       },
                                       {
-                                          "pl":  -755,
+                                          "pl":  -750,
                                           "name":  "KODEX 미국나스닥100",
                                           "qty":  1,
                                           "avg":  23480,
-                                          "evlt":  22725,
-                                          "cur":  22725,
-                                          "rt":  -3.22
+                                          "evlt":  22730,
+                                          "cur":  22730,
+                                          "rt":  -3.19
                                       },
                                       {
-                                          "pl":  -600,
+                                          "pl":  -610,
                                           "name":  "ACE KRX금현물",
                                           "qty":  1,
                                           "avg":  22550,
-                                          "evlt":  21950,
-                                          "cur":  21950,
-                                          "rt":  -2.66
+                                          "evlt":  21940,
+                                          "cur":  21940,
+                                          "rt":  -2.71
                                       },
                                       {
-                                          "pl":  -170,
+                                          "pl":  -165,
                                           "name":  "SOL 미국배당다우존스",
                                           "qty":  1,
                                           "avg":  13530,
-                                          "evlt":  13360,
-                                          "cur":  13360,
-                                          "rt":  -1.26
+                                          "evlt":  13365,
+                                          "cur":  13365,
+                                          "rt":  -1.22
                                       }
                                   ],
                        "cash_krw":  100450,
                        "d2_deposit_krw":  140,
                        "tot_pur_krw":  100310,
-                       "tot_evlt_krw":  98275,
+                       "tot_evlt_krw":  97965,
                        "account":  "6689-0572",
                        "deposit_krw":  100450,
-                       "tot_pl_krw":  -2035
+                       "tot_pl_krw":  -2345
                    },
     "kw_isa_total_realized_pl":  -141737,
     "kiwoom_isa_error":  null,
@@ -5637,54 +5637,45 @@
                    ],
     "kw_total_realized_pl":  -375302,
     "kiwoom":  {
-                   "tot_prft_rt":  -0.71,
+                   "tot_prft_rt":  -0.85,
                    "ord_alow_krw":  0,
-                   "total_est_krw":  6563816,
+                   "total_est_krw":  6639744,
                    "stocks":  [
                                   {
-                                      "pl":  -3560,
-                                      "name":  "현대약품",
-                                      "qty":  173,
-                                      "avg":  8211,
-                                      "evlt":  1420330,
-                                      "cur":  8210,
-                                      "rt":  -0.25
-                                  },
-                                  {
-                                      "pl":  -17955,
+                                      "pl":  4220,
                                       "name":  "이랜시스",
                                       "qty":  202,
                                       "avg":  7042,
-                                      "evlt":  1407940,
-                                      "cur":  6970,
-                                      "rt":  -1.26
+                                      "evlt":  1430160,
+                                      "cur":  7080,
+                                      "rt":  0.3
                                   },
                                   {
-                                      "pl":  1073,
+                                      "pl":  -4354,
                                       "name":  "삼현",
-                                      "qty":  5,
-                                      "avg":  80300,
-                                      "evlt":  403500,
+                                      "qty":  10,
+                                      "avg":  80950,
+                                      "evlt":  807000,
                                       "cur":  80700,
-                                      "rt":  0.27
+                                      "rt":  -0.54
                                   },
                                   {
-                                      "pl":  -6717,
+                                      "pl":  -32577,
                                       "name":  "코오롱티슈진",
-                                      "qty":  46,
-                                      "avg":  13136,
-                                      "evlt":  598920,
-                                      "cur":  13020,
-                                      "rt":  -1.11
+                                      "qty":  125,
+                                      "avg":  12941,
+                                      "evlt":  1588750,
+                                      "cur":  12710,
+                                      "rt":  -2.01
                                   }
                               ],
                    "cash_krw":  3889238,
-                   "d2_deposit_krw":  2727793,
-                   "tot_pur_krw":  3849060,
-                   "tot_evlt_krw":  3830690,
+                   "d2_deposit_krw":  2825309,
+                   "tot_pur_krw":  3849840,
+                   "tot_evlt_krw":  3825910,
                    "account":  "5280-4774",
                    "deposit_krw":  3889238,
-                   "tot_pl_krw":  -27159
+                   "tot_pl_krw":  -32711
                },
     "trades":  [
                    {
