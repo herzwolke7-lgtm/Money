@@ -7071,7 +7071,9 @@
       if (!sheetKey || !payload) return;
       const i = sheetKey.indexOf(":");
       const acct = sheetKey.slice(0, i), name = sheetKey.slice(i + 1);
-      const a = (payload.latest || {})[acct] || {};
+      // data.json 의 계좌 키는 kiwoom_isa — 화면의 data-k 는 isa 를 쓴다(예전부터 둘이 달랐다).
+      const acctKey = acct === "isa" ? "kiwoom_isa" : acct;
+      const a = (payload.latest || {})[acctKey] || {};
       const s = (a.stocks || []).find(x => x.name === name);
       const body = document.getElementById("shBody");
       if (!s || !body) return;
