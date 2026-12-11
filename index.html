@@ -2134,6 +2134,77 @@
       .seg-nav { flex-wrap: wrap; }
       .seg-btn { flex: 1 1 44%; }
     }
+
+    /* ══════════════════════════════════════════════════════════════
+       LIVE 마켓 스트립 — OKX WebSocket(BTC) · 38일선 게이트 · 키움 동기화
+       흰 카드 한 줄, 헤어라인 구분선. 900px 아래에서는 2×2로 접힌다.
+       ══════════════════════════════════════════════════════════════ */
+    .live-strip {
+      display: flex; align-items: stretch;
+      margin: 0 0 16px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--r-card);
+      box-shadow: var(--sh-card);
+      overflow: hidden;
+    }
+    .ls-cell {
+      display: flex; flex-direction: column; justify-content: center; gap: 1px;
+      flex: 1 1 0; min-width: 0; padding: 11px 18px;
+    }
+    .ls-cell:first-child { flex: 0 0 auto; padding-right: 16px; }
+    .ls-cell + .ls-cell { border-left: 1px solid var(--line); }
+    .ls-k {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 11px; font-weight: 500; letter-spacing: 0.03em; color: var(--ink-4);
+      white-space: nowrap;
+    }
+    .ls-v {
+      display: flex; align-items: baseline; gap: 8px;
+      font-size: 15.5px; font-weight: 600; letter-spacing: -0.022em; color: var(--ink);
+      white-space: nowrap; line-height: 1.35; font-variant-numeric: tabular-nums;
+    }
+    .ls-s {
+      font-size: 11px; font-weight: 500; color: var(--ink-3); letter-spacing: 0;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; word-break: keep-all;
+      line-height: 1.45;
+    }
+    .ls-delta { font-style: normal; font-size: 12px; font-weight: 600; letter-spacing: -0.01em; }
+    .ls-delta.up { color: var(--up); }
+    .ls-delta.down { color: var(--down); }
+    .ls-delta.flat { color: var(--ink-3); }
+    .ls-px { display: inline-block; border-radius: 5px; }
+    .ls-dot {
+      width: 6px; height: 6px; border-radius: 50%; background: var(--ink-4);
+      flex: 0 0 auto; transition: background-color 200ms ease;
+    }
+    .ls-dot.is-live { background: #3E7A5E; box-shadow: 0 0 0 3px rgba(62, 122, 94, 0.12); animation: lsBreathe 2.6s ease-in-out infinite; }
+    .ls-dot.is-rest { background: #5B7FA6; box-shadow: 0 0 0 3px rgba(91, 127, 166, 0.12); }
+    .ls-dot.is-retry { background: var(--warn); box-shadow: 0 0 0 3px rgba(164, 121, 31, 0.12); }
+    @keyframes lsBreathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.42; } }
+    @media (prefers-reduced-motion: reduce) { .ls-dot.is-live { animation: none; } }
+
+    /* 값이 바뀐 칸만 450ms 옅게 물들인다 — 상승 빨강 · 하락 파랑(국내 관례) */
+    @keyframes tickUp { from { background-color: rgba(192, 57, 43, 0.11); } to { background-color: transparent; } }
+    @keyframes tickDown { from { background-color: rgba(31, 95, 208, 0.10); } to { background-color: transparent; } }
+    .tick-up { animation: tickUp 450ms var(--ease-out); border-radius: 5px; }
+    .tick-down { animation: tickDown 450ms var(--ease-out); border-radius: 5px; }
+    @media (prefers-reduced-motion: reduce) { .tick-up, .tick-down { animation: none; } }
+    .h-val { border-radius: 5px; }
+    .hero-figure { border-radius: 8px; }
+
+    @media (max-width: 900px) {
+      .live-strip { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+      .ls-cell, .ls-cell:first-child { padding: 10px 14px; }
+      .ls-cell:nth-child(3) { border-left: 0; }
+      .ls-cell:nth-child(n+3) { border-top: 1px solid var(--line); }
+      .ls-v { font-size: 14.5px; }
+    }
+    @media (max-width: 400px) {
+      .ls-cell, .ls-cell:first-child { padding: 10px 12px; }
+      .ls-v { font-size: 14px; gap: 6px; }
+      .ls-delta { font-size: 11.5px; }
+    }
 </style> 
 </head>
 <body>
@@ -2169,6 +2240,30 @@
       <button class="pill-btn" onclick="setMode('seo', this)">스테이앤플랜 SEO</button>
     </div>
   </div>
+
+  <!-- LIVE 마켓 스트립 — OKX WebSocket BTC · 38일선 게이트 · 키움 동기화 (투자 뷰에서만 보인다) -->
+  <section class="live-strip" id="liveStrip" aria-label="실시간 시장과 동기화 상태">
+    <div class="ls-cell">
+      <span class="ls-k"><i class="ls-dot" id="lsDot"></i>LIVE</span>
+      <span class="ls-v" id="lsState">연결 중</span>
+      <span class="ls-s" id="lsSource">OKX WebSocket</span>
+    </div>
+    <div class="ls-cell">
+      <span class="ls-k">BTC 실시간 USDT</span>
+      <span class="ls-v"><span class="ls-px" id="lsBtcPx">—</span><em class="ls-delta flat" id="lsBtc24">24h —</em></span>
+      <span class="ls-s" id="lsBtcSub">OKX BTC-USDT 현물</span>
+    </div>
+    <div class="ls-cell" id="lsGateCell">
+      <span class="ls-k">38일선 게이트</span>
+      <span class="ls-v"><span id="lsGateMa">—</span><em class="ls-delta flat" id="lsGateD">—</em></span>
+      <span class="ls-s" id="lsGateState">일봉 계산 중</span>
+    </div>
+    <div class="ls-cell">
+      <span class="ls-k">키움 동기화</span>
+      <span class="ls-v" id="lsSyncV">—</span>
+      <span class="ls-s" id="lsSyncS">kiwoom_live.json</span>
+    </div>
+  </section>
 
   <!-- PORTFOLIO VIEW -->
   <main id="portfolioView">
@@ -3677,6 +3772,9 @@
       document.getElementById("notesView").style.display = mode === "notes" ? "block" : "none";
       document.getElementById("seoView").style.display = mode === "seo" ? "block" : "none";
       document.getElementById("worklogView").style.display = mode === "worklog" ? "block" : "none";
+      // LIVE 스트립은 투자 뷰(자산 현황·매매일지)에서만 — 다른 탭에서는 숨긴다.
+      const strip = document.getElementById("liveStrip");
+      if (strip) strip.style.display = (mode === "portfolio" || mode === "journal") ? "" : "none";
       if (mode === "journal") renderJournal();
       if (mode === "lottery") loadLottery();
       if (mode === "notes") loadNotes();
@@ -4339,6 +4437,7 @@
 
     function applyKiwoomLive(kl) {
       if (kl && typeof kl === "object") kwLiveRaw = kl;
+      lsNoteSync(kl && kl.updated_at);
       if (!payload || !kl) return false;
       const liveAt = stampMs(kl.updated_at);
       const dataAt = stampMs(payload.updated_at);
@@ -4650,6 +4749,305 @@
       }
     }
 
+    // ── LIVE 마켓 스트립 · OKX WebSocket ───────────────────────────────
+    // BTC-USDT는 OKX 공개 WebSocket(tickers)에서 초 단위로 받고, WS가 막히면
+    // REST(5초)로 대체한다. 38일선 게이트는 OKX 1Dutc 확정 종가 38개로 한 번 계산한 뒤,
+    // BTC가 움직일 때마다 현재가와의 거리(%)만 다시 계산한다(일봉은 10분마다 재확인).
+    // URL은 8443이 기본이고, 막히면 443으로 넘어간다 — 둘 다 OKX 공식 공개 엔드포인트.
+    const MKT_TRACKS = ["wss://ws.okx.com:8443/ws/v5/public", "wss://ws.okx.com:443/ws/v5/public"];
+    const MKT = {
+      ws: null, wsOpen: false, track: 0, state: "idle", fail: 0, lastTry: 0, lastErr: "",
+      last: 0, open24h: 0, high24h: 0, low24h: 0, tickAt: 0,
+      ma: null, maAt: 0, maBusy: false, maErr: "",
+      restTimer: null, clockTimer: null, connectTimer: null,
+      syncAt: 0, syncStamp: "", acctEpoch: 0,
+    };
+    window.__mkt = MKT;   // 검증용(하네스에서 실제 수신값·MA를 읽는다)
+
+    // 값이 바뀐 칸만 450ms 옅게 물들인다 — 상승 빨강 · 하락 파랑.
+    function tickFlash(el, dir) {
+      if (!el || !dir) return;
+      el.classList.remove("tick-up", "tick-down");
+      void el.offsetWidth;   // 같은 애니메이션을 다시 틀기 위한 리플로우
+      el.classList.add(dir > 0 ? "tick-up" : "tick-down");
+      clearTimeout(el.__tickT);
+      el.__tickT = setTimeout(() => el.classList.remove("tick-up", "tick-down"), 520);
+    }
+
+    function lsSetState(state) {
+      const map = {
+        live: ["is-live", "실시간 연결", "OKX WebSocket"],
+        rest: ["is-rest", "REST 대체", "5초마다 갱신"],
+        retry: ["is-retry", "재연결 중", "OKX WebSocket"],
+        idle: ["", "연결 중", "OKX WebSocket"],
+      };
+      const m = map[state] || map.idle;
+      MKT.state = state;
+      const dot = document.getElementById("lsDot");
+      const txt = document.getElementById("lsState");
+      const src = document.getElementById("lsSource");
+      if (dot) dot.className = "ls-dot " + m[0];
+      if (txt) txt.textContent = m[1];
+      if (src) src.textContent = m[2];
+    }
+
+    function lsUsd(v, digits) {
+      const n = Number(v);
+      if (!Number.isFinite(n)) return "—";
+      return "$" + n.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+    }
+
+    // BTC 한 틱 반영 — 현재가 플래시 · 24h% · 고저 · 38일선 거리까지 같이 갱신
+    function lsApplyTicker(last, open24h, high24h, low24h) {
+      const px = Number(last);
+      if (!Number.isFinite(px) || px <= 0) return;
+      const prev = MKT.last;
+      MKT.last = px;
+      if (Number.isFinite(Number(open24h)) && Number(open24h) > 0) MKT.open24h = Number(open24h);
+      if (Number.isFinite(Number(high24h)) && Number(high24h) > 0) MKT.high24h = Number(high24h);
+      if (Number.isFinite(Number(low24h)) && Number(low24h) > 0) MKT.low24h = Number(low24h);
+      MKT.tickAt = Date.now();
+
+      const pxEl = document.getElementById("lsBtcPx");
+      if (pxEl) {
+        pxEl.textContent = lsUsd(px, 1);
+        if (prev && px !== prev) tickFlash(pxEl, px > prev ? 1 : -1);
+      }
+      const d = MKT.open24h ? (px / MKT.open24h - 1) * 100 : NaN;
+      const dEl = document.getElementById("lsBtc24");
+      if (dEl) {
+        dEl.textContent = Number.isFinite(d) ? "24h " + (d > 0 ? "+" : "") + d.toFixed(2) + "%" : "24h —";
+        dEl.className = "ls-delta " + (d > 0 ? "up" : d < 0 ? "down" : "flat");
+      }
+      const subEl = document.getElementById("lsBtcSub");
+      if (subEl) {
+        const range = (MKT.low24h && MKT.high24h)
+          ? `저 ${lsUsd(MKT.low24h, 0)} · 고 ${lsUsd(MKT.high24h, 0)}`
+          : "OKX BTC-USDT 현물";
+        subEl.textContent = range;
+        subEl.title = `24h 저가 ${lsUsd(MKT.low24h, 1)} · 고가 ${lsUsd(MKT.high24h, 1)}`;
+      }
+      lsRenderGate();
+    }
+
+    // 38일선 게이트 — 확정 종가 38개 평균과 현재가의 거리
+    function lsRenderGate() {
+      const maEl = document.getElementById("lsGateMa");
+      const dEl = document.getElementById("lsGateD");
+      const stEl = document.getElementById("lsGateState");
+      const cell = document.getElementById("lsGateCell");
+      if (!MKT.ma) {
+        if (maEl) maEl.textContent = "—";
+        if (dEl) { dEl.textContent = "—"; dEl.className = "ls-delta flat"; }
+        if (stEl) stEl.textContent = MKT.maErr ? "일봉 조회 재시도" : "일봉 계산 중";
+        return;
+      }
+      const ma38 = MKT.ma.ma38;
+      if (maEl) maEl.textContent = lsUsd(ma38, 0);
+      if (cell) {
+        cell.title = `MA15 ${lsUsd(MKT.ma.ma15, 0)} · MA28 ${lsUsd(MKT.ma.ma28, 0)} · MA38 ${lsUsd(ma38, 0)}`
+          + ` · OKX BTC-USDT 1D(UTC) 확정 종가 38개 기준`;
+      }
+      if (!MKT.last) return;
+      const gap = (MKT.last / ma38 - 1) * 100;
+      const above = MKT.last >= ma38;
+      if (dEl) {
+        dEl.textContent = (gap > 0 ? "+" : "") + gap.toFixed(1) + "%";
+        dEl.className = "ls-delta " + (above ? "up" : "down");
+      }
+      if (stEl) stEl.textContent = above ? "돌파 · 38일선 위" : "미돌파 · 38일선 아래";
+    }
+
+    async function loadOkxMa() {
+      if (MKT.maBusy) return;
+      MKT.maBusy = true;
+      try {
+        const r = await fetch("https://www.okx.com/api/v5/market/candles?instId=BTC-USDT&bar=1Dutc&limit=40", { cache: "no-store" });
+        if (!r.ok) throw new Error("candles " + r.status);
+        const j = await r.json();
+        // confirm=1(확정 종가)만 쓴다 — 오늘 만들어지는 중인 봉은 38일선을 흔든다.
+        const rows = (j.data || []).filter(x => Array.isArray(x) && String(x[8]) === "1");
+        if (rows.length < 38) throw new Error("confirmed candles " + rows.length);
+        const closes = rows.map(x => Number(x[4])).filter(v => Number.isFinite(v) && v > 0);
+        if (closes.length < 38) throw new Error("closes " + closes.length);
+        const ma = n => closes.slice(0, n).reduce((a, b) => a + b, 0) / n;
+        MKT.ma = {
+          ma15: ma(15), ma28: ma(28), ma38: ma(38),
+          asOf: String(rows[0][0]).slice(0, 10),
+        };
+        MKT.maErr = "";
+        MKT.maAt = Date.now();
+        lsRenderGate();
+      } catch (e) {
+        MKT.maErr = String(e);
+        // 60초 뒤 다시 시도 (매초 재요청하지 않게)
+        MKT.maAt = Date.now() - 9 * 60 * 1000;
+      } finally {
+        MKT.maBusy = false;
+      }
+    }
+
+    async function lsRestOnce() {
+      try {
+        const r = await fetch("https://www.okx.com/api/v5/market/ticker?instId=BTC-USDT", { cache: "no-store" });
+        if (!r.ok) throw new Error("ticker " + r.status);
+        const j = await r.json();
+        const d = (j.data || [])[0];
+        if (!d) throw new Error("ticker empty");
+        lsApplyTicker(d.last, d.open24h, d.high24h, d.low24h);
+        if (!MKT.wsOpen && MKT.fail >= 3) lsSetState("rest");
+      } catch (e) {
+        MKT.lastErr = String(e);
+      }
+    }
+    function lsStartRest() {
+      if (MKT.restTimer) return;
+      lsRestOnce();
+      MKT.restTimer = setInterval(lsRestOnce, 5000);
+    }
+    function lsStopRest() {
+      if (MKT.restTimer) clearInterval(MKT.restTimer);
+      MKT.restTimer = null;
+    }
+
+    function lsScheduleConnect(ms) {
+      if (MKT.connectTimer) return;
+      MKT.connectTimer = setTimeout(() => {
+        MKT.connectTimer = null;
+        lsConnect();
+      }, ms);
+    }
+
+    function lsConnect() {
+      if (document.hidden) return;
+      if (MKT.ws && (MKT.ws.readyState === 0 || MKT.ws.readyState === 1)) return;
+      MKT.lastTry = Date.now();
+      const url = MKT_TRACKS[MKT.track % MKT_TRACKS.length];
+      let ws;
+      try {
+        ws = new WebSocket(url);
+      } catch (e) {
+        MKT.lastErr = "ws new " + e;
+        MKT.fail += 1;
+        MKT.track += 1;
+        lsSetState(MKT.fail >= 3 ? "rest" : "retry");
+        lsStartRest();
+        lsScheduleConnect(Math.min(30000, 2000 * Math.pow(1.6, Math.min(MKT.fail, 5))));
+        return;
+      }
+      MKT.ws = ws;
+      MKT.wsOpen = false;
+      ws.onopen = () => {
+        MKT.wsOpen = true;
+        MKT.fail = 0;
+        try { ws.send(JSON.stringify({ op: "subscribe", args: [{ channel: "tickers", instId: "BTC-USDT" }] })); } catch (e) {}
+        lsSetState("live");
+        lsStopRest();   // WS가 살아나면 REST 5초 폴링은 멈춘다
+      };
+      ws.onmessage = ev => {
+        if (ev.data === "ping") { try { ws.send("pong"); } catch (e) {} return; }
+        if (ev.data === "pong") return;
+        let j;
+        try { j = JSON.parse(ev.data); } catch (e) { return; }
+        if (j.event === "error") { MKT.lastErr = "ws " + (j.msg || "error"); return; }
+        const d = (j.data || [])[0];
+        if (!d || d.instId !== "BTC-USDT") return;
+        lsApplyTicker(d.last, d.open24h, d.high24h, d.low24h);
+      };
+      ws.onerror = () => { MKT.lastErr = "ws error"; };
+      ws.onclose = () => {
+        if (MKT.ws === ws) { MKT.ws = null; MKT.wsOpen = false; }
+        if (document.hidden) return;
+        MKT.fail += 1;
+        MKT.track += 1;   // 8443이 막히면 443으로 넘어간다
+        lsSetState(MKT.fail >= 3 ? "rest" : "retry");
+        lsStartRest();
+        lsScheduleConnect(Math.min(30000, 2000 * Math.pow(1.6, Math.min(MKT.fail, 5))));
+      };
+    }
+
+    function lsNoteSync(stamp) {
+      const s = String(stamp || "").trim();
+      if (!s || s === MKT.syncStamp) return;
+      const seenBefore = MKT.syncStamp !== "";
+      MKT.syncStamp = s;
+      // 파일 시각은 분 단위다. 처음 볼 때는 그 분의 시작을, 30초 폴링이 새 시각을
+      // 발견한 순간은 그 순간을 기준으로 삼는다(둘 다 실제보다 늦지 않게 잡힌다).
+      MKT.syncAt = seenBefore ? Date.now() : stampMs(s);
+      lsTickSync();
+    }
+
+    function lsTickSync() {
+      const vEl = document.getElementById("lsSyncV");
+      const sEl = document.getElementById("lsSyncS");
+      if (!vEl) return;
+      if (!MKT.syncAt) { vEl.textContent = "—"; if (sEl) sEl.textContent = "kiwoom_live.json"; return; }
+      const sec = Math.max(0, Math.floor((Date.now() - MKT.syncAt) / 1000));
+      vEl.textContent = sec < 90 ? sec + "초 전" : Math.floor(sec / 60) + "분 전";
+      vEl.style.color = sec > 3600 ? "var(--ink-3)" : "";
+      if (sEl) sEl.textContent = MKT.syncStamp.slice(11, 16) + " 파일 · 30초 확인";
+    }
+
+    // 1초마다: 동기화 카운터 · WS 감시(25초 무응답이면 재연결) · 38일선 10분 재확인
+    function lsClock() {
+      if (document.hidden) return;
+      lsTickSync();
+      const now = Date.now();
+      if (MKT.ws) {
+        const rs = MKT.ws.readyState;
+        if (rs > 1) { MKT.ws = null; MKT.wsOpen = false; }
+        else if (rs === 0 && now - MKT.lastTry > 12000) { try { MKT.ws.close(); } catch (e) {} }
+        else if (rs === 1 && MKT.tickAt && now - MKT.tickAt > 25000) { try { MKT.ws.close(); } catch (e) {} }
+      }
+      if (!MKT.ws && !MKT.connectTimer && now - MKT.lastTry > 15000) lsConnect();
+      if (!MKT.ma || now - MKT.maAt > 10 * 60 * 1000) loadOkxMa();
+    }
+
+    function startMarketStrip() {
+      if (!document.getElementById("liveStrip")) return;
+      lsSetState("idle");
+      lsTickSync();
+      lsRestOnce();    // 첫 가격은 WS를 기다리지 않고 바로
+      loadOkxMa();
+      lsConnect();
+      if (!MKT.clockTimer) MKT.clockTimer = setInterval(lsClock, 1000);
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          // 탭을 떠나면 연결을 닫아 두고(배터리·요금), 돌아오면 바로 다시 붙는다.
+          try { if (MKT.ws) MKT.ws.close(); } catch (e) {}
+          MKT.ws = null; MKT.wsOpen = false;
+          lsStopRest();
+          if (MKT.connectTimer) { clearTimeout(MKT.connectTimer); MKT.connectTimer = null; }
+        } else {
+          lsRestOnce();
+          if (!MKT.ma || Date.now() - MKT.maAt > 10 * 60 * 1000) loadOkxMa();
+          lsConnect();
+        }
+      });
+    }
+
+    // 화면을 다시 그린 뒤, 지난번과 숫자가 달라진 칸에만 틱 플래시를 건다.
+    const lsSeen = new Map();
+    function lsFlashAfterRender() {
+      const nodes = document.querySelectorAll(
+        "#kwRows .holding-row[data-k] .h-val[data-v], #isaRows .holding-row[data-k] .h-val[data-v]," +
+        "#tossRows .holding-row[data-k] .h-val[data-v], #okxRows .holding-row[data-k] .h-val[data-v]," +
+        "#totalVal[data-v]"
+      );
+      nodes.forEach(el => {
+        const key = el.id === "totalVal" ? "total" : (el.closest(".holding-row") || {}).dataset?.k;
+        if (!key) return;
+        const v = Number(el.dataset.v);
+        if (!Number.isFinite(v)) return;
+        const prev = lsSeen.get(key);
+        lsSeen.set(key, v);
+        if (prev !== undefined && v !== prev) tickFlash(el, v > prev ? 1 : -1);
+      });
+    }
+    function lsResetFlashBaseline() {
+      lsSeen.clear();
+    }
+
     function startLiveRefresh() {
       if (liveTimer) clearInterval(liveTimer);
       liveTimer = setInterval(async () => {
@@ -4671,7 +5069,7 @@
             if (document.getElementById("journalView").style.display !== "none") renderJournal();
           }
         } catch (e) { /* 다음 주기에 다시 시도 */ }
-      }, 120000);
+      }, 30000);   // 30초마다 — 키움 동기화 간격에 맞춰 라이브 카운터와 같이 움직인다.
       startOkxRefresh();
     }
 
@@ -4941,6 +5339,7 @@
     // 히어로 숫자는 '원'을 작게 붙인다 — 큰 숫자와 단위가 같은 크기면 숫자가 무거워 보인다.
     function setHeroVal(el, num) {
       if (!el) return;
+      el.dataset.v = String(Number(num || 0));
       el.innerHTML = `${Number(num || 0).toLocaleString()}<span class="won">원</span>`;
     }
 
@@ -6608,13 +7007,13 @@
               : `<div class="h-div is-none">${escHtml(dv.note || "배당 확인 중")}</div>`))
           : "";
         return `
-          <div class="holding-row">
+          <div class="holding-row" data-k="${acct}:${s.name}">
             <div class="h-left">
               <div class="h-name">${s.name}</div>
               <div class="h-sub">${s.qty}주 · 비중 ${weight}%<br>평단 ${s.avg.toLocaleString()} → 현재 ${s.cur.toLocaleString()}</div>${dvLine}
             </div>
             <div class="h-right">
-              <div class="h-val">${s.evlt.toLocaleString()}원</div>
+              <div class="h-val" data-v="${s.evlt}">${s.evlt.toLocaleString()}원</div>
               <div class="h-pnl ${cls}">${fmtKrw(s.pl)} (${fmtPct(s.rt)})</div>
             </div>
           </div>`;
@@ -6680,13 +7079,13 @@
       okxSub.className = "sec-meta " + (okx.pnl_usd > 0 ? "up" : okx.pnl_usd < 0 ? "down" : "flat");
 
       document.getElementById("okxRows").innerHTML = okx.holdings.map(h => `
-        <div class="holding-row">
+        <div class="holding-row" data-k="okx:${h.name}">
           <div class="h-left">
             <div class="h-name">${h.name}</div>
             <div class="h-sub">${h.sub}</div>
           </div>
           <div class="h-right">
-            <div class="h-val">$${h.usd.toFixed(2)}</div>
+            <div class="h-val" data-v="${h.usd}">$${h.usd.toFixed(2)}</div>
             <div class="h-pnl c-flat">${h.krw.toLocaleString()}원</div>
           </div>
         </div>`).join("");
@@ -6698,6 +7097,7 @@
       renderDividends();
       renderRebalance();
       padStatGrids();
+      lsFlashAfterRender();
     }
 
     let showAllTransfers = false;
@@ -7174,6 +7574,7 @@
     function setAcct(acct, btn) {
       currentAcct = acct;
       customRange = false;
+      lsResetFlashBaseline();   // 탭을 바꿔 다른 숫자가 뜬 것을 시세 변화로 오해해 번쩍이지 않게
       btn.parentElement.querySelectorAll(".pill-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       renderAll();
@@ -8174,6 +8575,7 @@
     }
 
     loadDivPlan();
+    startMarketStrip();
     loadData();
 
     // 창 폭이 바뀌면(폰 회전·창 크기 조절) 차트는 그 폭에 맞춰 다시 그린다 — 가로로 늘어나 보이지 않게.
