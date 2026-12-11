@@ -855,7 +855,7 @@
     .card-meta { font-size: 11px; color: var(--ink-4); letter-spacing: 0.02em; }
 
     /* 히어로 */
-    .hero { position: relative; overflow: hidden; display: flex; flex-direction: column; min-height: 100%; padding-bottom: 22px; }
+    .hero { position: relative; overflow: hidden; display: flex; flex-direction: column; padding-bottom: 22px; }
     .panel-label { font-size: 11px; font-weight: 500; letter-spacing: 0.14em; color: var(--ink-4); }
     .hero-acct { font-size: 11px; color: var(--ink-3); letter-spacing: 0.02em; }
     .hero-figure { font-size: clamp(38px, 5vw, 56px); font-weight: 600; letter-spacing: -0.035em; line-height: 1; margin-top: 14px; }
@@ -8714,8 +8714,8 @@
           acctRowHtml("키움 일반", "5280-4774", kwCashLine, neVal(kw.total_est_krw)) +
           acctRowHtml("키움 ISA", "6689-0572", isaSub, neVal(isa.total_est_krw, isaSt.kind === "error")) +
           acctRowHtml("토스 연금저축", "토스증권", `주식 ${tossEvlt.toLocaleString()} · 현금 ${tossCash.toLocaleString()}`, neVal(toss.total_est_krw)) +
-          acctRowHtml("OKX", "USDT 현금성", `$${Number(okx.total_usd || 0).toFixed(2)} · ${(okx.positions || []).length ? "선물 " + (okx.positions || []).length + "건" : "선물 포지션 없음"}`, neVal(okx.total_krw)) +
-          acctRowHtml("주식 평가금액", `비중 ${stockRatio}%`, `보유 ${(kw.stocks || []).length + isaStocks.length + tossStocks.length}종목 · 현금 ${cashTotal.toLocaleString()}원 (${cashRatio}%)`, neVal(stkEvlt));
+          acctRowHtml("OKX", "USDT 현금성", `$${Number(okx.total_usd || 0).toFixed(2)} · ${(okx.positions || []).length ? "선물 " + (okx.positions || []).length + "건" : "선물 포지션 없음"}`, neVal(okx.total_krw));
+        // '주식 평가금액' 합계 줄은 뻤다 — 히어로의 현금·주식 비중과 보유 종목 줄의 합계가 이미 같은 숫자를 보여 준다.
         kwCard.style.display = "block"; isaCard.style.display = "block"; tossCard.style.display = "block"; okxCard.style.display = "block";
       } else if (currentAcct === "kiwoom") {
         labelEl.textContent = "키움 일반 추정 자산";
