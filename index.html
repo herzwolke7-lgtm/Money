@@ -173,6 +173,11 @@
     #portfolioView > .pill-row, #journalView > .pill-row, #notesView > .pill-row {
       padding-bottom: 14px; margin-top: 16px; margin-bottom: 20px; border-bottom: 1px solid var(--line);
     }
+    /* 계좌 필터 6탭 — 폰에서는 3열 격자로 접어 잘림·가로넘침 없이 모두 보이게 한다 */
+    @media (max-width: 560px) {
+      #acctTabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+      #acctTabs .pill-btn { height: 32px; padding: 0 4px; text-align: center; font-size: 12px; }
+    }
 
     /* ── 카드 ───────────────────────────────────────────────── */
     .panel {
@@ -2287,6 +2292,17 @@
     .ls-dot.is-live { background: #3E7A5E; box-shadow: 0 0 0 3px rgba(62, 122, 94, 0.12); animation: lsBreathe 2.6s ease-in-out infinite; }
     .ls-dot.is-rest { background: #5B7FA6; box-shadow: 0 0 0 3px rgba(91, 127, 166, 0.12); }
     .ls-dot.is-retry { background: var(--warn); box-shadow: 0 0 0 3px rgba(164, 121, 31, 0.12); }
+    /* 미국장 상태 배지 — 프리/정규/애프터를 색 하나로 읽는다 */
+    .ls-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; font-weight: 600; letter-spacing: -0.01em;
+      padding: 1px 7px; border-radius: 999px; background: var(--sunken); color: var(--ink-2);
+      white-space: nowrap;
+    }
+    .ls-pill.is-live { background: #EAF4EE; color: #2C6B4F; }
+    .ls-pill.is-pre { background: #EDF2F9; color: #34567C; }
+    .ls-pill.is-post { background: #F7F1E7; color: #7A5A25; }
+    .ls-pill.is-off { background: var(--sunken); color: var(--ink-3); }
     @keyframes lsBreathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.42; } }
     @media (prefers-reduced-motion: reduce) { .ls-dot.is-live { animation: none; } }
 
@@ -2431,7 +2447,8 @@
     .sh-cell { background: var(--surface); padding: 10px 12px; min-width: 0; }
     .sh-cell .k { font-size: 11px; color: var(--ink-3); word-break: keep-all; }
     .sh-cell .v { margin-top: 2px; font-size: 13px; font-weight: 600; letter-spacing: -0.012em; font-variant-numeric: tabular-nums; }
-    .sh-note { margin-top: 12px; font-size: 11px; line-height: 1.7; color: var(--ink-3); word-break: keep-all; }
+    .sh-usnote { margin-top: 8px; font-size: 12px; color: var(--ink-3); line-height: 1.55; word-break: keep-all; }
+    .sh-usnote b { font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
 
     /* ══════════════════════════════════════════════════════════════
        오늘 체결 타임라인 — 시간축 레일 · 매수/매도 점 · 계좌 뱃지
@@ -2470,6 +2487,27 @@
       font-variant-numeric: tabular-nums; padding: 0 1px; border-radius: 4px; white-space: nowrap;
     }
     .h-won { font-size: 11px; font-weight: 500; color: var(--ink-3); margin-left: -2px; margin-right: 2px; white-space: nowrap; }
+    /* 해외 종목 — 원화 환산가 옆에 달러 원가를 작게 붙인다 */
+    .h-usd {
+      font-size: 10.5px; font-weight: 600; color: var(--ink-3); background: var(--sunken);
+      border-radius: 4px; padding: 1px 4px; margin-left: 1px; white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    /* 해외 종목 이름 옆 티커(AAPL · QQQM) */
+    .h-mkt {
+      font-style: normal; font-size: 10px; font-weight: 600; color: var(--ink-4);
+      background: var(--sunken); border-radius: 4px; padding: 1px 4px; margin-left: 5px;
+      letter-spacing: 0.02em; vertical-align: 1px;
+    }
+    /* 미래에셋(미국주식) 보유 카드 — 환율·장 상태 줄과 **0원 캐프처 대기** 안내 */
+    #miraeFxLine { flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; }
+    #miraeFxLine .mp { color: var(--ink-4); }
+    .mr-empty {
+      margin-top: 10px; padding: 18px 16px; border: 1px dashed var(--line-2);
+      border-radius: var(--r-inner); background: var(--sunken);
+    }
+    .mr-empty-k { font-size: 13.5px; font-weight: 600; letter-spacing: -0.012em; color: var(--ink-2); }
+    .mr-empty-s { margin-top: 6px; font-size: 12px; line-height: 1.65; color: var(--ink-3); word-break: keep-all; }
     .h-day {
       font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums;
       padding: 1px 4px; border-radius: 4px; background: var(--sunken); white-space: nowrap;
@@ -3059,11 +3097,28 @@
       </div>
     </div>
     <div class="ls-row">
+      <div class="ls-cell" title="나스닥 종합지수 · 미국장 5초">
+        <span class="ls-k">나스닥</span>
+        <span class="ls-v"><span class="ls-px" id="lsNasdaqPx">—</span><em class="ls-delta flat" id="lsNasdaqD">—</em></span>
+        <span class="ls-s" id="lsNasdaqS">미국 지수</span>
+      </div>
+      <div class="ls-cell" title="다우존스 산업평균지수 · 미국장 5초">
+        <span class="ls-k">다우</span>
+        <span class="ls-v"><span class="ls-px" id="lsDowPx">—</span><em class="ls-delta flat" id="lsDowD">—</em></span>
+        <span class="ls-s" id="lsDowS">미국 지수</span>
+      </div>
+      <div class="ls-cell" title="S&P 500 지수 · 미국장 5초">
+        <span class="ls-k">S&amp;P 500</span>
+        <span class="ls-v"><span class="ls-px" id="lsSpxPx">—</span><em class="ls-delta flat" id="lsSpxD">—</em></span>
+        <span class="ls-s" id="lsSpxS">미국 지수</span>
+      </div>
       <div class="ls-cell">
         <span class="ls-k">BTC 실시간 USDT</span>
         <span class="ls-v"><span class="ls-px" id="lsBtcPx">—</span><em class="ls-delta flat" id="lsBtc24">24h —</em></span>
         <span class="ls-s" id="lsBtcSub">OKX BTC-USDT 현물</span>
       </div>
+    </div>
+    <div class="ls-row">
       <div class="ls-cell" id="lsGateCell">
         <span class="ls-k">38일선 게이트</span>
         <span class="ls-v"><span id="lsGateMa">—</span><em class="ls-delta flat" id="lsGateD">—</em></span>
@@ -3078,6 +3133,11 @@
         <span class="ls-k"><i class="ls-dot" id="lsQuoteDot"></i>주식 시세</span>
         <span class="ls-v" id="lsQuoteState">대기</span>
         <span class="ls-s" id="lsQuoteSub">kr-stock-quote · 5초</span>
+      </div>
+      <div class="ls-cell" title="미국장은 한국시간이 아니라 뉴욕 현지 시각으로 판단합니다 — 서머타임이 끝나면 1시간 늦춰집니다">
+        <span class="ls-k"><i class="ls-dot" id="lsUsDot"></i>미국장</span>
+        <span class="ls-v"><span class="ls-pill is-off" id="lsUsMkt">—</span></span>
+        <span class="ls-s" id="lsUsMktS">ET 시각 확인 중</span>
       </div>
     </div>
   </section>
@@ -3097,11 +3157,12 @@
 
   <!-- PORTFOLIO VIEW -->
   <main id="portfolioView">
-    <div class="pill-row">
+    <div class="pill-row" id="acctTabs">
       <button class="pill-btn active" onclick="setAcct('all', this)">전체</button>
       <button class="pill-btn" onclick="setAcct('kiwoom', this)">키움 일반</button>
       <button class="pill-btn" onclick="setAcct('isa', this)">키움 ISA</button>
       <button class="pill-btn" onclick="setAcct('toss', this)">토스 연금</button>
+      <button class="pill-btn" onclick="setAcct('mirae', this)">미래에셋</button>
       <button class="pill-btn" onclick="setAcct('okx', this)">OKX</button>
     </div>
 
@@ -3230,6 +3291,14 @@
         <div class="live-line" id="tossPriceLine" style="display:none;"></div>
         <div id="tossRows"></div>
         <div class="acct-div-foot" id="tossDivFoot" style="display:none;"></div>
+      </section>
+      <section class="panel" id="miraeCard">
+        <div class="sec-head">
+          <span class="sec-title"><i class="acct-dot mirae"></i>미래에셋 웰스테크<span class="sec-title-k"> 보유 종목</span></span>
+          <span class="sec-meta" id="miraeCardSub">-</span>
+        </div>
+        <div class="live-line" id="miraeFxLine" style="display:none;"></div>
+        <div id="miraeRows"></div>
       </section>
       <section class="panel" id="okxCard">
         <div class="sec-head">
@@ -4541,11 +4610,11 @@
       return n.toLocaleString(undefined, { maximumFractionDigits: maxSmall == null ? 8 : maxSmall });
     }
     // 계좌 코드(kiwoom=일반 5280-4774, isa=ISA 6689-0572, okx=OKX) → data.json 필드 이름
-    const ACCT_TOTAL_KEY = { kiwoom: "kiwoom_krw", isa: "kiwoom_isa_krw", toss: "toss_krw", okx: "okx_krw" };
+    const ACCT_TOTAL_KEY = { kiwoom: "kiwoom_krw", isa: "kiwoom_isa_krw", toss: "toss_krw", mirae: "mirae_krw", okx: "okx_krw" };
     const ACCT_INV_KEY = { kiwoom: "kw_inv_krw", isa: "kw_isa_inv_krw", toss: "toss_inv_krw", okx: "okx_inv_krw" };
     const ACCT_FLOW_KEY = { kiwoom: "kw_net_flow_krw", isa: "kw_isa_net_flow_krw", toss: "toss_net_flow_krw", okx: "okx_net_flow_krw" };
     const ACCT_TWR_KEY = { kiwoom: "kw_twr", isa: "kw_isa_twr", toss: "toss_twr", okx: "okx_twr" };
-    const ACCT_PERIOD_KEY = { all: "all", kiwoom: "kiwoom", isa: "kiwoom_isa", toss: "toss", okx: "okx" };
+    const ACCT_PERIOD_KEY = { all: "all", kiwoom: "kiwoom", isa: "kiwoom_isa", toss: "toss", mirae: "mirae", okx: "okx" };
     // 거래 원장의 source 표기. 화면 탭 코드(isa)와 원장 코드(kiwoom_isa)가 달라 둘 다 둔다.
     const ACCT_SOURCE = { kiwoom: "키움", isa: "키움ISA", kiwoom_isa: "키움ISA", toss: "토스연금", okx: "OKX" };
     function assetVal(r, acct) {
@@ -4586,7 +4655,8 @@
       };
     }
     function acctNameOf(acct) {
-      return acct === "kiwoom" ? "키움 일반" : acct === "isa" ? "키움 ISA" : acct === "toss" ? "토스 연금" : acct === "okx" ? "OKX" : "전체";
+      return acct === "kiwoom" ? "키움 일반" : acct === "isa" ? "키움 ISA" : acct === "toss" ? "토스 연금"
+        : acct === "mirae" ? "미래에셋" : acct === "okx" ? "OKX" : "전체";
     }
     function basisLineHtml(label, totalKrw, curKrw, extra) {
       if (!label) return "기간 기준 시점 기록이 없습니다";
@@ -5728,11 +5798,12 @@
       const kwNow = Number((payload.latest.kiwoom || {}).total_est_krw || 0);
       const isaNow = Number((payload.latest.kiwoom_isa || {}).total_est_krw || 0);
       const tossNow = Number((payload.latest.toss || {}).total_est_krw || 0);
+      const miraeNow = Number((payload.latest.mirae || {}).total_est_krw || 0);
       const okxNow = Number((payload.latest.okx || {}).total_krw || 0);
       const ps = payload.period_summary || {};
       Object.keys(ps).forEach(pk => {
         const e = ps[pk] || {};
-        const now = { all: kwNow + isaNow + tossNow + okxNow, kiwoom: kwNow, kiwoom_isa: isaNow, toss: tossNow, okx: okxNow };
+        const now = { all: kwNow + isaNow + tossNow + miraeNow + okxNow, kiwoom: kwNow, kiwoom_isa: isaNow, toss: tossNow, mirae: miraeNow, okx: okxNow };
         Object.keys(now).forEach(k => {
           const a = e[k];
           if (!a) return;
@@ -6403,11 +6474,56 @@
       if (dot) dot.className = "ls-dot " + (live ? (open ? "is-live" : "is-rest") : QT.lastOk ? "is-retry" : "");
     }
 
+    // ── 미국장 세션 — 한국시간이 아니라 뉴욕 현지 시각으로 판단한다 ──────────
+    //   프리 04:00~09:30 · 정규 09:30~16:00 · 애프터 16:00~20:00 (ET)
+    //   Intl 이 America/New_York 을 직접 풀어 주므로 3월·11월 서머타임 전환도 자동이다.
+    const US_SESS_LABEL = { PRE: "프리마켓", REGULAR: "정규장", POST: "애프터마켓", CLOSED: "장 마감" };
+    function usSessionNow() {
+      let dow = "Mon", hh = 0, mm = 0, ok = false;
+      try {
+        const p = {};
+        new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false })
+          .formatToParts(new Date()).forEach(x => { p[x.type] = x.value; });
+        dow = p.weekday || "Mon"; hh = Number(p.hour) % 24; mm = Number(p.minute) || 0; ok = !!p.weekday;
+      } catch (e) { ok = false; }
+      if (!ok) {   // Intl 이 없는 브라우저 — UTC-5 근사(서머타임 미반영)
+        const d = new Date(Date.now() - 5 * 3600000);
+        dow = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][d.getUTCDay()];
+        hh = d.getUTCHours(); mm = d.getUTCMinutes();
+      }
+      const weekend = dow === "Sat" || dow === "Sun";
+      const m = hh * 60 + mm;
+      let key = "CLOSED", next = "내일 04:00 프리마켓";
+      if (weekend) next = "월요일 04:00 프리마켓";
+      else if (m < 240) next = "04:00 프리마켓";
+      else if (m < 570) { key = "PRE"; next = "09:30 정규장"; }
+      else if (m < 960) { key = "REGULAR"; next = "16:00 마감"; }
+      else if (m < 1200) { key = "POST"; next = "20:00 마감"; }
+      return { key, label: US_SESS_LABEL[key], weekend, et: String(hh).padStart(2, "0") + ":" + String(mm).padStart(2, "0"), next, mins: m };
+    }
+    // 미국장 배지 — 시계(ET)로 세션을 정하고, 시계는 '정규장'인데 지수 시세가 CLOSE 면 '휴장'으로 정정한다.
+    function qtPaintUsMkt() {
+      const v = document.getElementById("lsUsMkt");
+      if (!v) return;
+      const s = document.getElementById("lsUsMktS"), dot = document.getElementById("lsUsDot");
+      const c = usSessionNow();
+      const nq = (QT.indices || {}).NASDAQ;
+      const dataClosed = nq && String(nq.marketStatus || "").toUpperCase() === "CLOSE";
+      let key = c.key, label = c.label;
+      if (c.weekend) { key = "CLOSED"; label = "주말 · 휴장"; }
+      else if (c.key === "REGULAR" && dataClosed && QT.usSeen) { key = "HOLIDAY"; label = "휴장"; }
+      v.textContent = label;
+      v.className = "ls-pill " + (key === "REGULAR" ? "is-live" : key === "PRE" ? "is-pre" : key === "POST" ? "is-post" : "is-off");
+      if (s) s.textContent = "ET " + c.et + " · " + c.next;
+      if (dot) dot.className = "ls-dot " + (key === "REGULAR" ? "is-live" : (key === "PRE" || key === "POST") ? "is-rest" : "");
+    }
+
     // 1초마다: 동기화 카운터 · 시세 카운트다운 · WS 감시(25초 무응답이면 재연결) · 38일선 10분 재확인
     function lsClock() {
       if (document.hidden) return;
       lsTickSync();
       lsTickQuote();
+      qtPaintUsMkt();
       const now = Date.now();
       if (MKT.ws) {
         const rs = MKT.ws.readyState;
@@ -6447,9 +6563,10 @@
     function lsFlashAfterRender() {
       const nodes = document.querySelectorAll(
         "#kwRows .holding-row[data-k] .h-val[data-v], #isaRows .holding-row[data-k] .h-val[data-v]," +
-        "#tossRows .holding-row[data-k] .h-val[data-v], #okxRows .holding-row[data-k] .h-val[data-v]," +
+        "#tossRows .holding-row[data-k] .h-val[data-v], #miraeRows .holding-row[data-k] .h-val[data-v]," +
+        "#okxRows .holding-row[data-k] .h-val[data-v]," +
         "#kwRows .holding-row[data-k] .h-cur[data-px], #isaRows .holding-row[data-k] .h-cur[data-px]," +
-        "#tossRows .holding-row[data-k] .h-cur[data-px]," +
+        "#tossRows .holding-row[data-k] .h-cur[data-px], #miraeRows .holding-row[data-k] .h-cur[data-px]," +
         "#kwRows .holding-row[data-k] .h-pct-n[data-n], #isaRows .holding-row[data-k] .h-pct-n[data-n]," +
         "#tossRows .holding-row[data-k] .h-pct-n[data-n]," +
         "#totalVal[data-v]"
@@ -6467,6 +6584,10 @@
         if (prev === undefined || v === prev) return;
         tickFlash(el, v > prev ? 1 : -1);
         if (isPx) el.textContent = Number(v).toLocaleString();
+        if (isPx && el.dataset.usd) {   // 해외 종목 — 원화 환산가 옆 달러 값도 같이 갱신한다
+          const usdEl = el.parentElement && el.parentElement.querySelector(".h-usd");
+          if (usdEl) usdEl.textContent = "$" + Number(el.dataset.usd).toFixed(2);
+        }
       });
     }
     function lsResetFlashBaseline() {
@@ -6483,7 +6604,12 @@
     const QT = {
       url: (location.protocol === "http:" ? "http://" : "https://") + "kr-stock-quote.money-quotes.workers.dev",
       quotes: {},          // code → { price, diff, pct, open, high, low, volume, marketStatus, tradedAt }
-      indices: {},         // KOSPI · KOSDAQ · USDKRW
+      indices: {},         // KOSPI · KOSDAQ · USDKRW · NASDAQ · DJI · SP500
+      us: {},              // AAPL → { price(USD), regular, prevClose, diff, pct, status, … }
+      usCodes: [],         // 미국 티커만 따로 — 국내 codes 와 섞으면 워커가 400 을 준다
+      usSession: null,     // 워커가 준 미국장 세션
+      usSeen: false,       // 미국 지수 응답을 한 번이라도 받았는가(휴장 판정용)
+      fx: null,            // 실시간 원/달러
       charts: {},          // code → { points:[[hhmm,px],…], prevClose, open, high, low, price, at }
       nameCode: {}, targets: {}, codes: [],
       base: null,          // 시세 반영 전 파일 기준값(계좌 합계 재계산용)
@@ -6563,14 +6689,36 @@
       });
       extra.forEach(push);
       QT.codes = codes;
+      // 해외(미국) 종목 — 이름→티커를 같은 사전에 넣고, 시세는 ?us= 로 따로 받는다.
+      const usList = [];
+      ((((payload || {}).latest || {}).mirae || {}).stocks || []).forEach(s => {
+        const tk = String((s || {}).code || "").toUpperCase();
+        if (!qtIsUS(tk)) return;
+        if (s.name) m[qtNorm(s.name)] = tk;
+        if (usList.indexOf(tk) < 0) usList.push(tk);
+      });
+      QT.usCodes = usList;
     }
     // 코드를 새로 찾았으면(젠포트 파일이 늦게 갱신된 경우 등) 즉시 시세를 한 번 더 받는다.
     function qtSyncCodes() {
-      const before = QT.codes.join(",");
+      const before = QT.codes.join(",") + "|" + QT.usCodes.join(",");
       qtBuildMap();
-      if (QT.codes.join(",") !== before && QT.lastOk) qtPollQuotes().catch(() => {});
+      if (QT.codes.join(",") + "|" + QT.usCodes.join(",") !== before && QT.lastOk) qtPollQuotes().catch(() => {});
     }
     function qtCodeOf(name) { return QT.nameCode[qtNorm(name)] || ""; }
+    // 미국 티커인가 — 6자리 국내 코드가 아니면서 티커 모양(AAPL · QQQM · BRK-B)
+    function qtIsUS(c) {
+      const s = String(c || "").toUpperCase();
+      return !!s && !/^[0-9A-Za-z]{6}$/.test(s) && /^[A-Z][A-Z0-9]{0,4}([.\-][A-Z]{1,2})?$/.test(s);
+    }
+    function qtUsOf(code) { return QT.us[String(code || "").toUpperCase()] || null; }
+    // 실시간 원/달러 — 미국주식 원화 환산의 분母. 값이 없으면 0(換算하지 않는다).
+    function qtFxRate() {
+      const a = QT.fx && Number(QT.fx.price);
+      if (a > 0) return a;
+      const b = QT.indices && QT.indices.USDKRW && Number(QT.indices.USDKRW.price);
+      return b > 0 ? b : 0;
+    }
     // 코드 → 지금 받아 둔 5초 시세. 화면의 계산기·배당·젠포트 카드가 모두 이 한 곳을 거친다.
     function qtPxOf(code) {
       const q = QT.quotes[qtCodeClean(code)];
@@ -6590,7 +6738,7 @@
     function qtCaptureBase() {
       if (!payload) return;
       const b = {};
-      ["kiwoom", "kiwoom_isa", "toss"].forEach(k => {
+      ["kiwoom", "kiwoom_isa", "toss", "mirae"].forEach(k => {
         const a = (payload.latest || {})[k] || {};
         const st = Array.isArray(a.stocks) ? a.stocks : [];
         b[k] = {
@@ -6656,6 +6804,38 @@
           : Math.round(evlt + Number(a.d2_deposit_krw || 0));
         if (k === "toss") a.price_updated_at = qtClock();
       });
+      // 해외(미국) — 달러 현재가 × 실시간 원/달러. 매입 평단은 파일의 원화 값(그때 환율)을 그대로 쓴다.
+      const mr = (payload.latest || {}).mirae;
+      if (mr && Array.isArray(mr.stocks) && mr.stocks.length) {
+        const fx = qtFxRate();
+        let evlt = 0, pl = 0, got = 0;
+        mr.stocks.forEach(s => {
+          const q = qtUsOf(s.code || qtCodeOf(s.name));
+          if (q && Number(q.price) > 0 && fx > 0) {
+            const usd = Number(q.price);
+            const px = Math.round(usd * fx);
+            const qty = Number(s.qty || 0), avg = Number(s.avg || 0);
+            s.cur_usd = usd; s.cur = px; s.evlt = Math.round(px * qty);
+            s.pl = Math.round(s.evlt - avg * qty);
+            s.rt = avg * qty ? +((s.pl / (avg * qty)) * 100).toFixed(2) : 0;
+            s.fx = fx; s.live = true;
+            got += 1;
+          }
+          evlt += Number(s.evlt || 0);
+          pl += Number(s.pl || 0);
+        });
+        if (got) {
+          hit += got;
+          const b = QT.base.mirae || { evlt: 0, pl: 0, totalEst: 0 };
+          const dEvlt = Math.round(evlt - b.evlt);
+          mr.tot_evlt_krw = Math.round(evlt);
+          mr.tot_pl_krw = Math.round(Number(b.totPl || 0) + (pl - Number(b.pl || 0)));
+          mr.tot_prft_rt = b.totPur ? +((mr.tot_pl_krw / b.totPur) * 100).toFixed(2) : 0;
+          mr.total_est_krw = b.totalEst ? Math.round(b.totalEst + dEvlt) : Math.round(evlt + Number(mr.cash_krw || 0));
+          mr.price_updated_at = qtClock();
+          mr.fx_rate = fx;
+        }
+      }
       if (!hit) return false;
       syncPeriodSummaryNow();
       return true;
@@ -6663,15 +6843,16 @@
 
     function qtInterval() {
       const qs = Object.keys(QT.quotes);
-      if (!qs.length) return 5000;
-      const open = qs.some(c => String(QT.quotes[c].marketStatus || "").toUpperCase() === "OPEN");
-      return open ? 5000 : 30000;
+      const krOpen = qs.some(c => String(QT.quotes[c].marketStatus || "").toUpperCase() === "OPEN");
+      // 미국장이 프리·정규·애프터 중이면 미국 종목을 위해 5초로 돌린다.
+      const usOpen = ["PRE", "REGULAR", "POST"].indexOf(usSessionNow().key) >= 0;
+      return (krOpen || usOpen) ? 5000 : 30000;
     }
 
     // 지수·시세 칸을 갱신한다. 값이 바뀐 칸만 450ms 물들인다.
     function qtPaintStrip() {
       const live = QT.lastOk && Date.now() - QT.lastOk < 20000;
-      const idx = (code, vId, dId, sId, digits) => {
+      const idx = (code, vId, dId, sId, digits, subOf) => {
         const q = QT.indices && QT.indices[code];
         const vEl = document.getElementById(vId), dEl = document.getElementById(dId), sEl = document.getElementById(sId);
         if (!vEl || !dEl) return;
@@ -6686,11 +6867,16 @@
         if (Number.isFinite(prev) && prev !== px) tickFlash(vEl, px > prev ? 1 : -1);
         dEl.textContent = (pct > 0 ? "+" : "") + pct.toFixed(2) + "%";
         dEl.className = "ls-delta " + (pct > 0 ? "up" : pct < 0 ? "down" : "flat");
-        if (sEl) sEl.textContent = String(q.marketStatus || "").toUpperCase() === "OPEN" ? "장중 · 5초" : "장 마감";
+        if (sEl) sEl.textContent = subOf ? subOf() : (String(q.marketStatus || "").toUpperCase() === "OPEN" ? "장중 · 5초" : "장 마감");
       };
       idx("KOSPI", "lsKospiPx", "lsKospiD", "lsKospiS", 2);
       idx("KOSDAQ", "lsKosdaqPx", "lsKosdaqD", "lsKosdaqS", 2);
       idx("USDKRW", "lsFxPx", "lsFxD", "lsFxS", 2);
+      const usSub = () => "미국장 · " + usSessionNow().label;
+      idx("NASDAQ", "lsNasdaqPx", "lsNasdaqD", "lsNasdaqS", 2, usSub);
+      idx("DJI", "lsDowPx", "lsDowD", "lsDowS", 2, usSub);
+      idx("SP500", "lsSpxPx", "lsSpxD", "lsSpxS", 2, usSub);
+      qtPaintUsMkt();
       lsTickQuote();   // 주식 시세 칸(상태·다음 갱신 초)은 1초 타이머와 같은 함수가 그린다
       const src = document.getElementById("lsSource");
       if (src && window.__lsBaseSrc) src.textContent = window.__lsBaseSrc + (live ? " · 주식 5초" : "");
@@ -6715,21 +6901,29 @@
 
     function qtCodesForCharts() {
       const now = Date.now();
-      const closed = !Object.keys(QT.quotes).some(c => String(QT.quotes[c].marketStatus || "").toUpperCase() === "OPEN");
+      const krOpen = Object.keys(QT.quotes).some(c => String(QT.quotes[c].marketStatus || "").toUpperCase() === "OPEN");
+      const usOpen = ["PRE", "REGULAR", "POST"].indexOf(usSessionNow().key) >= 0;
+      const closed = !krOpen && !usOpen;
       const ttl = closed ? 5 * 60 * 1000 : 30000;
-      return QT.codes.filter(c => {
+      return QT.codes.concat(QT.usCodes || []).filter(c => {
         const ch = QT.charts[c];
         return !ch || !ch.points || !ch.points.length || now - (ch.at || 0) > ttl;
       });
     }
 
     async function qtPollQuotes() {
-      if (!QT.codes.length) qtBuildMap();
-      if (!QT.codes.length) return;
-      const j = await qtGet("?codes=" + QT.codes.join(",") + "&indices=1");
+      if (!QT.codes.length && !QT.usCodes.length) qtBuildMap();
+      if (!QT.codes.length && !QT.usCodes.length) return;
+      const usQs = QT.usCodes.length ? "&us=" + QT.usCodes.join(",") : "";
+      const j = await qtGet("?codes=" + QT.codes.join(",") + "&indices=1" + usQs);
       if (!j) { qtPaintStrip(); return; }
       QT.quotes = j.quotes || {};
       QT.indices = j.indices || {};
+      if (j.fx) QT.fx = j.fx;
+      else if (QT.indices.USDKRW) QT.fx = QT.indices.USDKRW;
+      if (j.us) QT.us = j.us;
+      if (j.us_session) QT.usSession = j.us_session;
+      if (QT.indices && QT.indices.NASDAQ) QT.usSeen = true;
       QT.lastTick = Date.now();
       if (qtApply()) qtRepaint();
       qtPaintStrip();
@@ -6843,6 +7037,16 @@
     }
     // 이름 바로 아래 — 현재가·당일 등락(전일 대비). 숫자가 없으면 아무것도 그리지 않는다.
     //  등락률 숫자는 span 으로 빼 둔다 — 값이 바뀌면 그 자리만 굴러가게(숫자 롤링).
+    function qtUsDayHtml(q) {
+      if (!q) return "";
+      const pct = Number(q.pct);
+      if (!Number.isFinite(pct)) return "";
+      const diff = Number(q.diff);
+      const cls = pct > 0 ? "c-up" : pct < 0 ? "c-down" : "c-flat";
+      const d = Number.isFinite(diff) && diff !== 0 ? (diff > 0 ? "+$" : "-$") + Math.abs(diff).toFixed(2) + " " : "";
+      const sg = pct > 0 ? "+" : pct < 0 ? "-" : "";
+      return `<em class="h-day ${cls}">${d}(${sg}${Math.abs(pct).toFixed(2)}%)</em>`;
+    }
     function qtDayHtml(q) {
       if (!q) return "";
       const pct = Number(q.pct);
@@ -7189,9 +7393,63 @@
       </div>`;
     }
 
+    // ── 해외(미국) 종목 상세 시트 — 달러 현재가 + 원화 환산 + 뉴욕(ET) 캔들차트 ─────
+    function usSheetHtml(s, q, acct, name, code) {
+      const fx = Number(s.fx) || qtFxRate() || 0;
+      const usd = q && Number(q.price) > 0 ? Number(q.price) : (Number(s.cur_usd) || (fx ? Number(s.cur) / fx : 0));
+      const krw = Number(s.cur) || 0;
+      const qty = Number(s.qty) || 0;
+      const avgUsd = Number(s.avg_native) || (fx ? Number(s.avg) / fx : 0);
+      const avgKrw = Number(s.avg) || 0;
+      const pct = q && Number.isFinite(Number(q.pct)) ? Number(q.pct) : NaN;
+      const diff = q && Number.isFinite(Number(q.diff)) ? Number(q.diff) : null;
+      const cls = s.pl > 0 ? "c-up" : s.pl < 0 ? "c-down" : "c-flat";
+      const sess = q && q.status ? ({ PRE: "프리마켓", REGULAR: "정규장", POST: "애프터마켓", CLOSED: "장 마감" }[q.status] || usSessionNow().label) : usSessionNow().label;
+      const d2 = v => Number(v || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const usdCell = v => (v == null || !Number.isFinite(Number(v)) || Number(v) <= 0) ? '<span class="dash">—</span>' : "$" + d2(v);
+      const totalEvlt = Number(((payload.latest || {})[acct === "isa" ? "kiwoom_isa" : acct] || {}).tot_evlt_krw || 0);
+      const weight = totalEvlt ? ((Number(s.evlt || 0) / totalEvlt) * 100).toFixed(1) : "0.0";
+      const cell = (k, v, c) => `<div class="sh-cell"><div class="k">${escHtml(k)}</div><div class="v ${c || ""}">${v}</div></div>`;
+      // 차트는 달러 축이다 — 평단선도 달러로 바꿔 넘겼다(원화 평단을 그대로 그리면 선이 화면 밖으로 나간다).
+      const sView = Object.assign({}, s, { avg: avgUsd, cur: usd });
+      const regPx = q && Number(q.regular) > 0 ? Number(q.regular) : 0;
+      const acctLive = (payload.latest || {})[acct === "isa" ? "kiwoom_isa" : acct] || {};
+      const ordAlow = Number(acctLive.ord_alow_krw || 0);
+      const cashAvail = ordAlow > 0 ? ordAlow : Number(acctLive.cash_krw || 0);
+      const perShare = fx > 0 ? Math.round(usd * fx) : 0;
+      const canBuy = perShare > 0 ? Math.floor(cashAvail / perShare) : 0;
+      return `
+        <div class="sh-price">
+          <span class="v"><b class="sh-px" data-px="${d2(usd)}">${d2(usd)}</b><span class="won" style="font-size:0.5em;font-weight:500;margin-left:1px;">$</span></span>
+          ${Number.isFinite(pct) ? `<span class="d ${pct > 0 ? "c-up" : pct < 0 ? "c-down" : "c-flat"}">${(pct > 0 ? "+" : "") + pct.toFixed(2)}%${diff != null ? `<span style="font-weight:500;color:var(--ink-3);margin-left:4px;">${diff > 0 ? "+$" : "-$"}${d2(Math.abs(diff))}</span>` : ""}</span>` : ""}
+        </div>
+        <div class="sh-usnote">원화 환산 <b>${krw.toLocaleString()}원</b> · 1$ = ${fx ? Math.round(fx).toLocaleString() + "원" : "확인 중"} · ${escHtml(sess)}${regPx && q && q.status !== "REGULAR" && q.status !== "CLOSED" ? ` · 정규장 종가 $${d2(regPx)}` : ""}</div>
+        ${csHtml(sView, QT.charts[code], q, acct, name, true)}
+        <div class="sh-budget">
+          <div class="k">지금 이 계좌로 살 수 있는 수량</div>
+          <div class="v">${cashAvail.toLocaleString()}원 → <b>${canBuy.toLocaleString()}주</b></div>
+          <div class="s">예수금 · 1주 ${perShare ? perShare.toLocaleString() + "원" : "—"}($${d2(usd)}) 기준 · 시세·환율이 바뀌면 5초마다 다시 계산됩니다</div>
+        </div>
+        <div class="sh-grid">
+          ${cell("현재가", "$" + d2(usd))}
+          ${cell("원화 환산", krw.toLocaleString() + "원")}
+          ${cell("전일 대비", Number.isFinite(pct) ? (pct > 0 ? "+" : "") + pct.toFixed(2) + "%" : '<span class="dash">—</span>', pct > 0 ? "c-up" : pct < 0 ? "c-down" : "")}
+          ${cell("시가", usdCell(q && q.open))}
+          ${cell("고가", usdCell(q && q.high))}
+          ${cell("저가", usdCell(q && q.low))}
+          ${cell("거래량", q && Number(q.volume) > 0 ? moVol(q.volume) : '<span class="dash">—</span>')}
+          ${cell("내 평단", "$" + d2(avgUsd) + " · " + avgKrw.toLocaleString() + "원")}
+          ${cell("보유수량", qty.toLocaleString() + "주")}
+          ${cell("평가금액", Number(s.evlt || 0).toLocaleString() + "원")}
+          ${cell("평가손익", fmtKrw(s.pl) + " (" + fmtPct(s.rt) + ")", cls)}
+          ${cell("계좌 비중", weight + "%")}
+        </div>
+        <div class="sh-note">미국 시세는 네이버 해외증시를 중계하는 kr-stock-quote Worker에서 5초마다, 1분봉은 Yahoo Finance에서 받아 뉴욕 시간(ET)으로 그립니다. 원화 환산은 실시간 원/달러를 곱해 5초마다 다시 계산됩니다.${q && q.tradedAt ? " 마지막 체결 " + escHtml(String(q.tradedAt).slice(11, 16)) + " ET." : ""}${Number.isFinite(pct) ? "" : " 지금은 시세 서버 응답을 기다리는 중입니다."}</div>
+      `;
+    }
+
     function renderSheet() {
-      if (!sheetKey || !payload) return;
-      const i = sheetKey.indexOf(":");
+      if (!sheetKey || !payload) return;      const i = sheetKey.indexOf(":");
       const acct = sheetKey.slice(0, i), name = sheetKey.slice(i + 1);
       // data.json 의 계좌 키는 kiwoom_isa — 화면의 data-k 는 isa 를 쓴다(예전부터 둘이 달랐다).
       const acctKey = acct === "isa" ? "kiwoom_isa" : acct;
@@ -7199,9 +7457,11 @@
       const s = (a.stocks || []).find(x => x.name === name);
       const body = document.getElementById("shBody");
       if (!s || !body) return;
+      const isUS = String(s.market || "").toUpperCase() === "US";
       const code = qtCodeOf(name);
-      const q = code ? QT.quotes[code] : null;
+      const q = isUS ? qtUsOf(code) : (code ? QT.quotes[code] : null);
       const ch = code ? QT.charts[code] : null;
+      CS.us = isUS;
       const tgt = QT.targets[qtNorm(name)] || 0;
       const totalEvlt = Number(a.tot_evlt_krw || 0);
       const weight = totalEvlt ? ((Number(s.evlt || 0) / totalEvlt) * 100).toFixed(1) : "0.0";
@@ -7209,6 +7469,12 @@
       const nameEl = document.getElementById("shName");
       const codeEl = document.getElementById("shCode");
       if (nameEl) nameEl.textContent = name;
+      if (isUS) {
+        if (codeEl) codeEl.textContent = (code ? code + " · " : "") + "미국 · " + (q && q.exchange ? q.exchange : "NASDAQ") + " · " + usSessionNow().label;
+        body.innerHTML = usSheetHtml(s, q, acct, name, code);
+        csBind(s, code);
+        return;
+      }
       if (codeEl) codeEl.textContent = (code ? code + " · " : "") + acctNameOf(acct) + (q && q.marketStatus ? " · " + (String(q.marketStatus).toUpperCase() === "OPEN" ? "장중" : "장 마감") : "");
       const priceCell = v => (v == null || !Number.isFinite(Number(v)) || Number(v) <= 0)
         ? '<span class="dash">—</span>' : Number(v).toLocaleString() + "원";
@@ -9184,13 +9450,14 @@
       if (currentAcct === "kiwoom") return est("kiwoom");
       if (currentAcct === "isa") return est("kiwoom_isa");
       if (currentAcct === "toss") return est("toss");
-      return est("kiwoom") + est("kiwoom_isa") + est("toss") + Number((L.okx || {}).total_krw || 0);
+      if (currentAcct === "mirae") return est("mirae");
+      return est("kiwoom") + est("kiwoom_isa") + est("toss") + est("mirae") + Number((L.okx || {}).total_krw || 0);
     }
 
     // 지금 보고 있는 계좌의 주식 보유 목록 (OKX 선물·코인은 여기 없다)
     function moHoldList() {
       if (!payload || currentAcct === "okx") return [];
-      const keys = currentAcct === "all" ? ["kiwoom", "kiwoom_isa", "toss"]
+      const keys = currentAcct === "all" ? ["kiwoom", "kiwoom_isa", "toss", "mirae"]
         : [currentAcct === "isa" ? "kiwoom_isa" : currentAcct];
       const out = [];
       keys.forEach(k => {
@@ -9199,10 +9466,11 @@
           const name = String(s.name || "");
           if (!name) return;
           const code = qtCodeOf(name);
-          const q = code ? QT.quotes[code] : null;
+          const isUS = String(s.market || "").toUpperCase() === "US";
+          const q = isUS ? qtUsOf(code) : (code ? QT.quotes[code] : null);
           out.push({
             acct: k === "kiwoom_isa" ? "isa" : k,
-            name, code,
+            name, code, isUS,
             qty: Number(s.qty) || 0,
             cur: Number(s.cur) || 0,
             avg: Number(s.avg) || 0,
@@ -9531,7 +9799,23 @@
     // data.json의 asset_split(update_portfolio.py가 계산)을 그대로 쓴다.
     // 아직 서버 값이 없으면(스케줄 실행 전) 화면의 보유 종목으로 '같은 규칙'으로 세운다:
     //   상장 시장 기준 — 국내 상장(원화, 미국지수 ETF 포함) vs 해외 직구(달러). 현금·코인은 빠진다.
-    function assetSplitNow() {
+    function assetSplitNow(only) {
+      // 미래에셋 탭 — 그 계좌만의 국내·해외 비중(5초 시세 기준). 잔고가 0원이면 0 / 0.
+      if (only === "mirae") {
+        const m = (payload && payload.latest && payload.latest.mirae) || {};
+        let dom = 0, ovs = 0;
+        ((m.stocks) || []).forEach(st => {
+          const v = Number(st.evlt || 0);
+          if (String(st.market || "KR").toUpperCase() === "US") ovs += v; else dom += v;
+        });
+        const tot = dom + ovs;
+        const domPct = tot ? Math.round((dom / tot) * 10000) / 100 : 0;
+        return {
+          domestic_krw: dom, overseas_krw: ovs, stock_total_krw: tot,
+          domestic_pct: domPct, overseas_pct: tot ? Math.round((100 - domPct) * 100) / 100 : 0,
+          cash_krw: Number(m.cash_krw || 0), coin_krw: 0,
+        };
+      }
       const s = payload && payload.asset_split;
       if (s && Number.isFinite(Number(s.stock_total_krw))) return s;
       let dom = 0, ovs = 0, cash = 0;
@@ -9566,16 +9850,16 @@
       return { cash, coin: Number(((L.okx || {}).total_krw) || 0) };
     }
 
-    function renderAssetSplit() {
+    function renderAssetSplit(only) {
       const box = document.getElementById("splitBlock");
       if (!box) return;
-      const sp = assetSplitNow();
+      const sp = assetSplitNow(only);
       const dom = Number(sp.domestic_krw || 0), ovs = Number(sp.overseas_krw || 0);
       const tot = dom + ovs;
       // 막대·라벨은 소수 하나째까지 — 두 조각의 합이 정확히 100.0%가 되게 한쪽을 나머지로 정한다.
       const domPct = tot ? Math.round((dom / tot) * 1000) / 10 : 0;
       const ovsPct = tot ? Math.round((100 - domPct) * 10) / 10 : 0;
-      setText("splitSum", tot ? `주식 ${tot.toLocaleString()}원` : "보유 주식 0원");
+      setText("splitSum", tot ? `주식 ${tot.toLocaleString()}원` : (only === "mirae" ? "미래에셋 주식 0원" : "보유 주식 0원"));
       setText("splitDomLabel", domPct.toFixed(1) + "%");
       setText("splitOvLabel", ovsPct.toFixed(1) + "%");
       const domAmt = document.getElementById("splitDomAmt");
@@ -9590,13 +9874,17 @@
       });
       const noteEl = document.getElementById("splitNote");
       if (noteEl) {
-        const hs = holdingsCashNow();
-        const cash = Number(hs.cash || 0), coin = Number(hs.coin || 0);
-        const tail = [];
-        if (cash > 0) tail.push(`현금 ${cash.toLocaleString()}원`);
-        if (coin > 0) tail.push(`코인 ${coin.toLocaleString()}원`);
-        noteEl.textContent = "상장 시장 기준 — 국내 상장(원화 · 미국지수 ETF 포함) vs 해외 직구(달러)"
-          + (tail.length ? ` · ${tail.join(" · ")}은 제외` : "");
+        if (only === "mirae") {
+          noteEl.textContent = "미래에셋 잔고의 상장 시장 기준 — 국내 상장(원화) vs 해외 직구(달러 · 실시간 환율 환산). 현금은 제외";
+        } else {
+          const hs = holdingsCashNow();
+          const cash = Number(hs.cash || 0), coin = Number(hs.coin || 0);
+          const tail = [];
+          if (cash > 0) tail.push(`현금 ${cash.toLocaleString()}원`);
+          if (coin > 0) tail.push(`코인 ${coin.toLocaleString()}원`);
+          noteEl.textContent = "상장 시장 기준 — 국내 상장(원화 · 미국지수 ETF 포함) vs 해외 직구(달러)"
+            + (tail.length ? ` · ${tail.join(" · ")}은 제외` : "");
+        }
       }
     }
 
@@ -9648,10 +9936,11 @@
       setText("allocTossLabel", tossPct + "%");
       setText("allocMiraeLabel", miraePct + "%");
       setText("allocOkxLabel", okxPct + "%");
-      // 국내 · 해외 주식 비중 — 전체 탭에서만(개별 계좌 탭에서는 그 계좌 설명이 우선).
+      // 국내 · 해외 주식 비중 — 전체 탭과 미래에셋 탭에서 보여 준다(개별 계좌는 그 계좌 설명이 우선).
       const splitEl = document.getElementById("splitBlock");
-      if (splitEl) splitEl.style.display = currentAcct === "all" ? "block" : "none";
+      if (splitEl) splitEl.style.display = (currentAcct === "all" || currentAcct === "mirae") ? "block" : "none";
       if (currentAcct === "all") renderAssetSplit();
+      else if (currentAcct === "mirae") renderAssetSplit("mirae");
 
       const labelEl = document.getElementById("mainLabel");
       const valEl = document.getElementById("totalVal");
@@ -9662,10 +9951,12 @@
       const kwCard = document.getElementById("kiwoomCard");
       const isaCard = document.getElementById("isaCard");
       const tossCard = document.getElementById("tossCard");
+      const miraeCard = document.getElementById("miraeCard");
       const okxCard = document.getElementById("okxCard");
 
       heroSub.style.display = "none";
-      kwCard.style.display = "none"; isaCard.style.display = "none"; tossCard.style.display = "none"; okxCard.style.display = "none";
+      kwCard.style.display = "none"; isaCard.style.display = "none"; tossCard.style.display = "none";
+      miraeCard.style.display = "none"; okxCard.style.display = "none";
       const isaEvlt = Number(isa.tot_evlt_krw || 0);
       const isaCash = Number(isa.d2_deposit_krw || 0);
       const isaSt = isaStatus();
@@ -9691,8 +9982,10 @@
         const isaCashX = isaSt.kind === "error" ? 0 : isaCash;
         const tossEvlt = Number(toss.tot_evlt_krw || 0);
         const tossCash = Number(toss.cash_krw || 0);
-        const stkEvlt = (kw.tot_evlt_krw || 0) + isaEvltX + tossEvlt;
-        const cashTotal = kwCash + isaCashX + tossCash + okxCash;
+        const miraeEvlt = Number(mirae.tot_evlt_krw || 0);
+        const miraeCash = Number(mirae.cash_krw || 0);
+        const stkEvlt = (kw.tot_evlt_krw || 0) + isaEvltX + tossEvlt + miraeEvlt;
+        const cashTotal = kwCash + isaCashX + tossCash + okxCash + miraeCash;
         const miraeSub = miraeV > 0
           ? nwJoin([`주식 ${Number(mirae.tot_evlt_krw || 0).toLocaleString()}`, `현금 ${Number(mirae.cash_krw || 0).toLocaleString()}`])
           : "캡처 대기 · 12/12 0원으로 시작";
@@ -9703,10 +9996,10 @@
         setText("allocSum", `현금 ${cashRatio}% · 주식 ${stockRatio}%`);
         const noteEl = document.getElementById("allocNote");
         if (noteEl) {
-          const single = [kwV, isaV, tossV, okxV].filter(v => v > 0).length === 1;
+          const single = [kwV, isaV, tossV, miraeV, okxV].filter(v => v > 0).length === 1;
           const bits = [];
           if (stkEvlt === 0) bits.push("보유 주식 0종목 · 전액 현금");
-          if (single) bits.push(`한 계좌에 100% (${kwV > 0 ? "키움 일반" : isaV > 0 ? "키움 ISA" : tossV > 0 ? "토스 연금" : "OKX"})`);
+          if (single) bits.push(`한 계좌에 100% (${kwV > 0 ? "키움 일반" : isaV > 0 ? "키움 ISA" : tossV > 0 ? "토스 연금" : miraeV > 0 ? "미래에셋" : "OKX"})`);
           noteEl.style.display = bits.length ? "block" : "none";
           noteEl.textContent = bits.join(" · ");
         }
@@ -9718,7 +10011,8 @@
           acctRowHtml("미래에셋 웰스테크", "미국주식", miraeSub, neVal(mirae.total_est_krw)) +
           acctRowHtml("OKX", "USDT 현금성", `$${Number(okx.total_usd || 0).toFixed(2)} · ${(okx.positions || []).length ? "선물 " + (okx.positions || []).length + "건" : "선물 포지션 없음"}`, neVal(okx.total_krw));
         // '주식 평가금액' 합계 줄은 뻤다 — 히어로의 현금·주식 비중과 보유 종목 줄의 합계가 이미 같은 숫자를 보여 준다.
-        kwCard.style.display = "block"; isaCard.style.display = "block"; tossCard.style.display = "block"; okxCard.style.display = "block";
+        kwCard.style.display = "block"; isaCard.style.display = "block"; tossCard.style.display = "block";
+        miraeCard.style.display = "block"; okxCard.style.display = "block";
       } else if (currentAcct === "kiwoom") {
         labelEl.textContent = "키움 일반 추정 자산";
         setHeroAcct("5280-4774");
@@ -9770,6 +10064,29 @@
           acctRowHtml("입금 원금", "", `순입금으로 처리 · 수익 아님${tossDeps.length ? ` · ${tossDeps.length}건` : ""}`,
             neVal(tossDepSum || toss.principal_in_krw));
         tossCard.style.display = "block";
+      } else if (currentAcct === "mirae") {
+        // 미래에셋 웰스테크 — 미국주식 직구. 에수금이 0원이어도 빈 화면이 아니라
+        // '캐프처 연동 대기' 상태와 국내·해외 비중을 보여 준다.
+        labelEl.textContent = "미래에셋 웰스테크 자산";
+        setHeroAcct("미국주식 · 원화 환산");
+        setHeroVal(valEl, mirae.total_est_krw);
+        const mEvlt = Number(mirae.tot_evlt_krw || 0);
+        const mCash = Number(mirae.cash_krw || 0);
+        const mStocks = mirae.stocks || [];
+        const mFx = Number(mirae.fx_rate || 0) || qtFxRate();
+        heroSub.style.display = "block";
+        heroSub.textContent = mStocks.length
+          ? `주식 ${mEvlt.toLocaleString()}원 · 현금 ${mCash.toLocaleString()}원 · ${mStocks.length}종목`
+            + (mFx ? ` · 1$ = ${Math.round(mFx).toLocaleString()}원` : "")
+          : "0원 · 캐프처 연동 대기 중";
+        setText("allocSum", mStocks.length ? "미국주식 · 달러 자산" : "0원 · 캐프처 대기");
+        setText("acctCardMeta", "미래에셋증권 · 원화 환산");
+        kpiGrid.innerHTML =
+          acctRowHtml("총 매입금액", "", mStocks.length ? "매입 평단 × 수량" : "아직 없음", neVal(mirae.tot_pur_krw)) +
+          acctRowHtml("총 평가금액", "", `보유 ${mStocks.length}종목`, neVal(mEvlt)) +
+          acctRowHtml("현금", "", Number(mirae.cash_usd || 0) > 0 ? `달러 $${Number(mirae.cash_usd).toFixed(2)} 포함` : "원화 예수금", neVal(mCash)) +
+          acctRowHtml("적용 환율", "", mirae.fx_source ? escHtml(String(mirae.fx_source)) : "USD/KRW", mFx ? "1$ = " + Math.round(mFx).toLocaleString() + "원" : "—");
+        miraeCard.style.display = "block";
       } else {
         // OKX 탭의 다른 모든 숫자(기준일 줄·기간별 비교표·차트·리스크 카드)는 원화라서
         // 히어로도 원화를 크게 쓰고 달러는 바로 아래 보조줄에 병기한다.
@@ -9811,17 +10128,30 @@
               : `<div class="h-div is-none">${escHtml(dv.note || "배당 확인 중")}</div>`))
           : "";
         // 장중 1분 스파크라인 · 당일 고저 레인지 · 젠포트 목표가 게이지
+        const isUS = String(s.market || "").toUpperCase() === "US";
         const code = qtCodeOf(s.name);
-        const q = code ? QT.quotes[code] : null;
+        const q = isUS ? qtUsOf(code) : (code ? QT.quotes[code] : null);
         const ch = code ? QT.charts[code] : null;
         const tgt = QT.targets[qtNorm(s.name)] || 0;
+        // 해외 종목은 달러 현재가를 병기하고 합계는 원화 축 그대로 쓴다(5초 환율 환산).
+        const fx = isUS ? (Number(s.fx) || qtFxRate()) : 0;
+        const usdPx = isUS
+          ? (q && Number(q.price) > 0 ? Number(q.price) : (Number(s.cur_usd) || (fx ? Number(s.cur) / fx : 0)))
+          : 0;
+        const usdAvg = isUS ? (Number(s.avg_native) || (fx ? Number(s.avg) / fx : 0)) : 0;
+        const pxLine = isUS
+          ? `<b class="h-cur" data-px="${Number(s.cur) || 0}" data-usd="${usdPx.toFixed(2)}">${Number(s.cur || 0).toLocaleString()}</b><span class="h-won">원</span><span class="h-usd" title="${q && q.status && q.status !== "REGULAR" && q.status !== "CLOSED" ? (q.status === "PRE" ? "프리마켓" : "애프터마켓") + " 가격 · " : ""}달러 현재가 ${fx ? "× 환율 " + Math.round(fx).toLocaleString() + "원" : "· 환율 확인 중"}">$${usdPx.toFixed(2)}</span>${qtUsDayHtml(q)}`
+          : `<b class="h-cur" data-px="${Number(s.cur) || 0}">${Number(s.cur || 0).toLocaleString()}</b><span class="h-won">원</span>${qtDayHtml(q)}`;
+        const subLine = isUS
+          ? `<span class="nw">${s.qty}주</span> · <span class="nw">비중 ${weight}%</span> · <span class="nw">평단 $${usdAvg.toFixed(2)}</span>`
+          : `<span class="nw">${s.qty}주</span> · <span class="nw">비중 ${weight}%</span> · <span class="nw">평단 ${s.avg.toLocaleString()}원</span>`;
         return `
           <div class="holding-row is-stock" data-k="${escHtml(acct + ":" + s.name)}" role="button" tabindex="0" aria-label="${escHtml(s.name)} 상세">
             <div class="h-top">
               <div class="h-left">
-                <div class="h-name">${s.name}</div>
-                <div class="h-px"><b class="h-cur" data-px="${Number(s.cur) || 0}">${Number(s.cur || 0).toLocaleString()}</b><span class="h-won">원</span>${qtDayHtml(q)}</div>
-                <div class="h-sub"><span class="nw">${s.qty}주</span> · <span class="nw">비중 ${weight}%</span> · <span class="nw">평단 ${s.avg.toLocaleString()}원</span></div>${hSupHtml(s.name)}${dvLine}
+                <div class="h-name">${s.name}${isUS ? `<em class="h-mkt">${escHtml(String(s.code || code || "US").toUpperCase())}</em>` : ""}</div>
+                <div class="h-px">${pxLine}</div>
+                <div class="h-sub">${subLine}</div>${isUS ? "" : hSupHtml(s.name)}${dvLine}
               </div>
               <div class="h-right">
                 <div class="h-val" data-v="${s.evlt}">${s.evlt.toLocaleString()}원</div>
@@ -9829,7 +10159,7 @@
               </div>
             </div>
             <div class="h-trace">${qtSparkSvg(ch)}</div>
-            ${qtRangeHtml(q)}
+            ${isUS ? "" : qtRangeHtml(q)}
             ${qtFootHtml(s, q, tgt)}
           </div>`;
       }).join("");
@@ -9888,6 +10218,35 @@
       document.getElementById("tossRows").innerHTML = tossStocks.length
         ? stockRowsHtml(tossStocks, toss.tot_evlt_krw || 0, "toss")
         : emptyRows(Number(toss.total_est_krw || 0) > 0 ? "보유 종목 없음 (전액 현금)" : "토스 연금저축 데이터 없음");
+
+      // 미래에셋 웰스테크 — 잔고가 0원이어도 비어 보이지 않게 상태와 다음 동작을 적어 준다.
+      const miraeStocks = mirae.stocks || [];
+      const miraeSubEl = document.getElementById("miraeCardSub");
+      if (miraeSubEl) {
+        const mp = Number(mirae.tot_pl_krw || 0), mr2 = Number(mirae.tot_prft_rt || 0);
+        miraeSubEl.textContent = miraeStocks.length ? fmtKrw(mp) + " (" + fmtPct(mr2) + ")" : "0원 · 캐프처 대기";
+        miraeSubEl.className = "sec-meta " + (mp > 0 ? "up" : mp < 0 ? "down" : "flat");
+      }
+      const miraeFxEl = document.getElementById("miraeFxLine");
+      if (miraeFxEl) {
+        const mfx = Number(mirae.fx_rate || 0) || qtFxRate();
+        if (mfx) {
+          miraeFxEl.style.display = "flex";
+          miraeFxEl.innerHTML = `<span>원/달러 <b>${mfx.toFixed(2)}원</b></span>`
+            + `<span class="mp">미국장 <b>${usSessionNow().label}</b></span>`
+            + `<span class="mp">${mirae.fx_source ? escHtml(String(mirae.fx_source)) : "USD/KRW"}</span>`
+            + (miraeStocks.length ? `<span class="mp">5초 시세 × 실시간 환율로 원화 평가</span>` : "");
+        } else {
+          miraeFxEl.style.display = "none";
+        }
+      }
+      document.getElementById("miraeRows").innerHTML = miraeStocks.length
+        ? stockRowsHtml(miraeStocks, mirae.tot_evlt_krw || 0, "mirae")
+        : `<div class="mr-empty">`
+            + `<div class="mr-empty-k">0원 · 캐프처 연동 대기 중</div>`
+            + `<div class="mr-empty-s">미래에셋증권 미국주식 잔고 캐프처를 보내주시면 여기에 종목·수량·평단이 들어가고, 달러 현재가 × 실시간 환율로 원화 평가금액과 손익이 자동 계산됩니다.</div>`
+            + `<div class="mr-empty-s">지금 국내 상장 0.0% · 해외 직구 0.0% — 미국주식이 들어와도 ETF·국장은 국내, 직구는 해외로 나뉩니다.</div>`
+          + `</div>`;
 
       const okxSub = document.getElementById("okxCardSub");
       okxSub.textContent = fmtUsd(okx.pnl_usd) + " (" + fmtPct(okx.pnl_pct) + ")";
@@ -10553,6 +10912,19 @@
         document.getElementById("hoverDate").textContent = `${label} (${latestDateStr}) 자산 추이`;
         document.getElementById("hoverVal").textContent = "-";
         document.getElementById("chartNote").textContent = "ISA 잔고 기록이 없습니다 · PC 동기화 후 표시됩니다";
+        return;
+      }
+      // 미래에셋은 아직 기간 기록(period_summary)이 없다 — 0원짜리 평평한 선을 그리지 않는다.
+      if (currentAcct === "mirae" && !periodStat(period)) {
+        const _svg = document.getElementById("chartSvg");
+        _svg.innerHTML = "";
+        _svg.style.display = "none";
+        setAxisLabels(["", "", ""]);
+        document.getElementById("hoverDate").textContent = `${label} (${latestDateStr}) 자산 추이`;
+        document.getElementById("hoverVal").textContent = "-";
+        document.getElementById("chartNote").textContent = Number(((payload.latest.mirae || {}).total_est_krw) || 0) > 0
+          ? "미래에셋은 기간 기록이 아직 없습니다 · 자산이 하루씩 쌓이면 여기에 추이가 그려집니다"
+          : "미래에셋 잔고가 0원입니다 · 캐프처를 연동하면 여기에 추이가 쌓입니다";
         return;
       }
 
@@ -11804,6 +12176,7 @@
       hover: null,      // 0~1 — 다시 그려도 짚은 자리를 기억한다
       drag: false,
       geo: null,
+      us: false,        // 지금 시트가 미국 종목인가(달러 표기·ET 축)
     };
     window.__cs = CS;
     const CS_W = 1000, CS_H = 300, CS_PT = 8, CS_PB = 196, CS_VT = 226, CS_VB = 282;
@@ -11894,14 +12267,16 @@
       return s.length === 8 ? s.slice(0, 4) + "." + s.slice(4, 6) + "." + s.slice(6, 8) : s;
     }
     function csVolume(v) { return v == null || !Number.isFinite(Number(v)) ? "—" : moVol(Number(v)); }
+    // 차트 축·범례 숫자 — 미국 차트는 달러로 소수 둘째 자리까지
+    function csNum(v) { return v == null ? "—" : (CS.us ? "$" + Number(v).toFixed(2) : Number(v).toLocaleString("ko-KR", { maximumFractionDigits: 0 })); }
 
-    function csHtml(s, ch, q, acct, name) {
+    function csHtml(s, ch, q, acct, name, usd) {
       const code = qtCodeOf(name);
       const tf = CS.tf;
       const ser = csSeries(code, tf);
       const tab = (k, label) => `<button class="cs-tab${tf === k ? " is-on" : ""}" role="tab" aria-selected="${tf === k ? "true" : "false"}" data-tf="${k}" onclick="csSetTf('${k}')">${label}</button>`;
       const tabs = `<div class="cs-tabs" role="tablist" aria-label="차트 주기">${tab("min", "1분")}${tab("day", "일봉")}${tab("week", "주봉")}</div>`;
-      const sub = tf === "min" ? "오늘 1분봉" : (tf === "day" ? "일봉 · 최근 120거래일" : "주봉 · 최근 60주");
+      const sub = tf === "min" ? (usd ? "오늘 1분봉 · 뉴욕(ET)" : "오늘 1분봉") : (tf === "day" ? "일봉 · 최근 120거래일" : "주봉 · 최근 60주");
       const head = `<div class="cs-head">${tabs}<span class="cs-meta">${sub}${ser && ser.priceOnly ? " · 시세만" : ""}</span></div>`;
       if (!ser) {
         const why = !code ? "이 종목의 코드를 찾지 못해 차트를 그리지 못했습니다."
@@ -12026,15 +12401,15 @@
       const curY = Y(lastC);
       const axisHtml = [hi, (hi + lo) / 2, lo].map(v => {
         if (Math.abs(Y(v) - curY) < 17) return "";
-        const txt = Number(v).toLocaleString("ko-KR", { maximumFractionDigits: Number(v) >= 1000 ? 0 : 2 });
+        const txt = CS.us ? "$" + Number(v).toFixed(2) : Number(v).toLocaleString("ko-KR", { maximumFractionDigits: Number(v) >= 1000 ? 0 : 2 });
         return `<span style="top:${yPct(v)}%">${txt}</span>`;
       }).join("");
       const xA = csLabel(bars[0][0], tf), xB = csLabel(lastBar[0], tf);
       const maLast = mas.map(m => ({ n: m.n, v: m.vals[n - 1], col: maColors[m.n] }));
       const refKeys = refs.map(r => r.k);   // 차트에 실제로 그린 선만 범례에 남긴다(밖이면 아래 줄이 알려 준다)
       const legend = `<div class="cs-legend" id="csLegend">` +
-        maLast.map(m => `<span style="color:${m.col}"><i></i>MA${m.n} <b style="color:var(--ink-2)" data-ma="${m.n}">${m.v == null ? "—" : m.v.toLocaleString("ko-KR", { maximumFractionDigits: 0 })}</b></span>`).join("") +
-        (avg > 0 && refKeys.indexOf("avg") >= 0 ? `<span style="color:var(--cs-avg)"><i class="dash"></i>내 평단 <b style="color:var(--ink-2)">${avg.toLocaleString()}</b></span>` : "") +
+        maLast.map(m => `<span style="color:${m.col}"><i></i>MA${m.n} <b style="color:var(--ink-2)" data-ma="${m.n}">${csNum(m.v)}</b></span>`).join("") +
+        (avg > 0 && refKeys.indexOf("avg") >= 0 ? `<span style="color:var(--cs-avg)"><i class="dash"></i>내 평단 <b style="color:var(--ink-2)">${CS.us ? "$" + Number(avg).toFixed(2) : avg.toLocaleString()}</b></span>` : "") +
         (tgt > 0 && refKeys.indexOf("tgt") >= 0 ? `<span style="color:var(--cs-tgt)"><i class="dash"></i>목표 <b style="color:var(--ink-2)">${tgt.toLocaleString()}</b></span>` : "") +
         `</div>`;
       const ohlcRow = `<div class="cs-ohlc" id="csOhlc" data-last="${n - 1}">${csOhlcHtml(lastBar, ser.prevClose, tf)}</div>`;
@@ -12042,7 +12417,7 @@
         ? `<div class="cs-note">1분봉은 30초마다, 일봉·주봉은 60초마다 시세 서버에서 다시 받습니다.${ser.priceOnly ? " 지금은 1분 OHLC가 아니라 체결가만 받아 선으로 그리고 있습니다." : ""}</div>`
         : `<div class="cs-note">일봉은 네이버 일별 시세(약 14개월), 주봉은 그 일봉을 월~금으로 묶어 만듭니다. 오늘 봉은 장중에 계속 바뀝니다.</div>`;
       const outNote = outside.length
-        ? `<div class="cs-outside">${outside.map(o => `<span style="color:${o.col}"><b>${o.above ? "↑" : "↓"}</b> ${o.lab} ${o.v.toLocaleString()}원 · 지금 차트 범위 밖</span>`).join("")}</div>`
+        ? `<div class="cs-outside">${outside.map(o => `<span style="color:${o.col}"><b>${o.above ? "↑" : "↓"}</b> ${o.lab} ${CS.us ? "$" + Number(o.v).toFixed(2) : o.v.toLocaleString() + "원"} · 지금 차트 범위 밖</span>`).join("")}</div>`
         : "";
       CS.geo = { n: n, bars: bars, lo: lo, hi: hi, span: span, Y: Y, ma: mas, prevClose: pc, tf: tf };
       return `<div class="cs-wrap" id="csWrap" data-tf="${tf}">
@@ -12059,7 +12434,7 @@
           </div>
           <div class="cs-yax" id="csYax">
             ${axisHtml}
-            <span class="is-cur" id="csYcur" style="top:${yPct(lastC)}%;color:${lastUp ? "var(--up)" : "var(--down)"}">${lastC.toLocaleString()}</span>
+            <span class="is-cur" id="csYcur" style="top:${yPct(lastC)}%;color:${lastUp ? "var(--up)" : "var(--down)"}">${CS.us ? "$" + Number(lastC).toFixed(2) : lastC.toLocaleString()}</span>
           </div>
         </div>
         <div class="cs-xax"><span>${xA}</span><span>${xB}</span></div>
@@ -12071,13 +12446,15 @@
     }
     function csOhlcHtml(b, prevClose, tf) {
       const o = Number(b[1]), h = Number(b[2]), l = Number(b[3]), c = Number(b[4]), v = b[5];
+      const usd = !!CS.us;
+      const fmt = x => usd ? "$" + Number(x).toFixed(2) : Number(x).toLocaleString();
       const pct = prevClose > 0 ? ((c - prevClose) / prevClose) * 100 : null;
       const cls = pct == null ? "" : (pct > 0 ? "c-up" : pct < 0 ? "c-down" : "");
       const pctTxt = pct == null ? "" : ` <b class="${cls}">${pct > 0 ? "+" : ""}${pct.toFixed(2)}%</b>`;
-      return `<span><span class="k">시</span><b>${o.toLocaleString()}</b></span>` +
-        `<span><span class="k">고</span><b>${h.toLocaleString()}</b></span>` +
-        `<span><span class="k">저</span><b>${l.toLocaleString()}</b></span>` +
-        `<span><span class="k">종</span><b>${c.toLocaleString()}</b></span>` +
+      return `<span><span class="k">시</span><b>${fmt(o)}</b></span>` +
+        `<span><span class="k">고</span><b>${fmt(h)}</b></span>` +
+        `<span><span class="k">저</span><b>${fmt(l)}</b></span>` +
+        `<span><span class="k">종</span><b>${fmt(c)}</b></span>` +
         `<span><span class="k">거래량</span><b>${csVolume(v)}</b></span>` +
         (pctTxt ? `<span><span class="k">전일</span>${pctTxt}</span>` : "");
     }
@@ -12111,19 +12488,19 @@
         const top = (geo.Y(px) / CS_H) * 100;
         if (cv) { cv.hidden = false; cv.style.left = left.toFixed(2) + "%"; }
         if (chz) { chz.hidden = false; chz.style.top = top.toFixed(2) + "%"; }
-        if (curEl) { curEl.style.top = top.toFixed(2) + "%"; curEl.textContent = px.toLocaleString(); }
+        if (curEl) { curEl.style.top = top.toFixed(2) + "%"; curEl.textContent = CS.us ? "$" + px.toFixed(2) : px.toLocaleString(); }
         if (ohlc) ohlc.innerHTML = csOhlcHtml(b, geo.prevClose, geo.tf);
         geo.ma.forEach(m => {
           const el = maEls.find(x => x.dataset.ma === String(m.n));
           if (!el) return;
           const v = m.vals[i];
-          el.textContent = v == null ? "—" : v.toLocaleString("ko-KR", { maximumFractionDigits: 0 });
+          el.textContent = v == null ? "—" : v.toLocaleString("ko-KR", { maximumFractionDigits: CS.us ? 2 : 0 });
         });
         if (tip) {
           const pct = geo.prevClose > 0 ? ((px - geo.prevClose) / geo.prevClose) * 100 : null;
           tip.hidden = false;
           tip.innerHTML = `<div class="t-h"><b>${csLabelLong(b[0], geo.tf)}</b><em>${geo.tf === "min" ? "1분" : geo.tf === "day" ? "일봉" : "주봉"}</em></div>` +
-            `<div class="t-r"><span>${px.toLocaleString()}원</span>` +
+            `<div class="t-r"><span>${CS.us ? "$" + px.toFixed(2) : px.toLocaleString() + "원"}</span>` +
             (pct == null ? "" : `<b class="${pct > 0 ? "up" : pct < 0 ? "down" : ""}">${pct > 0 ? "+" : ""}${pct.toFixed(2)}%</b>`) + `</div>` +
             `<div class="t-r"><span>거래량</span><b>${csVolume(b[5])}</b></div>`;
           const rect = plot.getBoundingClientRect();
@@ -12141,9 +12518,9 @@
         if (ohlc) ohlc.innerHTML = csOhlcHtml(bars[n - 1], geo.prevClose, geo.tf);
         maEls.length && geo.ma.forEach(m => {
           const el = maEls.find(x => x.dataset.ma === String(m.n));
-          if (el) { const v = m.vals[n - 1]; el.textContent = v == null ? "—" : v.toLocaleString("ko-KR", { maximumFractionDigits: 0 }); }
+          if (el) { const v = m.vals[n - 1]; el.textContent = csNum(v); }
         });
-        if (curEl) { curEl.textContent = Number(bars[n - 1][4]).toLocaleString(); curEl.style.top = ((geo.Y(Number(bars[n - 1][4])) / CS_H) * 100).toFixed(2) + "%"; }
+        if (curEl) { curEl.textContent = CS.us ? "$" + Number(bars[n - 1][4]).toFixed(2) : Number(bars[n - 1][4]).toLocaleString(); curEl.style.top = ((geo.Y(Number(bars[n - 1][4])) / CS_H) * 100).toFixed(2) + "%"; }
       };
       const at = ev => {
         const r = plot.getBoundingClientRect();
