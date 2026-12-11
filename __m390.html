@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>390px 확인용</title>
+<script>
+  // 임시 검증 페이지 — ?to=<id> 로 390px iframe 을 그 카드까지 스크롤한다. 확인 후 삭제한다.
+  window.addEventListener('DOMContentLoaded', function () {
+    var to = new URLSearchParams(location.search).get('to') || '';
+    var f = document.getElementById('m');
+    f.src = './index.html' + (to ? '#' + to : '') + '?r=' + Date.now();
+  });
+</script>
+<style>
+  html, body { margin: 0; background: #ddd8d0; font: 12px system-ui, sans-serif; }
+  .bar { padding: 6px 10px; color: #55514a; }
+  #m { width: 390px; height: 920px; border: 0; display: block; margin: 0 auto; background: #fff; }
+</style></head>
+<body>
+  <div class="bar">Money 확인 — 390 × 920</div>
+  <iframe id="m" title="Money 390px"></iframe>
+</body></html>
