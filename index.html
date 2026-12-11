@@ -2492,6 +2492,14 @@
     .tm-cell.is-tiny .w { display: none; }
     .tm-cell.is-compact .w { display: none; }
     .tm-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--ink-3); }
+    /* 폰처럼 좁은 화면 — 칸이 손톱만 해져 읽을 수 없으므로 같은 데이터를 '비중 막대' 줄로 세운다. */
+    .tm-wrap.is-list { height: auto; min-height: 0; background: transparent; overflow: visible; }
+    .tm-row { position: relative; display: flex; align-items: center; gap: 8px; padding: 9px 10px; border-bottom: 1px solid var(--line); cursor: pointer; overflow: hidden; }
+    .tm-row:last-child { border-bottom: 0; }
+    .tm-fill { position: absolute; left: 0; top: 2px; bottom: 2px; border-radius: 5px; z-index: 0; }
+    .tm-rn { position: relative; z-index: 1; flex: 1 1 auto; min-width: 0; font-size: 12px; font-weight: 600; letter-spacing: -0.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tm-rv { position: relative; z-index: 1; flex: 0 0 auto; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .tm-rw { position: relative; z-index: 1; flex: 0 0 54px; text-align: right; font-size: 11px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
     .tm-note { margin-top: 10px; font-size: 11px; line-height: 1.6; color: var(--ink-4); word-break: keep-all; }
     @media (max-width: 760px) { .tm-wrap { height: 360px; } .tm-card { padding: 17px 15px 14px; } }
 
@@ -2828,7 +2836,7 @@
         </div>
       </div>
       <div class="tm-wrap" id="tmWrap"></div>
-      <div class="tm-note">면적은 종목 평가금액 비중입니다(1% 미만 종목은 읽히도록 최소 크기까지만 키우고, 칸 안 숫자는 실제 비중). 색은 오늘 등락률(5초 갱신), 칸을 누르면 그 종목의 장중 1분 차트가 열립니다.</div>
+      <div class="tm-note">면적(좁은 화면은 막대 길이)은 종목 평가금액 비중입니다. 색은 오늘 등락률(5초 갱신)이고, 칸을 누르면 그 종목의 장중 1분 차트가 열립니다. 작은 종목은 읽히도록 최소 크기까지만 키우고 칸 안 숫자는 실제 비중을 씁니다.</div>
     </section>
 
     <!-- 배당 · 분배금 -->
@@ -8350,6 +8358,31 @@
       const rect = wrap.getBoundingClientRect();
       const W = Math.max(260, Math.round(rect.width || 720));
       const H = Math.max(200, Math.round(rect.height || 360));
+      if (W < 520) {
+        wrap.classList.add("is-list");
+        const rows = holds.slice().sort((a, b) => b.evlt - a.evlt);
+        const maxAbsN = Math.max(1, ...rows.map(h => Math.abs(Number(h.pct) || 0)));
+        wrap.innerHTML = rows.map(h => {
+          const p = h.pct;
+          const weight = sumEv ? (h.evlt / sumEv) * 100 : 0;
+          const alpha = p == null ? 0 : 0.10 + 0.26 * Math.min(1, Math.abs(p) / maxAbsN);
+          const bg = p == null ? "rgba(23,21,15,0.045)"
+            : p > 0 ? `rgba(191,59,47,${alpha.toFixed(3)})`
+            : p < 0 ? `rgba(32,90,158,${alpha.toFixed(3)})` : "rgba(23,21,15,0.05)";
+          const pTxt = p == null ? "—" : (p > 0 ? "+" : p < 0 ? "−" : "") + Math.abs(p).toFixed(2) + "%";
+          const pCls = p == null || p === 0 ? "c-flat" : p > 0 ? "c-up" : "c-down";
+          return `<div class="tm-row" role="button" tabindex="0" data-k="${escHtml(h.acct + ":" + h.name)}"` +
+            ` title="${escHtml(h.name + " · " + h.qty + "주 · " + h.evlt.toLocaleString() + "원")}" aria-label="${escHtml(h.name)} 상세">` +
+            `<i class="tm-fill" style="width:${weight.toFixed(1)}%;background:${bg}"></i>` +
+            `<span class="tm-rn">${escHtml(h.name)}</span>` +
+            `<span class="tm-rv ${pCls}">${pTxt}</span>` +
+            `<span class="tm-rw">${weight.toFixed(1)}%</span>` +
+          `</div>`;
+        }).join("");
+        if (meta) meta.textContent = `${rows.length}종목 · 주식 ${sumEv.toLocaleString()}원 · 비중 막대`;
+        return;
+      }
+      wrap.classList.remove("is-list");
       // 작은 종목이 종이처럼 얇게 찢어지지 않도록 최소 면적만 살짝 올려 준다(칸 안 숫자는 실제 비중).
       const floor = sumEv * 0.012;
       const items = holds.map(h => Object.assign({}, h, {
@@ -8531,14 +8564,14 @@
       }, 160);
     });
     document.addEventListener("click", e => {
-      const cell = e.target.closest ? e.target.closest(".tm-cell[data-k]") : null;
+      const cell = e.target.closest ? e.target.closest(".tm-cell[data-k], .tm-row[data-k]") : null;
       if (!cell) return;
       const k = cell.dataset.k, i = k.indexOf(":");
       if (i > 0) openStockSheet(k.slice(0, i), k.slice(i + 1));
     });
     document.addEventListener("keydown", e => {
       if (e.key !== "Enter" && e.key !== " ") return;
-      const cell = e.target && e.target.classList && e.target.classList.contains("tm-cell") ? e.target : null;
+      const cell = e.target && e.target.classList && (e.target.classList.contains("tm-cell") || e.target.classList.contains("tm-row")) ? e.target : null;
       if (!cell || !cell.dataset.k) return;
       e.preventDefault();
       const k = cell.dataset.k, i = k.indexOf(":");
