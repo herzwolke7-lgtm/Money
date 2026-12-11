@@ -6015,6 +6015,8 @@
       </div>`;
     }
     // 크로스헤어 — PC는 마우스, 폰은 손가락으로 짚어도 같은 툴팁이 따라온다.
+    // 5초마다 시트가 다시 그려져도 짚고 있던 자리를 기억했다가 같은 지점을 다시 보여 준다.
+    let moSheetHover = null;
     function moBindSheetChart(s, ch) {
       const wrap = document.getElementById("shChart");
       if (!wrap || !ch || !Array.isArray(ch.points)) return;
@@ -6028,11 +6030,12 @@
       const avg = Number(s.avg) || 0, prevClose = Number(ch.prevClose) || 0;
       const hhmm = v => String(v || "").replace(/[^0-9]/g, "").padStart(4, "0").slice(0, 2) + ":" + String(v || "").replace(/[^0-9]/g, "").padStart(4, "0").slice(2, 4);
       const pctTxt = v => (v > 0 ? "+" : "") + v.toFixed(2) + "%";
-      const move = ev => {
+      const paint = frac => {
         const r = svg.getBoundingClientRect();
         if (!r.width) return;
-        const x = Math.max(0, Math.min(r.width, ev.clientX - r.left));
-        const i = Math.round((x / r.width) * (pts.length - 1));
+        const f = Math.max(0, Math.min(1, frac));
+        const x = f * r.width;
+        const i = Math.round(f * (pts.length - 1));
         const px = Number(pts[i][1]);
         if (!(px > 0)) return;
         const y = (10 + (1 - (px - lo) / span) * (HH - 18)) * (r.height / HH);
@@ -6049,9 +6052,21 @@
           tipEl.style.top = Math.max(0, Math.min(r.height - 30, y - 34)).toFixed(1) + "px";
         }
       };
+      const move = ev => {
+        const r = svg.getBoundingClientRect();
+        if (!r.width) return;
+        const frac = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width));
+        moSheetHover = frac;
+        paint(frac);
+      };
       wrap.onpointermove = move;
       wrap.onpointerdown = move;
-      wrap.onpointerleave = () => { if (lineEl) lineEl.hidden = true; if (tipEl) tipEl.hidden = true; };
+      wrap.onpointerleave = () => {
+        moSheetHover = null;
+        if (lineEl) lineEl.hidden = true;
+        if (tipEl) tipEl.hidden = true;
+      };
+      if (moSheetHover != null) paint(moSheetHover);
     }
     function renderSheet() {
       if (!sheetKey || !payload) return;
@@ -6123,6 +6138,7 @@
     function openStockSheet(acct, name) {
       if (!payload) return;
       sheetKey = acct + ":" + name;
+      moSheetHover = null;
       sheetReturnFocus = document.activeElement;
       const code = qtCodeOf(name);
       renderSheet();
@@ -8003,7 +8019,7 @@
     //   · 곡선의 마지막 점은 지금 화면의 총자산과 1원까지 같다(가짜 점프 없음)
     //   · 현금은 '총자산 − 마지막 1분봉 평가액'의 잔액이라 매도비용·세금 차이까지 흡수한다
     // ══════════════════════════════════════════════════════════════
-    const MO = { hold: "list", cache: null, cacheKey: "", lastHeatKey: "" };
+    const MO = { hold: "list", cache: null, cacheKey: "", lastHeatKey: "", intraFrac: null };
 
     function moPeriodKey() { return ACCT_PERIOD_KEY[currentAcct] || "all"; }
     function moIsBuy(t) { return String((t && t.side) || "").indexOf("매수") >= 0; }
@@ -8223,13 +8239,14 @@
           `<span class="ib-item">코스닥 <b class="${cls(kq)}">${pctTxt(kq)}</b></span>` +
           `<span class="ib-alpha ${aCls}">${aTxt}</span>`;
       }
-      // 크로스헤어 — 곡선 위를 짚으면 그 분의 총자산이 보인다.
+      // 크로스헤어 — 곡선 위를 짚으면 그 분의 총자산이 보인다. 다시 그려져도 짚은 자리를 기억한다.
       if (wrap) {
-        const move = ev => {
+        const paint = frac => {
           const r = svg.getBoundingClientRect();
           if (!r.width) return;
-          const x = Math.max(0, Math.min(r.width, ev.clientX - r.left));
-          const i = Math.round((x / r.width) * (eq.pts.length - 1));
+          const f = Math.max(0, Math.min(1, frac));
+          const x = f * r.width;
+          const i = Math.round(f * (eq.pts.length - 1));
           const p = eq.pts[i];
           if (!p) return;
           const rel = eq.start ? ((p.v - eq.start) / eq.start) * 100 : 0;
@@ -8247,9 +8264,20 @@
             tipEl.style.top = "1px";
           }
         };
+        const move = ev => {
+          const r = svg.getBoundingClientRect();
+          if (!r.width) return;
+          MO.intraFrac = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width));
+          paint(MO.intraFrac);
+        };
         wrap.onpointermove = move;
         wrap.onpointerdown = move;
-        wrap.onpointerleave = () => { if (lineEl) lineEl.hidden = true; if (tipEl) tipEl.hidden = true; };
+        wrap.onpointerleave = () => {
+          MO.intraFrac = null;
+          if (lineEl) lineEl.hidden = true;
+          if (tipEl) tipEl.hidden = true;
+        };
+        if (MO.intraFrac != null) paint(MO.intraFrac);
       }
     }
 
