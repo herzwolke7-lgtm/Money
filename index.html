@@ -8378,7 +8378,7 @@
           ` style="left:${(r.x / W * 100).toFixed(3)}%;top:${(r.y / H * 100).toFixed(3)}%;width:${(r.w / W * 100).toFixed(3)}%;height:${(r.h / H * 100).toFixed(3)}%;background:${bg}"` +
           ` title="${escHtml(r.name)} · ${r.qty}주 · 비중 ${r.weight.toFixed(1)}% · ${r.evlt.toLocaleString()}원${p == null ? "" : " · 오늘 " + (p > 0 ? "+" : "") + p.toFixed(2) + "%"}"` +
           ` aria-label="${escHtml(r.name)} 상세">` +
-          `<div class="n">${escHtml(r.name)}</div>` +
+          `<div class="n">${escHtml(compact || tiny ? String(r.name).replace(/^(TIGER|KODEX|ACE|SOL|PLUS)\s+/, "") : r.name)}</div>` +
           `<div class="p ${pCls}">${pTxt}</div>` +
           `<div class="w">${r.weight.toFixed(1)}% · ${r.evlt.toLocaleString()}원</div>` +
         `</div>`;
