@@ -2644,7 +2644,7 @@
         <section class="panel gp-card" id="genportSection">
           <div class="card-head">
             <span class="card-title">젠포트 매매 예정</span>
-            <span class="card-meta" id="gpCardMeta">2계좌 · 2분 갱신</span>
+            <span class="card-meta" id="gpCardMeta">2계좌 · 30초 갱신</span>
           </div>
           <div id="gpSummary"></div>
 
@@ -4363,7 +4363,7 @@
     }
 
     // ── 실시간 평가손익 ───────────────────────────────────────────────
-    // data.json은 몇 시간에 한 번 갈리지만, 자동매매 PC가 5분마다 같은 저장소에 kiwoom_live.json을
+    // data.json은 몇 시간에 한 번 갈리지만, 자동매매 PC가 같은 저장소에 kiwoom_live.json을
     // 올린다. 같은 도메인 파일이라 CORS 없이 읽을 수 있어, 더 최신이면 보유 수량·현재가·예수금·
     // 총자산·순수 투자수익을 그 값으로 다시 계산한다. (외부 시세 API는 모두 CORS로 막혀 있어
     // 브라우저에서 직접 못 부른다 — 네이버·다음·야후 모두 실패 확인)
@@ -4372,7 +4372,7 @@
     let baseKwStocks = null;
     let baseIsaStocks = null;
     let liveTimer = null;
-    // 날짜를 직접 골라 보는 중에는 2분 자동 갱신이 화면을 기간 보기로 되돌리지 않게 한다.
+    // 날짜를 직접 골라 보는 중에는 30초 자동 갱신이 화면을 기간 보기로 되돌리지 않게 한다.
     let customRange = false;
 
     function stampMs(s) {
@@ -4559,7 +4559,7 @@
       }
       const qty = liveApplied.qtyChanged ? " · 수량·평단은 동기화 시점 기준" : "";
       el.style.display = "flex";
-      el.innerHTML = `<span class="live-dot-sm"></span><span>실시간 <b>${liveApplied.label}</b> 반영 · 자동매매 PC 5분 동기화 기준${qty}</span>`;
+      el.innerHTML = `<span class="live-dot-sm"></span><span>실시간 <b>${liveApplied.label}</b> 반영 · 자동매매 PC 동기화 기준${qty}</span>`;
     }
 
     // ── 젠포트 오늘 매수·매도 예정 ──────────────────────────────────
