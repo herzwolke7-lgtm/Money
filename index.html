@@ -8527,9 +8527,9 @@
         ? `매도 ${s.fifo.unknownN}건은 그 종목의 매수 원가 기록이 없어 실현손익을 계산하지 않았습니다(${Math.round(s.fifo.unknownAmt).toLocaleString()}원 매도분).`
         : (hasKnown ? "실현손익은 보유 매수 단가부터 FIFO로 맞춘 값입니다(수수료·세금 차감)." : "");
       el.innerHTML =
-        `<span class="fs"><span class="fs-k">매수</span><b class="c-up">${s.buys}건</b> ${s.buyAmt.toLocaleString()}원</span>` +
-        `<span class="fs"><span class="fs-k">매도</span><b class="c-down">${s.sells}건</b> ${s.sellAmt.toLocaleString()}원</span>` +
-        `<span class="fs"><span class="fs-k">오늘 실현손익</span><b class="${hasKnown ? cls : ""}">${hasKnown ? fmtKrw(s.fifo.realized) : "—"}</b>${hasKnown ? ` <span class="fs-k">산출 ${s.fifo.knownN}건</span>` : ""}</span>` +
+        `<span class="fs"><span class="fs-k">매수</span> <b class="c-up">${s.buys}건</b> ${s.buyAmt.toLocaleString()}원</span>` +
+        `<span class="fs"><span class="fs-k">매도</span> <b class="c-down">${s.sells}건</b> ${s.sellAmt.toLocaleString()}원</span>` +
+        `<span class="fs"><span class="fs-k">오늘 실현손익</span> <b class="${hasKnown ? cls : ""}">${hasKnown ? fmtKrw(s.fifo.realized) : "—"}</b>${hasKnown ? ` <span class="fs-k">산출 ${s.fifo.knownN}건</span>` : ""}</span>` +
         (note ? `<span class="fs-note">${note}</span>` : "");
     }
 

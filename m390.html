@@ -5,7 +5,7 @@
   window.addEventListener('DOMContentLoaded', function () {
     var to = new URLSearchParams(location.search).get('to') || '';
     var f = document.getElementById('m');
-    f.src = './index.html' + (to ? '#' + to : '') + '?r=' + Date.now();
+    f.src = './index.html?r=' + Date.now() + (to ? '#' + to : '');
   });
 </script>
 <style>
