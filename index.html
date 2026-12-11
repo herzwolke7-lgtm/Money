@@ -2852,8 +2852,8 @@
       pointer-events: none;
     }
     .toast {
-      pointer-events: auto; display: flex; align-items: flex-start; gap: 9px;
-      padding: 10px 11px; border-radius: 12px;
+      pointer-events: auto; display: flex; align-items: flex-start; gap: 8px;
+      padding: 12px; border-radius: 12px;
       background: var(--surface); border: 1px solid var(--line-2);
       box-shadow: 0 16px 40px -20px rgba(15, 17, 21, 0.45), 0 1px 2px rgba(15, 17, 21, 0.08);
       animation: toastIn 240ms var(--ease-out);
@@ -2873,6 +2873,10 @@
     .toast .t-x:hover { background: var(--sunken); color: var(--ink-2); }
     @keyframes toastIn { from { opacity: 0; transform: translateY(-8px) scale(0.985); } to { opacity: 1; transform: none; } }
     @keyframes toastOut { to { opacity: 0; transform: translateY(-6px) scale(0.99); } }
+    @media (prefers-reduced-motion: reduce) {
+      .toast, .toast.is-out { animation: none; }
+      body, .panel, .holding-row, .live-strip, .stock-sheet, .seg-nav, .seg-btn { transition: none; }
+    }
 
     /* ── 상단 아이콘 버튼(테마 · 알림 · 설치) ────────────────── */
     .icon-btn.is-on { color: var(--ink); }
@@ -2893,13 +2897,13 @@
     .cs-tabs { display: inline-flex; gap: 2px; padding: 2px; background: var(--sunken); border: 1px solid var(--line); border-radius: 9px; }
     .cs-tab {
       border: 0; background: none; font-family: inherit; font-size: 11.5px; font-weight: 600;
-      color: var(--ink-3); padding: 4px 11px; border-radius: 7px; cursor: pointer; letter-spacing: -0.01em;
+      color: var(--ink-3); padding: 4px 12px; border-radius: 8px; cursor: pointer; letter-spacing: -0.01em;
     }
     .cs-tab:hover { color: var(--ink); }
     .cs-tab.is-on { background: var(--surface); color: var(--ink); box-shadow: var(--sh-ctrl); }
     .cs-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
     .cs-meta { font-size: 11px; color: var(--ink-4); font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .cs-frame { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 6px; margin-top: 8px; }
+    .cs-frame { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 8px; margin-top: 8px; }
     .cs-plot { position: relative; height: 188px; touch-action: pan-y; cursor: crosshair; }
     .cs-plot svg { display: block; width: 100%; height: 100%; }
     .cs-yax { position: relative; height: 188px; }
@@ -2915,7 +2919,7 @@
     .cs-cross-v[hidden], .cs-cross-h[hidden], .cs-tip[hidden] { display: none; }
     .cs-tip {
       position: absolute; z-index: 3; pointer-events: none; min-width: 116px;
-      padding: 7px 9px; border-radius: 9px; background: rgba(20, 22, 28, 0.94); color: #fff;
+      padding: 8px; border-radius: 8px; background: rgba(20, 22, 28, 0.94); color: #fff;
       font-size: 11px; line-height: 1.55; font-variant-numeric: tabular-nums; letter-spacing: -0.01em;
       box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.5);
     }
@@ -2925,11 +2929,11 @@
     .cs-tip .t-r b { font-weight: 600; color: #fff; }
     .cs-tip .t-r .up { color: #ff9a9a; }
     .cs-tip .t-r .down { color: #8dc0ff; }
-    .cs-legend { display: flex; flex-wrap: wrap; gap: 3px 12px; margin-top: 7px; font-size: 11px; color: var(--ink-4); font-variant-numeric: tabular-nums; }
+    .cs-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; font-size: 11px; color: var(--ink-4); font-variant-numeric: tabular-nums; }
     .cs-legend span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
     .cs-legend i { display: inline-block; width: 11px; height: 0; border-top: 1.5px solid currentColor; }
     .cs-legend i.dash { border-top-style: dashed; }
-    .cs-ohlc { display: flex; flex-wrap: wrap; gap: 2px 10px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+    .cs-ohlc { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
     .cs-ohlc b { font-weight: 600; color: var(--ink); }
     .cs-ohlc .k { color: var(--ink-4); margin-right: 3px; }
     .cs-pin {
