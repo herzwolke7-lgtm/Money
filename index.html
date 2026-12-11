@@ -2835,14 +2835,14 @@
     @keyframes tickDownDark { from { background-color: rgba(90, 166, 255, 0.22); } to { background-color: transparent; } }
 
     /* ── 숫자 롤링(오도미터) — tabular-nums 라 폭이 흔들리지 않는다 ── */
-    .odo { display: inline-flex; align-items: flex-start; font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; vertical-align: baseline; }
-    .odo-d { display: inline-block; height: 1em; overflow: hidden; vertical-align: bottom; }
+    .odo { display: inline-flex; align-items: center; line-height: 1.2em; font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; vertical-align: baseline; }
+    .odo-d { display: inline-block; height: 1.2em; line-height: 1.2em; overflow: hidden; }
     .odo-s {
       display: flex; flex-direction: column; will-change: transform;
       transition: transform 430ms cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .odo-s > i { display: block; height: 1em; line-height: 1; font-style: normal; text-align: center; }
-    .odo-c { display: inline-block; }
+    .odo-s > i { display: block; height: 1.2em; line-height: 1.2em; font-style: normal; text-align: center; }
+    .odo-c { display: inline-block; height: 1.2em; line-height: 1.2em; }
     html.no-motion .odo-s { transition: none !important; }
 
     /* ── 알림 토스트 ─────────────────────────────────────────── */
@@ -11502,8 +11502,8 @@
       const d = Math.max(0, Math.min(4, dec | 0));
       return (Number.isFinite(n) ? n : 0).toLocaleString("ko-KR", { minimumFractionDigits: d, maximumFractionDigits: d });
     }
-    // 기둥은 9·0~9·0 (12칸) — 9→0, 0→9 로 넘어갈 때 빈 칸이 보이지 않도록 양 끝에 이웃을 하나씩 더 둔다.
-    const ODO_STRIP = ["9"].concat(ODO_DIGITS).concat(["0"]);
+    // 기둥은 0~9 두 바퀴(20칸) — 어떤 자리에서 어떤 숫자로 넘어가도 빈 칸이 절대 생기지 않는다.
+    const ODO_STRIP = ODO_DIGITS.concat(ODO_DIGITS);
     function odoMarkup(str) {
       let html = "";
       for (let i = 0; i < str.length; i++) {
@@ -11513,8 +11513,9 @@
       }
       return html;
     }
-    // 칸 위치 — em 단위라 글자 크기가 달라도(히어로 56px · 목록 13.5px) 그대로 맞는다.
-    const odoPos = d => -(d + 1);
+    // 칸 높이 1.2em — 소수점·% 기호와 세로 정렬을 맞추고 위아래 잘림을 방지한다.
+    const ODO_STEP = 1.2;
+    const odoPos = idx => -(idx * ODO_STEP);
     function odoDigitsOf(str) { return str.replace(/[^0-9]/g, "").split("").map(Number); }
     function odoLoop(el, num, prevNum, dec) {
       if (!el) return;
@@ -11538,25 +11539,32 @@
       const up = Number(num) >= st.num;
       st.strips.forEach((s, i) => {
         const nD = ds[i], oD = st.digits[i];
-        // 화면 낭독기는 지금 보이는 숫자 하나만 읽도록 — 기둥의 나머지 9개는 숨긴다.
         Array.prototype.forEach.call(s.children, (c, ci) => {
           const hide = ci !== nD ? "true" : null;
           if (hide) c.setAttribute("aria-hidden", "true"); else c.removeAttribute("aria-hidden");
         });
         if (nD === oD) return;
-        let ty = odoPos(nD), wrap = null;
-        if (up && nD < oD) { ty = -(nD + 11); wrap = odoPos(nD); }        // 9→0 은 위로 이어 굴린다
-        else if (!up && nD > oD) { ty = -(nD - 9); wrap = odoPos(nD); }   // 0→9 는 아래로 이어 굴린다
-        s.style.transition = still ? "none" : "";
-        s.style.transform = "translateY(" + ty + "em)";
-        if (wrap != null && !still) {
-          clearTimeout(s.__wr);
+        clearTimeout(s.__wr);
+        if (!still && up && nD < oD) {
+          // 9→0 등 위로 넘김: 두 번째 바퀴(nD + 10)로 굴린 뒤 첫 바퀴(nD)로 무음 복귀
+          s.style.transition = "";
+          s.style.transform = "translateY(" + odoPos(nD + 10) + "em)";
           s.__wr = setTimeout(() => {
             s.style.transition = "none";
-            s.style.transform = "translateY(" + wrap + "em)";
+            s.style.transform = "translateY(" + odoPos(nD) + "em)";
             void s.offsetHeight;
             s.style.transition = "";
           }, 470);
+        } else if (!still && !up && nD > oD) {
+          // 0→9 등 아래로 넘김: 두 번째 바퀴(oD + 10)에서 즉시 시작해 첫 바퀴(nD)로 굴림
+          s.style.transition = "none";
+          s.style.transform = "translateY(" + odoPos(oD + 10) + "em)";
+          void s.offsetHeight;
+          s.style.transition = "";
+          s.style.transform = "translateY(" + odoPos(nD) + "em)";
+        } else {
+          s.style.transition = still ? "none" : "";
+          s.style.transform = "translateY(" + odoPos(nD) + "em)";
         }
       });
       st.digits = ds; st.num = Number(num);
