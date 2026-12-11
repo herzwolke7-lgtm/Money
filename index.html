@@ -8394,6 +8394,10 @@
       const out = [];
       moTreemap(items, 0, 0, W, H, out);
       const maxAbs = Math.max(1, ...items.map(h => Math.abs(Number(h.pct) || 0)));
+      // 좁은 칸에서는 ETF 브랜드 접두어를 떼고 보여 준다. 같은 이름이 둘이면 브랜드를 남겨 구분한다.
+      const shortOf = n => String(n).replace(/^(TIGER|KODEX|ACE|SOL|PLUS)\s+/, "");
+      const shortCnt = {};
+      items.forEach(h => { const k = shortOf(h.name); shortCnt[k] = (shortCnt[k] || 0) + 1; });
       wrap.innerHTML = out.map(r => {
         const p = r.pct;
         const intens = p == null ? 0 : Math.min(1, Math.abs(p) / maxAbs);
@@ -8411,7 +8415,7 @@
           ` style="left:${(r.x / W * 100).toFixed(3)}%;top:${(r.y / H * 100).toFixed(3)}%;width:${(r.w / W * 100).toFixed(3)}%;height:${(r.h / H * 100).toFixed(3)}%;background:${bg}"` +
           ` title="${escHtml(r.name)} · ${r.qty}주 · 비중 ${r.weight.toFixed(1)}% · ${r.evlt.toLocaleString()}원${p == null ? "" : " · 오늘 " + (p > 0 ? "+" : "") + p.toFixed(2) + "%"}"` +
           ` aria-label="${escHtml(r.name)} 상세">` +
-          `<div class="n">${escHtml(compact || tiny ? String(r.name).replace(/^(TIGER|KODEX|ACE|SOL|PLUS)\s+/, "") : r.name)}</div>` +
+          `<div class="n">${escHtml(compact || tiny ? (shortCnt[shortOf(r.name)] > 1 ? r.name : shortOf(r.name)) : r.name)}</div>` +
           `<div class="p ${pCls}">${pTxt}</div>` +
           `<div class="w">${r.weight.toFixed(1)}% · ${r.evlt.toLocaleString()}원</div>` +
         `</div>`;
