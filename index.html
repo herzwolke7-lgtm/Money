@@ -327,6 +327,15 @@
     .chart-stage { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
     .chart-stage.is-flush { margin-top: 16px; padding-top: 0; border-top: none; }
     .chart-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 6px; }
+    /* 차트 머리 오른쪽 — [총자산 | 순수 투자수익] 전환 + 기간 버튼 */
+    .chart-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+    .chart-mode-seg { padding: 2px; }
+    .chart-mode-seg .hv-btn { height: 24px; padding: 0 10px; font-size: 11.5px; }
+    /* 크로스헤어 수치 — 총자산 · 순수수익 · 일간 변동을 한 줄에, 라벨은 작게 */
+    .chart-val .hv-w { display: inline-flex; align-items: baseline; gap: 4px; white-space: nowrap; }
+    .chart-val .hv-w i { font-style: normal; font-size: 10.5px; font-weight: 500; color: var(--ink-4); letter-spacing: 0.01em; }
+    .chart-val .hv-w b { font-weight: 600; font-variant-numeric: tabular-nums; }
+    .chart-val .hv-w + .hv-w::before { content: "·"; color: var(--ink-4); margin-right: 2px; }
     .chart-readout { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
     .chart-date { font-size: 11.5px; color: var(--ink-3); font-weight: 500; letter-spacing: 0.005em; }
     .chart-val { font-size: 19px; color: var(--ink); font-weight: 600; letter-spacing: -0.022em; display: flex; flex-wrap: wrap; gap: 0 6px; align-items: baseline; }
@@ -413,6 +422,13 @@
     .gp-row-sub { margin-top: 2px; font-size: 11.5px; color: var(--ink-3); line-height: 1.5; word-break: keep-all; }
     .gp-row-sub b { font-weight: 500; color: var(--ink-2); }
     .gp-seg { white-space: nowrap; }
+    /* 젠포트 줄의 5초 현재가·목표까지 거리 */
+    .gp-row-sub .gp-live-px { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .gp-row-sub .gp-live-pct { font-style: normal; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .gp-row-sub .gp-live-pct.up, .gp-row-sub .gp-gap.up { color: var(--up); }
+    .gp-row-sub .gp-live-pct.down, .gp-row-sub .gp-gap.down { color: var(--down); }
+    .gp-row-sub .gp-live-pct.flat { color: var(--ink-4); }
+    .gp-row-sub .gp-gap { font-weight: 600; font-variant-numeric: tabular-nums; }
     .gp-none { margin-top: 8px; font-size: 12px; color: var(--ink-4); }
     .gp-state { display: flex; flex-direction: column; gap: 4px; }
     .gp-state-main { font-size: 13px; font-weight: 600; color: var(--ink); letter-spacing: -0.012em; word-break: keep-all; }
@@ -453,6 +469,11 @@
     .div-row .dr-name { font-size: 13px; font-weight: 600; letter-spacing: -0.012em; }
     .div-row .dr-name .badge { margin-left: 6px; vertical-align: 1px; }
     .div-row .dr-sub { margin-top: 3px; font-size: 11.5px; color: var(--ink-3); line-height: 1.55; word-break: keep-all; overflow-wrap: break-word; }
+    /* 평가금액 옆 5초 등락률 — 시가 배당률의 분모(현재가)가 살아 있음을 보여 준다 */
+    .div-row .dr-pct { font-style: normal; font-weight: 600; font-size: 11px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .div-row .dr-pct.up { color: var(--up); }
+    .div-row .dr-pct.down { color: var(--down); }
+    .div-row .dr-pct.flat { color: var(--ink-4); }
     .nw { white-space: nowrap; }
     .div-row .dr-right { text-align: right; flex-shrink: 0; }
     .div-row .dr-amt { font-size: 13px; font-weight: 600; letter-spacing: -0.012em; }
@@ -932,11 +953,27 @@
     .chart-head-title { min-width: 0; }
     .chart-head .card-title { font-size: 13px; }
     .chart-head .card-meta { font-size: 11px; margin-top: 4px; color: var(--ink-4); letter-spacing: 0.02em; }
+    /* 폰: [총자산 | 순수 투자수익] 한 줄, 기간 알약 한 줄 — 서로 짜부러지지 않게 */
+    @media (max-width: 640px) {
+      .chart-tools { width: 100%; justify-content: space-between; gap: 8px; }
+      .chart-tools .period-row { flex: 1 1 100%; order: 2; }
+      .chart-mode-seg { order: 1; }
+      .chart-mode-seg .hv-btn { height: 26px; padding: 0 11px; }
+      .chart-val { font-size: 14px; }
+      .chart-val .hv-w i { font-size: 10px; }
+    }
     .chart-stage { margin-top: 0; padding-top: 0; border-top: 0; }
     .chart-readout { flex-direction: row; align-items: baseline; gap: 8px; margin-bottom: 6px; }
     .chart-date { font-size: 11px; color: var(--ink-3); }
     .chart-val { font-size: 15px; letter-spacing: -0.02em; }
     .chart-val span:last-child { font-size: 11.5px; }
+    /* 크로스헤어의 세 숫자는 같은 크기로 — 마지막 칸만 작아지지 않게 */
+    .chart-val .hv-w, .chart-val .hv-w:last-child, .chart-val .hv-w b { font-size: 15px; }
+    .chart-val .hv-w i, .chart-val .hv-w:last-child i { font-size: 10.5px; font-weight: 500; }
+    @media (max-width: 640px) {
+      .chart-val .hv-w, .chart-val .hv-w:last-child, .chart-val .hv-w b { font-size: 13.5px; }
+      .chart-val .hv-w i, .chart-val .hv-w:last-child i { font-size: 10px; }
+    }
     .chart-axis { margin-top: 6px; font-size: 11px; color: var(--ink-4); }
     .chart-note { margin-top: 12px; font-size: 11px; color: var(--ink-4); justify-content: space-between; }
     .chart-foot { display: flex; justify-content: space-between; gap: 10px; margin-top: 12px; font-size: 11px; color: var(--ink-4); letter-spacing: 0.02em; flex-wrap: wrap; }
@@ -1861,6 +1898,19 @@
     .rb-px { color: var(--ink-3); font-weight: 500; }
     .rb-yld { color: var(--ink); font-weight: 600; }
     .rb-pxsep { font-style: normal; color: var(--ink-4); margin: 0 5px; white-space: nowrap; }
+    /* 5초 시세가 바뀐 칸만 옅게 번쩍인다 — 가만히 볼 때 어디가 움직였는지 바로 보이게 */
+    .rb-pxp { font-style: normal; margin-left: 4px; font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .rb-pxp.up { color: var(--up); }
+    .rb-pxp.down { color: var(--down); }
+    .rb-pxp.flat { color: var(--ink-4); }
+    @keyframes rbTickUp { from { background: #FBEEEC; } to { background: transparent; } }
+    @keyframes rbTickDown { from { background: #EDF1FB; } to { background: transparent; } }
+    .rb-px.is-up { animation: rbTickUp 900ms ease-out; border-radius: 4px; }
+    .rb-px.is-down { animation: rbTickDown 900ms ease-out; border-radius: 4px; }
+    /* 카드 머리의 '실시간 5초' 배지 — 이 카드의 가격이 동기화 파일이 아니라 시세임을 알린다 */
+    .rb-live { display: inline-flex; align-items: center; gap: 4px; margin-left: 7px; font-size: 10.5px; font-weight: 600; color: var(--accent); letter-spacing: 0.02em; vertical-align: middle; }
+    .rb-live i { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); animation: rbLivePulse 2s ease-in-out infinite; }
+    @keyframes rbLivePulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
     @media (max-width: 639px) {
       .rb-id { grid-column: 2; grid-row: 2; padding-left: 0; font-size: 11px; }
       .rb-name > .rb-code { padding-left: 0; }
@@ -2005,6 +2055,8 @@
     .dv-comp-bar { display: flex; height: 12px; gap: 2px; border-radius: 999px; overflow: hidden; background: #EFEEE9; }
     .dv-comp-bar i { display: block; height: 100%; min-width: 2px; }
     .dv-comp-legend { margin-top: 12px; display: flex; flex-direction: column; }
+    /* 같은 종목이 위(비중 요약)와 아래(상세)에 두 번 나오므로, 아래 블록에 제목을 달아 관계를 밝힌다 */
+    .dv-sub-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 16px 0 2px; padding-top: 12px; border-top: 1px solid var(--line); }
     .dv-comp-row { display: grid; grid-template-columns: 9px minmax(0, 1fr) 42px auto; align-items: baseline; gap: 9px; padding: 8px 0; }
     .dv-comp-row > i { width: 9px; height: 9px; border-radius: 3px; align-self: center; }
     .dv-comp-row .nm { font-size: 12.5px; font-weight: 500; letter-spacing: -0.01em; word-break: keep-all; min-width: 0; }
@@ -2421,8 +2473,13 @@
     .intra-sum { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
     .intra-sum[hidden] { display: none; }
     .intra-stats {
-      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; margin-top: 12px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 1px; margin-top: 12px;
       background: var(--line); border: 1px solid var(--line); border-radius: var(--r-inner); overflow: hidden;
+    }
+    .intra-stat .v i.is-unit { font-style: normal; font-weight: 500; font-size: 11px; color: var(--ink-3); margin-left: 2px; }
+    @media (max-width: 640px) {
+      /* 타일이 홀수 개일 때 마지막 칸을 가로로 펼쳐 빈 칸(회색 구멍)을 남기지 않는다 */
+      .intra-stat:last-child:nth-child(odd) { grid-column: 1 / -1; }
     }
     .intra-stat { background: var(--surface); padding: 9px 12px; min-width: 0; }
     .intra-stat .k { font-size: 11px; color: var(--ink-3); word-break: keep-all; }
@@ -3072,6 +3129,7 @@
       <!-- ④ 종목 구성 — 비중 바 + 종목별 상세 -->
       <div class="dv-pane" id="dvPaneHold" role="tabpanel" aria-labelledby="dvTabHold" hidden>
         <div class="dv-comp" id="dvComp"></div>
+        <div class="dv-sub-head"><span class="dv-sub-title">종목별 상세</span><span class="dv-tag fact">보유 수량 · 현재가 기준</span></div>
         <div class="div-list" id="divRows"></div>
         <div class="dv-tax" id="divTax"></div>
       </div>
@@ -3089,12 +3147,18 @@
               <div class="card-title">자산 추이</div>
               <div class="card-meta" id="chartMeta">입출금 제외</div>
             </div>
-            <div class="period-row">
-              <button class="p-btn active" onclick="setPeriod('today', this)">오늘</button>
-              <button class="p-btn" onclick="setPeriod('1w', this)">1주</button>
-              <button class="p-btn" onclick="setPeriod('1m', this)">1달</button>
-              <button class="p-btn" onclick="setPeriod('3m', this)">3달</button>
-              <button class="p-btn" onclick="setPeriod('all', this)">전체</button>
+            <div class="chart-tools">
+              <div class="holdview-seg chart-mode-seg" id="chartModeSeg" role="tablist" aria-label="차트 값 선택">
+                <button class="hv-btn is-on" role="tab" aria-selected="true" data-cmode="asset" onclick="setChartMode('asset')">총자산</button>
+                <button class="hv-btn" role="tab" aria-selected="false" data-cmode="inv" onclick="setChartMode('inv')">순수 투자수익</button>
+              </div>
+              <div class="period-row">
+                <button class="p-btn active" onclick="setPeriod('today', this)">오늘</button>
+                <button class="p-btn" onclick="setPeriod('1w', this)">1주</button>
+                <button class="p-btn" onclick="setPeriod('1m', this)">1달</button>
+                <button class="p-btn" onclick="setPeriod('3m', this)">3달</button>
+                <button class="p-btn" onclick="setPeriod('all', this)">전체</button>
+              </div>
             </div>
           </div>
           <div class="chart-stage is-flush">
@@ -3804,6 +3868,19 @@
     let payload = null;
     let currentAcct = "all";
     let currentPeriod = "today";
+    let chartMode = "asset";     // 자산 추이 차트 값 — 총자산(asset) | 순수 투자수익(inv)
+    function setChartMode(mode) {
+      chartMode = mode === "inv" ? "inv" : "asset";
+      document.querySelectorAll("#chartModeSeg .hv-btn").forEach(b => {
+        const on = b.getAttribute("data-cmode") === chartMode;
+        b.classList.toggle("is-on", on);
+        b.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      // 같은 기준으로 처음부터 다시 그린다 — 기간 버튼·날짜 조회 상태는 그대로 둔다.
+      if (!customRange) { applyPeriod(currentPeriod); return; }
+      const L = window.__lastChart;
+      if (L) renderAssetChart(L.points, L.label, L.isIntraday, L.multiDayAxis, L.stat);
+    }
     let jTab = "symbols";
     let jSource = "all";
     let jOutcome = "all";
@@ -4027,10 +4104,114 @@
       return (payload.snapshots || []).filter(s => s.date === today).map(r => ({ inv: r[invKey] || 0, asset: assetOf(r) }));
     }
 
+    // 09:00~지금을 1분 단위로 빈틈없이 잇는 장중 자산 곡선.
+    //   · 종목: Worker /?charts= 1분봉(네이버, 30초 갱신) 가격 × 보유수량
+    //   · 현금: (계좌 총액 − 평가금액)을 그대로 더한다 — 동기화 파일에 이미 반영된 실제 현금
+    //   · 마지막 점은 화면의 현재 총자산과 1원까지 같아진다(계좌별 잔차를 상수로 보정)
+    //   · 순수 투자수익은 '오늘 요약'의 순수수익에 맞춰 뒤에서 계산한다(호버·타일·배지가 같은 값)
+    //   차트가 없는 종목은 현재가를 하루 종일 그은 것으로 본다(없는 분봉을 지어내지 않는다).
+    function qtMinuteCurve(day, okxNowKrw) {
+      if (!payload || !day) return [];
+      if (day !== localYmdStr(Date.now())) return [];        // 오늘 차트에만 쓴다
+      const chartCodes = Object.keys(QT.charts || {});
+      if (!chartCodes.length) return [];
+      const d = new Date();
+      const endMin = Math.min(1530, d.getHours() * 100 + d.getMinutes());
+      if (endMin <= 901) return [];
+      const accts = [
+        { key: "kiwoom", totalKey: "kiwoom_krw", invKey: "kw_inv_krw" },
+        { key: "kiwoom_isa", totalKey: "kiwoom_isa_krw", invKey: "kw_isa_inv_krw" },
+        { key: "toss", totalKey: "toss_krw", invKey: "toss_inv_krw" },
+      ];
+      // 계좌별 종목 1분봉 — 분 키는 '0900' 같은 4자리 문자열
+      let lastChartMin = 0;
+      const accs = accts.map(a => {
+        const acc = ((payload.latest || {})[a.key]) || {};
+        const stocks = (Array.isArray(acc.stocks) ? acc.stocks : []).map(s => {
+          const code = qtCodeOf(s.name) || qtCodeClean(s.code);
+          const ch = code ? QT.charts[code] : null;
+          const px = {};
+          if (ch && Array.isArray(ch.points)) {
+            ch.points.forEach(p => {
+              const mm = String((p && p[0]) || "").replace(/\D/g, "").padStart(4, "0");
+              const v = Number(p && p[1]);
+              if (v > 0 && mm >= "0900" && mm <= "1530") {
+                px[mm] = v;
+                const n = Number(mm);
+                if (n > lastChartMin) lastChartMin = n;
+              }
+            });
+          }
+          return { qty: Number(s.qty) || 0, cur: Number(s.cur) || 0, px, keys: Object.keys(px).sort() };
+        });
+        // 현금성 잔액 = 총액 − 평가금액 (매도비용·세금·예수금 차이까지 품는다)
+        const cashNet = Number(acc.total_est_krw || 0) - Number(acc.tot_evlt_krw || 0);
+        return { ...a, stocks, cashNet, now: Number(acc.total_est_krw || 0) };
+      });
+      if (!lastChartMin) return [];
+      const end = Math.min(endMin, lastChartMin);
+      const mins = [];
+      for (let hm = 900; hm <= end; hm = (hm % 100 === 59 ? hm + 41 : hm + 1)) mins.push(String(hm).padStart(4, "0"));
+      if (mins.length < 2) return [];
+      // 분별 평가금액 → 계좌 총액
+      accs.forEach(a => {
+        const arr = new Array(mins.length).fill(0);
+        a.stocks.forEach(st => {
+          if (!st.qty) return;
+          let k = 0, last = st.keys.length ? st.px[st.keys[0]] : st.cur;
+          for (let i = 0; i < mins.length; i++) {
+            while (k < st.keys.length && st.keys[k] <= mins[i]) { last = st.px[st.keys[k]]; k += 1; }
+            arr[i] += last * st.qty;
+          }
+        });
+        a.arr = arr.map(v => v + a.cashNet);
+        // 마지막 점을 지금 총자산에 정확히 붙인다 — 몇 천원 차이로 선 끝이 튀지 않게
+        const resid = a.now - a.arr[a.arr.length - 1];
+        if (resid) a.arr = a.arr.map(v => v + resid);
+      });
+      // 순수 투자수익 — '오늘' 요약의 순수수익에 마지막 점을 맞추고, 과거 분은 총자산 차이로 되돌린다.
+      const ps = (payload.period_summary || {}).today || {};
+      const baseRow = (typeof periodRows === "function" ? periodRows("today")[0] : null) || null;
+      accs.forEach(a => {
+        const st = ps[a.key] || null;
+        // ACCT_INV_KEY는 'isa' 키를 쓴다(화면 탭 코드와 원장 코드가 다르다) — 매핑을 거친다.
+        const invAcct = a.key === "kiwoom_isa" ? "isa" : a.key;
+        const invBase = baseRow ? invOfAcct(baseRow, invAcct) : 0;
+        const invLast = st && Number.isFinite(Number(st.inv_return_krw))
+          ? invBase + Number(st.inv_return_krw)
+          : invBase + (a.arr[a.arr.length - 1] - (baseRow ? assetVal(baseRow, a.key) : 0));
+        a.invLast = invLast;
+        a.inv = a.arr.map(v => invLast - (a.arr[a.arr.length - 1] - v));
+      });
+      const okxNow = Number.isFinite(Number(okxNowKrw)) ? Number(okxNowKrw) : Number(((payload.latest || {}).okx || {}).total_krw || 0);
+      const okxStat = ps.okx || null;
+      const okxInvBase = baseRow ? invOfAcct(baseRow, "okx") : 0;
+      const okxInv = okxStat && Number.isFinite(Number(okxStat.inv_return_krw)) ? okxInvBase + Number(okxStat.inv_return_krw) : okxInvBase;
+      return mins.map((mm, i) => {
+        const hh = mm.slice(0, 2), mi = mm.slice(2);
+        const o = {
+          ts: `${day}T${hh}:${mi}:00`, date: day, label: `${hh}:${mi}`,
+          okx_krw: okxNow, okx_inv_krw: okxInv,
+        };
+        let total = okxNow, inv = okxInv;
+        accs.forEach(a => {
+          o[a.totalKey] = Math.round(a.arr[i]);
+          o[a.invKey] = Math.round(a.inv[i]);
+          total += a.arr[i]; inv += a.inv[i];
+        });
+        o.total_krw = Math.round(total);
+        o.inv_krw = Math.round(inv);
+        return o;
+      });
+    }
+
     // 오늘 차트는 키움 PC 5분 시계열과 스냅샷을 분 단위로 합쳐 가장 최근 값까지 이어 그린다.
     // (둘 중 한쪽만 쓰면 차트 끝이 몇 시간 전 값에서 멈춰 '현재 자산'과 달라진다)
     function todayIntradayPoints(day, okxNowKrw, okxInvNow, tossNowKrw, tossInvNow) {
       if (!payload) return [];
+      // 1분봉으로 빈틈없는 곡선을 만들 수 있으면 그것이 먼저 — 동기화 공백을 직선으로 메우지 않는다.
+      const qtPts = qtMinuteCurve(day, okxNowKrw);
+      if (qtPts.length >= 2) return qtPts;
       const map = {};
       const slotOf = ts => {
         const k = ts.slice(0, 16);
@@ -5157,6 +5338,19 @@
       const today = localYmdStr(Date.now());
       const bd = String(r.buyDate || "").replace(/\./g, "-");
       const sub = [];
+      // 실시간 현재가 — 주식 앱을 켜지 않아도 젠포트 타점에 얼마나 가까운지 바로 보이게.
+      const q = r.code ? qtQuoteOf(r.code) : null;
+      const px = q && Number(q.price) > 0 ? Number(q.price) : (r.code ? qtPxCodeOf(r.name) : 0);
+      const pct = q && Number.isFinite(Number(q.pct)) ? Number(q.pct) : null;
+      if (px > 0) {
+        const pctTxt = pct == null ? "" : ` <i class="gp-live-pct ${pct > 0 ? "up" : pct < 0 ? "down" : "flat"}">${pct > 0 ? "+" : ""}${pct.toFixed(2)}%</i>`;
+        let seg = `현재 <b class="gp-live-px">${px.toLocaleString()}원</b>${pctTxt}`;
+        if (r.target != null && r.target > 0) {
+          const gap = ((r.target - px) / px) * 100;
+          seg += ` · 목표까지 <b class="gp-gap ${gap >= 0 ? "up" : "down"}">${gap > 0 ? "+" : ""}${gap.toFixed(2)}%</b>`;
+        }
+        sub.push(seg);
+      }
       if (/^\d{4}-\d{2}-\d{2}$/.test(bd) && bd !== today) sub.push(`${bd.slice(5, 7)}/${bd.slice(8, 10)} 매수`);
       if (r.weight != null) sub.push(`비중 <b>${r.weight}%</b>`);
       else if (r.avg != null) sub.push(`단가 <b>${r.avg.toLocaleString()}원</b>`);
@@ -5673,15 +5867,25 @@
       "ACE미국S&P500": "360200", "TIGER미국배당다우존스": "458730",
     };
 
+    // 종목코드 6자리만 받는다 — 젠포트 'A950160' → '950160'.
+    function qtCodeClean(code) {
+      const c = String(code || "").trim().replace(/^A(?=[0-9A-Za-z]{6}$)/, "");
+      return /^[0-9A-Za-z]{6}$/.test(c) ? c : "";
+    }
     // 보유 종목 이름 → 종목코드. 키움 동기화 파일에는 코드가 없어서
     // 젠포트(보유·매수/매도 대상)의 '종목코드'(A004310 → 004310)와 토스 연금의 code를 모은다.
+    // 구독 목록에는 '보유 종목'뿐 아니라 ① 토스 목표 배분 ETF(보유 0주여도 계산기·배당률이 실시간),
+    // ② 젠포트 매수 예정 종목(아직 안 산 종목의 타점 근접도), ③ 배당 카드 종목도 넣는다.
     function qtBuildMap() {
       const m = Object.assign({}, QT_STATIC_CODES);
+      const extra = [];      // 보유와 무관하게 시세를 받아야 하는 코드
       const add = (nm, code) => {
-        const c = String(code || "").trim().replace(/^A(?=[0-9A-Za-z]{6}$)/, "");
-        if (!nm || !/^[0-9A-Za-z]{6}$/.test(c)) return;
+        const c = qtCodeClean(code);
+        if (!nm || !c) return "";
         m[qtNorm(nm)] = c;
+        return c;
       };
+      const want = c => { if (c && extra.indexOf(c) < 0) extra.push(c); return c; };
       const tg = {};
       const scan = p => {
         if (!p || typeof p !== "object") return;
@@ -5690,27 +5894,57 @@
           rows.forEach(r => {
             if (!r || typeof r !== "object") return;
             add(r["종목명"], r["종목코드"]);
+            want(qtCodeClean(r["종목코드"]));
             const t = qtNum(r["목표가(원)"]);
             if (t > 0 && r["종목명"]) tg[qtNorm(r["종목명"])] = t;
           });
         });
       };
       if (typeof genportLive !== "undefined" && genportLive) { scan(genportLive.genport); scan(genportLive.genport_isa); }
+      // ① 토스 연금 목표 배분(윤종's) ETF — 보유가 0주가 되어도 목표가·배당률이 실시간으로 계산된다.
+      ((tossTarget && Array.isArray(tossTarget.items)) ? tossTarget.items : []).forEach(it => {
+        if (!it) return;
+        want(add(it.name, it.code) || qtCodeClean(it.code));
+      });
       const toss = payload && payload.latest && payload.latest.toss;
       ((toss && toss.stocks) || []).forEach(s => add(s.name, s.code));
+      // ③ 배당·분배금 카드 종목(ISA 5 + 토스 3)도 이름·코드를 확보한다.
+      ((payload && payload.dividends && Array.isArray(payload.dividends.items)) ? payload.dividends.items : []).forEach(it => {
+        if (!it) return;
+        want(add(it.name, it.code) || qtCodeClean(it.code));
+      });
       QT.nameCode = m;
       QT.targets = tg;
       const codes = [];
+      const push = c => { if (c && codes.indexOf(c) < 0) codes.push(c); };
       ["kiwoom", "kiwoom_isa", "toss"].forEach(k => {
         const a = payload && payload.latest && payload.latest[k];
-        ((a && a.stocks) || []).forEach(s => {
-          const c = m[qtNorm(s.name)];
-          if (c && codes.indexOf(c) < 0) codes.push(c);
-        });
+        ((a && a.stocks) || []).forEach(s => push(m[qtNorm(s.name)]));
       });
+      extra.forEach(push);
       QT.codes = codes;
     }
+    // 코드를 새로 찾았으면(젠포트 파일이 늦게 갱신된 경우 등) 즉시 시세를 한 번 더 받는다.
+    function qtSyncCodes() {
+      const before = QT.codes.join(",");
+      qtBuildMap();
+      if (QT.codes.join(",") !== before && QT.lastOk) qtPollQuotes().catch(() => {});
+    }
     function qtCodeOf(name) { return QT.nameCode[qtNorm(name)] || ""; }
+    // 코드 → 지금 받아 둔 5초 시세. 화면의 계산기·배당·젠포트 카드가 모두 이 한 곳을 거친다.
+    function qtPxOf(code) {
+      const q = QT.quotes[qtCodeClean(code)];
+      return q && Number(q.price) > 0 ? Number(q.price) : 0;
+    }
+    function qtQuoteOf(code) { return QT.quotes[qtCodeClean(code)] || null; }
+    function qtPctOf(code) {
+      const q = qtQuoteOf(code);
+      return q && Number.isFinite(Number(q.pct)) ? Number(q.pct) : null;
+    }
+    function qtPxCodeOf(name) {
+      const c = qtCodeOf(name);
+      return c ? qtPxOf(c) : 0;
+    }
 
     // 시세를 반영하기 전의 파일 기준값 — 시세 델타를 더해 계좌 합계를 다시 만든다.
     function qtCaptureBase() {
@@ -5827,7 +6061,13 @@
       if (!payload) return;
       if (typeof currentMode !== "undefined" && currentMode !== "portfolio") return;
       const ae = document.activeElement;
-      if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return;   // 입력 중이면 화면을 건드리지 않는다
+      const typing = ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);
+      if (typing) {
+        // 계산기 입금액 칸에 커서가 있어도 결과 영역만 다시 그린다 — 입력칸은 정적 HTML이라
+        // renderRebalance()가 건드리지 않으므로 포커스·타이핑 값이 날아가지 않는다(5초마다 시세 반영).
+        if (ae.id === "rbDeposit" && currentAcct === "toss") renderRebalance();
+        return;   // 그 밖의 입력 중에는 화면을 건드리지 않는다
+      }
       if (customRange) return;                                          // 직접 고른 기간 차트는 그대로 둔다
       renderAll();
       if (sheetKey) renderSheet();
@@ -6466,7 +6706,7 @@
           const g = await fetch("./genport_live.json?t=" + Date.now(), { cache: "no-store" });
           if (g.ok) {
             const gj = await g.json();
-            if (gj) { genportLive = gj; renderGenportPanels(); }
+            if (gj) { genportLive = gj; renderGenportPanels(); qtSyncCodes(); }
           }
         } catch (e) { /* 다음 주기에 다시 시도 */ }
         try {
@@ -6898,7 +7138,16 @@
         if (currentAcct !== "all" && currentAcct !== acct) return;
         const acctObj = ((payload.latest || {})[key]) || {};
         (acctObj.stocks || []).forEach(s => {
-          holds.push({ acct, acctLabel: label, name: s.name, qty: Number(s.qty) || 0, avg: Number(s.avg) || 0, cur: Number(s.cur) || 0, dv: dividendOf(s.name) });
+          const dv = dividendOf(s.name);
+          // 현재가는 5초 시세 → 동기화 값 순서 — 배당률·평가금액이 보유 카드와 같은 가격을 쓴다.
+          const code = String((dv && dv.code) || "").trim() || qtCodeOf(s.name);
+          const cur = qtPxOf(code) || Number(s.cur) || 0;
+          holds.push({
+            acct, acctLabel: label, name: s.name, code,
+            qty: Number(s.qty) || 0, avg: Number(s.avg) || 0, cur,
+            pct: qtPctOf(code), live: !!qtPxOf(code),
+            dv,
+          });
         });
       });
       if (!items.length) {
@@ -6958,7 +7207,7 @@
         return `<div class="div-row">
           <div class="dr-left">
             <div class="dr-name">${escHtml(h.name)} ${badge}</div>
-            <div class="dr-sub">${h.qty.toLocaleString()}주 · 주당 ${Number(dv.dps_ttm || 0).toLocaleString()}원 · ${escHtml(dv.freq_label || "")}<br>${whenParts.join(" · ")}${dv.next && dv.next.pay_prec === "month" ? " <span class=\"nw\">(주총 후)</span>" : ""}</div>
+            <div class="dr-sub">${h.qty.toLocaleString()}주 · 평가 <b>${fmtWon(h.cur * h.qty)}</b>${h.pct != null ? ` <i class="dr-pct ${h.pct > 0 ? "up" : h.pct < 0 ? "down" : "flat"}">${h.pct > 0 ? "+" : ""}${h.pct.toFixed(2)}%</i>` : ""} · 주당 ${Number(dv.dps_ttm || 0).toLocaleString()}원 · ${escHtml(dv.freq_label || "")}<br>${whenParts.join(" · ")}${dv.next && dv.next.pay_prec === "month" ? " <span class=\"nw\">(주총 후)</span>" : ""}</div>
           </div>
           <div class="dr-right">
             <div class="dr-amt">${fmtWon(amt)}</div>
@@ -7044,7 +7293,8 @@
         const qty = Number(h.qty) || 0;
         const dps = Number(dv.dps_ttm) || 0;
         const avg = Number(h.avg) || 0;
-        const cur = Number(h.cur) || 0;
+        // 현재가는 5초 시세가 있으면 그것 — 시가 배당률·평가금액이 5초마다 함께 움직인다.
+        const cur = qtPxOf(dv.code) || Number(h.cur) || 0;
         if (!qty || !dps) return;
         rows.push({
           name: h.name, acct: h.acct, acctLabel: h.acctLabel, qty, dps, avg, cur,
@@ -7907,7 +8157,9 @@
         const code = String(it.code || "").trim();
         const h = byCode[code] || null;
         const fromFile = Number(it.price || 0);
-        const price = fromFile || Number((h && h.cur) || 0);
+        // 실시간 5초 시세 → 동기화된 현재가 → 목표 파일 가격 순서. 시세가 있으면 그것이 가장 최신이다.
+        const live = qtPxOf(code);
+        const price = live || Number((h && h.cur) || 0) || fromFile;
         const qty = h ? Number(h.qty || 0) : 0;
         return {
           code, name: it.name || "", short: it.short || it.name || code,
@@ -7915,6 +8167,7 @@
           avg: h ? Number(h.avg || 0) : 0,          // 원금(YoC) 계산용 평균 매입단가
           evlt: Math.round(price * qty),
           priceAt: it.price_at || "",
+          live: !!live, pct: qtPctOf(code),
           color: divColorFor(code),
         };
       });
@@ -8017,9 +8270,16 @@
       return (px > 0 && dps > 0) ? (dps / px) * 100 : null;
     }
     function rbPxText(r) { return (Number(r && r.price) || 0) > 0 ? wonText(r.price) : "시세 대기"; }
+    const RB_LAST_PX = {};    // code → 마지막으로 그린 가격 — 바뀐 칸만 번쩍이게
     function rbPxYieldHtml(r) {
       const y = rbYieldOf(r);
-      return `<span class="rb-px">${rbPxText(r)}</span>`
+      const px = Number(r && r.price) || 0;
+      const prev = r && r.code ? RB_LAST_PX[r.code] : null;
+      const tick = (px > 0 && prev != null && prev !== px) ? (px > prev ? " is-up" : " is-down") : "";
+      if (r && r.code && px > 0) RB_LAST_PX[r.code] = px;
+      const pct = (r && r.pct != null && Number.isFinite(Number(r.pct))) ? Number(r.pct) : null;
+      return `<span class="rb-px${tick}">${rbPxText(r)}</span>`
+        + (pct == null ? "" : `<i class="rb-pxp ${pct > 0 ? "up" : pct < 0 ? "down" : "flat"}">${pct > 0 ? "+" : ""}${pct.toFixed(2)}%</i>`)
         + (y == null ? "" : `<i class="rb-pxsep">·</i><span class="rb-yld">배당 ${y.toFixed(2)}%</span>`);
     }
     // 표에 보이는 값과 증가폭이 서로 맞아떨어져야 한다 — 표시값(소수 둘째 자리)에서 뺄셈한다.
@@ -8185,7 +8445,8 @@
         ["rbTable", "rbCalc", "rbSum", "rbPos", "rbDiv", "rbNote"].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = ""; });
         return;
       }
-      if (metaEl) metaEl.textContent = `목표 ${m.items.map(x => x.target).join(" : ")}`;
+      if (metaEl) metaEl.innerHTML = `목표 ${m.items.map(x => x.target).join(" : ")}`
+        + (m.items.some(x => x.live) ? ` <span class="rb-live"><i></i>실시간 5초</span>` : "");
 
       // 현재 · 목표 비중 막대 (같은 색, 현재는 진하게 / 목표는 옅게)
       const curPct = m.items.map(x => m.total ? (x.evlt / m.total) * 100 : 0);
@@ -8246,7 +8507,10 @@
       const divEl = document.getElementById("rbDiv");
       if (divEl) divEl.innerHTML = rbDivHtml(plan);
       if (noteEl) {
-        const updated = tossTarget.updated_at ? ` · 현재가 ${escHtml(tossTarget.updated_at)} 갱신` : "";
+        const liveN = m.items.filter(x => x.live).length;
+        const updated = liveN
+          ? ` · 현재가 실시간(5초) ${QT.lastTick ? qtClock(QT.lastTick) : ""} 갱신 · ${liveN}/${m.items.length}종목`
+          : (tossTarget.updated_at ? ` · 현재가 ${escHtml(tossTarget.updated_at)} 갱신` : "");
         const otherTxt = m.other.length ? ` 목표에 없는 보유 ${escHtml(m.other.map(s => s.name).join(", "))}(${wonText(m.otherVal)})는 비중에서 뺐습니다.` : "";
         noteEl.innerHTML = `‘추가 매수’는 지금 보유한 수량에 더해 이번 입금으로 사는 수량, ‘매수 후’는 그 결과(보유 + 추가 매수)입니다. 현재 비중은 종목 평가금액 + 예수금 기준입니다${updated}. 입금액을 예수금과 합쳐 1주 단위로 목표 비중에 가장 가깝게(편차 합 최소) 배분하므로, 주당 가격 때문에 목표와 약간 어긋날 수 있습니다.${otherTxt}`;
       }
@@ -9481,12 +9745,13 @@
     // 차트는 기간 시작점(입출금 제외 누적)을 0으로 놓고 그린다 — 축 숫자가 기간 손익과 맞도록.
     function rebasePoints(points, baseRow) {
       if (!baseRow) return points;
-      const bk = baseRow.kw_inv_krw || 0, bo = baseRow.okx_inv_krw || 0, bi = baseRow.kw_isa_inv_krw || 0;
+      const bk = baseRow.kw_inv_krw || 0, bo = baseRow.okx_inv_krw || 0, bi = baseRow.kw_isa_inv_krw || 0, bt = baseRow.toss_inv_krw || 0;
       return points.map(p => {
         const kw = (p.kw_inv_krw || 0) - bk;
         const isa = (p.kw_isa_inv_krw || 0) - bi;
         const ok = (p.okx_inv_krw || 0) - bo;
-        const out = Object.assign({}, p, { kw_inv_krw: kw, kw_isa_inv_krw: isa, okx_inv_krw: ok, inv_krw: kw + isa + ok });
+        const ts = (p.toss_inv_krw || 0) - bt;
+        const out = Object.assign({}, p, { kw_inv_krw: kw, kw_isa_inv_krw: isa, okx_inv_krw: ok, toss_inv_krw: ts, inv_krw: kw + isa + ok + ts });
         if (p.okx_inv_usd != null) out.okx_inv_usd = +(p.okx_inv_usd - (baseRow.okx_inv_usd || 0)).toFixed(2);
         return out;
       });
@@ -9580,6 +9845,15 @@
         rows = rows.filter(r => r.date >= cutoff);
       }
       if (rows.length < 2) rows = hist.slice(-2);
+      // 마지막 점(오늘)은 지금 화면의 총자산과 1원까지 맞춘다 — 30초 동기화 파일과 5초 시세의
+      // 시차가 차트 끝과 히어로 숫자로 갈라지지 않게(1분 곡선의 마지막 점을 그대로 쓴다).
+      if (rows.length && String(rows[rows.length - 1].date) === latestDateStr) {
+        const curve = qtMinuteCurve(latestDateStr);
+        if (curve.length) {
+          const now = curve[curve.length - 1];
+          rows = rows.slice(0, -1).concat([Object.assign({}, rows[rows.length - 1], now, { date: latestDateStr, ts: now.ts })]);
+        }
+      }
       renderAssetChart(rebasePoints(rows, pBase), `${label} 자산 추이${basisSuffix(period)}`, false, false, stat);
     }
 
@@ -9838,7 +10112,7 @@
       return d;
     }
 
-    // 차트 아래 요약 타일 — 오늘은 장중, 기간 탭은 그 기간의 최고·최저·현재 위치.
+    // 차트 아래 요약 타일 — 오늘은 장중 최고·최저·위치, 기간 탭은 순수수익·최고일·최저일·승률.
     // 숫자는 차트가 그린 점들과 같은 곳에서 내므로 화면끼리 어긋나지 않는다.
     function paintIntraSummary(points, stat, opts) {
       const box = document.getElementById("intraSum");
@@ -9850,6 +10124,7 @@
         return;
       }
       const intraday = !!(opts && opts.intraday);
+      if (!intraday) return paintPeriodSummary(points, stat);
       const valOf = p => getVal(p);
       // 오늘 탭은 정규장(09:00 이후) 기록만 세운다 — 장 시작 전 동기화 점이 '최고'로 잡히지 않게.
       const sessionPts = intraday ? points.filter(p => String(p.ts || "").slice(11, 16) >= "09:00") : points;
@@ -9893,6 +10168,48 @@
         (intraday && aTxt ? `<span class="ib-alpha ${aCls}">코스피 대비 ${aTxt}</span>` : "");
     }
 
+    // 기간 탭 요약 — 하루하루의 순수수익(입출금 제외)으로 최고일·최저일·승률을 낸다.
+    // 크로스헤어의 '일간 변동'과 같은 표에서 나온 숫자다(총자산 차이).
+    function paintPeriodSummary(points, stat) {
+      const box = document.getElementById("intraSum");
+      const statsEl = document.getElementById("intraStats");
+      const benchEl = document.getElementById("intraBench");
+      if (!box || !statsEl || !benchEl) return;
+      const won = v => currentAcct === "okx"
+        ? "$" + Number(v).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+        : Math.round(v).toLocaleString() + "원";
+      let up = 0, down = 0, flatN = 0, best = null, worst = null;
+      for (let i = 1; i < points.length; i++) {
+        const dInv = invOf(points[i]) - invOf(points[i - 1]);
+        const dAss = getVal(points[i]) - getVal(points[i - 1]);
+        if (dInv > 0.5) up++; else if (dInv < -0.5) down++; else flatN++;
+        if (!best || dInv > best.dInv) best = { dInv, dAss, date: points[i].date };
+        if (!worst || dInv < worst.dInv) worst = { dInv, dAss, date: points[i].date };
+      }
+      const decided = up + down;
+      const win = decided ? (up / decided) * 100 : null;
+      const inv = stat && stat.inv_return_krw != null
+        ? Number(stat.inv_return_krw) || 0
+        : (invOf(points[points.length - 1]) - invOf(points[0]));
+      const pct = stat && stat.inv_pct != null ? Number(stat.inv_pct) : 0;
+      const cls = v => v > 0 ? "c-up" : v < 0 ? "c-down" : "c-flat";
+      const day = d => d ? String(d).slice(5).replace("-", "/") : "";
+      const dayAss = d => d ? `총자산 ${fmtKrw(d)}` : "";
+      box.hidden = false;
+      statsEl.innerHTML =
+        `<div class="intra-stat"><div class="k">기간 순수 투자수익</div><div class="v ${cls(inv)}">${fmtKrw(inv)}</div><div class="s">${fmtPct(pct)} · 입출금 제외</div></div>` +
+        (best ? `<div class="intra-stat"><div class="k">최고일</div><div class="v ${cls(best.dInv)}">${fmtKrw(best.dInv)}</div><div class="s">${day(best.date)} · ${dayAss(best.dAss)}</div></div>` : "") +
+        (worst ? `<div class="intra-stat"><div class="k">최저일</div><div class="v ${cls(worst.dInv)}">${fmtKrw(worst.dInv)}</div><div class="s">${day(worst.date)} · ${dayAss(worst.dAss)}</div></div>` : "") +
+        `<div class="intra-stat"><div class="k">상승일 / 하락일</div><div class="v"><b class="c-up">${up}</b> / <b class="c-down">${down}</b><i class="is-unit">일</i></div><div class="s">${win == null ? "기록 부족" : "승률 " + Math.round(win) + "%"}${flatN ? ` · 보합 ${flatN}일` : ""}</div></div>`;
+      const avg = stat && stat.avg_asset ? Number(stat.avg_asset) : 0;
+      const flow = stat && stat.net_flow_krw != null ? Number(stat.net_flow_krw) : null;
+      benchEl.innerHTML =
+        `<span class="ib-item mine">기간 수익률 <b class="${cls(pct)}">${fmtPct(pct)}</b></span>` +
+        (avg ? `<span class="ib-item">기간 평균자산 <b>${won(avg)}</b></span>` : "") +
+        (flow == null ? "" : `<span class="ib-item">순입금 <b class="${cls(flow)}">${fmtKrw(flow)}</b></span>`) +
+        `<span class="ib-item muted">일간 변동은 총자산 차이입니다</span>`;
+    }
+
     function renderAssetChart(points, label, isIntraday, multiDayAxis, statSummary) {
       const svg = document.getElementById("chartSvg");
       svg.style.display = "block";
@@ -9906,17 +10223,19 @@
       svg.innerHTML = "";
       if (!points.length) return;
       paintIntraSummary(null);   // 그리는 도중 비워 둔다 — 오늘 탭이면 아래에서 다시 채운다
-      const getAcctVal = p => getVal(p);
+      // 총자산 ↔ 순수 투자수익(입출금 제외) 전환 — 같은 점에서 다른 값만 꺼내 그린다.
+      const mode = chartMode === "inv" ? "inv" : "asset";
+      const getAcctVal = p => mode === "inv" ? invOf(p) : getVal(p);
       const fmtVal = v => currentAcct === "okx"
-        ? "$" + Number(v).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-        : `${Math.round(v).toLocaleString()}원`;
+        ? (mode === "inv" ? fmtUsd(v) : "$" + Number(v).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }))
+        : (mode === "inv" ? fmtKrw(v) : `${Math.round(v).toLocaleString()}원`);
       const fmtDelta = d => fmtKrw(d);
-      // Deduplicate rapid test snapshots within 10-minute buckets when multi-day
+      // Deduplicate rapid test snapshots within the same minute when multi-day (1분봉은 그대로 둔다)
       let cleanPts = points;
       if (isIntraday && points.length > 12) {
         const buckets = {};
-        points.forEach(p => { buckets[(p.ts || p.date).slice(0, 15)] = p; });
-        cleanPts = Object.values(buckets).sort((a, b) => (a.ts || a.date).localeCompare(b.ts || b.date));
+        points.forEach(p => { buckets[(p.ts || p.date).slice(0, 16)] = p; });
+        cleanPts = Object.values(buckets).sort((a, b) => String(a.ts || a.date).localeCompare(String(b.ts || b.date)));
       }
 
       const vals = cleanPts.map(getAcctVal);
@@ -9949,13 +10268,33 @@
       // 선은 항상 인디고 — 오르내림은 위 수치와 색으로 읽는다(선까지 물들이면 화면이 시끄럽다).
       const strokeCol = "#2F3B8F";
 
-      const setHoverHtml = (valNum, deltaNum, pctNum) => {
+      // 크로스헤어 한 줄: 총자산 · 순수 투자수익 · (오늘은 장중 / 기간은 일간) 변동 — 세 숫자가 같은 점에서 나온다.
+      const histAll = payload.history || [];
+      const idxOfDate = {};
+      histAll.forEach((r, i) => { idxOfDate[r.date] = i; });
+      const dayChangeOf = p => {
+        if (isIntraday) return getVal(p) - getVal(cleanPts[0]);
+        const i = idxOfDate[p.date];
+        if (i == null || i <= 0) return null;
+        return getVal(p) - assetVal(histAll[i - 1], currentAcct);
+      };
+      const clsOf = v => v == null ? "" : v > 0 ? "c-up" : v < 0 ? "c-down" : "c-flat";
+      // 순수수익은 '오늘/기간 요약'(배지·비교표)의 값에 마지막 점을 맞춘다 — 두 산식의 잔차가
+      // 화면 안에서 서로 다른 숫자로 보이지 않게(입출금 제외 정의는 같고, 기준자산 반올림만 다르다).
+      const invShift = totalInv - invOf(last);
+      const invShown = p => invOf(p) + invShift;
+      const fmtAssetUnsigned = v => currentAcct === "okx"
+        ? "$" + Number(v).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+        : `${Math.round(v).toLocaleString()}원`;
+      const setHoverHtml = (p) => {
+        const asset = getVal(p), inv = invShown(p), dc = dayChangeOf(p);
         document.getElementById("hoverVal").innerHTML =
-          `<span style="white-space:nowrap">${fmtVal(valNum)}</span>` +
-          `<span style="white-space:nowrap">(${fmtDelta(deltaNum)} / ${fmtPct(pctNum)})</span>`;
+          `<span class="hv-w"><i>총자산</i><b>${fmtAssetUnsigned(asset)}</b></span>` +
+          `<span class="hv-w"><i>순수수익</i><b class="${clsOf(inv)}">${fmtKrw(inv)}</b></span>` +
+          (dc == null ? "" : `<span class="hv-w"><i>${isIntraday ? "장중" : "일간"}</i><b class="${clsOf(dc)}">${fmtKrw(dc)}</b></span>`);
       };
       document.getElementById("hoverDate").textContent = label;
-      setHoverHtml(lastVal, totalInv, totalPct);
+      setHoverHtml(last);
 
       if (cleanPts.length === 1) {
         setAxisLabels([isIntraday ? (last.ts ? last.ts.slice(11, 16) : last.date) : last.date.slice(5).replace("-", "."), "", ""]);
@@ -10064,12 +10403,14 @@
 
       // 오늘 탭은 장중 최고·최저를 아래 요약 줄이 시각과 함께 보여 준다 — 여기서 또 쓰지 않는다.
       const isTodayView = isIntraday && !multiDayAxis && currentPeriod === "today";
+      const modeTxt = mode === "inv" ? "순수 투자수익(입출금 제외)" : "총자산";
       document.getElementById("chartNote").innerHTML = isTodayView
-        ? `<span style="white-space:nowrap">수익률 ÷ 기간 평균자산 ${avgAssetLabel(avgAsset)}</span>` +
+        ? `<span style="white-space:nowrap">${modeTxt} · 수익률 ÷ 기간 평균자산 ${avgAssetLabel(avgAsset)}</span>` +
           `<span style="white-space:nowrap">· 시간을 짚으면 그 분의 자산</span>`
-        : `<span style="white-space:nowrap">수익률 ÷ 기간 평균자산 ${avgAssetLabel(avgAsset)}</span>` +
+        : `<span style="white-space:nowrap">${modeTxt} · 수익률 ÷ 기간 평균자산 ${avgAssetLabel(avgAsset)}</span>` +
           `<span style="white-space:nowrap">· 선을 짚으면 그 날 자산</span>`;
-      paintIntraSummary(cleanPts, statSummary, { intraday: isTodayView });
+      paintIntraSummary(cleanPts, Object.assign({}, statSummary || {}, { inv_return_krw: totalInv, inv_pct: totalPct }), { intraday: isTodayView });
+      window.__lastChart = { points, label, isIntraday, multiDayAxis, stat: statSummary };
 
       const onP = (cx) => {
         const rect = svg.getBoundingClientRect();
@@ -10083,9 +10424,7 @@
         document.getElementById("hoverDate").textContent = isIntraday
           ? (multiDayAxis ? (near.point.ts ? near.point.ts.slice(0, 16).replace("T", " ") : near.point.date) : (near.point.ts ? near.point.ts.slice(11, 16) : near.point.label))
           : near.point.date;
-        const ptInv = invOf(near.point);
-        const ptPct = pctOf(ptInv, avgAsset);
-        setHoverHtml(near.val, ptInv, ptPct);
+        setHoverHtml(near.point);
       };
       svg.onpointermove = (e) => onP(e.clientX);
       svg.onpointerdown = (e) => onP(e.clientX);
@@ -10095,7 +10434,7 @@
         activeDot.setAttribute("cx", coords[coords.length - 1].x);
         activeDot.setAttribute("cy", coords[coords.length - 1].y);
         document.getElementById("hoverDate").textContent = label;
-        setHoverHtml(lastVal, totalInv, totalPct);
+        setHoverHtml(last);
       };
       svg.onpointerleave = (e) => { if (!e || e.pointerType === "mouse") resetHover(); };
     }
