@@ -1093,7 +1093,7 @@
       .bento { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
       .bento > div { display: contents; }
       #portfolioView .hero { grid-column: 1; grid-row: 1; }
-      #acctCard { grid-column: 2; grid-row: 1; }
+      #acctCard { grid-column: 2; grid-row: 1; align-self: stretch; }
       #holdViewBar { grid-column: 1 / -1; grid-row: 2; }
       #portfolioView .hold-grid { grid-column: 1 / -1; grid-row: 3; }
       #heatCard { grid-column: 1 / -1; grid-row: 3; }
@@ -1216,7 +1216,10 @@
       --c-kw: #2F3B8F;     /* 키움 일반 — 딥 인디고 */
       --c-isa: #0D8F84;    /* 키움 ISA — 틸 */
       --c-toss: #C07816;   /* 토스 연금 — 웜 앰버 */
+      --c-mirae: #6E5A8E;  /* 미래에셋 웰스테크 — 뮤트 바이올렛 */
       --c-okx: #55606E;    /* OKX — 차콜 슬레이트 */
+      --c-dom: #2F3B8F;    /* 국내 상장 — 딥 인디고 */
+      --c-ovs: #8C6A3F;    /* 해외 직구 — 브론즈 */
     }
 
     /* 자산 배분 — 네 계좌가 한눈에 갈라지도록 계좌마다 고유색 */
@@ -1224,13 +1227,29 @@
     #allocKwBar { background: var(--c-kw); }
     #allocIsaBar { background: var(--c-isa); }
     #allocTossBar { background: var(--c-toss); }
+    #allocMiraeBar { background: var(--c-mirae); }
     #allocOkxBar { background: var(--c-okx); }
     .alloc-legend { gap: 6px; }
     .lg i { background: var(--c-kw); }
     .lg.l2 i { background: var(--c-isa); }
     .lg.l4 i { background: var(--c-toss); }
+    .lg.l5 i { background: var(--c-mirae); }
     .lg.l3 i { background: var(--c-okx); }
     .lg b { font-variant-numeric: tabular-nums; }
+
+    /* 국내 · 해외 주식 비중 — 국내/해외 직구만 남겨 색을 흔들지 않는다 */
+    .split-block { margin-top: 16px; padding-top: 13px; border-top: 1px solid var(--line); }
+    .split-block .alloc-head { margin-bottom: 0; }
+    .split-track { width: 340px; max-width: 100%; }
+    #splitDomBar { background: var(--c-dom); }
+    #splitOvBar { background: var(--c-ovs); }
+    .split-legend .lg.sp-dom i { background: var(--c-dom); }
+    .split-legend .lg.sp-ovs i { background: var(--c-ovs); }
+    .split-legend .lg em {
+      font-style: normal; font-weight: 500; color: var(--ink-4);
+      margin-left: 5px; font-variant-numeric: tabular-nums;
+    }
+    .split-note { display: block; margin-top: 8px; line-height: 1.5; word-break: keep-all; }
 
     /* 계좌 이름 앞 작은 색 점 — 카드 제목·계좌 줄·배당 뱃지가 같은 색을 쓴다 */
     .acct-dot {
@@ -1240,6 +1259,7 @@
     .acct-dot.kw { background: var(--c-kw); }
     .acct-dot.isa { background: var(--c-isa); }
     .acct-dot.toss { background: var(--c-toss); }
+    .acct-dot.mirae { background: var(--c-mirae); }
     .acct-dot.okx { background: var(--c-okx); }
     .acct .nm .acct-dot { width: 6px; height: 6px; margin-right: 6px; vertical-align: 2px; }
     .sec-title .acct-dot { width: 8px; height: 8px; margin-right: 8px; vertical-align: 0; }
@@ -2795,6 +2815,13 @@
     [data-theme="dark"] .dv-comp-bar { background: #2a2f39; }
     [data-theme="dark"] .alloc-b,
     [data-theme="dark"] #allocOkxLabel::before { background: #3b414d; }
+    [data-theme="dark"] .split-track { background: #2a2f39; }
+    [data-theme="dark"] #splitDomBar { background: #7c88d8; }
+    [data-theme="dark"] #splitOvBar { background: #b08a5c; }
+    [data-theme="dark"] .split-legend .lg.sp-dom i { background: #7c88d8; }
+    [data-theme="dark"] .split-legend .lg.sp-ovs i { background: #b08a5c; }
+    [data-theme="dark"] #allocMiraeBar { background: #a394c4; }
+    [data-theme="dark"] .lg.l5 i { background: #a394c4; }
     [data-theme="dark"] .div-row,
     [data-theme="dark"] .dv-mrow,
     [data-theme="dark"] .fill-row,
@@ -3139,15 +3166,34 @@
               <i class="alloc-a" id="allocKwBar" style="width: 50%;"></i>
               <i class="alloc-c" id="allocIsaBar" style="width: 0%;"></i>
               <i class="alloc-d" id="allocTossBar" style="width: 0%;"></i>
+              <i class="alloc-e" id="allocMiraeBar" style="width: 0%;"></i>
               <i class="alloc-b" id="allocOkxBar" style="width: 50%;"></i>
             </div>
             <div class="alloc-legend">
               <span class="lg"><i></i>키움 일반<b id="allocKwLabel">-%</b></span>
               <span class="lg l2"><i></i>ISA<b id="allocIsaLabel">-%</b></span>
               <span class="lg l4"><i></i>토스 연금<b id="allocTossLabel">-%</b></span>
+              <span class="lg l5"><i></i>미래에셋<b id="allocMiraeLabel">-%</b></span>
               <span class="lg l3"><i></i>OKX<b id="allocOkxLabel">-%</b></span>
             </div>
             <div class="hero-fills" id="allocNote" style="display:none;"></div>
+          </div>
+
+          <!-- 국내 상장 vs 해외 직구 — 상장 시장 기준(주식 평가금액이 100%) -->
+          <div class="split-block" id="splitBlock">
+            <div class="alloc-head">
+              <span class="cap">국내 · 해외 주식</span>
+              <span class="sum" id="splitSum">불러오는 중</span>
+            </div>
+            <div class="alloc-track split-track">
+              <i class="split-a" id="splitDomBar" style="width: 100%;"></i>
+              <i class="split-b" id="splitOvBar" style="width: 0%;"></i>
+            </div>
+            <div class="alloc-legend split-legend">
+              <span class="lg sp-dom"><i></i>국내 상장<b id="splitDomLabel">-%</b><em id="splitDomAmt"></em></span>
+              <span class="lg sp-ovs"><i></i>해외 직구<b id="splitOvLabel">-%</b><em id="splitOvAmt"></em></span>
+            </div>
+            <div class="hero-fills split-note" id="splitNote"></div>
           </div>
         </section>
 
@@ -7629,7 +7675,7 @@
       return `${Number(v || 0).toLocaleString()}<small>원</small>`;
     }
     // 계좌 이름 → 배분 색 — 카드·계좌 줄·배당 뱃지가 같은 색을 쓴다.
-    const ACCT_DOT = { "키움 일반": "kw", "키움 ISA": "isa", "토스 연금저축": "toss", "OKX": "okx" };
+    const ACCT_DOT = { "키움 일반": "kw", "키움 ISA": "isa", "토스 연금저축": "toss", "미래에셋 웰스테크": "mirae", "OKX": "okx" };
     // '주식 3,276,680 · 현금 3,416,059' 처럼 숫자 구간이 줄 끝에서 라벨과 갈라지지 않게
     // 구간마다 nowrap 을 씀다 — 줄바꿈은 ' · ' 뒤에서만 일어난다.
     function nwJoin(parts) {
@@ -9481,6 +9527,66 @@
       el.textContent = currentAcct === "okx" ? "—" : `${h.length}종목 · ${ev.toLocaleString()}원`;
     }
 
+    // ── 국내 · 해외 주식 비중 ──────────────────────────────────────
+    // data.json의 asset_split(update_portfolio.py가 계산)을 그대로 쓴다.
+    // 아직 서버 값이 없으면(스케줄 실행 전) 화면의 보유 종목으로 '같은 규칙'으로 세운다:
+    //   상장 시장 기준 — 국내 상장(원화, 미국지수 ETF 포함) vs 해외 직구(달러). 현금·코인은 빠진다.
+    function assetSplitNow() {
+      const s = payload && payload.asset_split;
+      if (s && Number.isFinite(Number(s.stock_total_krw))) return s;
+      let dom = 0, ovs = 0, cash = 0;
+      const L = (payload && payload.latest) || {};
+      ["kiwoom", "kiwoom_isa", "toss", "mirae"].forEach(a => {
+        const o = L[a] || {};
+        (o.stocks || []).forEach(st => {
+          const v = Number(st.evlt || 0);
+          if (String(st.market || "KR").toUpperCase() === "US") ovs += v;
+          else dom += v;
+        });
+        cash += Number(o.d2_deposit_krw != null ? o.d2_deposit_krw : (o.cash_krw || 0));
+      });
+      const tot = dom + ovs;
+      const domPct = tot ? Math.round((dom / tot) * 10000) / 100 : 0;
+      return {
+        domestic_krw: dom, overseas_krw: ovs, stock_total_krw: tot,
+        domestic_pct: domPct, overseas_pct: tot ? Math.round((100 - domPct) * 100) / 100 : 0,
+        cash_krw: cash, coin_krw: Number(((L.okx || {}).total_krw) || 0),
+      };
+    }
+
+    function renderAssetSplit() {
+      const box = document.getElementById("splitBlock");
+      if (!box) return;
+      const sp = assetSplitNow();
+      const dom = Number(sp.domestic_krw || 0), ovs = Number(sp.overseas_krw || 0);
+      const tot = dom + ovs;
+      // 막대·라벨은 소수 하나째까지 — 두 조각의 합이 정확히 100.0%가 되게 한쪽을 나머지로 정한다.
+      const domPct = tot ? Math.round((dom / tot) * 1000) / 10 : 0;
+      const ovsPct = tot ? Math.round((100 - domPct) * 10) / 10 : 0;
+      setText("splitSum", tot ? `주식 ${tot.toLocaleString()}원` : "보유 주식 0원");
+      setText("splitDomLabel", domPct.toFixed(1) + "%");
+      setText("splitOvLabel", ovsPct.toFixed(1) + "%");
+      const domAmt = document.getElementById("splitDomAmt");
+      const ovsAmt = document.getElementById("splitOvAmt");
+      if (domAmt) domAmt.textContent = dom.toLocaleString() + "원";
+      if (ovsAmt) ovsAmt.textContent = ovs.toLocaleString() + "원";
+      [["splitDomBar", domPct], ["splitOvBar", ovsPct]].forEach(([id, p]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.style.display = p > 0 ? "block" : "none";
+        el.style.width = p > 0 ? Math.max(p, 0.6) + "%" : "0%";
+      });
+      const noteEl = document.getElementById("splitNote");
+      if (noteEl) {
+        const cash = Number(sp.cash_krw || 0), coin = Number(sp.coin_krw || 0);
+        const tail = [];
+        if (cash > 0) tail.push(`현금 ${cash.toLocaleString()}원`);
+        if (coin > 0) tail.push(`코인 ${coin.toLocaleString()}원`);
+        noteEl.textContent = "상장 시장 기준 — 국내 상장(원화 · 미국지수 ETF 포함) vs 해외 직구(달러)"
+          + (tail.length ? ` · ${tail.join(" · ")}은 제외` : "");
+      }
+    }
+
     function renderAll() {
       if (!payload) return;
       // 전체 탭에서만 다열 보유 카드, 개별 계좌 탭에서는 카드 하나가 폭을 꽉 채운다.
@@ -9494,23 +9600,29 @@
       const toss = payload.latest.toss || { total_est_krw: 0, tot_pur_krw: 0, tot_evlt_krw: 0, tot_pl_krw: 0, tot_prft_rt: 0,
                                              cash_krw: 0, stocks: [] };
       const tossStocks = toss.stocks || [];
+      // 미래에셋 웰스테크(미국주식 모으기) — 지금은 잔고 0원이다. 값이 없으면 0원 그대로 쓴다.
+      const mirae = payload.latest.mirae || { total_est_krw: 0, tot_pur_krw: 0, tot_evlt_krw: 0,
+                                              cash_krw: 0, stocks: [], pending: true };
 
       const kwV = Number(kw.total_est_krw || 0);
       const isaV = Number(isa.total_est_krw || 0);
       const tossV = Number(toss.total_est_krw || 0);
+      const miraeV = Number(mirae.total_est_krw || 0);
       const okxV = Number(okx.total_krw || 0);
-      // 히어로 숫자는 언제나 네 계좌의 합이다(1원 단위까지 계좌 행과 일치).
-      const total = kwV + isaV + tossV + okxV;
+      // 히어로 숫자는 언제나 다저 계좌의 합이다(1원 단위까지 계좌 행과 일치).
+      const total = kwV + isaV + tossV + miraeV + okxV;
       // 소수 둘째 자리까지 — 한 계좌가 99.98%일 때 남은 계좌가 0.0%로 사라지지 않게.
       const kwPct = total ? ((kwV / total) * 100).toFixed(2) : "0.00";
       const isaPct = total ? ((isaV / total) * 100).toFixed(2) : "0.00";
       const tossPct = total ? ((tossV / total) * 100).toFixed(2) : "0.00";
-      const okxPct = Math.max(0, 100 - parseFloat(kwPct) - parseFloat(isaPct) - parseFloat(tossPct)).toFixed(2);
-      // 계좌 비중 막대는 네 계좌를 합쳐 볼 때만 보여준다 (한 계좌 탭에서는 의미가 없다).
+      const miraePct = total ? ((miraeV / total) * 100).toFixed(2) : "0.00";
+      const okxPct = Math.max(0, 100 - parseFloat(kwPct) - parseFloat(isaPct) - parseFloat(tossPct) - parseFloat(miraePct)).toFixed(2);
+      // 계좌 비중 막대는 다저 계좌를 합쳐 볼 때만 보여준다 (한 계좌 탭에서는 의미가 없다).
       const allocEl = document.getElementById("allocBlock");
       if (allocEl) allocEl.style.display = currentAcct === "all" ? "block" : "none";
       [["allocKwBar", parseFloat(kwPct)], ["allocIsaBar", parseFloat(isaPct)],
-       ["allocTossBar", parseFloat(tossPct)], ["allocOkxBar", parseFloat(okxPct)]]
+       ["allocTossBar", parseFloat(tossPct)], ["allocMiraeBar", parseFloat(miraePct)],
+       ["allocOkxBar", parseFloat(okxPct)]]
         .forEach(([id, p]) => {
           const el = document.getElementById(id);
           if (!el) return;
@@ -9521,7 +9633,12 @@
       setText("allocKwLabel", kwPct + "%");
       setText("allocIsaLabel", isaPct + "%");
       setText("allocTossLabel", tossPct + "%");
+      setText("allocMiraeLabel", miraePct + "%");
       setText("allocOkxLabel", okxPct + "%");
+      // 국내 · 해외 주식 비중 — 전체 탭에서만(개별 계좌 탭에서는 그 계좌 설명이 우선).
+      const splitEl = document.getElementById("splitBlock");
+      if (splitEl) splitEl.style.display = currentAcct === "all" ? "block" : "none";
+      if (currentAcct === "all") renderAssetSplit();
 
       const labelEl = document.getElementById("mainLabel");
       const valEl = document.getElementById("totalVal");
@@ -9547,7 +9664,7 @@
 
       if (currentAcct === "all") {
         labelEl.textContent = "총 합산 자산";
-        setHeroAcct("키움 일반 + 키움 ISA + 토스 연금 + OKX");
+        setHeroAcct("키움 일반 · ISA · 토스 연금 · 미래에셋 · OKX");
         setHeroVal(valEl, total);
         // 현금은 계좌별 D+2 추정예수금을 더한다. OKX는 USDT 현금성 자산이 전부.
         const kwCash = kw.d2_deposit_krw || 0;
@@ -9563,6 +9680,9 @@
         const tossCash = Number(toss.cash_krw || 0);
         const stkEvlt = (kw.tot_evlt_krw || 0) + isaEvltX + tossEvlt;
         const cashTotal = kwCash + isaCashX + tossCash + okxCash;
+        const miraeSub = miraeV > 0
+          ? nwJoin([`주식 ${Number(mirae.tot_evlt_krw || 0).toLocaleString()}`, `현금 ${Number(mirae.cash_krw || 0).toLocaleString()}`])
+          : "캡처 대기 · 12/12 0원으로 시작";
         // 비중의 분모는 '주식 평가금액 + 실제 현금'이다(추정자산은 매도비용·세금을 빼서 작다).
         const ratioBase = stkEvlt + cashTotal;
         const stockRatio = ratioBase ? Math.min(100, (stkEvlt / ratioBase) * 100).toFixed(2) : "0.00";
@@ -9577,11 +9697,12 @@
           noteEl.style.display = bits.length ? "block" : "none";
           noteEl.textContent = bits.join(" · ");
         }
-        setText("acctCardMeta", "4개 · 원화 환산");
+        setText("acctCardMeta", "5개 · 원화 환산");
         kpiGrid.innerHTML =
           acctRowHtml("키움 일반", "5280-4774", kwCashLine, neVal(kw.total_est_krw)) +
           acctRowHtml("키움 ISA", "6689-0572", isaSub, neVal(isa.total_est_krw, isaSt.kind === "error")) +
           acctRowHtml("토스 연금저축", "토스증권", `주식 ${tossEvlt.toLocaleString()} · 현금 ${tossCash.toLocaleString()}`, neVal(toss.total_est_krw)) +
+          acctRowHtml("미래에셋 웰스테크", "미국주식", miraeSub, neVal(mirae.total_est_krw)) +
           acctRowHtml("OKX", "USDT 현금성", `$${Number(okx.total_usd || 0).toFixed(2)} · ${(okx.positions || []).length ? "선물 " + (okx.positions || []).length + "건" : "선물 포지션 없음"}`, neVal(okx.total_krw));
         // '주식 평가금액' 합계 줄은 뻤다 — 히어로의 현금·주식 비중과 보유 종목 줄의 합계가 이미 같은 숫자를 보여 준다.
         kwCard.style.display = "block"; isaCard.style.display = "block"; tossCard.style.display = "block"; okxCard.style.display = "block";
