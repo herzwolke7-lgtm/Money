@@ -9818,20 +9818,24 @@
         return;
       }
       const valOf = p => getVal(p);
-      let hi = -Infinity, lo = Infinity, hiP = points[0], loP = points[0];
-      points.forEach(p => {
+      // 장중 통계는 정규장(09:00 이후) 기록만 세운다 — 장 시작 전 동기화 점이 '최고'로 잡히지 않게.
+      const sessionPts = points.filter(p => String(p.ts || "").slice(11, 16) >= "09:00");
+      const pts = sessionPts.length >= 2 ? sessionPts : points;
+      let hi = -Infinity, lo = Infinity, hiP = pts[0], loP = pts[0];
+      pts.forEach(p => {
         const v = valOf(p);
         if (v > hi) { hi = v; hiP = p; }
         if (v < lo) { lo = v; loP = p; }
       });
-      const last = valOf(points[points.length - 1]);
+      const last = valOf(pts[pts.length - 1]);
       const pos = hi > lo ? ((last - lo) / (hi - lo)) * 100 : 50;
       const at = p => (p.ts ? String(p.ts).slice(11, 16) : (p.label || ""));
       const won = v => Math.round(v).toLocaleString() + "원";
+      box.hidden = false;
       statsEl.innerHTML =
         `<div class="intra-stat"><div class="k">장중 최고</div><div class="v">${won(hi)}</div><div class="s">${at(hiP)}</div></div>` +
         `<div class="intra-stat"><div class="k">장중 최저</div><div class="v">${won(lo)}</div><div class="s">${at(loP)}</div></div>` +
-        `<div class="intra-stat"><div class="k">지금 위치</div><div class="v">${Math.round(pos)}%</div><div class="s">고점·저점 사이</div></div>`;
+        `<div class="intra-stat"><div class="k">장중 위치</div><div class="v">${Math.round(pos)}%</div><div class="s">${at(pts[pts.length - 1])} 기준</div></div>`;
       const pct = stat && stat.inv_pct != null ? Number(stat.inv_pct) : null;
       const kq = Number((QT.indices || {}).KOSDAQ && (QT.indices || {}).KOSDAQ.pct);
       const ks = Number((QT.indices || {}).KOSPI && (QT.indices || {}).KOSPI.pct);
