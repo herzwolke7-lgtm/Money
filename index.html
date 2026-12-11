@@ -9037,8 +9037,10 @@
 
     function setJTab(tab, btn) {
       jTab = tab;
-      btn.parentElement.querySelectorAll(".pill-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
+      if (btn && btn.parentElement) {
+        btn.parentElement.querySelectorAll(".pill-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+      }
       document.getElementById("jSymbolsPane").style.display = tab === "symbols" ? "grid" : "none";
       document.getElementById("jDailyPane").style.display = tab === "daily" ? "block" : "none";
       document.getElementById("jFillsPane").style.display = tab === "fills" ? "block" : "none";
@@ -9054,8 +9056,10 @@
 
     function setJSource(src, btn) {
       jSource = src;
-      btn.parentElement.querySelectorAll(".pill-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
+      if (btn && btn.parentElement) {
+        btn.parentElement.querySelectorAll(".pill-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+      }
       renderJournal();
     }
 
@@ -9339,6 +9343,7 @@
           return true;
         });
         document.getElementById("jTransferBadge").textContent = fT.length + "건";
+        const tsAll = payload.transfer_summary || {};
         const emptyTxt = (jSource === "키움" && !tsAll.kiwoom_synced) || (jSource === "키움ISA" && !tsAll.kiwoom_isa_synced)
           ? "자동매매 PC 동기화 후 해당 계좌 입출금 내역이 표시됩니다."
           : "해당 조건의 입출금 내역이 없습니다.";
@@ -9364,8 +9369,10 @@
       currentAcct = acct;
       customRange = false;
       lsResetFlashBaseline();   // 탭을 바꿔 다른 숫자가 뜬 것을 시세 변화로 오해해 번쩍이지 않게
-      btn.parentElement.querySelectorAll(".pill-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
+      if (btn && btn.parentElement) {
+        btn.parentElement.querySelectorAll(".pill-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+      }
       renderAll();
     }
 
