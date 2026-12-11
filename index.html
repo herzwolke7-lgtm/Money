@@ -5210,7 +5210,8 @@
       vEl.style.color = sec > 3600 ? "var(--ink-3)" : "";
       if (sEl) {
         const ago = sec < 5 ? "방금" : sec < 60 ? sec + "초 전" : sec < 3600 ? Math.floor(sec / 60) + "분 전" : Math.floor(sec / 3600) + "시간 전";
-        sEl.textContent = "1분 자동 · " + ago + " 수신";
+        // 폰 360px에서도 잘리지 않게 — 1시간을 넘긴 값은 "3시간 전 수신"만 적는다(주기보다 신선도가 중요).
+        sEl.textContent = (sec < 3600 ? "1분 자동 · " : "") + ago + " 수신";
       }
       // 1분 주기라 2분 반쯤 지나도 정상 — 2분 30초를 넘기면 노랑, 5분을 넘기면 회색(PC가 쉬는 중).
       if (dot) dot.className = "ls-dot " + (sec <= 150 ? "is-live" : sec <= 300 ? "is-retry" : "");
@@ -5230,7 +5231,7 @@
         const left = QT.nextAt ? Math.max(0, Math.ceil((QT.nextAt - Date.now()) / 1000)) : 5;
         if (!open) {
           st.textContent = "장 마감";
-          if (sb) sb.textContent = n + "종목 · " + qtClock(QT.lastTick) + " 최종 시세";
+          if (sb) sb.textContent = n + "종목 · " + qtClock(QT.lastTick) + " 최종";
         } else if (left > 8) {
           st.textContent = "갱신 지연";
           if (sb) sb.textContent = n + "종목 · " + left + "초 후 재시도";
