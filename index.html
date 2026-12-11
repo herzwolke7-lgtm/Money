@@ -9554,6 +9554,18 @@
       };
     }
 
+    // 현금·코인 합계는 화면에 보이는 계좌 값에서 센다 — data.json의 스냅샷 값이 아니라
+    // 지금 카드에 적힌 숫자(키움 PC 동기화 포함)와 같은 출처를 써야 안내 문구가 어긋나지 않는다.
+    function holdingsCashNow() {
+      let cash = 0;
+      const L = (payload && payload.latest) || {};
+      ["kiwoom", "kiwoom_isa", "toss", "mirae"].forEach(a => {
+        const o = L[a] || {};
+        cash += Number(o.d2_deposit_krw != null ? o.d2_deposit_krw : (o.cash_krw || 0));
+      });
+      return { cash, coin: Number(((L.okx || {}).total_krw) || 0) };
+    }
+
     function renderAssetSplit() {
       const box = document.getElementById("splitBlock");
       if (!box) return;
@@ -9578,7 +9590,8 @@
       });
       const noteEl = document.getElementById("splitNote");
       if (noteEl) {
-        const cash = Number(sp.cash_krw || 0), coin = Number(sp.coin_krw || 0);
+        const hs = holdingsCashNow();
+        const cash = Number(hs.cash || 0), coin = Number(hs.coin || 0);
         const tail = [];
         if (cash > 0) tail.push(`현금 ${cash.toLocaleString()}원`);
         if (coin > 0) tail.push(`코인 ${coin.toLocaleString()}원`);
