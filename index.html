@@ -2591,6 +2591,7 @@
     .h-sup .k { color: var(--ink-4); }
     .h-sup b { font-weight: 600; }
     .h-sup em { font-style: normal; color: var(--ink-4); }
+    .h-sub .nw { white-space: nowrap; }
 
     /* 시장 주도주 카드 */
     .lead-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 2px 0 10px; }
@@ -8661,6 +8662,8 @@
       const valEl = document.getElementById("totalVal");
       const heroSub = document.getElementById("heroSub");
       const kpiGrid = document.getElementById("kpiGrid");
+      const acctCardEl = document.getElementById("acctCard");
+      if (acctCardEl) acctCardEl.style.display = "";   // 기본은 보이고, OKX 탭에서만 숨긴다(아래)
       const kwCard = document.getElementById("kiwoomCard");
       const isaCard = document.getElementById("isaCard");
       const tossCard = document.getElementById("tossCard");
@@ -8779,6 +8782,8 @@
         heroSub.textContent = `$${okx.total_usd.toFixed(2)}${rate ? ` · 1$ = ${Math.round(rate).toLocaleString()}원` : ""}`;
         setText("allocSum", "USDT 현금성 · 선물 없음");
         setText("acctCardMeta", "USD · 원화 환산");
+        // OKX 탭에서는 계좌 카드의 Trading·Funding 줄이 바로 아래 OKX 보유 카드와 같은 값을 두 번 보여 준다 → 카드를 숨긴다.
+        if (acctCardEl) acctCardEl.style.display = "none";
         kpiGrid.innerHTML =
           acctRowHtml("원화 환산", "", `1$ = ${rate ? Math.round(rate).toLocaleString() : "-"}원`, neVal(okx.total_krw)) +
           acctRowHtml("Trading", "", "주문가능 USDT", `$${Number(okx.trading_usd || 0).toFixed(2)}`) +
@@ -8817,7 +8822,7 @@
               <div class="h-left">
                 <div class="h-name">${s.name}</div>
                 <div class="h-px"><b class="h-cur" data-px="${Number(s.cur) || 0}">${Number(s.cur || 0).toLocaleString()}</b><span class="h-won">원</span>${qtDayHtml(q)}</div>
-                <div class="h-sub">${s.qty}주 · 비중 ${weight}% · 평단 ${s.avg.toLocaleString()}원</div>${hSupHtml(s.name)}${dvLine}
+                <div class="h-sub"><span class="nw">${s.qty}주</span> · <span class="nw">비중 ${weight}%</span> · <span class="nw">평단 ${s.avg.toLocaleString()}원</span></div>${hSupHtml(s.name)}${dvLine}
               </div>
               <div class="h-right">
                 <div class="h-val" data-v="${s.evlt}">${s.evlt.toLocaleString()}원</div>
