@@ -2493,6 +2493,8 @@
       border-radius: 4px; padding: 1px 4px; margin-left: 1px; white-space: nowrap;
       font-variant-numeric: tabular-nums;
     }
+    /* 해외 종목 줄은 원화·달러·등락이 한 줄에 다 들어가지 않는다 — 폰에서는 줄바꿔 넘침을 막는다 */
+    .h-px.is-us { flex-wrap: wrap; white-space: normal; row-gap: 3px; }
     /* 해외 종목 이름 옆 티커(AAPL · QQQM) */
     .h-mkt {
       font-style: normal; font-size: 10px; font-weight: 600; color: var(--ink-4);
@@ -10161,7 +10163,7 @@
             <div class="h-top">
               <div class="h-left">
                 <div class="h-name">${s.name}${isUS ? `<em class="h-mkt">${escHtml(String(s.code || code || "US").toUpperCase())}</em>` : ""}</div>
-                <div class="h-px">${pxLine}</div>
+                <div class="h-px${isUS ? " is-us" : ""}">${pxLine}</div>
                 <div class="h-sub">${subLine}</div>${isUS ? "" : hSupHtml(s.name)}${dvLine}
               </div>
               <div class="h-right">
