@@ -2444,15 +2444,15 @@
     /* ══════════════════════════════════════════════════════════════
        보유 종목 — 현재가·당일 등락을 이름 바로 아래 크게(애플 주식식)
        ══════════════════════════════════════════════════════════════ */
-    .h-px { display: flex; align-items: baseline; gap: 6px; margin-top: 3px; flex-wrap: wrap; }
+    .h-px { display: flex; align-items: baseline; gap: 4px; margin-top: 3px; flex-wrap: nowrap; white-space: nowrap; }
     .h-cur {
       font-size: 15px; font-weight: 600; letter-spacing: -0.022em; color: var(--ink);
-      font-variant-numeric: tabular-nums; padding: 0 1px; border-radius: 4px;
+      font-variant-numeric: tabular-nums; padding: 0 1px; border-radius: 4px; white-space: nowrap;
     }
-    .h-won { font-size: 11px; font-weight: 500; color: var(--ink-3); margin-left: -3px; }
+    .h-won { font-size: 11px; font-weight: 500; color: var(--ink-3); margin-left: -2px; margin-right: 2px; white-space: nowrap; }
     .h-day {
-      font-size: 11.5px; font-weight: 600; font-variant-numeric: tabular-nums;
-      padding: 1px 5px; border-radius: 5px; background: var(--sunken); white-space: nowrap;
+      font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums;
+      padding: 1px 4px; border-radius: 4px; background: var(--sunken); white-space: nowrap;
     }
     .h-day.c-up { color: var(--up); background: #FBEFED; }
     .h-day.c-down { color: var(--down); background: #EFF3FA; }
@@ -2835,14 +2835,18 @@
     @keyframes tickDownDark { from { background-color: rgba(90, 166, 255, 0.22); } to { background-color: transparent; } }
 
     /* ── 숫자 롤링(오도미터) — tabular-nums + 5% 단위 이동으로 DPI 배율에서도 어긋나지 않는다 ── */
-    .odo { display: inline-flex; align-items: center; line-height: 1.2em; font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; vertical-align: baseline; }
-    .odo-d { display: inline-block; height: 1.2em; line-height: 1.2em; overflow: hidden; }
+    .odo {
+      display: inline-flex; align-items: center; line-height: 1.2em;
+      font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1;
+      vertical-align: baseline; white-space: nowrap; flex-wrap: nowrap;
+    }
+    .odo-d { display: inline-flex; height: 1.2em; line-height: 1.2em; overflow: hidden; vertical-align: baseline; }
     .odo-s {
       display: flex; flex-direction: column; height: 24em; will-change: transform;
       transition: transform 430ms cubic-bezier(0.22, 1, 0.36, 1);
     }
     .odo-s > i { display: flex; align-items: center; justify-content: center; height: 5%; line-height: 1.2em; font-style: normal; }
-    .odo-c { display: inline-block; height: 1.2em; line-height: 1.2em; }
+    .odo-c { display: inline-flex; align-items: center; justify-content: center; height: 1.2em; line-height: 1.2em; }
     html.no-motion .odo-s { transition: none !important; }
 
     /* ── 알림 토스트 ─────────────────────────────────────────── */
@@ -6347,7 +6351,7 @@
         lsSeen.set(key, v);
         if (prev === undefined || v === prev) return;
         tickFlash(el, v > prev ? 1 : -1);
-        if (isPx) odoRoll(el, v, prev, 0);
+        if (isPx) el.textContent = Number(v).toLocaleString();
       });
     }
     function lsResetFlashBaseline() {
@@ -6732,7 +6736,7 @@
       const cls = pct > 0 ? "c-up" : pct < 0 ? "c-down" : "c-flat";
       const d = Number.isFinite(diff) && diff !== 0 ? (diff > 0 ? "+" : "-") + Math.round(Math.abs(diff)).toLocaleString() + " " : "";
       const sg = pct > 0 ? "+" : pct < 0 ? "-" : "";
-      return `<em class="h-day ${cls}">${d}(${sg}<span class="h-pct-n" data-n="${Math.abs(pct).toFixed(2)}">${Math.abs(pct).toFixed(2)}</span>%)</em>`;
+      return `<em class="h-day ${cls}">${d}(${sg}${Math.abs(pct).toFixed(2)}%)</em>`;
     }
 
     // ── 종목 상세 시트 ─────────────────────────────────────────────
@@ -7142,7 +7146,12 @@
       if (code) fdLoadNews(code);
       // 현재가도 같은 방식으로 굴러간다 — 시트가 다시 그려져도 이전 값에서 출발한다.
       const shPx = body.querySelector(".sh-px");
-      if (shPx) { const prevPx = CS.shPx; odoRoll(shPx, curPx, prevPx, 0); CS.shPx = curPx; }
+      if (shPx) {
+        const prevPx = CS.shPx;
+        shPx.textContent = Number(curPx).toLocaleString();
+        if (prevPx != null && prevPx !== curPx) tickFlash(shPx, curPx > prevPx ? 1 : -1);
+        CS.shPx = curPx;
+      }
       csBind(s, code);
     }
     function openStockSheet(acct, name) {
@@ -11391,8 +11400,18 @@
       window.addEventListener("appinstalled", () => { PWA.deferred = null; pwaPaint(); });
       pwaPaint();
       const okProto = location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+      if (window.caches) {
+        caches.keys().then(keys => keys.forEach(k => caches.delete(k))).catch(() => {});
+      }
       if ("serviceWorker" in navigator && okProto) {
-        navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(() => {});
+        const hadCtrl = !!navigator.serviceWorker.controller;
+        let reloaded = false;
+        navigator.serviceWorker.addEventListener("controllerchange", () => {
+          if (hadCtrl && !reloaded) { reloaded = true; location.reload(); }
+        });
+        navigator.serviceWorker.register("sw.js?v=5", { scope: "./", updateViaCache: "none" })
+          .then(r => r.update().catch(() => {}))
+          .catch(() => {});
       }
     }
 
