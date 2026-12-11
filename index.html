@@ -1187,7 +1187,7 @@
     .dv-chart svg { display: block; width: 100%; overflow: visible; }
     .dv-legend { display: flex; flex-wrap: wrap; gap: 7px 18px; margin-top: 12px; }
     .dv-legend .dv-lg { display: inline-flex; align-items: center; gap: 7px; font-size: 11.5px; color: var(--ink-2); letter-spacing: 0.005em; }
-    .dv-legend .dv-lg i { width: 9px; height: 9px; border-radius: 3px; flex: 0 0 auto; }
+    .dv-legend .dv-lg i { width: 10px; height: 10px; border-radius: 3px; flex: 0 0 auto; }
     .dv-legend .dv-lg b { font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
     .dv-legend .dv-lg span.sh { color: var(--ink-4); font-size: 10.5px; }
     .dv-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; margin-top: 20px; }
@@ -1958,6 +1958,7 @@
     .dv-next-row:last-child { border-bottom: 0; }
     .dv-next-row .dday { font-size: 11.5px; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
     .dv-next-row .nm { min-width: 0; font-size: 12.5px; font-weight: 500; word-break: keep-all; }
+    .dv-next-row .nm i { display: inline-block; width: 8px; height: 8px; border-radius: 2.5px; margin-right: 6px; vertical-align: 1px; }
     .dv-next-row .nm em { display: block; font-style: normal; font-size: 11px; color: var(--ink-4); margin-top: 1px; }
     .dv-next-row .amt { font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
@@ -5088,6 +5089,7 @@
             name: h.name, when: dvDateLabel(dv.next), key: dvPayKey(dv.next),
             amt: Number(dv.next.dps_est || 0) * h.qty,
             dday: divDDay(dv.next.pay_date),
+            code: String(dv.code || "").trim(),
           });
         }
       });
@@ -5277,7 +5279,7 @@
       el.innerHTML = `<div class="dv-next-head">다음 지급<span>${upcoming.length}건 예정 · 예상</span></div>`
         + upcoming.slice(0, 3).map(u =>
           `<div class="dv-next-row"><span class="dday">${escHtml(u.dday)}</span>`
-          + `<span class="nm">${escHtml(u.name)}<em>${escHtml(u.when)} 지급 예상</em></span>`
+          + `<span class="nm"><i style="background:${divColorFor(u.code)}"></i>${escHtml(u.name)}<em>${escHtml(u.when)} 지급 예상</em></span>`
           + `<span class="amt">${wonText(u.amt)}</span></div>`).join("");
     }
 
@@ -5291,7 +5293,7 @@
         box.innerHTML = `<div class="dv-comp-empty">배당을 주는 종목이 아직 없습니다.</div>`;
         return;
       }
-      const colorOf = (r, i) => DIV_ITEM_COLORS[String(r.code || "").trim()] || DIV_FALLBACK[i % DIV_FALLBACK.length];
+      const colorOf = r => divColorFor(r.code);
       // 비중은 최대잔여법으로 정수 반올림 — 합이 정확히 100%가 되게
       const raw = rows.map(r => r.annual / total * 100);
       const pct = raw.map(v => Math.floor(v));
@@ -5728,10 +5730,39 @@
     }
 
     // ══ 배당: 종목별 스택 · 성장 계단 · 연도별(YoY) ══════════════════════
-    // 종목마다 색을 고정한다 — KODEX 네이비 · SOL 틸 · TIGER 앰버. 배당 카드 안에서 같은 종목은
-    // 범례·막대·보유 카드가 모두 같은 색을 쓴다.
-    const DIV_ITEM_COLORS = { "379810": "#2F3B8F", "446720": "#0D8F84", "458730": "#C07816" };
-    const DIV_FALLBACK = ["#2F3B8F", "#0D8F84", "#C07816", "#55606E", "#7A5AA6", "#3F7F8C"];
+    // 종목마다 색을 고정한다. 8종이 한눈에 갈리도록 색상환에서 서로 먼 톤만 골랐다
+    // (CIEDE2000 색거리 최소 17 이상 · 이웃한 조각끼리는 20 이상). 예전에는 대부분이
+    // 남색·청록 계열로 뭉쳐 막대와 범례가 구분되지 않았다(사용자 지적 2026-12-11).
+    // 막대 · 범례 · 그 달 상세 · 다음 지급 · 종목 구성 · 윤종's 카드가 모두 이 표 하나를 쓴다.
+    const DIV_ITEM_COLORS = {
+      "0008S0": "#2F3B8F", // TIGER 미국배당다우존스타겟데일리커버드콜 — 딥 인디고(사이트 기본색)
+      "458730": "#C07816", // TIGER 미국배당다우존스 — 앰버
+      "446720": "#0E8F82", // SOL 미국배당다우존스 — 틸
+      "379810": "#B23A48", // KODEX 미국나스닥100 — 크림슨
+      "360750": "#8A5CC8", // TIGER 미국S&P500 — 바이올렛
+      "360200": "#6C8B2E", // ACE 미국S&P500 — 올리브
+      "0035T0": "#8E3F72", // PLUS 글로벌휴머노이드로봇액티브 — 플럼
+      "411060": "#5A5F6B", // ACE KRX금현물 — 슬레이트
+    };
+    // 표에 없는 ETF가 새로 편입되면 여기서 아직 안 쓴 색을 받는다. 코드 해시로 정하므로
+    // 새로고침해도 같은 종목은 같은 색을 유지한다.
+    const DIV_PALETTE = ["#3C86B8", "#B4562A", "#7A6B1D", "#C25E9B", "#5F8FC4", "#8C4A2F"];
+    const DIV_CODE_COLORS = {};
+    function divColorFor(code) {
+      const c = String(code || "").trim();
+      if (DIV_ITEM_COLORS[c]) return DIV_ITEM_COLORS[c];
+      if (DIV_CODE_COLORS[c]) return DIV_CODE_COLORS[c];
+      const used = new Set(Object.values(DIV_ITEM_COLORS).concat(Object.values(DIV_CODE_COLORS)));
+      let h = 0;
+      for (let i = 0; i < c.length; i++) h = (h * 31 + c.charCodeAt(i)) % 997;
+      let pick = DIV_PALETTE[h % DIV_PALETTE.length];
+      for (let k = 0; k < DIV_PALETTE.length; k++) {
+        const cand = DIV_PALETTE[(h + k) % DIV_PALETTE.length];
+        if (!used.has(cand)) { pick = cand; break; }
+      }
+      DIV_CODE_COLORS[c] = pick;
+      return pick;
+    }
     function wonText(v) { return Math.round(Number(v) || 0).toLocaleString() + "원"; }
 
     // 이번 달부터 12개월 키 (서버 forecast와 같은 달 목록)
@@ -5776,7 +5807,7 @@
       const qtyByName = {};
       holds.forEach(h => { qtyByName[String(h.name || "").trim()] = (qtyByName[String(h.name || "").trim()] || 0) + (Number(h.qty) || 0); });
       const rows = [];
-      dividendItems().forEach((it, idx) => {
+      dividendItems().forEach(it => {
         const nm = String(it.name || "").trim();
         const qty = qtyByName[nm] || 0;
         if (!qty || it.pays !== true) return;
@@ -5786,7 +5817,7 @@
           name: nm, code: String(it.code || "").trim(), qty, per,
           next: it.next || null, freq: it.freq || "",
           annual: Number(it.dps_ttm || 0) * qty,
-          color: DIV_ITEM_COLORS[String(it.code || "").trim()] || DIV_FALLBACK[idx % DIV_FALLBACK.length],
+          color: divColorFor(it.code),
         });
       });
       // 큰 종목을 막대 아래에 둔다 — 쌓임의 순서와 범례 순서를 같게 유지한다.
@@ -5849,7 +5880,7 @@
         const y = baseY - hMax * t;
         out += `<line x1="0" y1="${y.toFixed(1)}" x2="${W}" y2="${y.toFixed(1)}" stroke="${c}" stroke-width="1"/>`;
       });
-      out += `<text x="0" y="${(baseY - hMax - 10).toFixed(1)}" font-size="10" fill="#ABABAE">월 최고 ${wonText(maxV)}</text>`;
+      out += `<text x="2" y="${(baseY - hMax - 10).toFixed(1)}" font-size="10" fill="#A5A095" paint-order="stroke" stroke="#FFFFFF" stroke-width="2.6" stroke-linejoin="round">월 최고 ${wonText(maxV)}</text>`;
       months.forEach((k, mi) => {
         const cx = mi * (slot + slotGap) + slot / 2;
         let y = baseY;
@@ -5858,9 +5889,12 @@
           if (!v) return;
           const h = (v / maxV) * hMax;
           y -= h;
-          out += `<rect x="${(cx - bw / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" `
-            + `height="${Math.max(h, 1.4).toFixed(1)}" fill="${r.color}" rx="${Math.min(2.4, h / 2).toFixed(1)}"`
-            + `${h > 4 ? ' stroke="#FFFFFF" stroke-width="0.7"' : ""}></rect>`;
+          // 조각 사이 1.2px 틈 — 맞닿은 색이 한 덩어리로 번져 보이지 않게.
+          // 조각이 아주 얇으면(3.4px 이하) 틈을 넣지 않는다(넣으면 조각이 사라진다).
+          const gap = h > 3.4 ? 1.2 : 0;
+          const hh = Math.max(h - gap, 1.3);
+          out += `<rect x="${(cx - bw / 2).toFixed(1)}" y="${(y + gap).toFixed(1)}" width="${bw.toFixed(1)}" `
+            + `height="${hh.toFixed(1)}" fill="${r.color}" rx="${Math.min(1.8, hh / 2).toFixed(1)}"></rect>`;
         });
         const isSel = mi === sel;
         out += `<text x="${cx.toFixed(1)}" y="${H - 5}" text-anchor="middle" font-size="10.5" `
@@ -6023,8 +6057,7 @@
     // ══ 윤종's 목표 배분 · 추가 입금 스마트 매수 계산기 (토스 연금 탭) ══
     let tossTarget = null;      // Money/target_portfolio.json
     let rbDeposit = 0;          // 입력한 입금 예정액(원)
-    const RB_COLORS = { "458730": "#C07816", "360200": "#2F3B8F", "0008S0": "#0D8F84" };
-    const RB_FALLBACK = ["#C07816", "#2F3B8F", "#0D8F84", "#55606E"];
+    // 색은 배당 카드와 같은 표를 쓴다 — 같은 ETF가 두 카드에서 다른 색이면 헷갈린다.
 
     // 현재 보유(토스 연금저축) + 목표 비중 → 지금 비중과 모자란/넘치는 금액
     function rbModel() {
@@ -6032,7 +6065,7 @@
       const toss = (payload.latest || {}).toss || {};
       const byCode = {};
       (toss.stocks || []).forEach(s => { byCode[String(s.code || "").trim()] = s; });
-      const items = (tossTarget.items || []).map((it, i) => {
+      const items = (tossTarget.items || []).map(it => {
         const code = String(it.code || "").trim();
         const h = byCode[code] || null;
         const fromFile = Number(it.price || 0);
@@ -6044,7 +6077,7 @@
           avg: h ? Number(h.avg || 0) : 0,          // 원금(YoC) 계산용 평균 매입단가
           evlt: Math.round(price * qty),
           priceAt: it.price_at || "",
-          color: RB_COLORS[code] || RB_FALLBACK[i % RB_FALLBACK.length],
+          color: divColorFor(code),
         };
       });
       const cash = Number(toss.cash_krw || 0);
