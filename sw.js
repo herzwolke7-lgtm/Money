@@ -7,7 +7,7 @@
  *    숫자를 믿을 수 없게 된다.
  *  - 다른 출처(시세 Worker·OKX·네이버·폰트 CDN)는 가로채지 않고 그대로 통과시킨다.
  */
-const VERSION = "money-v4-2026-12-11";
+const VERSION = "money-v4-2026-12-11-r2";
 const CORE = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {

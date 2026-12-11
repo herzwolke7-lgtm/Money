@@ -2834,14 +2834,14 @@
     @keyframes tickUpDark { from { background-color: rgba(255, 107, 107, 0.22); } to { background-color: transparent; } }
     @keyframes tickDownDark { from { background-color: rgba(90, 166, 255, 0.22); } to { background-color: transparent; } }
 
-    /* ── 숫자 롤링(오도미터) — tabular-nums 라 폭이 흔들리지 않는다 ── */
+    /* ── 숫자 롤링(오도미터) — tabular-nums + 5% 단위 이동으로 DPI 배율에서도 어긋나지 않는다 ── */
     .odo { display: inline-flex; align-items: center; line-height: 1.2em; font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; vertical-align: baseline; }
     .odo-d { display: inline-block; height: 1.2em; line-height: 1.2em; overflow: hidden; }
     .odo-s {
-      display: flex; flex-direction: column; will-change: transform;
+      display: flex; flex-direction: column; height: 24em; will-change: transform;
       transition: transform 430ms cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .odo-s > i { display: block; height: 1.2em; line-height: 1.2em; font-style: normal; text-align: center; }
+    .odo-s > i { display: flex; align-items: center; justify-content: center; height: 5%; line-height: 1.2em; font-style: normal; }
     .odo-c { display: inline-block; height: 1.2em; line-height: 1.2em; }
     html.no-motion .odo-s { transition: none !important; }
 
@@ -6348,7 +6348,6 @@
         if (prev === undefined || v === prev) return;
         tickFlash(el, v > prev ? 1 : -1);
         if (isPx) odoRoll(el, v, prev, 0);
-        else if (isPct) odoRoll(el, v, prev, 2);
       });
     }
     function lsResetFlashBaseline() {
@@ -11513,9 +11512,8 @@
       }
       return html;
     }
-    // 칸 높이 1.2em — 소수점·% 기호와 세로 정렬을 맞추고 위아래 잘림을 방지한다.
-    const ODO_STEP = 1.2;
-    const odoPos = idx => -(idx * ODO_STEP);
+    // 20칸 기둥 기준 1칸 = 5% — Windows 125%·150% 배율에서도 누적 오차 없이 정확히 맞는다.
+    const odoPos = idx => -(idx * 5) + "%";
     function odoDigitsOf(str) { return str.replace(/[^0-9]/g, "").split("").map(Number); }
     function odoLoop(el, num, prevNum, dec) {
       if (!el) return;
@@ -11530,7 +11528,7 @@
         const ps = odoDigitsOf(pstr);
         strips.forEach((s, i) => {
           s.style.transition = "none";
-          s.style.transform = "translateY(" + odoPos(ps[i] != null ? ps[i] : ds[i]) + "em)";
+          s.style.transform = "translateY(" + odoPos(ps[i] != null ? ps[i] : ds[i]) + ")";
         });
         void el.offsetHeight;                       // 한 번 그려서 시작 위치를 확정한다
         strips.forEach(s => { s.style.transition = ""; });
@@ -11548,23 +11546,23 @@
         if (!still && up && nD < oD) {
           // 9→0 등 위로 넘김: 두 번째 바퀴(nD + 10)로 굴린 뒤 첫 바퀴(nD)로 무음 복귀
           s.style.transition = "";
-          s.style.transform = "translateY(" + odoPos(nD + 10) + "em)";
+          s.style.transform = "translateY(" + odoPos(nD + 10) + ")";
           s.__wr = setTimeout(() => {
             s.style.transition = "none";
-            s.style.transform = "translateY(" + odoPos(nD) + "em)";
+            s.style.transform = "translateY(" + odoPos(nD) + ")";
             void s.offsetHeight;
             s.style.transition = "";
           }, 470);
         } else if (!still && !up && nD > oD) {
           // 0→9 등 아래로 넘김: 두 번째 바퀴(oD + 10)에서 즉시 시작해 첫 바퀴(nD)로 굴림
           s.style.transition = "none";
-          s.style.transform = "translateY(" + odoPos(oD + 10) + "em)";
+          s.style.transform = "translateY(" + odoPos(oD + 10) + ")";
           void s.offsetHeight;
           s.style.transition = "";
-          s.style.transform = "translateY(" + odoPos(nD) + "em)";
+          s.style.transform = "translateY(" + odoPos(nD) + ")";
         } else {
           s.style.transition = still ? "none" : "";
-          s.style.transform = "translateY(" + odoPos(nD) + "em)";
+          s.style.transform = "translateY(" + odoPos(nD) + ")";
         }
       });
       st.digits = ds; st.num = Number(num);
