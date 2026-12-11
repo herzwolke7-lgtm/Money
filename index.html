@@ -2041,6 +2041,8 @@
       .dv-cal { grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr); column-gap: 44px; }
       .dv-cal-side { padding-left: 44px; border-left: 1px solid var(--line); }
       .dv-cal-side .dv-mdetail { margin-top: 0; }
+      /* 오른쪽 '다음 지급' 목록과 높이를 맞춰 왼쪽 아래 빈 공간을 없앤다 */
+      .dv-cal .dv-chart svg { height: 232px !important; }
       .dv-hero-amt { font-size: 36px; }
       .dv-hero-keys { max-width: 620px; }
     }
@@ -6216,8 +6218,7 @@
       const day = fdDayLabel(r.date);
       return `<div class="h-sup" title="네이버 금융 투자자별 매매동향 · ${day} 기준 (단위 주)">` +
         `<span class="k">외인</span><b class="${fdCls(r.foreign)}">${fdShortQty(r.foreign)}</b>` +
-        `<span class="k">기관</span><b class="${fdCls(r.organ)}">${fdShortQty(r.organ)}</b>` +
-        (day ? `<em>${day} 기준</em>` : "") + `</div>`;
+        `<span class="k">기관</span><b class="${fdCls(r.organ)}">${fdShortQty(r.organ)}</b>` + `</div>`;
     }
 
     function leadRowsHtml() {
@@ -6267,7 +6268,8 @@
       const r = rows[0];
       const q = v => (v == null ? "—" : (v > 0 ? "+" : "") + Number(v).toLocaleString() + "주");
       const days = rows.slice(0, 3).map(x => {
-        const lab = fdDayLabel(x.date).replace(/^\d{2}\./, "");
+        const dd = String(x.date || "");
+        const lab = dd.length === 8 ? `${dd.slice(4, 6)}/${dd.slice(6, 8)}` : dd;
         return `<div class="sh-sup-day"><span class="d">${escHtml(lab)}</span>` +
           `<span><span class="lab">외인</span><b class="${fdCls(x.foreign)}">${fdShortQty(x.foreign)}</b></span>` +
           `<span><span class="lab">기관</span><b class="${fdCls(x.organ)}">${fdShortQty(x.organ)}</b></span>` +
@@ -6292,7 +6294,7 @@
       };
       const row = (x, kind) => `<a class="sh-news-row" href="${escHtml(x.link || "#")}" target="_blank" rel="noopener noreferrer">` +
         `<span class="t">${escHtml(x.title || "")}</span>` +
-        `<span class="m"><span class="badge">${kind}</span>${escHtml(x.office || (kind === "공시" ? "공시" : ""))}${stamp(x.at) ? " · " + stamp(x.at) : ""}</span></a>`;
+        `<span class="m"><span class="badge">${kind}</span>${kind === "공시" ? "" : escHtml(x.office || "")}${stamp(x.at) ? " · " + stamp(x.at) : ""}</span></a>`;
       const news = (n.news || []).slice(0, 4).map(x => row(x, "뉴스"));
       const disc = (n.disc || []).slice(0, 2).map(x => row(x, "공시"));
       const all = news.concat(disc);
