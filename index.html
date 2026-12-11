@@ -9811,8 +9811,24 @@
       }, 160);
     });
 
-    // 오늘 탭 요약 — 1분 곡선과 같은 점들에서 장중 최고·최저·현재 위치를 낸다(차트와 숫자가 어긋나지 않게).
-    function paintIntraSummary(points, stat) {
+    // 부드러운 곡선 — 점들을 Catmull-Rom 으로 잇는다(금액 그래프에서 튀지 않게 장력은 0.2).
+    function smoothPath(coords) {
+      if (!coords.length) return "";
+      if (coords.length < 3) return coords.map((c, i) => (i ? "L" : "M") + c.x.toFixed(1) + "," + c.y.toFixed(1)).join(" ");
+      let d = `M${coords[0].x.toFixed(1)},${coords[0].y.toFixed(1)}`;
+      for (let i = 0; i < coords.length - 1; i++) {
+        const p0 = coords[i - 1] || coords[i], p1 = coords[i], p2 = coords[i + 1], p3 = coords[i + 2] || p2;
+        const t = 0.2;
+        const c1x = p1.x + (p2.x - p0.x) * t, c1y = p1.y + (p2.y - p0.y) * t;
+        const c2x = p2.x - (p3.x - p1.x) * t, c2y = p2.y - (p3.y - p1.y) * t;
+        d += ` C${c1x.toFixed(1)},${c1y.toFixed(1)} ${c2x.toFixed(1)},${c2y.toFixed(1)} ${p2.x.toFixed(1)},${p2.y.toFixed(1)}`;
+      }
+      return d;
+    }
+
+    // 차트 아래 요약 타일 — 오늘은 장중, 기간 탭은 그 기간의 최고·최저·현재 위치.
+    // 숫자는 차트가 그린 점들과 같은 곳에서 내므로 화면끼리 어긋나지 않는다.
+    function paintIntraSummary(points, stat, opts) {
       const box = document.getElementById("intraSum");
       const statsEl = document.getElementById("intraStats");
       const benchEl = document.getElementById("intraBench");
@@ -9821,9 +9837,10 @@
         box.hidden = true; statsEl.innerHTML = ""; benchEl.innerHTML = "";
         return;
       }
+      const intraday = !!(opts && opts.intraday);
       const valOf = p => getVal(p);
-      // 장중 통계는 정규장(09:00 이후) 기록만 세운다 — 장 시작 전 동기화 점이 '최고'로 잡히지 않게.
-      const sessionPts = points.filter(p => String(p.ts || "").slice(11, 16) >= "09:00");
+      // 오늘 탭은 정규장(09:00 이후) 기록만 세운다 — 장 시작 전 동기화 점이 '최고'로 잡히지 않게.
+      const sessionPts = intraday ? points.filter(p => String(p.ts || "").slice(11, 16) >= "09:00") : points;
       const pts = sessionPts.length >= 2 ? sessionPts : points;
       let hi = -Infinity, lo = Infinity, hiP = pts[0], loP = pts[0];
       pts.forEach(p => {
@@ -9833,28 +9850,35 @@
       });
       const last = valOf(pts[pts.length - 1]);
       const pos = hi > lo ? ((last - lo) / (hi - lo)) * 100 : 50;
-      const at = p => (p.ts ? String(p.ts).slice(11, 16) : (p.label || ""));
-      const won = v => Math.round(v).toLocaleString() + "원";
+      const when = p => {
+        if (!p) return "";
+        if (intraday) return p.ts ? String(p.ts).slice(11, 16) : (p.label || "");
+        return p.date ? String(p.date).slice(5).replace("-", "/") : "";
+      };
+      const won = v => currentAcct === "okx"
+        ? "$" + Number(v).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+        : Math.round(v).toLocaleString() + "원";
       box.hidden = false;
       statsEl.innerHTML =
-        `<div class="intra-stat"><div class="k">장중 최고</div><div class="v">${won(hi)}</div><div class="s">${at(hiP)}</div></div>` +
-        `<div class="intra-stat"><div class="k">장중 최저</div><div class="v">${won(lo)}</div><div class="s">${at(loP)}</div></div>` +
-        `<div class="intra-stat"><div class="k">장중 위치</div><div class="v">${Math.round(pos)}%</div><div class="s">${at(pts[pts.length - 1])} 기준</div></div>`;
+        `<div class="intra-stat"><div class="k">${intraday ? "장중 최고" : "기간 최고"}</div><div class="v">${won(hi)}</div><div class="s">${when(hiP)}</div></div>` +
+        `<div class="intra-stat"><div class="k">${intraday ? "장중 최저" : "기간 최저"}</div><div class="v">${won(lo)}</div><div class="s">${when(loP)}</div></div>` +
+        `<div class="intra-stat"><div class="k">${intraday ? "장중 위치" : "현재 위치"}</div><div class="v">${Math.round(pos)}%</div><div class="s">${when(pts[pts.length - 1])} 기준</div></div>`;
       const pct = stat && stat.inv_pct != null ? Number(stat.inv_pct) : null;
       const kq = Number((QT.indices || {}).KOSDAQ && (QT.indices || {}).KOSDAQ.pct);
       const ks = Number((QT.indices || {}).KOSPI && (QT.indices || {}).KOSPI.pct);
       const hasKs = Number.isFinite(ks), hasKq = Number.isFinite(kq);
       const pctTxt = v => (v > 0 ? "+" : "") + v.toFixed(2) + "%";
-      if (pct == null || (!hasKs && !hasKq)) { benchEl.innerHTML = ""; return; }
+      if (pct == null) { benchEl.innerHTML = ""; return; }
       const alpha = hasKs ? pct - ks : null;
       const aCls = alpha == null ? "flat" : alpha > 0.05 ? "up" : alpha < -0.05 ? "down" : "flat";
       const aTxt = alpha == null ? "" : (alpha > 0 ? "+" : "") + alpha.toFixed(2) + "%p" +
         (alpha > 0.05 ? " 앞섬" : alpha < -0.05 ? " 뒤처짐" : " 비슷");
+      // 알파는 오늘 탭에서만 뜻이 있다(기간 수익률과 오늘 지수는 비교 대상이 아니다).
       benchEl.innerHTML =
-        `<span class="ib-item mine">오늘 내 계좌 <b class="${pct > 0 ? "c-up" : pct < 0 ? "c-down" : "c-flat"}">${pctTxt(pct)}</b></span>` +
-        (hasKs ? `<span class="ib-item">코스피 <b class="${ks > 0 ? "c-up" : ks < 0 ? "c-down" : "c-flat"}">${pctTxt(ks)}</b></span>` : "") +
-        (hasKq ? `<span class="ib-item">코스닥 <b class="${kq > 0 ? "c-up" : kq < 0 ? "c-down" : "c-flat"}">${pctTxt(kq)}</b></span>` : "") +
-        (aTxt ? `<span class="ib-alpha ${aCls}">코스피 대비 ${aTxt}</span>` : "");
+        `<span class="ib-item mine">${intraday ? "오늘 내 계좌" : "기간 수익률"} <b class="${pct > 0 ? "c-up" : pct < 0 ? "c-down" : "c-flat"}">${pctTxt(pct)}</b></span>` +
+        (intraday && hasKs ? `<span class="ib-item">코스피 <b class="${ks > 0 ? "c-up" : ks < 0 ? "c-down" : "c-flat"}">${pctTxt(ks)}</b></span>` : "") +
+        (intraday && hasKq ? `<span class="ib-item">코스닥 <b class="${kq > 0 ? "c-up" : kq < 0 ? "c-down" : "c-flat"}">${pctTxt(kq)}</b></span>` : "") +
+        (intraday && aTxt ? `<span class="ib-alpha ${aCls}">코스피 대비 ${aTxt}</span>` : "");
     }
 
     function renderAssetChart(points, label, isIntraday, multiDayAxis, statSummary) {
@@ -9871,7 +9895,9 @@
       if (!points.length) return;
       paintIntraSummary(null);   // 그리는 도중 비워 둔다 — 오늘 탭이면 아래에서 다시 채운다
       const getAcctVal = p => getVal(p);
-      const fmtVal = v => `${Math.round(v).toLocaleString()}원`;
+      const fmtVal = v => currentAcct === "okx"
+        ? "$" + Number(v).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+        : `${Math.round(v).toLocaleString()}원`;
       const fmtDelta = d => fmtKrw(d);
       // Deduplicate rapid test snapshots within 10-minute buckets when multi-day
       let cleanPts = points;
@@ -9997,10 +10023,12 @@
       const polyArea = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
       polyArea.setAttribute("fill", "url(#assetG)"); polyArea.setAttribute("points", areaPts);
       svg.appendChild(polyArea);
-      const poly = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
-      poly.setAttribute("fill", "none"); poly.setAttribute("stroke", strokeCol);
-      poly.setAttribute("stroke-width", "1.7"); poly.setAttribute("stroke-linejoin", "round"); poly.setAttribute("stroke-linecap", "round"); poly.setAttribute("points", linePts);
-      svg.appendChild(poly);
+      // 부드러운 곡선(Catmull-Rom → 베이저) — 짧은 구간에서도 꺾인 선이 아니라 흐름으로 읽힌다.
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      line.setAttribute("fill", "none"); line.setAttribute("stroke", strokeCol);
+      line.setAttribute("stroke-width", "1.7"); line.setAttribute("stroke-linejoin", "round"); line.setAttribute("stroke-linecap", "round");
+      line.setAttribute("d", smoothPath(coords));
+      svg.appendChild(line);
 
       if (cleanPts.length <= 12) {
         coords.forEach(c => {
@@ -10027,11 +10055,9 @@
       document.getElementById("chartNote").innerHTML = isTodayView
         ? `<span style="white-space:nowrap">수익률 ÷ 기간 평균자산 ${avgAssetLabel(avgAsset)}</span>` +
           `<span style="white-space:nowrap">· 시간을 짚으면 그 분의 자산</span>`
-        : `<span style="white-space:nowrap">최고 ${fmtVal(rawMax)}</span>` +
-          `<span style="white-space:nowrap">· 최저 ${fmtVal(rawMin)}</span>` +
-          `<span style="white-space:nowrap">· 수익률 ÷ 기간 평균자산 ${avgAssetLabel(avgAsset)}</span>` +
-          `<span style="white-space:nowrap">· 드래그하여 확인</span>`;
-      paintIntraSummary(isTodayView ? cleanPts : null, statSummary);
+        : `<span style="white-space:nowrap">수익률 ÷ 기간 평균자산 ${avgAssetLabel(avgAsset)}</span>` +
+          `<span style="white-space:nowrap">· 선을 짚으면 그 날 자산</span>`;
+      paintIntraSummary(cleanPts, statSummary, { intraday: isTodayView });
 
       const onP = (cx) => {
         const rect = svg.getBoundingClientRect();
