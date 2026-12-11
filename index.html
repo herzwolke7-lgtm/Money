@@ -1035,17 +1035,20 @@
       .bento > div { display: contents; }
       #portfolioView .hero { grid-column: 1; grid-row: 1; }
       #acctCard { grid-column: 2; grid-row: 1; }
-      #intraCard { grid-column: 1 / -1; grid-row: 2; }
-      #holdViewBar { grid-column: 1 / -1; grid-row: 3; }
-      #portfolioView .hold-grid { grid-column: 1 / -1; grid-row: 4; }
-      #heatCard { grid-column: 1 / -1; grid-row: 4; }
+      #holdViewBar { grid-column: 1 / -1; grid-row: 2; }
+      #portfolioView .hold-grid { grid-column: 1 / -1; grid-row: 3; }
+      #heatCard { grid-column: 1 / -1; grid-row: 3; }
+      #leadCard { grid-column: 1; grid-row: 4; }
+      #riskCard { grid-column: 2; grid-row: 4; }
       #divCard { grid-column: 1 / -1; grid-row: 5; }
       #perfCard { grid-column: 1; grid-row: 6; }
       #genportSection { grid-column: 2; grid-row: 6; }
       #periodPnlTableCard { grid-column: 1; grid-row: 7; }
-      #riskCard { grid-column: 2; grid-row: 7; }
-      #transferSummaryCard { grid-column: 1 / -1; grid-row: 8; }
-      #transferListCard { grid-column: 1 / -1; grid-row: 9; }
+      #transferSummaryCard { grid-column: 2; grid-row: 7; }
+      /* 오른쪽 좌은 칸에 들어간 카드의 지표 격자는 2열로 */
+      #transferSummaryCard .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #transferSummaryCard .stat-grid > .stat-item { padding-left: 0; padding-right: 14px; }
+      #transferSummaryCard .stat-grid > .stat-item:nth-child(even) { padding-left: 14px; padding-right: 0; }
     }
     .alloc-track > i { display: block; height: 100%; border-radius: 999px; }
 
@@ -1054,18 +1057,17 @@
       .bento { grid-template-columns: minmax(0, 1fr); }
       .bento > div { display: contents; }
       #portfolioView .hero { order: 1; }
-      #intraCard { order: 2; }
-      #acctCard { order: 3; }
-      #holdViewBar { order: 4; }
-      #portfolioView .hold-grid { order: 5; }
-      #heatCard { order: 5; }
-      #divCard { order: 6; }
-      #genportSection { order: 7; }
-      #perfCard { order: 8; }
+      #acctCard { order: 2; }
+      #holdViewBar { order: 3; }
+      #portfolioView .hold-grid { order: 4; }
+      #heatCard { order: 4; }
+      #leadCard { order: 5; }
+      #perfCard { order: 6; }
+      #divCard { order: 7; }
+      #genportSection { order: 8; }
       #riskCard { order: 9; }
       #periodPnlTableCard { order: 10; }
       #transferSummaryCard { order: 11; }
-      #transferListCard { order: 12; }
     }
 
     /* 지표 격자: 흰 카드 위 헤어라인 */
