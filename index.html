@@ -3655,6 +3655,194 @@
     [data-theme="dark"] .ua-badge { background: rgba(169, 180, 255, 0.16); }
     [data-theme="dark"] .ua-badge.hit { background: rgba(255, 107, 107, 0.16); color: #ff9a9a; }
   </style>
+  <style>
+    /* ═════════════════════════════════════════════════════════════════
+       v10 Living Terminal — 전광판 · 히어로 맥박 · 타임랩스 · 10호가
+       · 커서 스포트라이트 · 스크롤 리빌 · 계좌별 워터폴
+       (transform/opacity 만 움직인다 — 60fps GPU · prefers-reduced-motion 존중)
+       ═════════════════════════════════════════════════════════════════ */
+
+    /* ── ① 실시간 전광판 — LIVE 스트립 맨 아래 얇은 한 줄 ─────────────── */
+    .tk-bar { display: flex; align-items: stretch; border-top: 1px solid var(--line); background: var(--surface); }
+    .tk-toggle {
+      flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px;
+      border: 0; border-right: 1px solid var(--line); background: var(--surface); color: var(--ink-4);
+      font: inherit; font-size: 10.5px; font-weight: 600; letter-spacing: 0.02em; cursor: pointer; white-space: nowrap;
+      transition: color 140ms ease, background-color 140ms ease;
+    }
+    .tk-toggle:hover { color: var(--ink-2); background: var(--sunken); }
+    .tk-toggle i { width: 5px; height: 5px; border-radius: 50%; background: var(--live); box-shadow: 0 0 0 3px rgba(47, 125, 91, 0.12); }
+    .tk-toggle.is-off i { background: var(--ink-4); box-shadow: none; }
+    .tk-view {
+      position: relative; flex: 1 1 auto; min-width: 0; overflow: hidden; height: 34px;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 30px, #000 calc(100% - 38px), transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0, #000 30px, #000 calc(100% - 38px), transparent 100%);
+    }
+    .tk-track {
+      display: flex; align-items: stretch; width: max-content; height: 34px; will-change: transform;
+      animation: tkRoll var(--tk-dur, 70s) linear infinite;
+    }
+    .tk-view:hover .tk-track, .tk-view.is-hold .tk-track { animation-play-state: paused; }
+    @keyframes tkRoll { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
+    .tk-i {
+      display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 13px;
+      border: 0; border-right: 1px solid var(--line); background: transparent; color: inherit;
+      font: inherit; font-size: 11.5px; white-space: nowrap; text-align: left;
+    }
+    button.tk-i { cursor: pointer; }
+    button.tk-i:hover { background: var(--sunken); }
+    .tk-i .k { color: var(--ink-3); font-weight: 500; letter-spacing: 0.005em; }
+    .tk-i .p { color: var(--ink); font-weight: 600; letter-spacing: -0.012em; font-variant-numeric: tabular-nums; }
+    .tk-i .d { font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .tk-i .d.up { color: var(--up); }
+    .tk-i .d.down { color: var(--down); }
+    .tk-i .d.flat { color: var(--ink-4); }
+    .tk-i.is-idx .k { color: var(--ink-2); font-weight: 600; }
+    .tk-i .f { color: var(--ink-4); font-size: 10px; font-weight: 600; }
+    .tk-empty { display: flex; align-items: center; height: 34px; padding: 0 14px; font-size: 11px; color: var(--ink-4); }
+    @media (prefers-reduced-motion: reduce) {
+      .tk-track { animation: none; }
+      .tk-view { overflow-x: auto; }
+    }
+    html.no-motion .tk-track { animation: none; }
+    html.no-motion .tk-view { overflow-x: auto; }
+    @media (max-width: 640px) {
+      .live-strip.is-collapsible .tk-bar { grid-column: 1 / -1; order: 3; }
+      .live-strip.is-collapsible .ls-toggle { order: 4; }
+      .tk-i { padding: 0 11px; font-size: 11px; }
+      .tk-toggle { padding: 0 10px; font-size: 10px; }
+    }
+
+    /* ── ② 히어로 총자산 카드의 실시간 맥박 웨이브 ────────────────────── */
+    .hero { position: relative; }
+    .hero-pulse {
+      position: absolute; top: 38px; right: 20px; width: min(38%, 248px); height: 42px;
+      pointer-events: none; color: #2F3B8F; opacity: 0.4; z-index: 0;
+      transform-origin: 50% 50%; will-change: transform;
+    }
+    .hero-pulse path {
+      fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
+      vector-effect: non-scaling-stroke; transform-box: fill-box; transform-origin: 50% 50%;
+      animation: hpBreathe 7s ease-in-out infinite;
+    }
+    @keyframes hpBreathe { 0%, 100% { transform: scaleY(0.86); opacity: 0.78; } 50% { transform: scaleY(1.06); opacity: 1; } }
+    [data-theme="dark"] .hero-pulse { color: #A9B4FF; opacity: 0.48; }
+    @media (prefers-reduced-motion: reduce) { .hero-pulse path { animation: none; } }
+    html.no-motion .hero-pulse path { animation: none; }
+    @media (max-width: 820px) { .hero-pulse { top: 34px; right: 12px; width: 96px; height: 30px; opacity: 0.32; } }
+
+    /* 스파크라인 끝의 살아 있는 핑 닷 — 확산 동심원 링 */
+    .h-spark-wrap { position: relative; display: block; }
+    .h-ping {
+      position: absolute; right: 1px; width: 5px; height: 5px; margin-top: -2.5px; border-radius: 50%;
+      background: var(--pc, var(--up)); pointer-events: none;
+    }
+    .h-ping::after {
+      content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 1px solid var(--pc, var(--up));
+      opacity: 0; animation: hpPing 2.6s ease-out infinite; animation-delay: var(--dl, 0ms);
+    }
+    @keyframes hpPing { 0% { transform: scale(0.35); opacity: 0.55; } 72% { transform: scale(2.2); opacity: 0; } 100% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .h-ping::after { animation: none; } }
+    html.no-motion .h-ping::after { animation: none; }
+
+    /* ── ③ 자산 추이 — ▶ 재생 타임랩스 ───────────────────────────────── */
+    .rp-btn {
+      display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 9px; margin-right: 2px;
+      border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink-3);
+      font: inherit; font-size: 11px; font-weight: 600; letter-spacing: -0.01em; cursor: pointer;
+      transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+    }
+    .rp-btn:hover { border-color: var(--line-2); color: var(--ink); background: var(--sunken); }
+    .rp-btn.is-on { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 32%, transparent); background: var(--accent-soft); }
+    .rp-btn .tri { font-size: 8px; line-height: 1; }
+
+    /* ── ④ 상세 시트 10호가 — 매도(파랑) · 매수(빨강) 잔량 ───────────── */
+    .ob-box { margin-top: 14px; border: 1px solid var(--line); border-radius: var(--r-inner); background: var(--surface); overflow: hidden; }
+    .ob-head {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+      padding: 9px 12px 8px; border-bottom: 1px solid var(--line); background: var(--sunken);
+    }
+    .ob-head .k { font-size: 11px; font-weight: 600; letter-spacing: 0.02em; color: var(--ink-4); }
+    .ob-head .s { font-size: 11px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+    .ob-rows { padding: 7px 12px 5px; }
+    .ob-r { display: grid; grid-template-columns: 64px minmax(0, 1fr) 56px; align-items: center; gap: 8px; height: 19px; }
+    .ob-r .px { font-size: 11.5px; font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+    .ob-r.sell .px { color: var(--down); }
+    .ob-r.buy .px { color: var(--up); }
+    .ob-r .bar { position: relative; height: 8px; border-radius: 3px; background: var(--sunken); overflow: hidden; }
+    .ob-r .bar i {
+      position: absolute; left: 0; top: 0; bottom: 0; width: var(--w, 0%); border-radius: 3px;
+      transition: width 0.4s var(--ease-out); background: color-mix(in srgb, var(--down) 58%, transparent);
+    }
+    .ob-r.buy .bar i { background: color-mix(in srgb, var(--up) 58%, transparent); }
+    .ob-r .qty { font-size: 11px; color: var(--ink-3); text-align: right; font-variant-numeric: tabular-nums; }
+    .ob-mid {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 5px 0 4px; padding: 5px 0;
+      border-top: 1px dashed var(--line-2); border-bottom: 1px dashed var(--line-2);
+    }
+    .ob-mid .cur { font-size: 12.5px; font-weight: 700; letter-spacing: -0.012em; font-variant-numeric: tabular-nums; }
+    .ob-mid .d { font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .ob-mid .t { font-size: 10.5px; color: var(--ink-4); }
+    .ob-gauge { padding: 8px 12px 10px; border-top: 1px solid var(--line); }
+    .ob-gauge .lab { display: flex; justify-content: space-between; gap: 8px; font-size: 10.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+    .ob-gauge .lab b { font-weight: 600; }
+    .ob-gauge .track { display: flex; height: 7px; margin: 6px 0 5px; border-radius: 4px; overflow: hidden; background: var(--sunken); }
+    .ob-gauge .track i { display: block; height: 100%; transition: width 0.4s var(--ease-out); }
+    .ob-gauge .track i.s { background: color-mix(in srgb, var(--down) 62%, transparent); }
+    .ob-gauge .track i.b { background: color-mix(in srgb, var(--up) 62%, transparent); }
+    .ob-gauge .cap { font-size: 10.5px; color: var(--ink-4); line-height: 1.55; word-break: keep-all; }
+    .ob-gauge .cap b { font-weight: 600; color: var(--ink-2); }
+    .ob-load { padding: 16px 12px; font-size: 11.5px; color: var(--ink-4); text-align: center; }
+
+    /* ── ⑤ 커서 스포트라이트(PC 포인터) · 스크롤 인섹션 리빌 ────────── */
+    @media (hover: hover) and (pointer: fine) {
+      .panel { position: relative; }
+      .panel::after {
+        content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+        transition: opacity 300ms ease;
+        background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgba(47, 59, 143, 0.058), transparent 70%);
+      }
+      .panel:hover::after { opacity: 1; }
+      [data-theme="dark"] .panel::after {
+        background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgba(150, 168, 255, 0.075), transparent 70%);
+      }
+      @media (prefers-reduced-motion: reduce) { .panel::after { transition: none; } }
+    }
+    html.js-reveal .panel { transition: opacity 0.35s var(--ease-out), transform 0.35s var(--ease-out); }
+    html.js-reveal .panel:not(.is-in) { opacity: 0; transform: translateY(12px); }
+    @media (prefers-reduced-motion: reduce) {
+      html.js-reveal .panel, html.js-reveal .panel:not(.is-in) { opacity: 1; transform: none; transition: none; }
+    }
+    html.js-reveal.no-motion .panel, html.js-reveal.no-motion .panel:not(.is-in) { opacity: 1; transform: none; }
+
+    /* ── ⑥ X-Ray 워터폴 [전체 | 계좌별] ─────────────────────────────── */
+    .xr-seg {
+      display: inline-flex; gap: 2px; flex: 0 0 auto; margin-left: auto; padding: 1px;
+      border: 1px solid var(--line); border-radius: 999px; background: var(--sunken);
+    }
+    .xr-sb {
+      height: 20px; padding: 0 8px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-4);
+      font: inherit; font-size: 10.5px; font-weight: 600; letter-spacing: -0.01em; cursor: pointer;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+    .xr-sb:hover { color: var(--ink-2); }
+    .xr-sb.is-on { background: var(--surface); color: var(--ink); box-shadow: var(--sh-ctrl); }
+    .xr-h .v { margin-left: 2px; }
+
+    /* ── ⑦ 목표가 브라우저 알림 권한 버튼 ───────────────────────────── */
+    .ua-head .s { margin-left: auto; text-align: right; }
+    .ua-nbtn {
+      flex: 0 0 auto; height: 22px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--line);
+      background: var(--surface); color: var(--ink-4); font: inherit; font-size: 10px; font-weight: 600;
+      letter-spacing: -0.005em; cursor: pointer; white-space: nowrap;
+      transition: color 140ms ease, border-color 140ms ease, background-color 140ms ease;
+    }
+    .ua-nbtn:hover { color: var(--ink-2); border-color: var(--line-2); }
+    .ua-nbtn.is-on { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 30%, transparent); background: var(--accent-soft); }
+
+    /* ── ⑧ 시장 히트맵 섹터 부제 ─────────────────────────────────────── */
+    .tm-cell .sec { font-size: 10px; font-weight: 500; opacity: 0.72; letter-spacing: 0.005em; margin-top: 1px; }
+  </style>
 </head>
 <body>
   <!-- 목표가·38일선 알림 토스트 — 켜져 있을 때만 뜬다(상단 종 아이콘) -->
@@ -3834,6 +4022,16 @@
         <span class="ls-s" id="lsUsMktS">ET 시각 확인 중</span>
       </div>
     </div>
+    <!-- v10 — 실시간 전광판: 지수·환율·BTC·내 보유·주도주가 끊김 없이 흐른다.
+         마우스/터치를 올리면 멈추고, 종목을 누르면 상세 시트가 열린다. 오른쪽 토글로 끄고 켜기(localStorage). -->
+    <div class="tk-bar" id="tkBar">
+      <button class="tk-toggle" id="tkToggle" type="button" aria-pressed="true" onclick="tkToggleTape()" title="전광판 끄기 / 켜기">
+        <i></i><span id="tkToggleLabel">전광판</span>
+      </button>
+      <div class="tk-view" id="tkView" aria-label="실시간 전광판 — 지수·환율·내 보유·주도주">
+        <div class="tk-track" id="tkTrack"><span class="tk-empty">전광판 준비 중…</span></div>
+      </div>
+    </div>
     <button class="ls-toggle" id="lsToggle" type="button" aria-expanded="false" aria-controls="liveStrip" onclick="lsToggleRows()">
       <b>전체 지표</b> 펼치기 <span aria-hidden="true">▾</span>
     </button>
@@ -3907,6 +4105,10 @@
       <div>
         <!-- 히어로: 총자산 · 오늘 손익 · 배분 -->
         <section class="panel hero">
+          <!-- v10 — 실시간 맥박 웨이브: 잔잔히 숨쉬다가 5초 시세·BTC 틱이 오면 한 번 크게 뛰고 가라앉논다 -->
+          <svg class="hero-pulse" id="heroPulse" viewBox="0 0 240 42" preserveAspectRatio="none" aria-hidden="true">
+            <path id="heroPulsePath" d="M0 21 L24 21 L30 17 L36 25 L42 21 L60 21 L66 14 L72 28 L78 21 L102 21 L108 18 L114 24 L120 21 L144 21 L150 12 L156 30 L162 21 L186 21 L192 19 L198 23 L204 21 L240 21" />
+          </svg>
           <div class="hero-top">
             <div class="panel-label" id="mainLabel">총 합산 자산</div>
             <span class="hero-acct" id="heroAcct">키움 일반 · ISA · 토스 연금 · 미래에셋 · OKX</span>
@@ -4036,7 +4238,12 @@
           <div class="xr-leg" id="xrLeg"></div>
         </div>
         <div>
-          <div class="xr-h"><span class="k">오늘 손익 기여도</span><span class="v" id="xrWfSum">—</span></div>
+          <div class="xr-h"><span class="k">오늘 손익 기여도</span>
+            <span class="xr-seg" id="xrWfSeg" role="tablist" aria-label="기여도 기준">
+              <button class="xr-sb is-on" role="tab" aria-selected="true" data-wf="all" onclick="xrSetWf('all')">전체</button>
+              <button class="xr-sb" role="tab" aria-selected="false" data-wf="acct" onclick="xrSetWf('acct')">계좌별</button>
+            </span>
+            <span class="v" id="xrWfSum">—</span></div>
           <div class="xr-wf" id="xrWf"></div>
           <div class="xr-wf-tip">막대는 오늘 그 종목이 총자산을 얼마나 움직였는지(수량 × 전일 종가 대비)입니다. 현금·코인·환율은 나머지 한 칸으로 묶었습니다.</div>
         </div>
@@ -4116,7 +4323,7 @@
       </div>
       <div class="mk-heat-sum" id="mktSum"></div>
       <div class="tm-wrap" id="mktWrap"></div>
-      <div class="tm-note">면적은 시가총액, 색은 오늘 등락률입니다(60초 갱신). 칸을 누르면 그 종목의 1분·일·주 캔들차트와 뉴스가 바로 열립니다. 국내는 ETF·ETN을 뺀 일반 종목 시총 상위 15개, 미국은 빅테크·반도체 16종목입니다.</div>
+      <div class="tm-note">면적은 시가총액, 색은 오늘 등락률입니다(60초 갱신). 칸을 누르면 그 종목의 1분·일·주 캔들차트와 뉴스가 바로 열립니다. 국내는 ETF·ETN을 뺀 일반 종목 시총 상위 15개, 미국은 반도체·빅테크·금융·소비재·헬스케어 대표주 24종목입니다.</div>
     </section>
 
     <!-- 포트폴리오 히트맵 — 면적=평가금액 비중, 색=오늘 등락률(5초) -->
@@ -4304,6 +4511,9 @@
               <div class="card-meta" id="chartMeta">입출금 제외</div>
             </div>
             <div class="chart-tools">
+              <button class="rp-btn" id="rpBtn" type="button" onclick="chartReplay()" title="이 기간의 자산 곡선을 처음부터 다시 그립니다">
+                <span class="tri" aria-hidden="true">▶</span> 재생
+              </button>
               <div class="holdview-seg chart-mode-seg" id="chartModeSeg" role="tablist" aria-label="차트 값 선택">
                 <button class="hv-btn is-on" role="tab" aria-selected="true" data-cmode="asset" onclick="setChartMode('asset')">총자산</button>
                 <button class="hv-btn" role="tab" aria-selected="false" data-cmode="inv" onclick="setChartMode('inv')">순수 투자수익</button>
@@ -7122,6 +7332,8 @@
       }
       lsRenderGate();
       try { alBtc(); } catch (e) {}
+      hpKick();                                   // v10 — BTC 1초 틱도 맥박을 울린다
+      if (Date.now() - TKT.at > 900) tkPaint();   // 1초마다 DOM을 훑지 않게 0.9초에 한 번만
     }
 
     // 38일선 게이트 — 확정 종가 38개 평균과 현재가의 거리
@@ -7768,6 +7980,7 @@
       lsTickQuote();   // 주식 시세 칸(상태·다음 갱신 초)은 1초 타이머와 같은 함수가 그린다
       const src = document.getElementById("lsSource");
       if (src && window.__lsBaseSrc) src.textContent = window.__lsBaseSrc + (live ? " · 주식 5초" : "");
+      tkPaint();   // v10 — 전광판도 같은 주기에 값만 제자리 갱신
     }
 
     // 숫자를 다시 그린다 — 화면에 떠 있는 숫자끼리 어긋나지 않도록 전체 렌더를 다시 돌린다.
@@ -7817,7 +8030,8 @@
       if (j.us_session) QT.usSession = j.us_session;
       if (QT.indices && QT.indices.NASDAQ) QT.usSeen = true;
       QT.lastTick = Date.now();
-      if (qtApply() || idxMoved) qtRepaint();
+      const moved = qtApply() || idxMoved;
+      if (moved) { qtRepaint(); hpKick(); }   // v10 — 시세가 움직인 순간 히어로 맥박이 한 번 뛴다
       qtPaintStrip();
       // 첫 시세가 들어오면 장중 1분봉도 바로 한 번 받아 스파크라인을 채운다(30초 타이머를 기다리지 않게).
       if (!QT.chartsStarted) {
@@ -7897,11 +8111,13 @@
       const color = up ? "var(--up)" : "var(--down)";
       const baseY = (prevClose && prevClose >= lo && prevClose <= hi) ? Y(prevClose).toFixed(1) : null;
       const line = vals.map((v, i) => X(i).toFixed(1) + "," + Y(v).toFixed(1)).join(" ");
-      return `<svg class="h-spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">` +
+      return `<span class="h-spark-wrap"><svg class="h-spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">` +
         (baseY != null ? `<line x1="0" y1="${baseY}" x2="${w}" y2="${baseY}" stroke="var(--line-2)" stroke-width="1" stroke-dasharray="2 3" vector-effect="non-scaling-stroke"/>` : "") +
         `<polyline points="${line}" fill="none" stroke="${color}" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>` +
         `<rect x="${(X(vals.length - 1) - 1.2).toFixed(1)}" y="${(Y(last) - 1.2).toFixed(1)}" width="2.4" height="2.4" rx="1.2" fill="${color}"/>` +
-        `</svg>`;
+        `</svg>` +
+        // v10 — 현재가 끝점의 살아 있는 핑 닷(확산 링). 종목마다 다른 박자로 울린다.
+        `<i class="h-ping" style="top:${((Y(last) / h) * 100).toFixed(1)}%;--pc:${color};--dl:${(vals.length * 113) % 2100}ms"></i></span>`;
     }
     function qtRangeHtml(q) {
       if (!q) return "";
@@ -8918,6 +9134,7 @@
               : `오늘의 <b>${LEADV.market === "kosdaq" ? "코스닥" : "코스피"}</b> 주도주 · 보유 종목이 아니라 평단·수량은 없습니다.`}</div>`}
         ${shInfoHtml(code, px)}
         ${csHtml(sView, us ? null : QT.charts[code], q, "lead", nm, us, code)}
+        ${obBoxHtml(code, q)}
         ${uaBoxHtml(code, px, us)}
         <div class="sh-grid">
           ${cell("전일 대비", Number.isFinite(pct) ? (pct > 0 ? "+" : "") + pct.toFixed(2) + "%" : '<span class="dash">—</span>', Number.isFinite(pct) ? cls : "")}
@@ -8940,6 +9157,7 @@
           : "시세는 네이버 금융을 중계하는 kr-stock-quote Worker에서 5초마다, 장중 1분봉은 30초마다 갱신됩니다."}${q && q.tradedAt ? " 마지막 체결 " + escHtml(String(q.tradedAt).slice(11, 16)) + (us ? " ET." : ".") : ""}</div>
       `;
       if (shSetBody(body, leadHtml)) csBind(sView, code);
+      if (!us) obLoad(code, q);   // v10 — 국내 주도주도 호가를 보여 준다
       if (code) fdLoadNews(code);
       wlPaintStar();
     }
@@ -9009,6 +9227,7 @@
         </div>
         ${shInfoHtml(code, curPx)}
         ${csHtml(s, ch, q, acct, name)}
+        ${obBoxHtml(code, q)}
         ${uaBoxHtml(code, curPx, false)}
         <div class="sh-budget">
           <div class="k">지금 이 계좌로 살 수 있는 수량</div>
@@ -9039,6 +9258,7 @@
       `;
       const drew = shSetBody(body, bodyHtml);
       if (drew) csBind(s, code);
+      if (code) obLoad(code, q);   // v10 — 10호가(장중 5초·마감 60초)
       if (code) fdLoadNews(code);
       wlPaintStar();
       // 현재가도 같은 방식으로 굴러간다 — 시트가 다시 그려져도 이전 값에서 출발한다.
@@ -12890,6 +13110,7 @@
     }
 
     let chartW = 0, chartRzTimer = null;
+    const SVG_RP = { busy: false };   // v10 — 타임랩스 재생 중복 방지
     // 차트 선이 화면에 나타날 때 왼쪽에서 오른쪽으로 한 번 그려지게 한다(값·축은 그대로).
     //  미동작 설정(no-motion·prefers-reduced-motion)에서는 그냥 완성된 선을 보여 준다.
     function chartDrawIn(el) {
@@ -13100,13 +13321,13 @@
       const fmtAssetUnsigned = v => currentAcct === "okx"
         ? "$" + Number(v).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
         : `${Math.round(v).toLocaleString()}원`;
-      const setHoverHtml = (p) => {
-        const asset = getVal(p), inv = invShown(p), dc = dayChangeOf(p);
+      const setHoverNumbers = (asset, inv, dc) => {
         document.getElementById("hoverVal").innerHTML =
           `<span class="hv-w"><i>총자산</i><b>${fmtAssetUnsigned(asset)}</b></span>` +
           `<span class="hv-w"><i>순수수익</i><b class="${clsOf(inv)}">${fmtKrw(inv)}</b></span>` +
           (dc == null ? "" : `<span class="hv-w"><i>${isIntraday ? "장중" : "일간"}</i><b class="${clsOf(dc)}">${fmtKrw(dc)}</b></span>`);
       };
+      const setHoverHtml = (p) => setHoverNumbers(getVal(p), invShown(p), dayChangeOf(p));
       document.getElementById("hoverDate").textContent = label;
       setHoverHtml(last);
 
@@ -13266,6 +13487,49 @@
         setHoverHtml(last);
       };
       svg.onpointerleave = (e) => { if (!e || e.pointerType === "mouse") resetHover(); };
+
+      // v10 — ▶ 재생: 선택한 기간의 곡선을 0→끝까지 그리고, 위 수치를 시작→끝으로 카운트업한다.
+      //  (area는 같이 옅어지고, 점은 곡선 끝을 따라간다. 끝나면 원래 상태로 정확히 돌아간다)
+      const replayRun = (ms) => {
+        if (document.documentElement.classList.contains("no-motion")) return;
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        let len = 0;
+        try { len = line.getTotalLength(); } catch (e) { return; }
+        if (!(len > 0) || !Number.isFinite(len)) return;
+        if (SVG_RP.busy) return;
+        SVG_RP.busy = true;
+        const dur = Math.max(600, Number(ms) || 1400);
+        line.style.strokeDasharray = String(len);
+        line.style.strokeDashoffset = String(len);
+        polyArea.style.opacity = "0";
+        const x0 = coords[0].x, y0 = coords[0].y;
+        const x1 = coords[coords.length - 1].x, y1 = coords[coords.length - 1].y;
+        const a0 = getVal(first), a1 = getVal(last);
+        const i0 = invShown(first), i1 = invShown(last);
+        const d0 = dayChangeOf(first), d1 = dayChangeOf(last);
+        const t0 = performance.now();
+        document.getElementById("hoverDate").textContent = label;
+        const step = (t) => {
+          const k = Math.min(1, (t - t0) / dur);
+          const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;   // easeInOutQuad
+          line.style.strokeDashoffset = (len * (1 - e)).toFixed(1);
+          polyArea.style.opacity = (e * 0.95).toFixed(3);
+          activeDot.setAttribute("cx", (x0 + (x1 - x0) * e).toFixed(1));
+          activeDot.setAttribute("cy", (y0 + (y1 - y0) * e).toFixed(1));
+          setHoverNumbers(
+            a0 + (a1 - a0) * e, i0 + (i1 - i0) * e,
+            (d0 == null && d1 == null) ? null : (Number(d0) || 0) * (1 - e) + (Number(d1) || 0) * e
+          );
+          if (k < 1) { requestAnimationFrame(step); return; }
+          line.style.strokeDasharray = "";
+          line.style.strokeDashoffset = "";
+          polyArea.style.opacity = "";
+          SVG_RP.busy = false;
+          resetHover();
+        };
+        requestAnimationFrame(step);
+      };
+      window.__chartReplay = replayRun;
     }
 
     // === LOTTERY & PENSION MODULE ===
@@ -14899,7 +15163,7 @@
       const rows = mktRows();
       if (meta) {
         const t = MKTH.at ? qtClock(MKTH.at) : "";
-        meta.textContent = (MKTH.market === "us" ? "미국 · 시총 상위 16" : (MKTH.market === "kospi" ? "코스피" : "코스닥") + " · 시총 상위 15")
+        meta.textContent = (MKTH.market === "us" ? "미국 · 대표주 " + rows.length : (MKTH.market === "kospi" ? "코스피" : "코스닥") + " · 시총 상위 15")
           + (t ? " · " + t + " 갱신" : "");
       }
       if (!rows.length) {
@@ -14930,7 +15194,7 @@
             : p > 0 ? `rgba(191,59,47,${(0.10 + 0.26 * Math.min(1, Math.abs(p) / maxAbsN)).toFixed(3)})`
               : `rgba(32,90,158,${(0.10 + 0.26 * Math.min(1, Math.abs(p) / maxAbsN)).toFixed(3)})`;
           return `<div class="tm-row" role="button" tabindex="0" data-mk="${escHtml(r.code)}" onclick="mktOpen(this)" onkeydown="mktKey(event,this)"
-            title="${escHtml(r.name)} · 시총 ${mktCapTxt(r.marketCap, usd)} · ${usd ? "$" : ""}${Number(r.price || 0).toLocaleString(usd ? "en-US" : "ko-KR")}${usd ? "" : "원"}">
+            title="${escHtml(r.name)}${r.sector ? " · " + escHtml(r.sector) : ""} · 시총 ${mktCapTxt(r.marketCap, usd)} · ${usd ? "$" : ""}${Number(r.price || 0).toLocaleString(usd ? "en-US" : "ko-KR")}${usd ? "" : "원"}">
             <i class="tm-fill" style="width:${wgt.toFixed(1)}%;background:${bg}"></i>
             <span class="tm-rn">${escHtml(r.name)}</span>
             <span class="tm-rv ${pCls}">${pTxt}</span>
@@ -14971,11 +15235,12 @@
         return `<div class="tm-cell${tiny ? " is-tiny" : compact ? " is-compact" : big ? " is-big" : ""}" role="button" tabindex="0" data-mk="${escHtml(r.code)}"
           onclick="mktOpen(this)" onkeydown="mktKey(event,this)"
           style="left:${(r.x / W * 100).toFixed(3)}%;top:${(r.y / H * 100).toFixed(3)}%;width:${(r.w / W * 100).toFixed(3)}%;height:${(r.h / H * 100).toFixed(3)}%;background:${bg}"
-          title="${escHtml(r.name)} · 시총 ${mktCapTxt(r.marketCap, usd)} · ${fin ? pTxt : "—"} · ${pxShow}"
+          title="${escHtml(r.name)}${r.sector ? " · " + escHtml(r.sector) : ""} · 시총 ${mktCapTxt(r.marketCap, usd)} · ${fin ? pTxt : "—"} · ${pxShow}"
           aria-label="${escHtml(r.name)} 상세">
           <div class="n">${escHtml(nm)}</div>
           <div class="p ${pCls}">${pTxt}</div>
           ${compact || tiny ? "" : `<div class="w">${mktCapTxt(r.marketCap, usd)} · ${pxShow}</div>`}
+          ${big && r.sector ? `<div class="sec">${escHtml(r.sector)}</div>` : ""}
         </div>`;
       }).join("");
     }
@@ -14991,7 +15256,7 @@
     }
 
     // ── ③ 포트폴리오 X-Ray — 집중도 · 자산군 · 오늘 기여도 · What-If ─────
-    const XR = { whatIf: 0, drag: false };
+    const XR = { whatIf: 0, drag: false, wfMode: "all" };
     window.__xr = XR;   // 검증용
     const XR_CLS = [
       { k: "kr", label: "국내 개별주", color: "#2F3B8F" },
@@ -15033,7 +15298,7 @@
       const meta = document.getElementById("xrMeta");
       if (!meta || !payload) return;
       const x = xrNow();
-      const sig = [Math.round(x.total), Math.round(x.stockTotal), Math.round(x.cash), Math.round(x.coin), Math.round(x.todayTotal)]
+      const sig = [Math.round(x.total), Math.round(x.stockTotal), Math.round(x.cash), Math.round(x.coin), Math.round(x.todayTotal), XR.wfMode || "all"]
         .concat(x.holds.map((h) => Math.round(Number(h.evlt) || 0) + ":" + (Number.isFinite(Number(h.pct)) ? Number(h.pct).toFixed(2) : "-"))).join("|");
       if (sig === XR.sig) { xrWhatIf(XR.whatIf, true); return; }
       XR.sig = sig;
@@ -15095,8 +15360,17 @@
       // 장부의 '오늘 손익'에는 현금·코인·환율이 섞여 있어 그 차이를 막대로 지어내지 않고 각주로만 적는다.
       const boxW = Math.max(260, Math.round(box.getBoundingClientRect().width || 520));
       const narrow = boxW < 480;
-      const keep = narrow ? 4 : 5;                      // 좁은 화면은 이름표가 겹치지 않게 한 칸 덜 세운다
-      const sorted = x.rows.filter((r) => Math.abs(r.v) >= 1).sort((a, b) => Math.abs(b.v) - Math.abs(a.v));
+      // v10 — [전체|계좌별]: 같은 오늘 기여를 계좌 단위로 묶어서도 본다(막대 정의는 그대로).
+      const byAcct = XR.wfMode === "acct";
+      const srcRows = byAcct
+        ? (() => {
+            const m = new Map();
+            x.rows.forEach((r) => { const k = r.acct || "kiwoom"; m.set(k, (m.get(k) || 0) + r.v); });
+            return Array.from(m.entries()).map(([k, v]) => ({ name: acctNameOf(k), v: v, acct: k }));
+          })()
+        : x.rows;
+      const keep = narrow ? (byAcct ? 4 : 4) : (byAcct ? 6 : 5);   // 좁은 화면은 이름표가 겹치지 않게 한 칸 덜 세운다
+      const sorted = srcRows.filter((r) => Math.abs(r.v) >= 1).sort((a, b) => Math.abs(b.v) - Math.abs(a.v));
       const named = sorted.slice(0, keep);
       const restV = sorted.slice(keep).reduce((a, r) => a + r.v, 0);
       const bars = named.map((r) => ({ name: r.name, v: r.v }));
@@ -15105,9 +15379,16 @@
       const total = bars.reduce((a, b) => a + b.v, 0);
       const t = Number(x.todayTotal) || 0;
       if (sumEl) {
-        sumEl.innerHTML = `주식 합계 <b class="${total > 0 ? "c-up" : total < 0 ? "c-down" : ""}">${total > 0 ? "+" : ""}${Math.round(total).toLocaleString()}원</b>`;
+        sumEl.innerHTML = `${byAcct ? "계좌 주식" : "주식 합계"} <b class="${total > 0 ? "c-up" : total < 0 ? "c-down" : ""}">${total > 0 ? "+" : ""}${Math.round(total).toLocaleString()}원</b>`;
       }
-      if (!bars.length) { box.innerHTML = `<div class="sh-empty">오늘 손익 기여도를 계산할 종목이 없습니다.</div>`; return; }
+      // 같은 그림을 보면서 무엇을 세는지 헷갈리지 않게 각주를 모드에 맞춘다.
+      const tipEl = box.parentElement ? box.parentElement.querySelector(".xr-wf-tip") : null;
+      if (tipEl) {
+        tipEl.textContent = byAcct
+          ? "막대는 오늘 그 계좌의 주식이 총자산을 얼마나 움직였는지(수량 × 전일 종가 대비)입니다. 현금·코인·환율은 넣지 않았습니다."
+          : "막대는 오늘 그 종목이 총자산을 얼마나 움직였는지(수량 × 전일 종가 대비)입니다. 현금·코인·환율은 나머지 한 칸으로 묶었습니다.";
+      }
+      if (!bars.length) { box.innerHTML = `<div class="sh-empty">${byAcct ? "오늘 손익 기여도를 계산할 계좌가 없습니다." : "오늘 손익 기여도를 계산할 종목이 없습니다."}</div>`; return; }
       const W = boxW;
       const H = 176, PT = 24, PB = 34, IH = H - PT - PB;
       let cum = 0;
@@ -15364,7 +15645,10 @@
       const cur = Number(px) > 0 ? Number(px) : 0;
       const hint = cur ? `현재가 ${cur.toLocaleString(usd ? "en-US" : "ko-KR")}${usd ? "$" : "원"}` : "";
       return `<div class="ua-box">
-        <div class="ua-head"><span class="k">내 목표가 · 손절가</span><span class="s">${hint}</span></div>
+        <div class="ua-head"><span class="k">내 목표가 · 손절가</span>
+          <button class="ua-nbtn${uaNotifState() === "granted" ? " is-on" : ""}" id="uaNotifBtn" type="button" onclick="uaNotifAsk()"
+                  title="목표가·손절가에 닿으면 이 브라우저에도 알림을 보냅니다">${uaNotifLabel()}</button>
+          <span class="s">${hint}</span></div>
         <div class="ua-row">
           <span class="ua-lab l-tgt">목표</span>
           <input class="ua-in" id="uaTgt" type="number" inputmode="decimal" min="0" step="any" placeholder="${usd ? "목표가 $" : "목표가 원"}"
@@ -15391,9 +15675,11 @@
         const u = usd ? "$" : "원";
         if (a.tgt > 0 && px >= a.tgt && alOnce("ua-tgt:" + code + ":" + a.at)) {
           toast("내 목표가 도달", `${code} ${px.toLocaleString(usd ? "en-US" : "ko-KR")}${u} · 내 목표 ${a.tgt.toLocaleString(usd ? "en-US" : "ko-KR")}${u}`, "hit", 9000);
+          uaNotify("내 목표가 도달 · " + code, `${px.toLocaleString(usd ? "en-US" : "ko-KR")}${u} — 내 목표 ${a.tgt.toLocaleString(usd ? "en-US" : "ko-KR")}${u}`, "ua-tgt:" + code);
         }
         if (a.stop > 0 && px <= a.stop && alOnce("ua-stop:" + code + ":" + a.at)) {
           toast("내 손절가 닿음", `${code} ${px.toLocaleString(usd ? "en-US" : "ko-KR")}${u} · 내 손절 ${a.stop.toLocaleString(usd ? "en-US" : "ko-KR")}${u}`, "near", 9000);
+          uaNotify("내 손절가 닿음 · " + code, `${px.toLocaleString(usd ? "en-US" : "ko-KR")}${u} — 내 손절 ${a.stop.toLocaleString(usd ? "en-US" : "ko-KR")}${u}`, "ua-stop:" + code);
         }
       });
     }
@@ -15501,12 +15787,408 @@
       el.title = `오늘 내 계좌 ${pct > 0 ? "+" : ""}${pct.toFixed(2)}% · 코스피 ${ks > 0 ? "+" : ""}${ks.toFixed(2)}% · 초과수익 ${alpha > 0 ? "+" : ""}${alpha.toFixed(2)}%p`;
     }
 
+    // ═════════════════════════════════════════════════════════════════
+    //  v10 Living Terminal — 살아 숨쉬는 인터랙션
+    //   ① 전광판  ② 히어로 맥박·핑 닷  ③ 타임랩스 재생  ④ 10호가
+    //   ⑤ 커서 스포트라이트·스크롤 리빌 ⑥ 계좌별 워터폴 · 목표가 알림
+    //  모두 transform/opacity 위주로 움직이고, 값은 DOM을 새로 만들지 않고 제자리에서 바꾼다(호흡이 끊기지 않게).
+    // ═════════════════════════════════════════════════════════════════
+
+    // ── ① 실시간 전광판 — 지수 · 환율 · BTC · 내 보유 · 오늘 주도주 ─────
+    const TKT = { off: false, sig: "", at: 0 };
+    function tkHeldList() {
+      if (!payload) return [];
+      const seen = {}, rows = [];
+      ["kiwoom", "kiwoom_isa", "toss", "mirae"].forEach((k) => {
+        const a = (payload.latest || {})[k] || {};
+        (a.stocks || []).forEach((s) => {
+          const code = qtCodeOf(s.name);
+          if (!code || seen[code]) return;
+          seen[code] = 1;
+          rows.push({ acct: k === "kiwoom_isa" ? "isa" : k, name: s.name, code: code });
+        });
+      });
+      return rows;
+    }
+    function tkQuoteOf(code) { return qtIsUS(code) ? qtUsOf(code) : (QT.quotes[code] || null); }
+    function tkPctTxt(p) { return Number.isFinite(p) ? (p > 0 ? "+" : "") + p.toFixed(2) + "%" : ""; }
+    function tkItems() {
+      const items = [];
+      const idx = (k, label) => {
+        const q = (QT.indices || {})[k];
+        if (!q || !Number.isFinite(Number(q.price))) return;
+        items.push({
+          key: "i:" + k, label: label, kind: "idx", pct: Number(q.pct), d: tkPctTxt(Number(q.pct)),
+          px: Number(q.price).toLocaleString("ko-KR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+        });
+      };
+      idx("KOSPI", "코스피"); idx("KOSDAQ", "코스닥");
+      idx("NASDAQ", "나스닥"); idx("SP500", "S&P500");
+      if (Number(MKT.last) > 0) {
+        const chg = MKT.open24h ? (MKT.last / MKT.open24h - 1) * 100 : NaN;
+        items.push({ key: "i:BTC", label: "BTC", kind: "idx", pct: chg, d: tkPctTxt(chg), px: "$" + Math.round(MKT.last).toLocaleString("en-US") });
+      }
+      idx("USDKRW", "원/달러");
+      const shown = {};
+      tkHeldList().forEach((h) => {
+        const q = tkQuoteOf(h.code);
+        if (!q || !Number.isFinite(Number(q.price)) || shown[h.code]) return;
+        shown[h.code] = 1;
+        const usd = qtIsUS(h.code);
+        items.push({
+          key: "s:" + h.acct + ":" + h.code, label: h.name, kind: "stock", code: h.code, acct: h.acct, name: h.name,
+          pct: Number(q.pct), d: tkPctTxt(Number(q.pct)),
+          px: usd ? "$" + Number(q.price).toFixed(2) : Math.round(Number(q.price)).toLocaleString("ko-KR"),
+        });
+      });
+      // 오늘 주도주 — 지금 순위표가 보고 있는 시장의 상승 상위 5개
+      const set = FD.leaders ? (FD.leaders[LEAD.market] || {}) : {};
+      (set.up || []).slice(0, 5).forEach((r) => {
+        const code = String(r.code || "").toUpperCase();
+        if (!code || shown[code]) return;
+        shown[code] = 1;
+        const us = LEAD.market === "us";
+        items.push({
+          key: "l:" + LEAD.market + ":" + code, kind: "lead", code: code, market: LEAD.market, name: r.name || code,
+          label: us ? (r.name_kr || shortUsName(r.name || code)) : (r.name || code),
+          pct: Number(r.pct), d: tkPctTxt(Number(r.pct)),
+          px: us ? "$" + Number(r.price || 0).toFixed(2) : Math.round(Number(r.price) || 0).toLocaleString("ko-KR"),
+        });
+      });
+      return items;
+    }
+    function tkItemHtml(it) {
+      const cls = !Number.isFinite(it.pct) ? "flat" : it.pct > 0 ? "up" : it.pct < 0 ? "down" : "flat";
+      const body = `<span class="k">${escHtml(it.label)}</span><span class="p">${escHtml(it.px)}</span>` +
+        (it.d ? `<span class="d ${cls}">${escHtml(it.d)}</span>` : "");
+      return it.kind === "idx"
+        ? `<span class="tk-i is-idx" data-tk="${escHtml(it.key)}">${body}</span>`
+        : `<button class="tk-i" type="button" data-tk="${escHtml(it.key)}" onclick="tkOpenTape(this)" title="상세 보기">${body}</button>`;
+    }
+    function tkPaint() {
+      const track = document.getElementById("tkTrack");
+      if (!track || TKT.off) return;
+      const items = tkItems();
+      if (!items.length) {
+        if (TKT.sig !== "empty") { track.innerHTML = `<span class="tk-empty">시세를 기다리는 중…</span>`; TKT.sig = "empty"; }
+        return;
+      }
+      const sig = items.map((i) => i.key).join("|");
+      if (sig !== TKT.sig) {
+        // 두 벌을 붙여 놓고 -50%만큼 흘린다 — 이음매가 보이지 않는 무한 루프.
+        track.innerHTML = items.map(tkItemHtml).join("") + items.map(tkItemHtml).join("");
+        TKT.sig = sig;
+        const half = track.scrollWidth / 2;
+        track.style.setProperty("--tk-dur", Math.max(26, Math.min(110, Math.round(half / 54))) + "s");
+      }
+      // 값은 제자리 갱신 — 5초마다 DOM을 다시 만들면 흐름이 끊긴다.
+      const byKey = {};
+      items.forEach((i) => { byKey[i.key] = i; });
+      track.querySelectorAll("[data-tk]").forEach((el) => {
+        const it = byKey[el.dataset.tk];
+        if (!it) return;
+        const p = el.querySelector(".p"), d = el.querySelector(".d");
+        if (p && p.textContent !== it.px) p.textContent = it.px;
+        if (d && d.textContent !== it.d) {
+          d.textContent = it.d;
+          d.className = "d " + (!Number.isFinite(it.pct) ? "flat" : it.pct > 0 ? "up" : it.pct < 0 ? "down" : "flat");
+        }
+      });
+      TKT.at = Date.now();
+    }
+    function tkOpenTape(el) {
+      const key = el && el.dataset ? el.dataset.tk : "";
+      let m = String(key).match(/^s:([^:]+):(.+)$/);
+      if (m) {
+        const held = tkHeldList().filter((h) => h.acct === m[1] && h.code === m[2])[0];
+        if (held) openStockSheet(held.acct, held.name);
+        return;
+      }
+      m = String(key).match(/^l:([^:]+):(.+)$/);
+      if (m) openLeadSheet(m[2], "", m[1], "lead");
+    }
+    function tkApply() {
+      const view = document.getElementById("tkView");
+      const btn = document.getElementById("tkToggle");
+      const lab = document.getElementById("tkToggleLabel");
+      if (view) view.style.display = TKT.off ? "none" : "";
+      if (btn) {
+        btn.classList.toggle("is-off", TKT.off);
+        btn.setAttribute("aria-pressed", TKT.off ? "false" : "true");
+        btn.title = TKT.off ? "전광판 켜기" : "전광판 끄기";
+      }
+      if (lab) lab.textContent = TKT.off ? "전광판 꺼짐" : "전광판";
+    }
+    function tkToggleTape() {
+      TKT.off = !TKT.off;
+      try { localStorage.setItem("money.ticker", TKT.off ? "off" : "on"); } catch (e) {}
+      tkApply();
+      if (!TKT.off) { TKT.sig = ""; tkPaint(); }
+      toast(TKT.off ? "전광판을 껐습니다" : "전광판을 켰습니다", TKT.off ? "오른쪽 위 버튼을 누르면 다시 흐릅니다." : "지수·환율·내 보유·주도주가 다시 흐릅니다.", "info", 2600);
+    }
+    function tkStart() {
+      try { TKT.off = localStorage.getItem("money.ticker") === "off"; } catch (e) { TKT.off = false; }
+      tkApply();
+      const view = document.getElementById("tkView");
+      if (view) {
+        // 터치에서는 손을 올린 동안 멈춘다(마우스는 CSS :hover).
+        view.addEventListener("pointerdown", () => view.classList.add("is-hold"));
+        ["pointerup", "pointercancel", "pointerleave"].forEach((ev) =>
+          view.addEventListener(ev, () => view.classList.remove("is-hold")));
+      }
+      tkPaint();
+    }
+
+    // ── ② 히어로 맥박 — 시세 틱이 올 때마다 파동이 한 번 뛰었다 가라앉는다 ──
+    const HP = { at: 0, timer: 0 };
+    // 주기가 다른 사인 셋을 겹쳐 '숨쉬는 파형'을 만든다 — 값이 아니라 모양만 필요하다.
+    function hpBuildWave() {
+      const el = document.getElementById("heroPulsePath");
+      if (!el) return;
+      const W = 240, H = 42, cy = H / 2, out = [];
+      for (let x = 0; x <= W; x += 2) {
+        const t = x / W;
+        const y = cy + Math.sin(t * Math.PI * 5.4) * 5.4 + Math.sin(t * Math.PI * 2.1 + 1.2) * 7.2 + Math.sin(t * Math.PI * 13 + 0.5) * 1.8;
+        out.push((x ? "L" : "M") + x + " " + y.toFixed(1));
+      }
+      el.setAttribute("d", out.join(" "));
+    }
+    function hpKick() {
+      const el = document.getElementById("heroPulse");
+      if (!el || document.hidden) return;
+      if (document.documentElement.classList.contains("no-motion")) return;
+      const now = Date.now();
+      if (now - HP.at < 600) return;   // 초당 여러 번 올라도 박동은 한 번만
+      HP.at = now;
+      if (typeof el.animate !== "function" || !el.getAnimations) return;
+      // Web Animations 사용 — 클래스 토글로 애니메이션을 다시 틀 때의 재시작 문제를 피하고,
+      // 이전 박동이 남아 있으면 즉시 취소해 겹치지 않게 한다.
+      el.getAnimations().forEach((a) => a.cancel());
+      el.animate([
+        { transform: "scaleY(0.92)", offset: 0 },
+        { transform: "scaleY(1.85)", offset: 0.16 },
+        { transform: "scaleY(0.9)", offset: 0.44 },
+        { transform: "scaleY(1.3)", offset: 0.68 },
+        { transform: "scaleY(0.92)", offset: 1 },
+      ], { duration: 900, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
+    }
+
+    // ── ③ 타임랩스 재생 — renderAssetChart 가 남긴 러너를 부른다 ─────────
+    function chartReplay() {
+      const run = window.__chartReplay;
+      if (typeof run !== "function") return;
+      const btn = document.getElementById("rpBtn");
+      if (btn) { btn.classList.add("is-on"); setTimeout(() => btn.classList.remove("is-on"), 1500); }
+      run(1400);
+    }
+
+    // ── ④ 상세 시트 10호가 — 매도(파랑) · 매수(빨강) 잔량과 세력 비율 ─────
+    const OB = { code: "", data: null, at: 0, busy: false };
+    function obNum(v) { const n = Number(v); return Number.isFinite(n) ? n.toLocaleString("ko-KR") : "—"; }
+    function obGaugeOf(d) {
+      const totS = Number(d.totalSell) || d.sell.reduce((a, x) => a + (Number(x.count) || 0), 0);
+      const totB = Number(d.totalBuy) || d.buy.reduce((a, x) => a + (Number(x.count) || 0), 0);
+      const sum = totS + totB || 1;
+      const sPct = (totS / sum) * 100;
+      return { totS: totS, totB: totB, sPct: sPct, bPct: 100 - sPct };
+    }
+    function obRowsHtml(d) {
+      const list = d.sell.concat(d.buy);
+      const maxCnt = Math.max(1, ...list.map((x) => Number(x.count) || 0));
+      const row = (x, side) => `<div class="ob-r ${side}"><span class="px">${obNum(x.price)}</span>` +
+        `<span class="bar"><i style="--w:${(((Number(x.count) || 0) / maxCnt) * 100).toFixed(1)}%"></i></span>` +
+        `<span class="qty">${obNum(x.count)}</span></div>`;
+      return d.sell.map((x) => row(x, "sell")).join("") + d.buy.map((x) => row(x, "buy")).join("");
+    }
+    function obMidHtml(d, q) {
+      const cur = q && Number(q.price) > 0 ? Number(q.price) : null;
+      const pct = q && Number.isFinite(Number(q.pct)) ? Number(q.pct) : NaN;
+      return `<div class="ob-mid"><span class="cur">${cur != null ? obNum(cur) + "원" : "현재가 —"}</span>` +
+        `<span class="t">${d.sell.length + d.buy.length}호가 · 잔량(주)</span>` +
+        `<span class="d ${!Number.isFinite(pct) ? "" : pct > 0 ? "c-up" : pct < 0 ? "c-down" : ""}">${Number.isFinite(pct) ? (pct > 0 ? "+" : "") + pct.toFixed(2) + "%" : ""}</span></div>`;
+    }
+    function obGaugeHtml(d) {
+      const g = obGaugeOf(d);
+      const lead = g.bPct >= g.sPct ? "매수" : "매도";
+      return `<div class="ob-gauge">` +
+        `<div class="lab"><span>매도 <b>${obNum(g.totS)}</b></span><span>매수 <b>${obNum(g.totB)}</b></span></div>` +
+        `<div class="track"><i class="s" style="width:${g.sPct.toFixed(1)}%"></i><i class="b" style="width:${g.bPct.toFixed(1)}%"></i></div>` +
+        `<div class="cap">${lead} 우위 <b>${Math.max(g.sPct, g.bPct).toFixed(1)}%</b> — 위가 매도(파랑), 아래가 매수(빨강)이고 막대 길이는 그 호가의 잔량입니다. 장중에는 5초마다 다시 받습니다.</div>` +
+        `</div>`;
+    }
+    function obHeadHtml(d) {
+      return `<div class="ob-head"><span class="k">호가 · 매도/매수 잔량</span><span class="s">${d ? "네이버 10호가 · " + qtClock(OB.at) : "불러오는 중"}</span></div>`;
+    }
+    function obBoxHtml(code, q) {
+      if (!code || qtIsUS(code)) return "";
+      const d = OB.code === code ? OB.data : null;
+      const inner = d
+        ? `<div class="ob-rows">${obRowsHtml(d)}${obMidHtml(d, q)}</div>${obGaugeHtml(d)}`
+        : `<div class="ob-load">호가를 불러오는 중…</div>`;
+      return `<div class="ob-box" id="obBox" data-code="${escHtml(code)}" data-ready="${d ? 1 : ""}">${obHeadHtml(d)}${inner}</div>`;
+    }
+    // 같은 호가 단계면 DOM을 그대로 두고 잔량 막대만 부드럽게 움직인다(transition: width .4s).
+    function obPatch(box, d, q) {
+      const rows = box.querySelectorAll(".ob-r");
+      const list = d.sell.concat(d.buy);
+      if (rows.length !== list.length) return false;
+      for (let i = 0; i < rows.length; i++) {
+        const pxEl = rows[i].querySelector(".px");
+        if (!pxEl || pxEl.textContent.trim() !== obNum(list[i].price)) return false;
+      }
+      const maxCnt = Math.max(1, ...list.map((x) => Number(x.count) || 0));
+      rows.forEach((r, i) => {
+        const bar = r.querySelector(".bar i"), qty = r.querySelector(".qty");
+        if (bar) bar.style.setProperty("--w", (((Number(list[i].count) || 0) / maxCnt) * 100).toFixed(1) + "%");
+        if (qty) qty.textContent = obNum(list[i].count);
+      });
+      const mid = box.querySelector(".ob-mid"), g = box.querySelector(".ob-gauge");
+      if (mid) mid.outerHTML = obMidHtml(d, q);
+      if (g) g.outerHTML = obGaugeHtml(d);
+      const head = box.querySelector(".ob-head .s");
+      if (head) head.textContent = "네이버 10호가 · " + qtClock(OB.at);
+      return true;
+    }
+    function obRender(q) {
+      const box = document.getElementById("obBox");
+      if (!box || !OB.data) return;
+      if (box.dataset.ready === "1" && obPatch(box, OB.data, q)) return;
+      box.dataset.ready = "1";
+      box.innerHTML = obHeadHtml(OB.data) +
+        `<div class="ob-rows">${obRowsHtml(OB.data)}${obMidHtml(OB.data, q)}</div>` + obGaugeHtml(OB.data);
+    }
+    async function obLoad(code, q) {
+      if (!code || qtIsUS(code)) return;
+      const box = document.getElementById("obBox");
+      if (!box) return;
+      box.dataset.code = code;
+      const open = q && String(q.marketStatus || "").toUpperCase() === "OPEN";
+      const fresh = OB.code === code && OB.data && Date.now() - OB.at < (open ? 5000 : 60000);
+      if (fresh) { obRender(q); return; }
+      if (OB.busy) return;
+      OB.busy = true;
+      const j = await fdGet("?orderbook=" + code);
+      OB.busy = false;
+      const d = j && j.orderbook ? j.orderbook[code] : null;
+      if (!d) {
+        if (OB.code !== code) { OB.code = code; OB.data = null; }
+        const b = document.getElementById("obBox");
+        if (b && OB.code === code) {
+          b.dataset.ready = "";
+          b.innerHTML = `<div class="ob-head"><span class="k">호가 · 매도/매수 잔량</span><span class="s">지금은 받을 수 없음</span></div><div class="ob-load">호가를 받아오지 못했습니다. 잠시 후 다시 시도합니다.</div>`;
+        }
+        return;
+      }
+      OB.code = code; OB.data = d; OB.at = Date.now();
+      obRender(q);
+    }
+
+    // ── ⑤ 목표가 브라우저 알림 (Notification API) ─────────────────────
+    function uaNotifState() {
+      return typeof Notification === "undefined" ? "unsupported" : Notification.permission;
+    }
+    function uaNotifLabel() {
+      const s = uaNotifState();
+      return s === "granted" ? "알림 켜짐" : s === "denied" ? "알림 차단됨" : s === "unsupported" ? "알림 미지원" : "알림 권한";
+    }
+    function uaNotify(title, body, tag) {
+      try {
+        if (uaNotifState() !== "granted") return;
+        new Notification(title, { body: body, icon: "icon-192.png", tag: tag || "money-alert" });
+      } catch (e) { /* 미설치 PWA 등에서는 조용히 넘어간다 */ }
+    }
+    async function uaNotifAsk() {
+      let s = uaNotifState();
+      if (s === "unsupported") {
+        toast("이 브라우저는 알림을 지원하지 않습니다", "휴대폰에서 이 사이트를 홈 화면에 설치(PWA)하면 브라우저 알림을 쓸 수 있습니다.", "info", 5200);
+        return;
+      }
+      if (s === "default") { try { s = await Notification.requestPermission(); } catch (e) { s = "denied"; } }
+      const b = document.getElementById("uaNotifBtn");
+      if (b) { b.textContent = uaNotifLabel(); b.classList.toggle("is-on", s === "granted"); }
+      if (s === "granted") {
+        toast("목표가 브라우저 알림을 켰습니다", "5초 시세가 목표·손절 가격에 닿으면 이 브라우저에도 알림이 뜹니다.", "hit", 5000);
+        uaNotify("Money · 알림 준비 완료", "목표가·손절가에 닿으면 이 창에서 알려드립니다.", "money-perm");
+      } else if (s === "denied") {
+        toast("알림이 차단되어 있습니다", "주소창의 자물쇠(사이트 설정) → 알림 허용으로 바꾸면 켜집니다.", "near", 6000);
+      }
+    }
+
+    // ── ⑥ X-Ray 워터폴 [전체 | 계좌별] ────────────────────────────────
+    function xrSetWf(m) {
+      XR.wfMode = m === "acct" ? "acct" : "all";
+      document.querySelectorAll("#xrWfSeg .xr-sb").forEach((b) => {
+        const on = b.dataset.wf === XR.wfMode;
+        b.classList.toggle("is-on", on);
+        b.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      if (!payload) return;
+      XR.sig = "";          // 같은 시그니처라도 다시 세운다
+      xrRender();
+    }
+
+    // ── ⑦ 커서 스포트라이트 · 스크롤 인섹션 리빌 ──────────────────────
+    function spotlightStart() {
+      if (!(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches)) return;
+      let raf = 0, last = null;
+      document.addEventListener("pointermove", (e) => {
+        if (e.pointerType !== "mouse") return;
+        last = e;
+        if (raf) return;
+        raf = requestAnimationFrame(() => {
+          raf = 0;
+          const ev = last;
+          if (!ev || !ev.target || !ev.target.closest) return;
+          const p = ev.target.closest(".panel");
+          if (!p) return;
+          const r = p.getBoundingClientRect();
+          p.style.setProperty("--mx", Math.round(ev.clientX - r.left) + "px");
+          p.style.setProperty("--my", Math.round(ev.clientY - r.top) + "px");
+        });
+      }, { passive: true });
+    }
+    function revealStart() {
+      const panels = Array.prototype.slice.call(document.querySelectorAll(".panel"));
+      if (!panels.length || !("IntersectionObserver" in window)) return;
+      document.documentElement.classList.add("js-reveal");
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((en) => {
+          if (!en.isIntersecting) return;
+          en.target.classList.add("is-in");
+          io.unobserve(en.target);
+        });
+      }, { rootMargin: "0px 0px -6% 0px", threshold: 0.01 });
+      const vh = window.innerHeight || 800;
+      panels.forEach((p) => {
+        // 첫 화면에 걸친 카드는 기다리지 않고 바로 보인다(깜빡임 없음).
+        if (p.getBoundingClientRect().top < vh * 0.94) p.classList.add("is-in");
+        else io.observe(p);
+      });
+      // 탭을 바꾸면 숨어 있던 카드가 나타난다 — 보이는 카드만 즉시 깨우는 안전망.
+      window.revealSweep = () => {
+        const h = window.innerHeight || 800;
+        panels.forEach((p) => {
+          if (p.classList.contains("is-in") || !p.getClientRects().length) return;
+          if (p.getBoundingClientRect().top < h * 0.98) { p.classList.add("is-in"); io.unobserve(p); }
+        });
+      };
+      document.addEventListener("click", (e) => {
+        if (e.target && e.target.closest && e.target.closest(".seg-btn, .pill-btn, .lead-btn, .hv-btn, .dv-seg-btn")) {
+          setTimeout(window.revealSweep, 90);
+        }
+      }, true);
+    }
+
     // v4 시작 — 테마 · PWA · 알림 상태를 먼저 세팅한다.
     themeStart();
     pwaStart();
     alStart();
     privStart();   // v9 — 금액 가리기 · 내 목표가(이 브라우저 저장값)
     uaStart();
+    tkStart();        // v10 — 전광판(끄기 상태는 이 브라우저에 저장)
+    hpBuildWave();    // v10 — 히어로 맥박 파형
+    revealStart();    // v10 — 스크롤 인섹션 리빌
+    spotlightStart(); // v10 — PC 포인터 스포트라이트
     window.__odoLoop = odoLoop;
 
     loadDivPlan();
