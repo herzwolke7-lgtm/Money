@@ -2756,7 +2756,8 @@
     .lead-pct { font-size: 12.5px; font-weight: 600; white-space: nowrap; }
     .lead-note { margin-top: 10px; font-size: 11px; color: var(--ink-4); line-height: 1.55; word-break: keep-all; }
     @media (max-width: 640px) {
-      .lead-row { gap: 8px; padding: 9px 0; }
+      .lead-row { grid-template-columns: 15px minmax(0, 1fr) 78px 64px; gap: 8px; padding: 9px 0; }
+      .lead-go { display: none; }
       .lead-nm b { font-size: 12.5px; }
       .lead-px, .lead-pct { font-size: 12px; }
     }
@@ -3049,8 +3050,9 @@
     .lead-row {
       width: 100%; background: none; border: 0; border-bottom: 1px solid var(--line);
       font: inherit; text-align: left; cursor: pointer;
-      grid-template-columns: 16px minmax(0, 1fr) auto auto 10px;
+      grid-template-columns: 16px minmax(0, 1fr) 88px 70px 10px;
     }
+    .lead-row > .lead-px, .lead-row > .lead-pct { text-align: right; }
     .lead-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
     .lead-go { font-size: 12px; color: var(--ink-4); transition: transform 160ms var(--ease-out), color 160ms ease; }
     .lead-row:hover .lead-go { transform: translateX(2px); color: var(--ink-2); }
@@ -3107,6 +3109,10 @@
     #riskCard.risk-compact .stat-item {
       display: flex; align-items: baseline; gap: 6px; min-width: 0;
       padding: 0; border: 0; background: transparent;
+    }
+    @media (max-width: 640px) {
+      #riskCard.risk-compact .stat-grid-3 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 14px; }
+      #riskCard.risk-compact .stat-item { justify-content: space-between; }
     }
     #riskCard.risk-compact .stat-k { font-size: 11px; color: var(--ink-4); }
     #riskCard.risk-compact .stat-k .k-x { display: none; }
@@ -7387,9 +7393,10 @@
     const FD = { supply: {}, supplyAt: 0, supplyBusy: false, leaders: null, leadersAt: 0, leadersBusy: false, news: {}, newsBusy: {} };
     window.__fd = FD;            // 검증용(하네스가 실제 수신값을 읽는다)
     const LEAD = { market: "kospi", kind: "up", touched: false };
+    window.__lead = LEAD;   // 검증용(하네스가 수동 선택 유지 여부를 읽는다)
 
     // ── 시간대 자동 포커스 ────────────────────────────────────
-    //  한국 정그장(평일 09:00~15:30)에는 코스피·코스닥이, 그 밖(야간·주말·미국 프리/정그)에는
+    //  한국 정규장(평일 09:00~15:30)에는 코스피·코스닥이, 그 밖(야간·주말·미국 프리/정그)에는
     //  미국과 BTC 가 먼저 눈에 들어오게 한다. 사용자가 탭을 누르면(LEAD.touched) 수동 선택을 그대로 둔다.
     function krSessionNow() {
       let wd = "Mon", hh = 0, mm = 0;
@@ -7406,19 +7413,20 @@
       const mins = hh * 60 + mm;
       const weekend = wd === "Sat" || wd === "Sun";
       const open = !weekend && mins >= 540 && mins < 930;
-      // 08:30~09:00 동시호가 — 정그장 바로 전, 한국 쪽이 이미 재깍거리는 시간
+      // 08:30~09:00 동시호가 — 정규장 바로 전, 한국 쪽이 이미 재깍거리는 시간
       const pre = !weekend && mins >= 510 && mins < 540;
       return { open, pre, weekend, mins, hm: String(hh).padStart(2, "0") + ":" + String(mm).padStart(2, "0") };
     }
     function leadAutoMarket() { const k = krSessionNow(); return (k.open || k.pre) ? "kospi" : "us"; }
     function leadFocusInfo() {
       const k = krSessionNow(), u = usSessionNow();
+      // 심박동(pulse)은 정규장이 실제로 열린 때만 — 동시호가·프리·애프터는 차분하게 둔다.
       if (k.open) return { market: "kospi", text: "한국 장중 " + k.hm, live: true };
-      if (k.pre) return { market: "kospi", text: "한국 장 시작 전", live: true };
-      if (u.key === "REGULAR") return { market: "us", text: "미국 정그장 " + u.et + " ET", live: true };
-      if (u.key === "PRE") return { market: "us", text: "미국 프리마켓 " + u.et + " ET", live: true };
+      if (k.pre) return { market: "kospi", text: "한국 장 시작 전", live: false };
+      if (u.key === "REGULAR") return { market: "us", text: "미국 정규장 " + u.et + " ET", live: true };
+      if (u.key === "PRE") return { market: "us", text: "미국 프리마켓 " + u.et + " ET", live: false };
       if (u.key === "POST") return { market: "us", text: "미국 애프터마켓 " + u.et + " ET", live: false };
-      return { market: "us", text: u.weekend ? "주말 · 미국장 후장" : "미국장 마감 · 다음 04:00", live: false };
+      return { market: "us", text: u.weekend ? "주말 · 미국장 휴장" : "미국장 마감 · 다음 04:00", live: false };
     }
     // 지금 시간대의 시장을 카드·라이브 바에 옅게 표시한다.
     function paintSessionFocus() {
@@ -7451,7 +7459,7 @@
       btn.setAttribute("aria-expanded", open ? "true" : "false");
       btn.innerHTML = open ? "<b>전체 지표</b> 접기 <span aria-hidden=\"true\">▴</span>" : "<b>전체 지표</b> 펼치기 <span aria-hidden=\"true\">▾</span>";
     }
-    // 데이터가 오기 전 — 글자 대신 은은한 스켈레톤 쉽머 바
+    // 데이터가 오기 전 — 글자 대신 은은한 스켈레톤 쉬머 바
     function skeletonRows(n) {
       let h = "";
       for (let i = 0; i < (n || 5); i++) {
