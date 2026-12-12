@@ -7756,7 +7756,13 @@
       return it.region === "US" && it.name_en && it.name === it.name_en ? shortUsName(it.name) : it.name;
     }
     function shortUsName(s) {
-      let t = String(s || "").replace(/\s*,?\s*(Inc\.?|Incorporated|Corporation|Corp\.?|Holdings|Company|Ltd\.?|plc|N\.V\.?)$/i, "").trim();
+      // "Frontier Group Holdings, Inc." → 꼬리 법인격을 여러 번 벗긴다(Holdings, Inc. 둘 다)
+      let t = String(s || "");
+      for (let i = 0; i < 3; i++) {
+        const n = t.replace(/\s*,?\s*(Inc\.?|Incorporated|Corporation|Corp\.?|Holdings|Company|Limited|Ltd\.?|plc|N\.V\.?|S\.A\.?|SE)$/i, "").trim();
+        if (n === t) break;
+        t = n;
+      }
       t = t.replace(/\s{2,}/g, " ");
       return t.length > 22 ? t.slice(0, 21).trim() + "…" : t;
     }
