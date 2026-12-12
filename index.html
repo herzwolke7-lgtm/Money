@@ -3531,7 +3531,9 @@
     [data-theme="dark"] .tm-cell .p.up { color: #ffb8b0; }
     [data-theme="dark"] .tm-cell .p.down { color: #a9cdff; }
     [data-theme="dark"] .tm-cell .w { color: rgba(238, 241, 246, 0.52); }
-    @media (max-width: 760px) { #mktCard .tm-wrap { height: 300px; } }
+    /* 좁은 화면은 16줄 목록이라 카드가 내용만큼 늘어나야 한다(id 선택자가 .is-list 보다 세서 함께 적는다) */
+    #mktCard .tm-wrap.is-list { height: auto; margin-top: 6px; }
+    @media (max-width: 760px) { #mktCard .tm-wrap { height: 300px; } #mktCard .tm-wrap.is-list { height: auto; } }
 
     /* ── 포트폴리오 X-Ray ────────────────────────────────────────── */
     .xr-grid { display: grid; gap: 18px 30px; margin-top: 12px; grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr); }
