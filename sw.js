@@ -6,7 +6,7 @@
  *    남아 숫자가 어긋나는 일을 원천 방지한다.
  *  - 설치 시 구버전 모든 캐시를 즉시 삭제하고, 모든 네트워크 요청은 캐시 없이 통과시킨다.
  */
-const VERSION = "money-v6-nocache";
+const VERSION = "money-v7-nocache";
 
 self.addEventListener("install", (e) => {
   self.skipWaiting();
