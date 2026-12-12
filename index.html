@@ -7536,7 +7536,7 @@
       if (!j || !j.leaders) return;
       FD.leaders = j.leaders;
       FD.leadersAt = Date.now();
-      renderLeaders();
+      renderLeaders(false);
     }
 
     async function fdLoadNews(code) {
@@ -7555,11 +7555,11 @@
       // 처음 한 번은 지금 시간대에 맞는 시장을 기본으로 연다(사용자가 누르면 그 선택을 지킨다).
       if (!LEAD.touched) LEAD.market = leadAutoMarket();
       paintSessionFocus();
-      renderLeaders();
+      renderLeaders(true);
       if (!_leadFocusTimer) _leadFocusTimer = setInterval(() => {
         if (!LEAD.touched) {
           const m = leadAutoMarket();
-          if (m !== LEAD.market) { LEAD.market = m; renderLeaders(); }
+          if (m !== LEAD.market) { LEAD.market = m; renderLeaders(true); }
         }
         paintSessionFocus();
       }, 60000);
@@ -7630,14 +7630,13 @@
           `<span class="lead-go" aria-hidden="true">›</span></div>`;
       }).join("");
     }
-    function renderLeaders() {
+    function renderLeaders(animate) {
       const box = document.getElementById("leadRows");
       if (!box) return;
       box.innerHTML = leadRowsHtml();
-      // 다시 그릴 때만 한 번 옅게 떠오른다(무한 반복 금지).
+      // 탭을 직접 바꿨을 때만 한 번 옅게 떠오른다 — 30초 폴링 갱신까지 흔들면 산만하다.
       box.classList.remove("is-anim");
-      void box.offsetWidth;
-      box.classList.add("is-anim");
+      if (animate) { void box.offsetWidth; box.classList.add("is-anim"); }
       const us = LEAD.market === "us";
       const meta = document.getElementById("leadMeta");
       if (meta) {
@@ -7661,7 +7660,7 @@
     function setLead(k, v) {
       if (k === "market") LEAD.touched = true;   // 직접 고른 시장은 시간이 지나도 그대로 둔다
       LEAD[k] = v;
-      renderLeaders();
+      renderLeaders(true);
     }
 
     // ── 주도주 → 상세 시트 직결 ──────────────────────────────
@@ -12723,6 +12722,10 @@
       if (!jobs.length) return;
       CS.loading[code] = true;
       try { await Promise.all(jobs); } finally { CS.loading[code] = false; }
+      // 주도주 시트는 QT 의 5초 폴링 대상이 아니라 — 차트를 받을 때 현재가도 같이 새로 받는다.
+      if (sheetKey && sheetKey.indexOf("lead:") === 0 && LEADV.code === code) {
+        try { await leadQuoteFetch(code); } catch (e) {}
+      }
       if (!sheetKey) return;
       const cur = sheetCodeOf();
       if (cur === code) renderSheet();
