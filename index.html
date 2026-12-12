@@ -7601,7 +7601,7 @@
         return;
       }
       if (empty) { empty.hidden = true; empty.innerHTML = ""; }
-      rows.innerHTML = WL.list.map(it => `
+      const html = WL.list.map(it => `
         <div class="wl-row" role="button" tabindex="0" onclick="wlOpen('${escHtml(it.code)}')" onkeydown="wlRowKey(event,'${escHtml(it.code)}')">
           <span class="wl-nm"><b>${escHtml(wlLabelName(it))}</b><s>${escHtml(it.code)} · ${escHtml(it.market || (it.region === "US" ? "미국" : "국내"))}</s></span>
           <span class="wl-badge ${it.region === "US" ? "us" : ""}">${it.region === "US" ? "미국" : "국내"}</span>
@@ -7609,6 +7609,10 @@
           <span class="wl-pct">${wlPctHtml(it)}</span>
           <button type="button" class="wl-star is-on" aria-label="관심종목에서 빼기" onclick="event.stopPropagation();wlRemove('${escHtml(it.code)}')">★</button>
         </div>`).join("");
+      // 같은 내용이면 DOM 을 다시 만들지 않는다 — 5초마다 포커스·스크롤·ref 가 흔들리지 않게.
+      if (WL.lastHtml === html) return;
+      WL.lastHtml = html;
+      rows.innerHTML = html;
     }
     function wlLabelName(it) {
       if (!it) return "";
@@ -8260,6 +8264,7 @@
       LEADV.name = name || LEADV.code;
       LEADV.market = market || (qtIsUS(code) ? "us" : "kospi");
       sheetKey = "lead:" + LEADV.code;
+      CS.lastBody = null;
       CS.tf = "min";
       CS.us = qtIsUS(LEADV.code);
       CS.hover = null;
@@ -8428,7 +8433,7 @@
       const pxCell = v => (us ? (v ? "$" + d2(v) : '<span class="dash">—</span>') : (v ? Math.round(v).toLocaleString() + "원" : '<span class="dash">—</span>'));
       const extNaver = `https://finance.naver.com/item/main.naver?code=${encodeURIComponent(code)}`;
       const extYahoo = `https://finance.yahoo.com/quote/${encodeURIComponent(code)}`;
-      body.innerHTML = `
+      const leadHtml = `
         <div class="sh-price">
           <span class="v">${priceHtml}</span>
           ${Number.isFinite(pct) ? `<span class="d ${cls}">${(pct > 0 ? "+" : "") + pct.toFixed(2)}%${diffTxt}</span>` : ""}
@@ -8459,11 +8464,20 @@
           ? "미국 시세는 네이버 해외증시를 중계하는 kr-stock-quote Worker에서, 1분봉은 Yahoo Finance(뉴욕 ET)에서 받습니다. 일봉·주봉은 네이버 해외 일별 시세입니다."
           : "시세는 네이버 금융을 중계하는 kr-stock-quote Worker에서 5초마다, 장중 1분봉은 30초마다 갱신됩니다."}${q && q.tradedAt ? " 마지막 체결 " + escHtml(String(q.tradedAt).slice(11, 16)) + (us ? " ET." : ".") : ""}</div>
       `;
+      if (shSetBody(body, leadHtml)) csBind(sView, code);
       if (code) fdLoadNews(code);
       wlPaintStar();
-      csBind(sView, code);
     }
 
+    // 시트 본문은 내용이 그대로면 다시 그리지 않는다 — 5초 시세 폴링마다 DOM 을 갈면
+    //   스크롤·크로스헤어·뉴스 링크 포커스가 튄다.
+    function shSetBody(body, html) {
+      if (!body) return false;
+      if (CS.lastBody === html) return false;
+      CS.lastBody = html;
+      body.innerHTML = html;
+      return true;
+    }
     function renderSheet() {
       if (!sheetKey) return;
       const i0 = sheetKey.indexOf(":");
@@ -8492,10 +8506,9 @@
       if (tickEl) tickEl.textContent = isUS ? (code || name) : "";
       if (isUS) {
         if (codeEl) codeEl.textContent = (code ? code + " · " : "") + "미국 · " + (q && q.exchange ? q.exchange : "NASDAQ") + " · " + usSessionNow().label;
-        body.innerHTML = usSheetHtml(s, q, acct, name, code);
+        if (shSetBody(body, usSheetHtml(s, q, acct, name, code))) csBind(s, code);
         if (code) fdLoadNews(code);
         wlPaintStar();
-        csBind(s, code);
         return;
       }
       if (codeEl) codeEl.textContent = (code ? code + " · " : "") + acctNameOf(acct) + (q && q.marketStatus ? " · " + (String(q.marketStatus).toUpperCase() === "OPEN" ? "장중" : "장 마감") : "");
@@ -8514,7 +8527,7 @@
       const curPx = Number(s.cur) || 0;
       const canBuy = curPx > 0 ? Math.floor(cashAvail / curPx) : 0;
       const cell = (k, v, c) => `<div class="sh-cell"><div class="k">${escHtml(k)}</div><div class="v ${c || ""}">${v}</div></div>`;
-      body.innerHTML = `
+      const bodyHtml = `
         <div class="sh-price">
           <span class="v"><b class="sh-px" data-px="${Number(s.cur) || 0}">${Number(s.cur || 0).toLocaleString()}</b><span class="won" style="font-size:0.5em;font-weight:500;margin-left:1px;">원</span></span>
           ${diffTxt ? `<span class="d ${pct > 0 ? "c-up" : pct < 0 ? "c-down" : "c-flat"}">${diffTxt}${diffAmtTxt ? `<span style="font-weight:500;color:var(--ink-3);margin-left:4px;">${diffAmtTxt}</span>` : ""}</span>` : ""}
@@ -8547,6 +8560,8 @@
           ${q && q.tradedAt ? " 마지막 체결 " + escHtml(String(q.tradedAt).slice(11, 16)) + "." : ""}
           ${Number.isFinite(pct) ? "" : " 지금은 시세 서버 응답을 기다리는 중입니다."}</div>
       `;
+      const drew = shSetBody(body, bodyHtml);
+      if (drew) csBind(s, code);
       if (code) fdLoadNews(code);
       wlPaintStar();
       // 현재가도 같은 방식으로 굴러간다 — 시트가 다시 그려져도 이전 값에서 출발한다.
@@ -8557,11 +8572,11 @@
         if (prevPx != null && prevPx !== curPx) tickFlash(shPx, curPx > prevPx ? 1 : -1);
         CS.shPx = curPx;
       }
-      csBind(s, code);
     }
     function openStockSheet(acct, name) {
       if (!payload) return;
       sheetKey = acct + ":" + name;
+      CS.lastBody = null;
       moSheetHover = null;
       CS.hover = null;
       CS.shPx = null;
