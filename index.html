@@ -14145,7 +14145,8 @@
             const yTop = Y(vpLo + (i2 + 1) * step2), yBot = Y(vpLo + i2 * step2);
             const h2 = Math.max(1, Math.abs(yBot - yTop) - 1);
             const w2 = Math.max(1.5, (v / vmax2) * maxW);
-            vpBars.push(`<rect x="${(CS_W - w2).toFixed(1)}" y="${Math.min(yTop, yBot).toFixed(1)}" width="${w2.toFixed(1)}" height="${h2.toFixed(1)}" fill="var(--ink-4)" opacity="${(i2 === pocIdx ? 0.3 : 0.13).toFixed(2)}" rx="1"/>`);
+            const isPoc = i2 === pocIdx;
+            vpBars.push(`<rect x="${(CS_W - w2).toFixed(1)}" y="${Math.min(yTop, yBot).toFixed(1)}" width="${w2.toFixed(1)}" height="${h2.toFixed(1)}" fill="${isPoc ? "var(--accent)" : "var(--ink-4)"}" opacity="${(isPoc ? 0.55 : 0.24).toFixed(2)}" rx="1"><title>매물대 ${csNum(vpLo + (i2 + 0.5) * step2)} · ${csVolume(v)}</title></rect>`);
           });
           parts.push(`<g>${vpBars.join("")}</g>`);
         }
