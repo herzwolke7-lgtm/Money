@@ -7787,6 +7787,8 @@
       wlLoad(); wlRender();
       if (WL.started) return;
       WL.started = true;
+      // 첫 화면에서 '—' 로 비어 보이지 않게, 보유 시세와 별개로 바로 한 번 받는다.
+      setTimeout(() => { if (WL.list.length) wlPoll(true); }, 700);
       WL.timer = setInterval(() => {
         if (document.hidden) return;
         if (currentMode !== "portfolio") return;
