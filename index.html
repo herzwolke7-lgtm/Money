@@ -7797,9 +7797,19 @@
       const us = qtIsUS(code);
       const q = us ? qtUsOf(code) : QT.quotes[code];
       const row = leadRowOf(code);
-      const px = q && Number(q.price) > 0 ? Number(q.price) : (row && Number(row.price) > 0 ? Number(row.price) : 0);
-      const pct = q && Number.isFinite(Number(q.pct)) ? Number(q.pct) : (row && Number.isFinite(Number(row.pct)) ? Number(row.pct) : NaN);
-      const diff = q && Number.isFinite(Number(q.diff)) ? Number(q.diff) : (row && Number.isFinite(Number(row.diff)) ? Number(row.diff) : null);
+      const px = (function () {
+        // 미국 주도주는 순위표와 같은 기준(정규장 종가·당일 등락률, 야후)을 헤드라인으로 쓴다.
+        //  지금 프리/애프터 체결이 있으면 그 값은 아래 윈화 환산 줄에 따로 적는다 — 두 세션 숫자를 한 칸에 섞지 않는다.
+        if (us && row && Number(row.price) > 0) return Number(row.price);
+        if (q && Number(q.price) > 0) return Number(q.price);
+        return row && Number(row.price) > 0 ? Number(row.price) : 0;
+      })();
+      const useRow = us && row && Number(row.price) > 0;
+      const pct = useRow && Number.isFinite(Number(row.pct)) ? Number(row.pct)
+        : (q && Number.isFinite(Number(q.pct)) ? Number(q.pct) : (row && Number.isFinite(Number(row.pct)) ? Number(row.pct) : NaN));
+      const diff = useRow && Number.isFinite(Number(row.diff)) ? Number(row.diff)
+        : (q && Number.isFinite(Number(q.diff)) ? Number(q.diff) : (row && Number.isFinite(Number(row.diff)) ? Number(row.diff) : null));
+      const liveQ = us && q && Number(q.price) > 0 && (q.status === "PRE" || q.status === "POST") && Math.abs(Number(q.price) - px) >= 0.005;
       const fx = qtFxRate();
       const d2 = v => Number(v || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       const cls = pct > 0 ? "c-up" : pct < 0 ? "c-down" : "c-flat";
@@ -7812,7 +7822,7 @@
         ? " · 미국 · " + ((q && q.exchange) || (row && row.exchange) || "NASDAQ") + (sess ? " · " + sess : "")
         : " · " + (LEADV.market === "kosdaq" ? "코스닥" : "코스피") + " · " + (q && q.marketStatus ? (String(q.marketStatus).toUpperCase() === "OPEN" ? "장중" : "장 마감") : "시세 확인 중"));
       const priceHtml = us
-        ? `<b class="sh-px" data-px="${d2(px)}">${d2(px)}</b><span class="won" style="font-size:0.5em;font-weight:500;margin-left:1px;">$</span>`
+        ? `<span class="won" style="font-size:0.5em;font-weight:600;margin-right:1px;">$</span><b class="sh-px" data-px="${d2(px)}">${d2(px)}</b>`
         : `<b class="sh-px" data-px="${Math.round(px)}">${Math.round(px).toLocaleString()}</b><span class="won" style="font-size:0.5em;font-weight:500;margin-left:1px;">원</span>`;
       const diffTxt = us
         ? (diff != null ? `<span style="font-weight:500;color:var(--ink-3);margin-left:4px;">${diff > 0 ? "+$" : diff < 0 ? "-$" : "$"}${d2(Math.abs(diff))}</span>` : "")
@@ -7831,7 +7841,9 @@
           ${Number.isFinite(pct) ? `<span class="d ${cls}">${(pct > 0 ? "+" : "") + pct.toFixed(2)}%${diffTxt}</span>` : ""}
         </div>
         ${us && fx > 0
-          ? `<div class="sh-usnote">원화 환산 <b>${Math.round(px * fx).toLocaleString()}원</b> · 1$ = ${Math.round(fx).toLocaleString()}원 · ${escHtml(sess)}${q && q.regular ? ` · 정규장 종가 $${d2(q.regular)}` : ""}</div>`
+          ? `<div class="sh-usnote">원화 환산 <b>${Math.round(px * fx).toLocaleString()}원</b> · 1$ = ${Math.round(fx).toLocaleString()}원 · ${liveQ
+            ? `지금 ${q.status === "PRE" ? "프리마켓" : "애프터마켓"} $${d2(q.price)} (${(Number(q.pct) > 0 ? "+" : "") + Number(q.pct).toFixed(2)}%) · `
+            : ""}${q && q.regular ? `정규장 종가 $${d2(q.regular)}` : escHtml(sess)}</div>`
           : `<div class="sh-usnote">오늘의 <b>${LEADV.market === "kosdaq" ? "코스닥" : "코스피"}</b> 주도주 · 보유 종목이 아니라 평단·수량은 없습니다.</div>`}
         ${csHtml(sView, us ? null : QT.charts[code], q, "lead", nm, us, code)}
         <div class="sh-grid">
@@ -8309,6 +8321,8 @@
     function padStatGrids() {
       document.querySelectorAll(".stat-grid, .stat-grid-3, .stat-grid--lot").forEach(el => {
         el.querySelectorAll(":scope > .stat-item.is-pad").forEach(n => n.remove());
+        // 성과 푸터(#riskCard)는 grid 가 아니라 flex 한 줄이라 빈 칸 채우기가 필요 없다.
+        if (el.closest && el.closest("#riskCard.risk-compact")) return;
         const cols = (getComputedStyle(el).gridTemplateColumns || "").split(" ").filter(Boolean).length;
         if (!cols || !el.clientWidth) return;
         const cells = [...el.querySelectorAll(":scope > .stat-item")];
