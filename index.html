@@ -11786,6 +11786,7 @@
       JCAL.month = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
       JCAL.sel = "";
       jCalRender();
+      jFlowRender();   // 흐름 차트도 같은 달을 따라간다(6개월 창의 끝이 선택한 달)
     }
     function jCalPick(date) {
       JCAL.sel = JCAL.sel === date ? "" : date;
