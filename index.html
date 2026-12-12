@@ -2971,7 +2971,7 @@
 
     /* ── 상세 시트 캔들차트 ─────────────────────────────────── */
     .cs-wrap { margin-top: 12px; }
-    .cs-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .cs-head { display: flex; align-items: center; justify-content: space-between; gap: 8px 6px; flex-wrap: wrap; }
     .cs-tabs { display: inline-flex; gap: 2px; padding: 2px; background: var(--sunken); border: 1px solid var(--line); border-radius: 9px; }
     .cs-tab {
       border: 0; background: none; font-family: inherit; font-size: 11.5px; font-weight: 600;
@@ -3244,7 +3244,7 @@
 
     /* ── 차트 보조지표 · 줌 칩 ─────────────────────────────────── */
     .cs-tools { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
-    .cs-ind { display: inline-flex; gap: 3px; }
+    .cs-ind { display: inline-flex; gap: 3px; flex-wrap: wrap; margin-left: auto; }
     .cs-chip {
       height: 22px; padding: 0 8px; border: 1px solid var(--line); border-radius: 6px;
       background: var(--surface); color: var(--ink-3); font: inherit; font-size: 10.5px; font-weight: 600;
@@ -3254,9 +3254,10 @@
     .cs-chip.is-on { background: var(--ink); border-color: var(--ink); color: var(--surface); }
     [data-theme="dark"] .cs-chip.is-on { background: #e9edf4; border-color: #e9edf4; color: #14171d; }
     .cs-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-    .cs-zoom { display: inline-flex; gap: 3px; }
+    .cs-zoom { display: inline-flex; gap: 3px; margin-left: auto; }
     .cs-zoom .cs-chip { padding: 0 7px; }
-    .cs-sub2 { margin-top: 7px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .cs-sub2 { margin-top: 7px; display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    .cs-sub2 .cs-meta { flex: 1 1 auto; min-width: 0; }
     .cs-sub2 .k { font-size: 10.5px; color: var(--ink-4); font-weight: 600; letter-spacing: 0.02em; }
     .cs-rsiwrap { margin-top: 6px; padding-top: 2px; }
     .cs-rsi { position: relative; height: 58px; }
@@ -11539,12 +11540,11 @@
       }
       // 키움 계좌는 ka10074 일별 실현손익(없는 날은 체결로 대체) — 매매일지 '일별 손익'과 같은 원천
       const addKw = (which, label, src) => {
-        const rows = kwDailyRows(which);
+        const rows = kwDailyRows(which);      // 배열(최신순) — Object.values 로 돌려준다
         const cnt = {};
         allTrades.forEach(t => { if (t.source === src) cnt[t.date] = (cnt[t.date] || 0) + 1; });
-        Object.keys(rows).forEach(date => {
-          const d = rows[date];
-          put(date, d.realized_pl, d.buy_amt, d.sell_amt, label, cnt[date] || 0);
+        rows.forEach(d => {
+          put(d.date, d.realized_pl, d.buy_amt, d.sell_amt, label, cnt[d.date] || 0);
         });
       };
       if (jSource === "all" || jSource === "키움") addKw("kiwoom", "키움 일반", "키움");
