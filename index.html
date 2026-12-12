@@ -10991,7 +10991,8 @@
       const isaPct = total ? ((isaV / total) * 100).toFixed(2) : "0.00";
       const tossPct = total ? ((tossV / total) * 100).toFixed(2) : "0.00";
       const miraePct = total ? ((miraeV / total) * 100).toFixed(2) : "0.00";
-      const okxPct = Math.max(0, 100 - parseFloat(kwPct) - parseFloat(isaPct) - parseFloat(tossPct) - parseFloat(miraePct)).toFixed(2);
+      // 합계가 0이면 나머지를 OKX 로 돌리지 않는다(전액 0원인 계좌에서 100%로 보이던 버그).
+      const okxPct = total ? Math.max(0, 100 - parseFloat(kwPct) - parseFloat(isaPct) - parseFloat(tossPct) - parseFloat(miraePct)).toFixed(2) : "0.00";
       // 계좌 비중 막대는 다저 계좌를 합쳐 볼 때만 보여준다 (한 계좌 탭에서는 의미가 없다).
       const allocEl = document.getElementById("allocBlock");
       if (allocEl) allocEl.style.display = currentAcct === "all" ? "block" : "none";
