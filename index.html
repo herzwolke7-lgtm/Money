@@ -3366,7 +3366,6 @@
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums;
     }
     .jcal-v b { font-weight: inherit; color: inherit; letter-spacing: inherit; }
-    .jcal-v .jv-short { display: none; }
     .jcal-v.c-up { color: var(--up); }
     .jcal-v.c-down { color: var(--down); }
     .jcal-v small { display: block; font-size: 9.5px; font-weight: 500; color: var(--ink-4); letter-spacing: 0; }
@@ -3428,8 +3427,6 @@
       .jcal-cell { padding: 4px 3px 5px; border-radius: 6px; }
       .jcal-d { font-size: 10px; }
       .jcal-v { font-size: 9.5px; letter-spacing: -0.05em; }
-      .jcal-v .jv-long { display: none; }
-      .jcal-v .jv-short { display: inline; }
       .jcal-v small { display: none; }
       .jcal-sum { gap: 9px; padding-bottom: 11px; }
       .jcal-hero { gap: 6px; }
@@ -3438,8 +3435,8 @@
       .jcal-more { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 6px; }
     }
     /* 360px 급(갤럭시 등)에서는 한 칸이 ~40px — 천 단위 숫자도 한 줄에 남도록 한 단계 더 줄인다 */
-    @media (max-width: 374px) {
-      .jcal-v { font-size: 9px; letter-spacing: -0.055em; }
+    @media (max-width: 382px) {
+      .jcal-v { font-size: 9px; letter-spacing: -0.05em; }
       .jcal-d { font-size: 9.5px; }
     }
 
@@ -11982,8 +11979,7 @@
         if (JCAL.sel === date) cls.push("is-sel");
         if (date === today) cls.push("today");
         const vHtml = has
-          ? `<span class="jcal-v ${r.pl > 0 ? "c-up" : r.pl < 0 ? "c-down" : "c-flat"}">` +
-              `<b class="jv-long">${jCalAmt(r.pl)}</b><b class="jv-short">${jCalAmtShort(r.pl)}</b><small>${r.n}건</small></span>`
+          ? `<span class="jcal-v ${r.pl > 0 ? "c-up" : r.pl < 0 ? "c-down" : "c-flat"}">${jCalAmt(r.pl)}<small>${r.n}건</small></span>`
           : "";
         const inner = `<span class="jcal-d">${d}</span>${vHtml}`;
         html += has
