@@ -11721,16 +11721,6 @@
       }
       return (n > 0 ? "+" : "-") + abs.toLocaleString();
     }
-    // 폰 달력 칸(폭 ~42px)에는 소수점을 빼고 정수 '만'으로 — 절대 두 줄로 꺾이지 않는다.
-    //   정확한 1원 단위 값은 툴팁·아래 체결 목록·일별 손익 표에 그대로 남는다.
-    function jCalAmtShort(v) {
-      const n = Math.round(Number(v) || 0);
-      const abs = Math.abs(n);
-      if (!abs) return "0";
-      const sign = n > 0 ? "+" : "-";
-      if (abs >= 10000) return sign + Math.round(abs / 10000).toLocaleString() + "만";
-      return sign + abs.toLocaleString();
-    }
     function jCalTrades(date) {
       const srcs = jSource === "all" ? ["키움", "키움ISA", "OKX"] : [jSource];
       return mergedTradeList()
