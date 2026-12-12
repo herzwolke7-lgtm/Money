@@ -3219,6 +3219,11 @@
     .wl-star:hover { background: var(--sunken); color: var(--warn); }
     .wl-star.is-on { color: var(--warn); }
     .wl-rows { margin-top: 10px; }
+    /* 넓은 화면에서는 두 줄로 나란히 — 이름과 가격이 너무 멀어지지 않게 */
+    @media (min-width: 900px) {
+      .wl-rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 34px; }
+      .wl-row:nth-last-child(2) { border-bottom: 1px solid var(--line); }
+    }
     .wl-row {
       display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: 10px;
       width: 100%; padding: 9px 0; border: 0; border-bottom: 1px solid var(--line); background: none;
