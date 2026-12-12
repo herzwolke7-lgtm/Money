@@ -1063,18 +1063,22 @@
       .bento > div { display: contents; }
       #portfolioView .hero { grid-column: 1; grid-row: 1; }
       #acctCard { grid-column: 2; grid-row: 1; align-self: stretch; }
-      #holdViewBar { grid-column: 1 / -1; grid-row: 2; }
-      #portfolioView .hold-grid { grid-column: 1 / -1; grid-row: 3; }
-      #heatCard { grid-column: 1 / -1; grid-row: 3; }
-      #xrayCard { grid-column: 1 / -1; grid-row: 4; }
-      #watchCard { grid-column: 1 / -1; grid-row: 5; }
-      #leadCard { grid-column: 1 / -1; grid-row: 6; }
-      #mktCard { grid-column: 1 / -1; grid-row: 7; }
-      #divCard { grid-column: 1 / -1; grid-row: 8; }
-      #perfCard { grid-column: 1; grid-row: 9; }
-      #genportSection { grid-column: 2; grid-row: 9; }
-      #periodPnlTableCard { grid-column: 1; grid-row: 10; }
-      #transferSummaryCard { grid-column: 2; grid-row: 10; }
+      /* v11 — 스포트라이트는 히어로 줄 바로 아래 전폭 한 줄. 숨긴 탭에서는 --sp:0으로 그 줄을 없앤다 */
+      #portfolioView { --sp: 0; }
+      #portfolioView.spot-on { --sp: 1; }
+      #spotBoard { grid-column: 1 / -1; grid-row: 2; }
+      #holdViewBar { grid-column: 1 / -1; grid-row: 3; grid-row: calc(2 + var(--sp)); }
+      #portfolioView .hold-grid { grid-column: 1 / -1; grid-row: 4; grid-row: calc(3 + var(--sp)); }
+      #heatCard { grid-column: 1 / -1; grid-row: 4; grid-row: calc(3 + var(--sp)); }
+      #xrayCard { grid-column: 1 / -1; grid-row: 5; grid-row: calc(4 + var(--sp)); }
+      #watchCard { grid-column: 1 / -1; grid-row: 6; grid-row: calc(5 + var(--sp)); }
+      #leadCard { grid-column: 1 / -1; grid-row: 7; grid-row: calc(6 + var(--sp)); }
+      #mktCard { grid-column: 1 / -1; grid-row: 8; grid-row: calc(7 + var(--sp)); }
+      #divCard { grid-column: 1 / -1; grid-row: 9; grid-row: calc(8 + var(--sp)); }
+      #perfCard { grid-column: 1; grid-row: 10; grid-row: calc(9 + var(--sp)); }
+      #genportSection { grid-column: 2; grid-row: 10; grid-row: calc(9 + var(--sp)); }
+      #periodPnlTableCard { grid-column: 1; grid-row: 11; grid-row: calc(10 + var(--sp)); }
+      #transferSummaryCard { grid-column: 2; grid-row: 11; grid-row: calc(10 + var(--sp)); }
       /* 오른쪽 좌은 칸에 들어간 카드의 지표 격자는 2열로 */
       #transferSummaryCard .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       #transferSummaryCard .stat-grid > .stat-item { padding-left: 0; padding-right: 14px; }
@@ -1087,6 +1091,7 @@
       .bento { grid-template-columns: minmax(0, 1fr); }
       .bento > div { display: contents; }
       #portfolioView .hero { order: 1; }
+      #spotBoard { order: 2; }
       #acctCard { order: 2; }
       #holdViewBar { order: 3; }
       #portfolioView .hold-grid { order: 4; }
@@ -3842,6 +3847,184 @@
 
     /* ── ⑧ 시장 히트맵 섹터 부제 ─────────────────────────────────────── */
     .tm-cell .sec { font-size: 10px; font-weight: 500; opacity: 0.72; letter-spacing: 0.005em; margin-top: 1px; }
+
+    /* ═════════════════════════════════════════════════════════════════
+       v11 계좌 스포트라이트 — 개별 계좌 탭에서만 히어로 아래에 열린다
+       계좌 고유색(--spot-c) 하나만 쓰고, 선·여백·숫자로만 구분한다
+       ═════════════════════════════════════════════════════════════════ */
+    .spot { --spot-c: var(--c-kw); position: relative; overflow: hidden; }
+    .spot[data-spot="isa"] { --spot-c: var(--c-isa); }
+    .spot[data-spot="toss"] { --spot-c: var(--c-toss); }
+    .spot[data-spot="mirae"] { --spot-c: var(--c-mirae); }
+    .spot[data-spot="okx"] { --spot-c: var(--c-okx); }
+    .spot::before {
+      content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px;
+      background: linear-gradient(90deg, var(--spot-c), color-mix(in srgb, var(--spot-c) 10%, transparent) 55%, transparent);
+    }
+    .spot-pane[hidden] { display: none; }
+    .spot-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+    .spot-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--spot-c); opacity: 0.9; }
+    .spot-title { margin-top: 5px; font-size: 16.5px; font-weight: 650; letter-spacing: -0.018em; color: var(--ink); line-height: 1.35; }
+    .spot-title small { margin-left: 8px; font-size: 11.5px; font-weight: 500; letter-spacing: 0; color: var(--ink-4); white-space: nowrap; }
+    .spot-top-right { display: inline-flex; align-items: center; gap: 8px; flex: 0 0 auto; flex-wrap: wrap; justify-content: flex-end; }
+    .spot-tag {
+      flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px;
+      border: 1px solid var(--line); border-radius: 999px; background: var(--sunken); color: var(--ink-3);
+      font-size: 10.5px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums;
+    }
+    .spot-tag i { width: 5px; height: 5px; border-radius: 50%; background: var(--ink-4); }
+    .spot-tag.is-live { color: var(--live); border-color: color-mix(in srgb, var(--live) 28%, transparent); background: color-mix(in srgb, var(--live) 7%, transparent); }
+    .spot-tag.is-live i { background: var(--live); box-shadow: 0 0 0 3px color-mix(in srgb, var(--live) 16%, transparent); }
+    .spot-tag.is-warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 30%, transparent); background: color-mix(in srgb, var(--warn) 8%, transparent); }
+    .spot-tag.is-warn i { background: var(--warn); }
+    .spot-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 4px 30px; margin-top: 16px; }
+    .spot-col { min-width: 0; }
+    .spot-col + .spot-col { padding-left: 30px; border-left: 1px solid var(--line); }
+    .spot-h {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 9px;
+      font-size: 11.5px; font-weight: 650; color: var(--ink-2); letter-spacing: -0.005em;
+    }
+    .spot-h em { font-style: normal; font-weight: 500; font-size: 10.5px; color: var(--ink-4); text-align: right; white-space: nowrap; }
+    .spot-h .spot-set { font-weight: 500; font-size: 10.5px; color: var(--ink-4); display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+    .spot-num {
+      width: 48px; height: 22px; padding: 0 6px; border: 1px solid var(--line); border-radius: 6px;
+      background: var(--surface); color: var(--ink); font: inherit; font-size: 11px; font-weight: 600;
+      text-align: right; font-variant-numeric: tabular-nums;
+    }
+    .spot-num:focus { outline: none; border-color: var(--spot-c); }
+    .spot-foot { margin-top: 10px; font-size: 10.5px; line-height: 1.55; color: var(--ink-4); word-break: keep-all; }
+    .spot-foot b { font-weight: 600; color: var(--ink-3); }
+    .spot-empty { padding: 12px 0 4px; font-size: 12px; color: var(--ink-3); }
+
+    /* 계좌 유형·세율 1클릭 토글 */
+    .spot-seg { display: inline-flex; gap: 2px; flex: 0 0 auto; padding: 2px; border: 1px solid var(--line); border-radius: 999px; background: var(--sunken); }
+    .spot-seg button {
+      height: 24px; padding: 0 10px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-4);
+      font: inherit; font-size: 11px; font-weight: 600; letter-spacing: -0.01em; cursor: pointer; white-space: nowrap;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+    .spot-seg button:hover { color: var(--ink-2); }
+    .spot-seg button.on { background: var(--surface); color: var(--ink); box-shadow: var(--sh-ctrl); }
+    [data-theme="dark"] .spot-seg button.on { background: #2c313c; }
+
+    /* 목표·손절 게이지 (종목별 · 일봉 이격도) */
+    .sg { padding: 10px 0 11px; border-top: 1px solid var(--line); }
+    .sg:first-child { border-top: 0; padding-top: 2px; }
+    .sg-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+    .sg-name { min-width: 0; font-size: 12.5px; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sg-name em { margin-left: 6px; font-style: normal; font-weight: 500; font-size: 10.5px; color: var(--ink-4); }
+    .sg-rt { flex: 0 0 auto; font-size: 12.5px; font-weight: 650; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+    .sg-track { position: relative; height: 6px; margin-top: 9px; border-radius: 3px; background: var(--sunken); box-shadow: inset 0 0 0 1px var(--line); }
+    .sg-zero { position: absolute; top: -3px; bottom: -3px; width: 1px; background: var(--line-2); left: 50%; }
+    .sg-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: color-mix(in srgb, var(--spot-c) 32%, transparent); transition: width 0.5s var(--ease-out); }
+    .sg-pin {
+      position: absolute; top: 50%; left: 50%; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%;
+      background: var(--spot-c); box-shadow: 0 0 0 2.5px var(--surface), 0 1px 3px rgba(26, 23, 18, 0.18);
+      transform: translateY(-50%); transition: left 0.5s var(--ease-out);
+    }
+    .sg-pin::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--spot-c); opacity: 0.22; }
+    .sg-scale { position: relative; display: flex; justify-content: space-between; gap: 8px; margin-top: 5px; font-size: 10px; color: var(--ink-4); font-variant-numeric: tabular-nums; }
+    .sg-scale .mid { position: absolute; left: 50%; transform: translateX(-50%); color: var(--ink-4); white-space: nowrap; }
+    .sg-scale span:last-child { text-align: right; }
+    .sg.is-alarm .sg-rt { color: var(--down); }
+    .sg.is-hit .sg-rt { color: var(--up); }
+
+    /* 한도 게이지 */
+    .spot-bar { position: relative; height: 8px; border-radius: 4px; background: var(--sunken); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+    .spot-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: linear-gradient(90deg, color-mix(in srgb, var(--spot-c) 62%, transparent), var(--spot-c)); transition: width 0.6s var(--ease-out); }
+    .spot-scale { display: flex; justify-content: space-between; gap: 8px; margin-top: 6px; font-size: 10.5px; color: var(--ink-4); font-variant-numeric: tabular-nums; }
+    .spot-scale b { font-weight: 600; color: var(--ink-3); }
+
+    /* 숫자 4칸 */
+    .spot-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin-top: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--line); overflow: hidden; }
+    .spot-kpis.one { grid-template-columns: minmax(0, 1fr); }
+    .spot-kpis.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .sp-kpi { min-width: 0; padding: 10px 12px; background: var(--surface); }
+    .sp-kpi .k { display: block; font-size: 10.5px; font-weight: 500; color: var(--ink-3); letter-spacing: -0.005em; }
+    .sp-kpi .v { display: block; margin-top: 3px; font-size: 14.5px; font-weight: 650; letter-spacing: -0.02em; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .sp-kpi .s { display: block; margin-top: 1px; font-size: 10px; color: var(--ink-4); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* 다음 매매 · 목표 비중 줄 */
+    .spot-next { margin-top: 10px; padding: 9px 11px; border-radius: 9px; background: var(--sunken); font-size: 11.5px; line-height: 1.5; color: var(--ink-2); word-break: keep-all; }
+    .spot-next .k { font-weight: 600; color: var(--ink-4); margin-right: 5px; }
+    .spot-next b { font-weight: 650; color: var(--ink); }
+    .spot-next .src { display: block; margin-top: 2px; font-size: 10px; color: var(--ink-4); }
+    .spot-trow { display: grid; grid-template-columns: minmax(0, 1fr) 66px 66px; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); font-size: 11.5px; }
+    .spot-trow:first-child { border-top: 0; padding-top: 2px; }
+    .spot-trow .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; color: var(--ink); }
+    .spot-trow .nm em { display: block; font-style: normal; font-weight: 500; font-size: 10px; color: var(--ink-4); }
+    .spot-trow .cur { text-align: right; font-weight: 650; font-variant-numeric: tabular-nums; }
+    .spot-trow .tgt { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-4); }
+    .spot-trow .gap { display: block; font-size: 9.5px; font-weight: 500; color: var(--ink-4); }
+
+    /* ISA 개설일 · 만기 */
+    .spot-date-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .spot-date-row label { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; color: var(--ink-3); font-weight: 500; }
+    .spot-datein { height: 28px; padding: 0 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--ink); font: inherit; font-size: 11.5px; font-weight: 600; }
+    .spot-datein:focus { outline: none; border-color: var(--spot-c); }
+    .spot-dday { font-size: 15px; font-weight: 650; letter-spacing: -0.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .spot-dday small { display: block; font-size: 10px; font-weight: 500; color: var(--ink-4); letter-spacing: 0; }
+
+    /* 미래에셋 환율 */
+    .spot-fx { display: flex; align-items: baseline; gap: 9px; margin: 2px 0 4px; }
+    .spot-fx b { font-size: 26px; font-weight: 650; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--ink); }
+    .spot-fx b i { font-size: 0.55em; font-style: normal; font-weight: 500; color: var(--ink-3); margin-left: 2px; }
+    .spot-fx span { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .spot-tax { margin-top: 12px; font-size: 11px; line-height: 1.65; color: var(--ink-3); word-break: keep-all; }
+    .spot-tax div { display: flex; gap: 8px; padding: 7px 0; border-top: 1px solid var(--line); }
+    .spot-tax div:first-child { border-top: 0; }
+    .spot-tax b { flex: 0 0 auto; font-weight: 650; color: var(--ink-2); min-width: 74px; }
+
+    /* OKX 시드·배율 시뮬레이터 */
+    .sim-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .sim-chips { display: inline-flex; gap: 5px; }
+    .sim-chips button { height: 24px; padding: 0 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--ink-3); font: inherit; font-size: 10.5px; font-weight: 600; cursor: pointer; }
+    .sim-chips button:hover { color: var(--ink-2); border-color: var(--line-2); }
+    .sim-input { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); }
+    .sim-input input { width: 76px; height: 24px; border: 0; outline: 0; background: transparent; color: var(--ink); font: inherit; font-size: 12px; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+    .sim-input span { font-size: 10.5px; color: var(--ink-4); }
+    .sim-range { display: flex; align-items: center; gap: 10px; margin-top: 11px; }
+    .sim-range input[type="range"] { -webkit-appearance: none; appearance: none; flex: 1 1 auto; min-width: 0; height: 20px; margin: 0; background: transparent; }
+    .sim-range input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 999px; background: var(--line-2); }
+    .sim-range input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 16px; height: 16px; margin-top: -6px; border-radius: 50%;
+      background: var(--surface); border: 1.5px solid var(--spot-c); box-shadow: var(--sh-ctrl); cursor: pointer;
+    }
+    .sim-range input[type="range"]::-moz-range-track { height: 4px; border-radius: 999px; background: var(--line-2); }
+    .sim-range input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--surface); border: 1.5px solid var(--spot-c); }
+    .sim-range input[type="range"]:focus-visible { outline: 2px solid var(--spot-c); outline-offset: 3px; border-radius: 999px; }
+    .sim-range b { min-width: 40px; text-align: right; font-size: 12px; font-weight: 650; font-variant-numeric: tabular-nums; }
+    .sim-range .ends { display: flex; justify-content: space-between; font-size: 9.5px; color: var(--ink-4); margin-top: 2px; }
+    .sim-out { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; margin-top: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--line); overflow: hidden; }
+    .sim-out > div { min-width: 0; padding: 8px 10px; background: var(--surface); }
+    .sim-out .k { display: block; font-size: 10px; color: var(--ink-4); }
+    .sim-out .v { display: block; margin-top: 2px; font-size: 13px; font-weight: 650; letter-spacing: -0.015em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .sim-out .s { display: block; margin-top: 1px; font-size: 10px; color: var(--ink-4); white-space: nowrap; }
+    .sim-chips button.on { border-color: color-mix(in srgb, var(--spot-c) 45%, transparent); color: var(--ink); }
+    .sim-warn { margin-top: 7px; font-size: 10.5px; line-height: 1.5; color: var(--warn); word-break: keep-all; }
+    .sim-warn.is-safe { color: var(--ink-4); }
+
+    @media (max-width: 900px) {
+      .spot-grid { grid-template-columns: minmax(0, 1fr); gap: 15px; }
+      .spot-col + .spot-col { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); padding-top: 14px; }
+    }
+    @media (max-width: 640px) {
+      .spot { padding: 16px 14px 14px; }
+      .spot-title { font-size: 15px; }
+      .spot-title small { display: block; margin: 3px 0 0; }
+      .spot-top { gap: 10px; flex-wrap: wrap; }
+      .spot-seg button { padding: 0 8px; font-size: 10.5px; }
+      .spot-kpis.three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .spot-kpis.three > .sp-kpi:nth-child(3) { grid-column: 1 / -1; }
+      .sim-out { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+      .sim-out > div:nth-child(3) { grid-column: 1 / -1; }
+      .sg-scale { font-size: 9.5px; }
+      .sp-kpi .s { white-space: normal; line-height: 1.35; }
+      .spot-trow { grid-template-columns: minmax(0, 1fr) 54px 54px; gap: 6px; font-size: 11px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sg-pin, .sg-fill, .spot-bar i { transition: none; }
+    }
   </style>
 </head>
 <body>
@@ -4161,6 +4344,189 @@
             <div class="hero-fills split-note" id="splitNote"></div>
           </div>
         </section>
+
+    <!-- v11 — 계좌 탭별 스포트라이트 보드: 개별 계좌 탭에서만 히어로 바로 아래에 열린다 -->
+    <section class="panel spot" id="spotBoard" data-spot="kiwoom" aria-label="계좌 스포트라이트" style="display:none;">
+
+      <!-- ① 키움 일반 — 단타 · 젠포트 -->
+      <div class="spot-pane" data-pane="kiwoom">
+        <div class="spot-top">
+          <div>
+            <div class="spot-eyebrow">Account Spotlight · 단타 · 젠포트</div>
+            <div class="spot-title">돈터치 v2.9 실행 보드<small>키움 일반 5280-4774</small></div>
+          </div>
+          <span class="spot-tag" id="spKwStamp">—</span>
+        </div>
+        <div class="spot-grid">
+          <div class="spot-col">
+            <div class="spot-h">목표 · 손절 거리
+              <span class="spot-set">내 손절 <input id="spKwStop" class="spot-num" type="number" step="0.5" min="-50" max="-0.5" inputmode="decimal" aria-label="손절선 퍼센트" onchange="spotSetStop(this.value)">%</span>
+            </div>
+            <div id="spKwGauge"></div>
+            <div class="spot-foot" id="spKwFoot"></div>
+          </div>
+          <div class="spot-col">
+            <div class="spot-h">단타 성적 <em>매매일지 · 입출금 제외</em></div>
+            <div class="spot-kpis" id="spKwKpis"></div>
+            <div class="spot-next" id="spKwNext"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ② 키움 ISA — 비과세 · 만기 -->
+      <div class="spot-pane" data-pane="isa" hidden>
+        <div class="spot-top">
+          <div>
+            <div class="spot-eyebrow">Account Spotlight · 비과세 · 만기</div>
+            <div class="spot-title">비과세 만기 보드<small>키움 ISA 6689-0572</small></div>
+          </div>
+          <div class="spot-seg" role="group" aria-label="ISA 가입 유형">
+            <button type="button" data-isa="2000000" onclick="spotSetIsa(2000000, this)">일반형 200만</button>
+            <button type="button" data-isa="4000000" onclick="spotSetIsa(4000000, this)">서민형 400만</button>
+          </div>
+        </div>
+        <div class="spot-grid">
+          <div class="spot-col">
+            <div class="spot-h">비과세 한도 소진 <em id="spIsaCap">한도 200만원</em></div>
+            <div class="spot-bar"><i id="spIsaFill" style="width:0%"></i></div>
+            <div class="spot-scale"><span>0원</span><span id="spIsaUsed">—</span><span id="spIsaLimit">—</span></div>
+            <div class="spot-kpis" id="spIsaKpis"></div>
+            <div class="spot-foot" id="spIsaFoot"></div>
+          </div>
+          <div class="spot-col">
+            <div class="spot-h">연간 납입 한도 <em>연 2,000만원</em></div>
+            <div class="spot-bar"><i id="spIsaDepFill" style="width:0%"></i></div>
+            <div class="spot-scale"><span id="spIsaDep">—</span><span id="spIsaDepRest">—</span></div>
+            <div class="spot-h" style="margin-top:16px">의무가입 3년 · 만기</div>
+            <div class="spot-date-row">
+              <label>개설일 <input type="date" id="spIsaDate" class="spot-datein" aria-label="ISA 개설일" onchange="spotSetIsaDate(this.value)"></label>
+              <span class="spot-dday" id="spIsaDday">—</span>
+            </div>
+            <div class="spot-foot" id="spIsaDateNote"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ③ 토스 연금 — 세액공제 · 적립 -->
+      <div class="spot-pane" data-pane="toss" hidden>
+        <div class="spot-top">
+          <div>
+            <div class="spot-eyebrow">Account Spotlight · 세액공제 · 적립</div>
+            <div class="spot-title">연금 세액공제 보드<small>토스 연금저축</small></div>
+          </div>
+          <div class="spot-seg" role="group" aria-label="세액공제율">
+            <button type="button" data-rate="13.2" onclick="spotSetRate(13.2, this)">13.2% · 5,500만 초과</button>
+            <button type="button" data-rate="16.5" onclick="spotSetRate(16.5, this)">16.5% · 5,500만 이하</button>
+          </div>
+        </div>
+        <div class="spot-grid">
+          <div class="spot-col">
+            <div class="spot-h">세액공제 한도 <em>연 600만원 (연금저축)</em></div>
+            <div class="spot-bar"><i id="spTossFill" style="width:0%"></i></div>
+            <div class="spot-scale"><span id="spTossNet">—</span><span id="spTossRest">—</span></div>
+            <div class="spot-kpis" id="spTossKpis"></div>
+            <div class="spot-foot" id="spTossFoot"></div>
+          </div>
+          <div class="spot-col">
+            <div class="spot-h">목표 비중 50 : 35 : 15 <em id="spTossAllocMeta">윤종's</em></div>
+            <div id="spTossAlloc"></div>
+            <div class="spot-next" id="spTossNext"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ④ 미래에셋 — 미국주식 · 환율 -->
+      <div class="spot-pane" data-pane="mirae" hidden>
+        <div class="spot-top">
+          <div>
+            <div class="spot-eyebrow">Account Spotlight · 미국주식 · 환율</div>
+            <div class="spot-title">미국주식 · 환율 보드<small>미래에셋 웰스테크</small></div>
+          </div>
+          <div class="spot-top-right">
+            <div class="spot-seg" role="group" aria-label="표시 통화">
+              <button type="button" data-cur="krw" onclick="spotSetCur('krw')">원화</button>
+              <button type="button" data-cur="usd" onclick="spotSetCur('usd')">달러</button>
+            </div>
+            <span class="spot-tag" id="spMiraeTag">0원 · 첫 캡처 대기</span>
+          </div>
+        </div>
+        <div class="spot-grid">
+          <div class="spot-col">
+            <div class="spot-h">해외주식 양도소득세 기본공제 <em>연 250만원</em></div>
+            <div class="spot-bar"><i id="spMiraeFill" style="width:0%"></i></div>
+            <div class="spot-scale"><span id="spMiraeGain">0원</span><span>2,500,000원</span></div>
+            <div class="spot-kpis" id="spMiraeKpis"></div>
+            <div class="spot-tax" id="spMiraeTax"></div>
+          </div>
+          <div class="spot-col">
+            <div class="spot-h">원/달러 <em>실시간 · 5초 시세</em></div>
+            <div class="spot-fx"><b id="spMiraeFx">—<i>원</i></b><span id="spMiraeFxD">—</span></div>
+            <div class="spot-next" id="spMiraeSess"></div>
+            <div class="spot-foot" id="spMiraeFoot"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ⑤ OKX — 코인 선물 · 터틀오리 -->
+      <div class="spot-pane" data-pane="okx" hidden>
+        <div class="spot-top">
+          <div>
+            <div class="spot-eyebrow">Account Spotlight · 코인 선물 · 터틀오리</div>
+            <div class="spot-title">터틀오리 추세선 보드<small>BTC-USDT · 1일봉(UTC) 확정 종가</small></div>
+          </div>
+          <span class="spot-tag" id="spOkxVerdict">—</span>
+        </div>
+        <div class="spot-grid">
+          <div class="spot-col">
+            <div class="spot-h">15 · 28 · 38일선 이격 <em id="spOkxBtcSub">BTC 현물</em></div>
+            <div class="sg" id="spMa15">
+              <div class="sg-row"><span class="sg-name">15일선<em>단기 추세</em></span><span class="sg-rt" id="spMa15D">—</span></div>
+              <div class="sg-track"><i class="sg-zero" style="left:50%"></i><i class="sg-pin" id="spMa15Pin"></i></div>
+              <div class="sg-scale"><span>−10% 아래</span><span class="mid" id="spMa15Px">—</span><span>+10% 위</span></div>
+            </div>
+            <div class="sg" id="spMa28">
+              <div class="sg-row"><span class="sg-name">28일선<em>중기 추세</em></span><span class="sg-rt" id="spMa28D">—</span></div>
+              <div class="sg-track"><i class="sg-zero" style="left:50%"></i><i class="sg-pin" id="spMa28Pin"></i></div>
+              <div class="sg-scale"><span>−10% 아래</span><span class="mid" id="spMa28Px">—</span><span>+10% 위</span></div>
+            </div>
+            <div class="sg" id="spMa38">
+              <div class="sg-row"><span class="sg-name">38일선<em>터틀오리 게이트</em></span><span class="sg-rt" id="spMa38D">—</span></div>
+              <div class="sg-track"><i class="sg-zero" style="left:50%"></i><i class="sg-pin" id="spMa38Pin"></i></div>
+              <div class="sg-scale"><span>−10% 아래</span><span class="mid" id="spMa38Px">—</span><span>+10% 위</span></div>
+            </div>
+            <div class="spot-foot" id="spOkxLinesFoot"></div>
+          </div>
+          <div class="spot-col">
+            <div class="spot-h">변동성 · 펀딩 <em>OKX · Deribit 공개 API</em></div>
+            <div class="spot-kpis">
+              <div class="sp-kpi"><span class="k">BTC DVOL</span><span class="v" id="spOkxDvol">—</span><span class="s" id="spOkxDvolS">불러오는 중</span></div>
+              <div class="sp-kpi"><span class="k">펀딩비</span><span class="v" id="spOkxFund">—</span><span class="s" id="spOkxFundS">불러오는 중</span></div>
+            </div>
+            <div class="spot-h" style="margin-top:16px">시드 · 배율 시뮬레이터 <em>청산 거리 미리보기</em></div>
+            <div class="sim">
+              <div class="sim-row">
+                <div class="spot-seg" id="spOkxSide" role="group" aria-label="포지션 방향">
+                  <button type="button" data-side="long" class="on" onclick="spotSetSide('long')">롱</button>
+                  <button type="button" data-side="short" onclick="spotSetSide('short')">숏</button>
+                </div>
+                <div class="sim-chips">
+                  <button type="button" data-seed="100000" onclick="spotSetSeed(100000)">10만</button>
+                  <button type="button" data-seed="500000" onclick="spotSetSeed(500000)">50만</button>
+                  <button type="button" data-seed="1000000" onclick="spotSetSeed(1000000)">100만</button>
+                </div>
+                <label class="sim-input"><input type="number" id="spOkxSeed" inputmode="numeric" step="10000" min="0" aria-label="시드 원화" oninput="spotSetSeed(this.value)"><span>원</span></label>
+              </div>
+              <div class="sim-range">
+                <input type="range" id="spOkxLev" min="5" max="50" step="1" value="10" aria-label="목표 배율" oninput="spotSetLev(this.value)">
+                <b id="spOkxLevV">10x</b>
+              </div>
+              <div class="sim-out" id="spOkxSim"></div>
+              <div class="sim-warn" id="spOkxWarn"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <!-- 보유 종목 -->
     <div class="holdview" id="holdViewBar">
@@ -7331,6 +7697,7 @@
         subEl.title = `24h 저가 ${lsUsd(MKT.low24h, 1)} · 고가 ${lsUsd(MKT.high24h, 1)}`;
       }
       lsRenderGate();
+      try { spotBtcTick(); } catch (e) {}
       try { alBtc(); } catch (e) {}
       hpKick();                                   // v10 — BTC 1초 틱도 맥박을 울린다
       if (Date.now() - TKT.at > 900) tkPaint();   // 1초마다 DOM을 훑지 않게 0.9초에 한 번만
@@ -7379,7 +7746,7 @@
         const ma = n => closes.slice(0, n).reduce((a, b) => a + b, 0) / n;
         MKT.ma = {
           ma15: ma(15), ma28: ma(28), ma38: ma(38),
-          asOf: String(rows[0][0]).slice(0, 10),
+          asOf: new Date(Number(rows[0][0])).toISOString().slice(0, 10),   // 확정 봉 날짜(UTC) — 원래 epoch 앞 10자리를 그대로 쓰고 있었다
         };
         MKT.maErr = "";
         MKT.maAt = Date.now();
@@ -11996,6 +12363,7 @@
       renderGenportPanels();
       renderDividends();
       renderRebalance();
+      spotRender();
       moUpdateHoldBar();
       if (MO.hold === "heat") moRenderHeat();
       moRenderFillSummary();
@@ -12010,6 +12378,613 @@
       try { paintHeroAlpha(); } catch (e) {}
       try { uaPaintBadges(); } catch (e) {}
       if (privIsOn()) { try { privApply(); } catch (e) {} }
+    }
+
+    // ══════════════════════════════════════════════════════════════
+    //  v11 계좌 스포트라이트 — 개별 계좌 탭에서만 히어로 아래에 열린다
+    //   · 숫자는 data.json · genport_live.json · 5초 시세 · 공개 API에서만 온다
+    //   · 장부에 없는 개인 설정(손절선 · ISA 유형/개설일 · 연금 세율 · 시드/배율)만
+    //     이 브라우저(localStorage money.spot.v1)에 저장한다
+    // ══════════════════════════════════════════════════════════════
+    const SPOT = {
+      key: "", stop: -7, isaLimit: 2000000, isaOpen: "", penRate: 13.2,
+      lev: 10, seed: 500000, side: "long", cur: "krw",
+      dvol: null, dvolChg: null, dvolAt: 0, dvolErr: "",
+      fund: null, fundNext: 0, fundInterval: 8, fundAt: 0, fundErr: "", feedBusy: false,
+      kwCache: null, kwCacheAt: "",
+    };
+    const SPOT_KEY = "money.spot.v1";
+    function spotBoot() {
+      try {
+        const o = JSON.parse(localStorage.getItem(SPOT_KEY) || "{}") || {};
+        ["stop", "isaLimit", "isaOpen", "penRate", "lev", "seed", "side", "cur"].forEach(k => {
+          if (o[k] !== undefined && o[k] !== null && o[k] !== "") SPOT[k] = o[k];
+        });
+      } catch (e) {}
+      SPOT.stop = spotClamp(Number(SPOT.stop) || -7, -50, -0.5);
+      SPOT.isaLimit = Number(SPOT.isaLimit) === 4000000 ? 4000000 : 2000000;
+      SPOT.penRate = Number(SPOT.penRate) === 16.5 ? 16.5 : 13.2;
+      SPOT.lev = spotClamp(Number(SPOT.lev) || 10, 5, 50);
+      SPOT.seed = Math.max(0, Number(SPOT.seed) || 0);
+      SPOT.side = SPOT.side === "short" ? "short" : "long";
+      SPOT.cur = SPOT.cur === "usd" ? "usd" : "krw";
+    }
+    function spotSave() {
+      try {
+        localStorage.setItem(SPOT_KEY, JSON.stringify({
+          stop: SPOT.stop, isaLimit: SPOT.isaLimit, isaOpen: SPOT.isaOpen, penRate: SPOT.penRate,
+          lev: SPOT.lev, seed: SPOT.seed, side: SPOT.side, cur: SPOT.cur,
+        }));
+      } catch (e) {}
+    }
+    function spotClamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+    function spotNum(v) {
+      const n = Number(String(v == null ? "" : v).replace(/[^0-9.eE+\-]/g, ""));
+      return Number.isFinite(n) ? n : 0;
+    }
+    function spotWon(v) { return Math.round(Number(v) || 0).toLocaleString() + "원"; }
+    // 미래에셋 보드의 원화/달러 전환 — 환율이 없으면 원화로 그대로 보여준다
+    function spotMoney(v) {
+      const n = Number(v) || 0;
+      if (SPOT.cur !== "usd") return spotWon(n);
+      const fx = qtFxRate();
+      if (!(fx > 0)) return spotWon(n);
+      return (n < 0 ? "-" : "") + "$" + Math.round(Math.abs(n) / fx).toLocaleString("en-US");
+    }
+    function spotPct1(v) { return (v > 0 ? "+" : "") + Number(v).toFixed(1) + "%"; }
+    function spotWD(d) { return ["일", "월", "화", "수", "목", "금", "토"][d.getDay()]; }
+
+    function spotRender() {
+      const board = document.getElementById("spotBoard");
+      if (!board || !payload) return;
+      const key = currentAcct;
+      const show = ["kiwoom", "isa", "toss", "mirae", "okx"].indexOf(key) >= 0;
+      board.style.display = show ? "" : "none";
+      // 데스크톱 그리드에서 스포트라이트 줄(2행)을 통째로 접거나 편다 — 빈 줄이 남지 않게
+      const pv = document.getElementById("portfolioView");
+      if (pv) pv.classList.toggle("spot-on", show);
+      if (!show) { SPOT.key = ""; return; }
+      board.dataset.spot = key;
+      board.querySelectorAll(".spot-pane").forEach(p => { p.hidden = p.dataset.pane !== key; });
+      if (key === "kiwoom") spotKw();
+      else if (key === "isa") spotIsa();
+      else if (key === "toss") spotToss();
+      else if (key === "mirae") spotMirae();
+      else spotOkx();
+      SPOT.key = key;
+    }
+
+    // ── ① 키움 일반: 젠포트 목표/손절 게이지 + 단타 성적 ─────────────
+    function spotGpTargets() {
+      const gp = (typeof genportLive !== "undefined" && genportLive && genportLive.genport) ? genportLive.genport : null;
+      const out = {};
+      if (!gp) return out;
+      const grab = list => (Array.isArray(list) ? list : []).forEach(r => {
+        if (!r) return;
+        const nm = qtNorm(r["종목명"]);
+        if (!nm) return;
+        const t = spotNum(r["목표가(원)"]);
+        if (t > 0) out[nm] = t;
+      });
+      grab(gp.holdings); grab(gp.buy_targets); grab(gp.sell_targets);
+      return out;
+    }
+    function spotKwStats() {
+      if (SPOT.kwCache && SPOT.kwCacheAt === (payload.updated_at || "")) return SPOT.kwCache;
+      const series = buildRealizedSeries("kiwoom");
+      const realized = series.length ? Math.round(series[series.length - 1].cum) : 0;
+      const sells = (payload.trades || []).filter(t => t.source === "키움" && t.side === "매도" && Number(t.pnl || 0) !== 0);
+      const wins = sells.filter(t => Number(t.pnl) > 0).length;
+      const hold = avgHoldDays("kiwoom");
+      SPOT.kwCache = { realized, sells: sells.length, wins, days: hold.days };
+      SPOT.kwCacheAt = payload.updated_at || "";
+      return SPOT.kwCache;
+    }
+    // 다음 매매 예정일 — 젠포트 기준일이 남아 있으면 그 날, 아니면 다음 평일 09:00
+    function spotNextTrade() {
+      const gp = (typeof genportLive !== "undefined" && genportLive && genportLive.genport) ? genportLive.genport : null;
+      const raw = gp && gp.target_date ? String(gp.target_date).replace(/\./g, "-") : "";
+      const gpDate = /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : "";
+      const now = new Date();
+      let d = gpDate ? new Date(gpDate + "T09:00:00") : null;
+      if (!d || !Number.isFinite(d.getTime()) || d <= now) {
+        d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const weekday = d.getDay() >= 1 && d.getDay() <= 5;
+        if (!(weekday && now.getHours() < 9)) d.setDate(d.getDate() + 1);
+        d.setHours(9, 0, 0, 0);
+      }
+      while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1);
+      return { when: d, gpDate };// gpDate = 젠포트가 마지막으로 준 기준일(지났는지 화면에서 밝힌다)
+    }
+    function spotKw() {
+      const kw = (payload.latest || {}).kiwoom || {};
+      const stocks = Array.isArray(kw.stocks) ? kw.stocks : [];
+      const tgts = spotGpTargets();
+      const stopPct = spotClamp(Number(SPOT.stop) || -7, -50, -0.5);
+      const box = document.getElementById("spKwGauge");
+      const sig = stocks.map(s => s.name).join("|") + "|" + stopPct;
+      if (box && box.dataset.sig !== sig) {
+        box.innerHTML = stocks.length
+          ? stocks.map(s => {
+            const t = tgts[qtNorm(s.name)] || 0;
+            return `<div class="sg" data-name="${escHtml(s.name)}">
+              <div class="sg-row"><span class="sg-name">${escHtml(s.name)}<em>${Number(s.qty || 0).toLocaleString()}주</em></span><span class="sg-rt" data-rt>—</span></div>
+              <div class="sg-track"><i class="sg-fill" data-fill></i><i class="sg-zero"></i><i class="sg-pin" data-pin></i></div>
+              <div class="sg-scale"><span>${spotPct1(stopPct)} 손절</span><span class="mid" data-mid>0%</span><span data-tgt>${t > 0 ? "목표 " + Math.round(t).toLocaleString() + "원" : "목표 미설정"}</span></div>
+            </div>`;
+          }).join("")
+          : `<div class="spot-empty">보유 종목 없음 · 전량 현금</div>`;
+        box.dataset.sig = sig;
+      }
+      if (box) stocks.forEach(s => {
+        const row = Array.prototype.find.call(box.children, el => el.dataset && el.dataset.name === s.name);
+        if (!row) return;
+        const avg = Number(s.avg) || 0, cur = Number(s.cur) || 0;
+        const rt = avg > 0 ? (cur / avg - 1) * 100 : 0;
+        const t = tgts[qtNorm(s.name)] || 0;
+        const tgtPct = t > 0 && avg > 0 ? (t / avg - 1) * 100 : 0;
+        const right = tgtPct !== 0 ? tgtPct : Math.abs(stopPct);
+        const span = right - stopPct || 1;
+        const zero = spotClamp(((0 - stopPct) / span) * 100, 0, 100);
+        const pos = spotClamp(((rt - stopPct) / span) * 100, 0, 100);
+        const rtEl = row.querySelector("[data-rt]"), pin = row.querySelector("[data-pin]");
+        const fill = row.querySelector("[data-fill]"), zeroEl = row.querySelector(".sg-zero");
+        const midEl = row.querySelector("[data-mid]"), tgtEl = row.querySelector("[data-tgt]");
+        if (rtEl) { rtEl.textContent = spotPct1(rt); rtEl.className = "sg-rt " + (rt > 0 ? "c-up" : rt < 0 ? "c-down" : ""); }
+        if (pin) pin.style.left = spotClamp(pos, 1.2, 98.8).toFixed(2) + "%";
+        if (fill) fill.style.width = pos.toFixed(2) + "%";
+        if (zeroEl) zeroEl.style.left = zero.toFixed(2) + "%";
+        if (midEl) midEl.style.left = zero.toFixed(2) + "%";
+        if (tgtEl) tgtEl.textContent = t > 0 ? `목표 ${Math.round(t).toLocaleString()}원 · ${spotPct1(tgtPct)}` : "목표 미설정";
+        row.classList.toggle("is-alarm", rt <= stopPct);
+        row.classList.toggle("is-hit", tgtPct > 0 && rt >= tgtPct);
+        row.title = t > 0
+          ? `평단 ${Math.round(avg).toLocaleString()}원 · 현재 ${Math.round(cur).toLocaleString()}원 · 젠포트 목표가 ${Math.round(t).toLocaleString()}원`
+          : `평단 ${Math.round(avg).toLocaleString()}원 · 현재 ${Math.round(cur).toLocaleString()}원 · 젠포트 목표가 없음`;
+      });
+
+      const st = spotKwStats();
+      const winRate = st.sells ? (st.wins / st.sells) * 100 : 0;
+      const kpis = document.getElementById("spKwKpis");
+      if (kpis) {
+        const unreal = Number(kw.tot_pl_krw || 0);
+        kpis.innerHTML = `
+          <div class="sp-kpi"><span class="k">올해 실현손익</span><span class="v ${st.realized > 0 ? "c-up" : st.realized < 0 ? "c-down" : ""}">${fmtKrw(st.realized)}</span><span class="s">매도 ${st.sells}건 청산 기준</span></div>
+          <div class="sp-kpi"><span class="k">매도 승률</span><span class="v">${winRate.toFixed(1)}%</span><span class="s">익절 ${st.wins}건 / 청산 ${st.sells}건</span></div>
+          <div class="sp-kpi"><span class="k">평균 보유일</span><span class="v">${st.days === null ? "—" : st.days.toFixed(1) + "일"}</span><span class="s">매도 수량 FIFO 가중</span></div>
+          <div class="sp-kpi"><span class="k">보유 평가손익</span><span class="v ${unreal > 0 ? "c-up" : unreal < 0 ? "c-down" : ""}">${fmtKrw(unreal)}</span><span class="s">${fmtPct(Number(kw.tot_prft_rt) || 0)} · ${stocks.length}종목</span></div>`;
+      }
+      const next = spotNextTrade();
+      const nextEl = document.getElementById("spKwNext");
+      if (nextEl) {
+        const when = `${next.when.getMonth() + 1}/${next.when.getDate()}(${spotWD(next.when)}) 09:00`;
+        nextEl.innerHTML = `<span class="k">다음 매매 예정</span><b>${when}</b> · 평일 장 시작 기준`
+          + (next.gpDate ? `<span class="src">젠포트 마지막 기준일 ${next.gpDate.replace(/-/g, ".")}${next.when > new Date(next.gpDate + "T09:00:00") ? " · 지난 기준일이라 다음 평일로 계산" : ""}</span>` : "");
+      }
+      const stamp = document.getElementById("spKwStamp");
+      if (stamp) {
+        const gp = (typeof genportLive !== "undefined" && genportLive) ? genportLive : null;
+        const sync = gp && gp.updated_at ? String(gp.updated_at).slice(5, 16) : "";
+        const live = QT.lastOk && Date.now() - QT.lastOk < 20000;
+        stamp.className = "spot-tag " + (live ? "is-live" : "");
+        stamp.innerHTML = `<i></i>${live ? "주식 5초 시세" : "마지막 시세"}${sync ? " · 젠포트 " + escHtml(sync) : ""}`;
+      }
+      const foot = document.getElementById("spKwFoot");
+      if (foot) foot.innerHTML = `목표가는 젠포트 1.돈터치 v2.9가 준 값이고, 손절선(${spotPct1(stopPct)})은 위 칸에서 직접 바꾸는 내 설정값입니다. 실현손익·승률·보유일은 매매일지 체결 기준(입출금 제외)입니다.`;
+      const stopInput = document.getElementById("spKwStop");
+      if (stopInput && document.activeElement !== stopInput) stopInput.value = String(stopPct);
+    }
+
+    // ── ② 키움 ISA: 비과세 한도 · 납입 한도 · 만기 D-Day ──────────────
+    function spotIsaMaturity(open) {
+      const d = new Date(String(open || "") + "T00:00:00");
+      if (!Number.isFinite(d.getTime())) return null;
+      const m = new Date(d.getFullYear() + 3, d.getMonth(), d.getDate());
+      const days = Math.ceil((m - new Date()) / 86400000);
+      return { date: m, days };
+    }
+    function spotIsa() {
+      const isa = (payload.latest || {}).kiwoom_isa || {};
+      const st = isaStatus();
+      const limit = Number(SPOT.isaLimit) || 2000000;
+      const series = buildRealizedSeries("isa");
+      const realized = series.length ? Math.round(series[series.length - 1].cum) : 0;
+      const unreal = Number(isa.tot_pl_krw || 0);
+      const gain = realized + unreal;                       // 만기 비과세 대상 = 계좌 전체 손익
+      const used = Math.max(0, gain);
+      const pct = limit ? spotClamp((used / limit) * 100, 0, 100) : 0;
+      const saving = Math.round(Math.min(used, limit) * 0.154);   // 일반계좌 배당·이자 15.4% 대비(비과세 한도까지만)
+      const errNote = st.kind === "error" ? "ISA 잔고 조회가 실패해 마지막 성공값도 없습니다 — 실현손익만 반영했습니다." : "";
+
+      document.querySelectorAll("#spotBoard .spot-seg [data-isa]").forEach(b => {
+        b.classList.toggle("on", Number(b.dataset.isa) === limit);
+      });
+      setText("spIsaCap", `한도 ${limit === 4000000 ? "400만" : "200만"}원 · ${pct.toFixed(1)}% 사용`);
+      const fill = document.getElementById("spIsaFill");
+      if (fill) fill.style.width = pct.toFixed(2) + "%";
+      setText("spIsaUsed", `순수익 ${fmtKrw(gain)}`);
+      setText("spIsaLimit", `한도 ${spotWon(limit)}`);
+      const kpis = document.getElementById("spIsaKpis");
+      if (kpis) kpis.className = "spot-kpis three";
+      if (kpis) kpis.innerHTML = `
+        <div class="sp-kpi"><span class="k">계좌 전체 손익</span><span class="v ${gain > 0 ? "c-up" : gain < 0 ? "c-down" : ""}">${fmtKrw(gain)}</span><span class="s">실현 ${fmtKrw(realized)} · 평가 ${fmtKrw(unreal)}</span></div>
+        <div class="sp-kpi"><span class="k">비과세 여력</span><span class="v">${spotWon(Math.max(0, limit - used))}</span><span class="s">${used > 0 ? spotWon(used) + " 소진" : "아직 소진 없음"}</span></div>
+        <div class="sp-kpi"><span class="k">예상 절세</span><span class="v">${spotWon(saving)}</span><span class="s">${gain > limit ? "한도까지 15.4% · 초과분 9.9%" : "일반계좌 15.4% 과세 대비"}</span></div>`;
+      const foot = document.getElementById("spIsaFoot");
+      if (foot) foot.innerHTML = errNote
+        + ` 비과세는 만기 때 계좌 전체 손익에 적용되고, 넘는 수익은 9.9% 분리과세됩니다. 일반계좌의 국내 상장주식 매매차익은 대주주가 아니면 비과세라, 절세 효과는 배당·이자·해외/펀드 수익에서 커집니다.`;
+
+      // 연간 납입 한도 — 장부에 찍힌 올해 입금 합계
+      const year = String(new Date().getFullYear());
+      const rows = Array.isArray(payload.kw_transfers_isa) ? payload.kw_transfers_isa : [];
+      const dep = rows.filter(t => String(t.date || "").slice(0, 4) === year && t.kind === "입금").reduce((a, t) => a + (Number(t.krw) || 0), 0);
+      const wd = rows.filter(t => String(t.date || "").slice(0, 4) === year && t.kind === "출금").reduce((a, t) => a + (Number(t.krw) || 0), 0);
+      const depLimit = 20000000;
+      const depPct = spotClamp((dep / depLimit) * 100, 0, 100);
+      const depFill = document.getElementById("spIsaDepFill");
+      if (depFill) depFill.style.width = depPct.toFixed(2) + "%";
+      setText("spIsaDep", `${year}년 입금 ${spotWon(dep)}` + (wd > 0 ? ` · 출금 ${spotWon(wd)}` : ""));
+      setText("spIsaDepRest", `${spotWon(Math.max(0, depLimit - dep))} 여유`);
+
+      // 개설일 — 미입력이면 장부 첫 기록을 참고값으로 넣어 두고 바꾸라고 안내한다
+      const first = rows.map(t => String(t.date || "")).filter(Boolean).sort()[0] || "";
+      const open = SPOT.isaOpen || first;
+      const dateIn = document.getElementById("spIsaDate");
+      if (dateIn && document.activeElement !== dateIn) dateIn.value = SPOT.isaOpen || first;
+      const mat = spotIsaMaturity(open);
+      const dday = document.getElementById("spIsaDday");
+      if (dday) {
+        if (!mat) {
+          dday.textContent = "개설일 입력";
+        } else {
+          const left = mat.days > 0 ? `D-${mat.days.toLocaleString()}` : mat.days === 0 ? "D-DAY" : `만기 ${Math.abs(mat.days).toLocaleString()}일 지남`;
+          dday.innerHTML = `${left}<small>만기 ${mat.date.getFullYear()}.${String(mat.date.getMonth() + 1).padStart(2, "0")}.${String(mat.date.getDate()).padStart(2, "0")}</small>`;
+        }
+      }
+      const dateNote = document.getElementById("spIsaDateNote");
+      if (dateNote) dateNote.innerHTML = SPOT.isaOpen
+        ? `입력한 개설일 기준 · 의무가입 3년이 지나면 해지·연금계좌 이전이 가능합니다.`
+        : (first ? `아직 개설일을 넣지 않아 <b>장부 첫 기록(${first.replace(/-/g, ".")})</b>을 참고값으로 썼습니다. 실제 개설일로 바꿔 주세요.` : `개설일을 넣으면 3년 만기 D-Day가 계산됩니다.`);
+    }
+
+    // ── ③ 토스 연금: 세액공제 한도 · 환급 · 50:35:15 괴리 ──────────────
+    function spotToss() {
+      const toss = (payload.latest || {}).toss || {};
+      const year = String(new Date().getFullYear());
+      const rows = Array.isArray(payload.toss_transfers) ? payload.toss_transfers : [];
+      const dep = rows.filter(t => String(t.date || "").slice(0, 4) === year && t.kind === "입금").reduce((a, t) => a + (Number(t.krw) || 0), 0);
+      const wd = rows.filter(t => String(t.date || "").slice(0, 4) === year && t.kind === "출금").reduce((a, t) => a + (Number(t.krw) || 0), 0);
+      const net = dep - wd;
+      const limit = 6000000;
+      const rate = Number(SPOT.penRate) || 13.2;
+      const refund = Math.round(Math.max(0, Math.min(net, limit)) * rate / 100);
+      const rest = Math.max(0, limit - net);
+      const extra = Math.round(rest * rate / 100);
+      const pct = spotClamp((Math.max(0, net) / limit) * 100, 0, 100);
+
+      document.querySelectorAll("#spotBoard .spot-seg [data-rate]").forEach(b => {
+        b.classList.toggle("on", Number(b.dataset.rate) === rate);
+      });
+      const fill = document.getElementById("spTossFill");
+      if (fill) fill.style.width = pct.toFixed(2) + "%";
+      setText("spTossNet", `${year}년 순입금 ${spotWon(net)}`);
+      setText("spTossRest", `${spotWon(rest)} 남음`);
+      const kpis = document.getElementById("spTossKpis");
+      if (kpis) kpis.className = "spot-kpis three";
+      if (kpis) kpis.innerHTML = `
+        <div class="sp-kpi"><span class="k">예상 연말정산 환급</span><span class="v ${refund > 0 ? "c-up" : ""}">${spotWon(refund)}</span><span class="s">${rate}% · 납입 ${spotWon(Math.max(0, Math.min(net, limit)))}</span></div>
+        <div class="sp-kpi"><span class="k">한도 채우면</span><span class="v">+${spotWon(extra)}</span><span class="s">${spotWon(rest)} 더 넣을 때</span></div>
+        <div class="sp-kpi"><span class="k">연금저축 잔고</span><span class="v">${spotWon(toss.total_est_krw)}</span><span class="s">현금 ${spotWon(toss.cash_krw)} · ${(toss.stocks || []).length}종목</span></div>`;
+      const foot = document.getElementById("spTossFoot");
+      if (foot) foot.innerHTML = `세액공제 한도는 연금저축 600만원(IRP 합산 시 900만원)입니다. 실제 환급액은 총급여·결정세액에 따라 달라지고, 연금을 받을 때 3.3~5.5% 저율과세됩니다.`;
+
+      // 50:35:15 — target_portfolio.json + 5초 시세
+      const tgt = (typeof tossTarget !== "undefined" && tossTarget) ? tossTarget : null;
+      const box = document.getElementById("spTossAlloc");
+      const byCode = {};
+      (toss.stocks || []).forEach(s => { byCode[String(s.code || "").trim()] = s; });
+      const items = (tgt && Array.isArray(tgt.items)) ? tgt.items : [];
+      let total = Number(toss.cash_krw || 0);
+      const calc = items.map(it => {
+        const h = byCode[String(it.code || "").trim()] || null;
+        const px = qtPxOf(it.code) || Number((h && h.cur) || 0) || Number(it.price || 0);
+        const val = h ? px * Number(h.qty || 0) : 0;
+        total += val;
+        return { short: it.short || it.name, target: Number(it.target_pct || 0), val };
+      });
+      calc.forEach(r => { r.cur = total ? (r.val / total) * 100 : 0; r.gap = r.target - r.cur; });
+      if (box) {
+        box.innerHTML = calc.length ? calc.map(r => `<div class="spot-trow">
+            <span class="nm">${escHtml(r.short)}<em>목표 ${r.target}%</em></span>
+            <span class="cur">${r.cur.toFixed(1)}%<span class="gap">${r.gap > 0 ? "+" : ""}${r.gap.toFixed(1)}%p</span></span>
+            <span class="tgt">${spotWon(r.val)}</span>
+          </div>`).join("") : `<div class="spot-empty">목표 배분 파일을 불러오지 못했습니다</div>`;
+      }
+      const metaEl = document.getElementById("spTossAllocMeta");
+      if (metaEl) metaEl.textContent = (tgt && tgt.set_name ? tgt.set_name : "윤종's") + " · 예수금 포함 비중";
+      const nextEl = document.getElementById("spTossNext");
+      if (nextEl) {
+        const worst = calc.slice().sort((a, b) => b.gap - a.gap)[0];
+        nextEl.innerHTML = worst && worst.gap > 0.05
+          ? `<span class="k">다음 매수 우선</span><b>${escHtml(worst.short)}</b> · 목표보다 ${worst.gap.toFixed(1)}%p 부족<span class="src">추가 입금 계산기는 위 ‘윤종\'s 목표 배분’ 카드에서 금액을 넣으면 종목별 매수 수량까지 계산합니다.</span>`
+          : (calc.length ? `<span class="k">배열 상태</span>세 종목 모두 목표 ±0.3%p 안에 있습니다.` : "");
+      }
+    }
+
+    // ── ④ 미래에셋: 양도세 250만 공제 · 실시간 환율 ──────────────────
+    function spotMirae() {
+      const mr = (payload.latest || {}).mirae || {};
+      const stocks = Array.isArray(mr.stocks) ? mr.stocks : [];
+      const idx = (QT.indices && QT.indices.USDKRW) ? QT.indices.USDKRW : null;
+      const fx = qtFxRate() || Number(mr.fx_rate || 0);
+      const base = 2500000;
+      // 해외주식 양도차익 — 매도 기록이 들어오면 그 값, 없으면 0원(지어내지 않는다)
+      const gain = Number(mr.overseas_gain_krw || mr.taxable_gain_krw || 0);
+      const used = Math.max(0, gain);
+      const pct = spotClamp((used / base) * 100, 0, 100);
+      document.querySelectorAll("#spotBoard [data-cur]").forEach(b => b.classList.toggle("on", b.dataset.cur === SPOT.cur));
+      const fill = document.getElementById("spMiraeFill");
+      if (fill) fill.style.width = pct.toFixed(2) + "%";
+      setText("spMiraeGain", `양도차익 ${spotMoney(gain)}`);
+
+      // 주가수익 vs 환차익 — 매입 환율(buy_fx/avg_usd)이 함께 온 종목만 나눌 수 있다
+      let pxProfit = null, fxProfit = null;
+      if (stocks.length && fx > 0) {
+        let ok = true, p = 0, f = 0;
+        stocks.forEach(s => {
+          const q = Number(s.qty) || 0;
+          const avgUsd = Number(s.avg_usd) || (Number(s.buy_fx) > 0 ? Number(s.avg) / Number(s.buy_fx) : 0);
+          const curUsd = Number(s.cur_usd) || (fx ? Number(s.cur) / fx : 0);
+          if (!(avgUsd > 0 && curUsd > 0)) { ok = false; return; }
+          p += (curUsd - avgUsd) * q * fx;
+          if (Number(s.buy_fx) > 0) f += avgUsd * q * (fx - Number(s.buy_fx));
+        });
+        if (ok) { pxProfit = Math.round(p); fxProfit = Math.round(f); }
+      }
+      const kpis = document.getElementById("spMiraeKpis");
+      if (kpis) kpis.innerHTML = `
+        <div class="sp-kpi"><span class="k">양도차익</span><span class="v ${gain > 0 ? "c-up" : ""}">${spotMoney(gain)}</span><span class="s">${stocks.length ? "캡처 기준" : "매도 기록 없음"}</span></div>
+        <div class="sp-kpi"><span class="k">기본공제 여력</span><span class="v">${spotMoney(base - used)}</span><span class="s">연 250만원</span></div>
+        <div class="sp-kpi"><span class="k">주가수익</span><span class="v">${pxProfit === null ? "—" : spotMoney(pxProfit)}</span><span class="s">${pxProfit === null ? "캡처 후 분리 계산" : "달러 주가 변동분"}</span></div>
+        <div class="sp-kpi"><span class="k">환차익</span><span class="v">${fxProfit === null ? "—" : spotMoney(fxProfit)}</span><span class="s">${fxProfit === null ? "매입 환율 필요" : "매입 환율 대비"}</span></div>`;
+      const tax = document.getElementById("spMiraeTax");
+      if (tax) tax.innerHTML = `
+        <div><b>양도세</b><span>연 250만원 공제 후 22% (소득세 20% + 지방세 2%) — 공제를 넘는 해에는 다음 해 5월에 신고합니다.</span></div>
+        <div><b>환율</b><span>해외주식 양도차익은 원화로 환산해 계산하므로 환율 상승분(환차익)도 양도차익에 포함됩니다.</span></div>`;
+      const tag = document.getElementById("spMiraeTag");
+      if (tag) {
+        const empty = !stocks.length && Number(mr.total_est_krw || 0) <= 0;
+        tag.className = "spot-tag" + (empty ? "" : " is-live");
+        tag.innerHTML = `<i></i>${empty ? "0원 · 첫 캡처 대기" : `${stocks.length}종목 · ${spotWon(mr.total_est_krw)}`}`;
+      }
+      const fxEl = document.getElementById("spMiraeFx");
+      if (fxEl) {
+        const v = idx && Number(idx.price) > 0 ? Number(idx.price) : fx;
+        fxEl.innerHTML = v > 0 ? `${v.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}<i>원</i>` : `—<i>원</i>`;
+        const dEl = document.getElementById("spMiraeFxD");
+        if (dEl) {
+          const p = idx && Number.isFinite(Number(idx.pct)) ? Number(idx.pct) : null;
+          dEl.textContent = p === null ? "전일 대비 —" : `전일 ${p > 0 ? "+" : ""}${p.toFixed(2)}%`;
+          dEl.className = p > 0 ? "c-up" : p < 0 ? "c-down" : "";
+        }
+      }
+      const foot = document.getElementById("spMiraeFoot");
+      if (foot) foot.innerHTML = stocks.length
+        ? `달러 현재가 × 실시간 환율로 원화 평가하고, 매입 환율이 함께 오면 주가수익과 환차익을 나눠 보여드립니다.`
+        : `미국주식 잔고 캡처가 들어오면 달러 현재가 × 실시간 환율로 평가하고, 매입 환율 대비 환차익과 주가수익을 자동으로 나눠 보여드립니다.`;
+      const sess = document.getElementById("spMiraeSess");
+      if (sess) {
+        const c = usSessionNow();
+        sess.innerHTML = `<span class="k">미국장</span><b>${c.weekend ? "주말 휴장" : escHtml(c.label)}</b> · ${escHtml(c.next || "")}`;
+      }
+    }
+
+    // ── ⑤ OKX: 터틀오리 추세선 · DVOL/펀딩 · 시드 배율 계산기 ───────
+    function spotSim() {
+      const seed = Math.max(0, Number(SPOT.seed) || 0);
+      const lev = spotClamp(Number(SPOT.lev) || 10, 5, 50);
+      const side = SPOT.side === "short" ? "short" : "long";
+      const fx = qtFxRate();
+      const px = Number(MKT.last) || 0;
+      const size = seed * lev;
+      const dist = Math.max(0.1, (1 / lev - 0.004) * 100);   // 유지증거금률 0.4% 근사
+      const liq = px > 0 ? (side === "long" ? px * (1 - dist / 100) : px * (1 + dist / 100)) : 0;
+      const out = document.getElementById("spOkxSim");
+      if (out) out.innerHTML = `
+        <div><span class="k">포지션 규모</span><span class="v">${spotWon(size)}</span><span class="s">${fx > 0 ? "≈ $" + Math.round(size / fx).toLocaleString() : "환율 확인 중"}</span></div>
+        <div><span class="k">청산 거리</span><span class="v">${seed > 0 ? "−" + dist.toFixed(1) + "%" : "—"}</span><span class="s">${side === "long" ? "아래로" : "위로"} 그만큼</span></div>
+        <div><span class="k">청산가</span><span class="v">${liq > 0 && seed > 0 ? "$" + Math.round(liq).toLocaleString() : seed > 0 ? "시세 확인 중" : "—"}</span><span class="s">${px > 0 ? "현재 $" + Math.round(px).toLocaleString() : ""}</span></div>`;
+      const warn = document.getElementById("spOkxWarn");
+      if (warn) {
+        if (seed <= 0) { warn.className = "sim-warn is-safe"; warn.textContent = "시드를 넣으면 포지션 규모와 청산 거리를 계산합니다."; }
+        else {
+          warn.className = "sim-warn" + (lev <= 10 ? " is-safe" : "");
+          warn.textContent = `1% 역행하면 시드의 ${lev.toFixed(0)}%(${spotWon(size / 100)})가 사라지고, ${dist.toFixed(1)}% 역행하면 전액 청산됩니다. 수수료·펀딩비 제외, 유지증거금률 0.4% 가정.`;
+        }
+      }
+      const levEl = document.getElementById("spOkxLevV");
+      if (levEl) levEl.textContent = lev.toFixed(0) + "x";
+      const range = document.getElementById("spOkxLev");
+      if (range && document.activeElement !== range) range.value = String(lev);
+      const seedIn = document.getElementById("spOkxSeed");
+      if (seedIn && document.activeElement !== seedIn) seedIn.value = seed ? String(seed) : "";
+      document.querySelectorAll("#spOkxSide [data-side]").forEach(b => b.classList.toggle("on", b.dataset.side === side));
+      document.querySelectorAll("#spotBoard .sim-chips [data-seed]").forEach(b => b.classList.toggle("on", Number(b.dataset.seed) === seed));
+    }
+    function spotOkx() {
+      const px = Number(MKT.last) || 0;
+      const ma = MKT.ma;
+      const above = [];
+      [15, 28, 38].forEach(n => {
+        const row = document.getElementById("spMa" + n);
+        const dEl = document.getElementById("spMa" + n + "D");
+        const pin = document.getElementById("spMa" + n + "Pin");
+        const pxEl = document.getElementById("spMa" + n + "Px");
+        if (!row || !dEl || !pin) return;
+        const v = ma ? Number(ma["ma" + n]) : 0;
+        if (!(v > 0) || !(px > 0)) {
+          dEl.textContent = "—"; dEl.className = "sg-rt";
+          pin.style.left = "50%";
+          if (pxEl) pxEl.textContent = MKT.maErr ? "일봉 재조회 중" : "계산 중";
+          return;
+        }
+        const gap = (px / v - 1) * 100;
+        pin.style.left = spotClamp((gap + 10) / 20 * 100, 2.5, 97.5).toFixed(2) + "%";
+        dEl.textContent = spotPct1(gap);
+        dEl.className = "sg-rt " + (gap > 0 ? "c-up" : gap < 0 ? "c-down" : "");
+        if (pxEl) pxEl.textContent = "MA $" + Math.round(v).toLocaleString();
+        row.classList.toggle("is-alarm", gap < 0);
+        row.classList.toggle("is-hit", gap >= 0);
+        if (px >= v) above.push(n);
+      });
+      const verdict = document.getElementById("spOkxVerdict");
+      if (verdict) {
+        if (!ma || !px) {
+          verdict.className = "spot-tag";
+          verdict.innerHTML = `<i></i>일봉 계산 중`;
+        } else {
+          const above38 = above.indexOf(38) >= 0;
+          const all = above.length === 3;
+          verdict.className = "spot-tag " + (above38 ? "is-live" : "is-warn");
+          verdict.innerHTML = `<i></i>${all ? "15·28·38일선 모두 위 · 추세" : above38 ? "38일선 위 · 돌파 유지" : "38일선 아래 · 관망"}`;
+        }
+      }
+      setText("spOkxBtcSub", px > 0 ? `BTC $${px.toLocaleString("en-US", { maximumFractionDigits: 1 })}` : "BTC 현물");
+      const foot = document.getElementById("spOkxLinesFoot");
+      if (foot) foot.innerHTML = ma
+        ? `1일봉(UTC) 확정 종가 ${ma.asOf || "—"} 기준 · 현재가 <b>$${px ? Math.round(px).toLocaleString() : "—"}</b> · 세 선 아래면 신규 진입을 쉬는 터틀오리 규칙을 그대로 보여줍니다.`
+        : `OKX 1일봉(UTC) 확정 종가로 15·28·38일선을 계산합니다.`;
+      spotOkxFeedPaint();
+      spotSim();
+      spotLoadOkxFeed();
+    }
+    function spotOkxFeedPaint() {
+      const dEl = document.getElementById("spOkxDvol");
+      const dS = document.getElementById("spOkxDvolS");
+      if (dEl) {
+        dEl.textContent = SPOT.dvol === null ? "—" : Number(SPOT.dvol).toFixed(2);
+        if (dS) {
+          dS.textContent = SPOT.dvol === null
+            ? (SPOT.dvolErr ? "조회 실패 · 재시도 중" : "불러오는 중")
+            : `24h ${SPOT.dvolChg > 0 ? "+" : ""}${Number(SPOT.dvolChg || 0).toFixed(2)} · Deribit`;
+        }
+      }
+      const fEl = document.getElementById("spOkxFund");
+      const fS = document.getElementById("spOkxFundS");
+      if (fEl) {
+        if (SPOT.fund === null) {
+          fEl.textContent = "—";
+          if (fS) fS.textContent = SPOT.fundErr ? "조회 실패 · 재시도 중" : "불러오는 중";
+        } else {
+          const p = Number(SPOT.fund) * 100;
+          fEl.textContent = (p > 0 ? "+" : "") + p.toFixed(4) + "%";
+          fEl.className = "v";
+          const when = SPOT.fundNext ? new Date(SPOT.fundNext) : null;
+          const hhmm = when && Number.isFinite(when.getTime())
+            ? String(when.getHours()).padStart(2, "0") + ":" + String(when.getMinutes()).padStart(2, "0") : "";
+          if (fS) fS.textContent = `${SPOT.fundInterval}시간분 · OKX` + (hhmm ? ` · 다음 ${hhmm}` : "");
+        }
+      }
+    }
+    function spotLoadOkxFeed() {
+      const now = Date.now();
+      if (SPOT.feedBusy) return;
+      const gap = 60000;
+      const needDvol = now - SPOT.dvolAt > gap;
+      const needFund = now - SPOT.fundAt > gap;
+      if (!needDvol && !needFund) return;
+      SPOT.feedBusy = true;
+      const jobs = [];
+      if (needDvol) {
+        const end = now, start = now - 26 * 3600000;
+        jobs.push(fetch(`https://www.deribit.com/api/v2/public/get_volatility_index_data?currency=BTC&start_timestamp=${Math.round(start)}&end_timestamp=${Math.round(end)}&resolution=3600`, { cache: "no-store" })
+          .then(r => r.ok ? r.json() : null)
+          .then(j => {
+            const rows = (j && j.result && Array.isArray(j.result.data)) ? j.result.data : [];
+            if (!rows.length) throw new Error("dvol empty");
+            const last = rows[rows.length - 1];
+            const t0 = Number(last[0]) - 86400000;
+            let prev = rows[0];
+            rows.forEach(x => { if (Number(x[0]) <= t0) prev = x; });
+            SPOT.dvol = Number(last[4]);
+            SPOT.dvolChg = Number(last[4]) - Number(prev[4]);
+            SPOT.dvolErr = "";
+          })
+          .catch(e => { SPOT.dvolErr = String((e && e.message) || e); })
+          .finally(() => { SPOT.dvolAt = Date.now(); }));
+      }
+      if (needFund) {
+        jobs.push(fetch("https://www.okx.com/api/v5/public/funding-rate?instId=BTC-USDT-SWAP", { cache: "no-store" })
+          .then(r => r.ok ? r.json() : null)
+          .then(j => {
+            const d = (j && Array.isArray(j.data)) ? j.data[0] : null;
+            if (!d) throw new Error("funding empty");
+            SPOT.fund = Number(d.fundingRate);
+            SPOT.fundNext = Number(d.fundingTime) || 0;
+            const iv = Number(d.fundingTime) - Number(d.prevFundingTime);
+            SPOT.fundInterval = iv > 0 ? Math.round(iv / 3600000) : 8;
+            SPOT.fundErr = "";
+          })
+          .catch(e => { SPOT.fundErr = String((e && e.message) || e); })
+          .finally(() => { SPOT.fundAt = Date.now(); }));
+      }
+      Promise.all(jobs).then(() => { SPOT.feedBusy = false; spotOkxFeedPaint(); });
+    }
+    // BTC 1초 틱 — OKX 탭에서 추세선 핀과 계산기 청산가를 같이 움직인다(전체 렌더 없이)
+    function spotBtcTick() {
+      if (currentAcct !== "okx" || SPOT.key !== "okx") return;
+      if (!MKT.ma) return;
+      const px = Number(MKT.last) || 0;
+      if (!(px > 0)) return;
+      [15, 28, 38].forEach(n => {
+        const v = Number(MKT.ma["ma" + n]) || 0;
+        const pin = document.getElementById("spMa" + n + "Pin");
+        const dEl = document.getElementById("spMa" + n + "D");
+        if (!(v > 0) || !pin || !dEl) return;
+        const gap = (px / v - 1) * 100;
+        pin.style.left = spotClamp((gap + 10) / 20 * 100, 2.5, 97.5).toFixed(2) + "%";
+        dEl.textContent = spotPct1(gap);
+        dEl.className = "sg-rt " + (gap > 0 ? "c-up" : gap < 0 ? "c-down" : "");
+      });
+      setText("spOkxBtcSub", `BTC $${px.toLocaleString("en-US", { maximumFractionDigits: 1 })}`);
+      const liqEl = document.querySelector("#spOkxSim > div:nth-child(3) .v");
+      const side = SPOT.side === "short" ? "short" : "long";
+      const lev = spotClamp(Number(SPOT.lev) || 10, 5, 50);
+      const dist = Math.max(0.1, (1 / lev - 0.004) * 100);
+      if (liqEl) liqEl.textContent = "$" + Math.round(side === "long" ? px * (1 - dist / 100) : px * (1 + dist / 100)).toLocaleString();
+    }
+    // 조작 — 모두 이 브라우저에만 저장된다
+    function spotSetStop(v) {
+      SPOT.stop = spotClamp(Number(v) || -7, -50, -0.5);
+      spotSave(); spotRender();
+    }
+    function spotSetIsa(limit, btn) {
+      SPOT.isaLimit = Number(limit) === 4000000 ? 4000000 : 2000000;
+      spotSave(); spotRender();
+    }
+    function spotSetIsaDate(v) {
+      SPOT.isaOpen = String(v || "");
+      spotSave(); spotRender();
+    }
+    function spotSetRate(r) {
+      SPOT.penRate = Number(r) === 16.5 ? 16.5 : 13.2;
+      spotSave(); spotRender();
+    }
+    function spotSetLev(v) {
+      SPOT.lev = spotClamp(Math.round(Number(v) || 10), 5, 50);
+      spotSave(); spotSim();
+    }
+    function spotSetSeed(v) {
+      SPOT.seed = Math.max(0, Math.round(Number(v) || 0));
+      spotSave(); spotSim();
+    }
+    function spotSetCur(c) {
+      SPOT.cur = c === "usd" ? "usd" : "krw";
+      spotSave(); spotRender();
+    }
+    function spotSetSide(s) {
+      SPOT.side = s === "short" ? "short" : "long";
+      spotSave(); spotSim();
     }
 
     let showAllTransfers = false;
@@ -16186,6 +17161,7 @@
     privStart();   // v9 — 금액 가리기 · 내 목표가(이 브라우저 저장값)
     uaStart();
     tkStart();        // v10 — 전광판(끄기 상태는 이 브라우저에 저장)
+    spotBoot();       // v11 — 계좌 스포트라이트 설정(손절선·ISA 유형·세율·시드)
     hpBuildWave();    // v10 — 히어로 맥박 파형
     revealStart();    // v10 — 스크롤 인섹션 리빌
     spotlightStart(); // v10 — PC 포인터 스포트라이트
