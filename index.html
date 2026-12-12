@@ -2760,6 +2760,10 @@
     @media (max-width: 640px) {
       .lead-row { grid-template-columns: 15px minmax(0, 1fr) 78px 64px; gap: 8px; padding: 9px 0; }
       .lead-go { display: none; }
+      /* 긴 영문명은 한 줄에서 잘라내지 않고 두 줄까지 — 'Treeline Biosciences' 처럼
+         한국어 이름이 없는 종목도 읽을 수 있게. 코드는 이름 아래가 아니라 옆에 두되 작게. */
+      .lead-nm { flex-wrap: wrap; align-items: baseline; row-gap: 0; }
+      .lead-nm b { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.3; }
       .lead-nm b { font-size: 12.5px; }
       .lead-px, .lead-pct { font-size: 12px; }
     }
