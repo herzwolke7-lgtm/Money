@@ -7419,6 +7419,9 @@
       if (!j) { qtPaintStrip(); return; }
       // 관심종목 시세는 wlPoll 이 따로 받아 QT 에 합쳐 둔다 — 통째로 갈아 끼우면 사라진다.
       Object.assign(QT.quotes, j.quotes || {});
+      // 지수만 움직인 5초에도 '코스피 대비' 줄이 낡지 않게 — 지수 변화도 다시 그리는 조건에 넣는다.
+      const idxSig = x => [((x || {}).KOSPI || {}).pct, ((x || {}).KOSDAQ || {}).pct].join("|");
+      const idxMoved = idxSig(j.indices) !== idxSig(QT.indices);
       QT.indices = j.indices || {};
       if (j.fx) QT.fx = j.fx;
       else if (QT.indices.USDKRW) QT.fx = QT.indices.USDKRW;
@@ -7426,7 +7429,7 @@
       if (j.us_session) QT.usSession = j.us_session;
       if (QT.indices && QT.indices.NASDAQ) QT.usSeen = true;
       QT.lastTick = Date.now();
-      if (qtApply()) qtRepaint();
+      if (qtApply() || idxMoved) qtRepaint();
       qtPaintStrip();
       // 첫 시세가 들어오면 장중 1분봉도 바로 한 번 받아 스파크라인을 채운다(30초 타이머를 기다리지 않게).
       if (!QT.chartsStarted) {
