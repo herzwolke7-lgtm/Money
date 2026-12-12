@@ -7362,11 +7362,12 @@
       const usQs = QT.usCodes.length ? "&us=" + QT.usCodes.join(",") : "";
       const j = await qtGet("?codes=" + QT.codes.join(",") + "&indices=1" + usQs);
       if (!j) { qtPaintStrip(); return; }
-      QT.quotes = j.quotes || {};
+      // 관심종목 시세는 wlPoll 이 따로 받아 QT 에 합쳐 둔다 — 통째로 갈아 끼우면 사라진다.
+      Object.assign(QT.quotes, j.quotes || {});
       QT.indices = j.indices || {};
       if (j.fx) QT.fx = j.fx;
       else if (QT.indices.USDKRW) QT.fx = QT.indices.USDKRW;
-      if (j.us) QT.us = j.us;
+      if (j.us) Object.assign(QT.us, j.us);
       if (j.us_session) QT.usSession = j.us_session;
       if (QT.indices && QT.indices.NASDAQ) QT.usSeen = true;
       QT.lastTick = Date.now();
@@ -7635,7 +7636,7 @@
     function wlOpen(code) {
       const it = wlItemOf(code);
       if (!it) return;
-      openLeadSheet(it.code, it.name, wlMarketArg(it));
+      openLeadSheet(it.code, it.name, wlMarketArg(it), "watch");
     }
     function wlRowKey(e, code) {
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); wlOpen(code); }
@@ -8219,7 +8220,7 @@
     }
 
     // ── 주도주 → 상세 시트 직결 ──────────────────────────────
-    const LEADV = { code: "", name: "", market: "" };   // "lead:" 시트가 보는 종목
+    const LEADV = { code: "", name: "", market: "", from: "lead" };   // "lead:" 시트가 보는 종목
     function leadRowOf(code) {
       const L = FD.leaders;
       if (!L) return null;
@@ -8260,10 +8261,11 @@
     function leadRowKey(e, el) {
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openLeadFromRow(el); }
     }
-    function openLeadSheet(code, name, market) {
+    function openLeadSheet(code, name, market, from) {
       LEADV.code = String(code || "").toUpperCase();
       LEADV.name = name || LEADV.code;
       LEADV.market = market || (qtIsUS(code) ? "us" : "kospi");
+      LEADV.from = from === "watch" ? "watch" : "lead";
       sheetKey = "lead:" + LEADV.code;
       CS.lastBody = null;
       CS.tf = "min";
@@ -8443,7 +8445,9 @@
           ? `<div class="sh-usnote">원화 환산 <b>${Math.round(px * fx).toLocaleString()}원</b> · 1$ = ${Math.round(fx).toLocaleString()}원 · ${liveQ
             ? `지금 ${q.status === "PRE" ? "프리마켓" : "애프터마켓"} $${d2(q.price)} (${(Number(q.pct) > 0 ? "+" : "") + Number(q.pct).toFixed(2)}%) · `
             : ""}${q && q.regular ? `정규장 종가 $${d2(q.regular)}` : escHtml(sess)}</div>`
-          : `<div class="sh-usnote">오늘의 <b>${LEADV.market === "kosdaq" ? "코스닥" : "코스피"}</b> 주도주 · 보유 종목이 아니라 평단·수량은 없습니다.</div>`}
+          : `<div class="sh-usnote">${LEADV.from === "watch"
+            ? `관심종목 · <b>${escHtml(code)}</b>`
+            : `오늘의 <b>${LEADV.market === "kosdaq" ? "코스닥" : "코스피"}</b> 주도주`} · 보유 종목이 아니라 평단·수량은 없습니다.</div>`}
         ${csHtml(sView, us ? null : QT.charts[code], q, "lead", nm, us, code)}
         <div class="sh-grid">
           ${cell("전일 대비", Number.isFinite(pct) ? (pct > 0 ? "+" : "") + pct.toFixed(2) + "%" : '<span class="dash">—</span>', Number.isFinite(pct) ? cls : "")}
@@ -11650,7 +11654,7 @@
           const qty = isKrw ? Number(t.qty || 0).toLocaleString() + "주" : Number(t.qty || 0).toFixed(2);
           const pnl = Number(t.pnl || 0);
           return `<div class="holding-row"><div class="h-left"><div class="h-name"><span class="side-tag ${sCls}">${t.side}</span>${escHtml(t.symbol)}</div>` +
-            `<div class="h-sub">${escHtml(t.source)} · ${escHtml(String(t.time || "").slice(0, 5) || "—")} · ${qty} × ${px}</div></div>` +
+            `<div class="h-sub">${escHtml(t.source)} · ${escHtml(tradeHM(t))} · ${qty} × ${px}</div></div>` +
             `<div class="h-right"><div class="h-val">${amt}</div>` +
             (pnl ? `<div class="h-pnl ${pnl > 0 ? "c-up" : "c-down"}">실현 ${isKrw ? fmtKrw(pnl) : fmtUsd(pnl)}</div>` : "") +
             `</div></div>`;
