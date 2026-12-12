@@ -3228,8 +3228,10 @@
     .wl-nm b { display: block; font-size: 13px; font-weight: 600; letter-spacing: -0.012em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .wl-nm s { display: block; text-decoration: none; margin-top: 1px; font-size: 11px; color: var(--ink-4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .wl-px { text-align: right; font-size: 13px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
-    .wl-px em { display: block; font-style: normal; font-size: 10px; font-weight: 500; color: var(--ink-4); }
-    .wl-pct { min-width: 62px; text-align: right; font-size: 12px; font-weight: 600; white-space: nowrap; }
+    .wl-px em { display: block; font-style: normal; font-size: 10.5px; font-weight: 600; margin-top: 1px; letter-spacing: 0; }
+    .wl-row .wl-px em.c-up { color: var(--up); }
+    .wl-row .wl-px em.c-down { color: var(--down); }
+    .wl-row .wl-px em.c-flat { color: var(--ink-4); }
     .wl-empty { padding: 6px 0 4px; }
     .wl-empty-t { font-size: 12px; color: var(--ink-3); margin-bottom: 8px; }
     .wl-quick { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -3665,6 +3667,9 @@
         </div>
         <div id="okxRows"></div>
       </section>
+
+    </div>
+
     <!-- 관심종목 — 한국·미국 통합 검색으로 담고, 5초 시세로 따라간다 (localStorage) -->
     <section class="panel wl-card" id="watchCard" aria-label="관심종목">
       <div class="sec-head">
@@ -3683,7 +3688,6 @@
       <div class="wl-empty" id="wlEmpty" hidden></div>
       <div class="wl-note">줄을 누르면 캔들차트 시트가 열립니다. 시세는 5초마다 갱신하고, 담은 목록은 이 브라우저에 저장됩니다.</div>
     </section>
-    </div>
 
     <!-- 오늘 시장 주도주 — 상승률 · 거래대금 TOP 5 (코스피/코스닥/미국) -->
     <section class="panel lead-card" id="leadCard" aria-label="오늘 시장 주도주 TOP 5">
@@ -7580,12 +7584,12 @@
       const px = q && Number(q.price) > 0 ? Number(q.price) : 0;
       return px ? Number(px).toLocaleString() + "원" : '<span class="dash">—</span>';
     }
-    function wlPctHtml(it) {
+    function wlPctInfo(it) {
       const q = it.region === "US" ? qtUsOf(it.code) : QT.quotes[it.code];
       const p = q && Number.isFinite(Number(q.pct)) ? Number(q.pct) : null;
-      if (p == null) return '<span class="c-flat">—</span>';
+      if (p == null) return { txt: "—", cls: "c-flat" };
       const cls = p > 0 ? "c-up" : p < 0 ? "c-down" : "c-flat";
-      return `<span class="${cls}">${(p > 0 ? "+" : "") + p.toFixed(2)}%</span>`;
+      return { txt: (p > 0 ? "+" : "") + p.toFixed(2) + "%", cls };
     }
     function wlRender() {
       const rows = document.getElementById("wlRows");
@@ -7607,8 +7611,7 @@
         <div class="wl-row" role="button" tabindex="0" onclick="wlOpen('${escHtml(it.code)}')" onkeydown="wlRowKey(event,'${escHtml(it.code)}')">
           <span class="wl-nm"><b>${escHtml(wlLabelName(it))}</b><s>${escHtml(it.code)} · ${escHtml(it.market || (it.region === "US" ? "미국" : "국내"))}</s></span>
           <span class="wl-badge ${it.region === "US" ? "us" : ""}">${it.region === "US" ? "미국" : "국내"}</span>
-          <span class="wl-px">${wlPriceHtml(it)}</span>
-          <span class="wl-pct">${wlPctHtml(it)}</span>
+          <span class="wl-px">${wlPriceHtml(it)}<em class="${wlPctInfo(it).cls}">${wlPctInfo(it).txt}</em></span>
           <button type="button" class="wl-star is-on" aria-label="관심종목에서 빼기" onclick="event.stopPropagation();wlRemove('${escHtml(it.code)}')">★</button>
         </div>`).join("");
       // 같은 내용이면 DOM 을 다시 만들지 않는다 — 5초마다 포커스·스크롤·ref 가 흔들리지 않게.
