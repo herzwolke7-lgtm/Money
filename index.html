@@ -2765,6 +2765,174 @@
     .sh-empty { padding: 10px 0 2px; font-size: 11.5px; color: var(--ink-4); line-height: 1.55; word-break: keep-all; }
 
     /* ══════════════════════════════════════════════════════════════
+       v13 (2026-12-13) — 복권 카운트다운·히트맵·조합 분석기 · 메모 타임라인
+         · SEO 색인 게이지 · 방글이 작업일지 도구줄
+       ══════════════════════════════════════════════════════════════ */
+
+    /* ── 복권: 다음 추첨 D-Day ──────────────────────────────── */
+    .dday-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .dday-card {
+      border: 1px solid var(--line); border-radius: var(--r-inner); background: var(--sunken);
+      padding: 14px 16px 13px; cursor: pointer; min-width: 0;
+      transition: border-color 160ms ease, background-color 160ms ease;
+    }
+    .dday-card:hover { border-color: var(--line-2); }
+    .dday-card.is-on { background: var(--surface); border-color: var(--line-2); box-shadow: var(--sh-ctrl); }
+    .dday-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .dday-lab { font-size: 12.5px; font-weight: 600; color: var(--ink); letter-spacing: -0.01em; }
+    .dday-when { font-size: 11px; color: var(--ink-3); white-space: nowrap; }
+    .dday-round { margin-top: 3px; font-size: 11px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+    .dday-clock { display: flex; align-items: baseline; gap: 5px; margin-top: 9px; font-variant-numeric: tabular-nums; }
+    .dday-unit { display: inline-flex; align-items: baseline; gap: 2px; }
+    .dday-num { font-size: 23px; font-weight: 600; color: var(--ink); letter-spacing: -0.03em; line-height: 1; }
+    .dday-unit i { font-style: normal; font-size: 10.5px; color: var(--ink-3); }
+    .dday-sep { font-size: 14px; color: var(--ink-4); }
+    .dday-bar { position: relative; height: 4px; border-radius: 999px; background: var(--line-2); margin-top: 11px; overflow: hidden; }
+    .dday-bar > i { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--accent); border-radius: inherit; transition: width 1s linear; }
+    .dday-note { margin-top: 7px; font-size: 11px; color: var(--ink-3); line-height: 1.5; word-break: keep-all; }
+    .dday-note b { font-weight: 600; color: var(--ink-2); }
+
+    /* ── 복권: 1~45 출현 빈도 히트맵 ─────────────────────────── */
+    .lot-heat { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 4px; }
+    .lot-heat-cell {
+      position: relative; isolation: isolate; border: 1px solid transparent; background: transparent;
+      border-radius: 8px; padding: 6px 0 9px; display: flex; flex-direction: column; align-items: center; gap: 1px;
+      cursor: pointer; font-family: inherit; font-variant-numeric: tabular-nums; min-width: 0;
+      transition: border-color 120ms ease;
+    }
+    .lot-heat-cell::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--accent); opacity: var(--tint, 0.06); }
+    .lot-heat-cell b { font-size: 12.5px; font-weight: 600; color: var(--ink); line-height: 1.2; }
+    .lot-heat-cell span { font-size: 10px; color: var(--ink-3); line-height: 1.1; }
+    .lot-heat-cell .hb { position: absolute; left: 50%; transform: translateX(-50%); bottom: 4px; height: 3px; border-radius: 2px; background: var(--accent); opacity: 0.9; }
+    .lot-heat-cell:hover { border-color: var(--line-2); }
+    .lot-heat-cell.is-sel { border-color: var(--accent); }
+    .lot-heat-legend { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; color: var(--ink-4); }
+    .lot-heat-legend i { width: 10px; height: 10px; border-radius: 3px; background: var(--accent); display: inline-block; }
+    .lot-heat-detail { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12px; color: var(--ink-2); line-height: 1.6; min-height: 21px; word-break: keep-all; }
+    .lot-heat-detail b { color: var(--ink); font-weight: 600; }
+
+    /* ── 복권: 번호 조합 즉시 분석기 ─────────────────────────── */
+    .ana-row { display: flex; gap: 8px; align-items: center; }
+    .ana-row .search-box { flex: 1; min-width: 0; }
+    .ana-row .btn-ghost { height: 38px; flex: 0 0 auto; }
+    .ana-picks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .ana-pick {
+      border: 1px solid var(--line); background: var(--sunken); color: var(--ink-2); border-radius: 999px;
+      padding: 4px 10px; font-family: inherit; font-size: 11.5px; cursor: pointer; font-variant-numeric: tabular-nums;
+      transition: border-color 120ms ease, color 120ms ease;
+    }
+    .ana-pick:hover { border-color: var(--line-2); color: var(--ink); }
+    .ana-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--r-inner); overflow: hidden; margin-top: 12px; }
+    .ana-cell { background: var(--surface); padding: 10px 12px; min-width: 0; }
+    .ana-cell .k { font-size: 11px; color: var(--ink-3); }
+    .ana-cell .v { margin-top: 2px; font-size: 14px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+    .ana-cell .s { margin-top: 2px; font-size: 10.5px; color: var(--ink-4); }
+    .ana-hist { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+    .ana-h { border: 1px solid var(--line); border-radius: 9px; padding: 9px 10px; background: var(--sunken); min-width: 0; }
+    .ana-h .k { font-size: 11px; color: var(--ink-3); }
+    .ana-h .v { margin-top: 2px; font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); }
+    .ana-h.is-win .v { color: var(--up); }
+    .ana-hint { margin-top: 9px; font-size: 11.5px; color: var(--ink-3); line-height: 1.55; }
+
+    /* ── 복권: 회차별 누적 손익 흐름 ─────────────────────────── */
+    .lf-plot { position: relative; display: flex; justify-content: space-between; gap: 6px; height: 96px; margin: 4px 0 46px; }
+    .lf-plot::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px dashed var(--line-2); }
+    .lf-col { position: relative; flex: 0 1 104px; min-width: 44px; }
+    .lf-bar { position: absolute; left: 50%; transform: translateX(-50%); width: min(26px, 62%); border-radius: 3px; }
+    .lf-bar.is-up { bottom: 50%; background: var(--up); }
+    .lf-bar.is-down { top: 50%; background: var(--down); }
+    .lf-lab { position: absolute; left: 0; right: 0; bottom: -33px; text-align: center; font-size: 10px; color: var(--ink-4); font-variant-numeric: tabular-nums; line-height: 1.35; }
+    .lf-lab b { display: block; font-weight: 500; color: var(--ink-3); }
+    .lf-lab em { display: block; font-style: normal; font-weight: 600; }
+    .lf-lab em.is-up { color: var(--up); }
+    .lf-lab em.is-down { color: var(--down); }
+    .lf-foot { margin-top: 0; font-size: 11.5px; color: var(--ink-3); line-height: 1.55; word-break: keep-all; }
+
+    /* ── 메모: 오늘의 브리핑 타임라인 ─────────────────────────── */
+    .ntl { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .ntl::-webkit-scrollbar { display: none; }
+    .ntl-item {
+      flex: 0 0 auto; width: 208px; text-align: left; border: 1px solid var(--line); background: var(--sunken);
+      border-radius: 10px; padding: 9px 11px; cursor: pointer; font-family: inherit;
+      transition: border-color 140ms ease, background-color 140ms ease;
+    }
+    .ntl-item:hover { border-color: var(--line-2); }
+    .ntl-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+    .ntl-time { font-size: 12.5px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .ntl-cat { font-size: 10px; color: var(--ink-3); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; white-space: nowrap; }
+    .ntl-t { margin-top: 4px; font-size: 11.5px; color: var(--ink-2); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: keep-all; }
+    .ntl-empty { font-size: 12.5px; color: var(--ink-3); padding: 4px 0 2px; line-height: 1.5; }
+
+    /* ── 메모: 날짜 그룹 접기 ────────────────────────────────── */
+    .note-date-label { cursor: pointer; user-select: none; }
+    .note-date-label .ndl-l { display: inline-flex; align-items: center; gap: 7px; }
+    .note-date-label .ndl-car { font-size: 9px; color: var(--ink-4); display: inline-block; transition: transform 140ms ease; }
+    .note-date-group.is-closed .ndl-car { transform: rotate(-90deg); }
+    .note-date-group.is-closed .note-row { display: none; }
+    .note-row.is-flash { animation: noteFlash 1.2s ease; }
+    @keyframes noteFlash { 0% { background: var(--accent-soft); } 100% { background: transparent; } }
+
+    /* ── SEO: 3포털 색인 게이지 · 30일 지표 카드 ──────────────── */
+    .seo-gauge-row { display: grid; grid-template-columns: 62px minmax(0, 1fr) 104px; gap: 12px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); }
+    .seo-gauge-row:first-child { padding-top: 2px; }
+    .seo-gauge-row:last-child { border-bottom: 0; padding-bottom: 2px; }
+    .seo-gauge-nm { font-size: 12.5px; font-weight: 600; color: var(--ink); }
+    .seo-gauge-track { height: 8px; border-radius: 999px; background: var(--sunken); border: 1px solid var(--line); overflow: hidden; }
+    .seo-gauge-fill { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+    .seo-gauge-v { font-size: 13px; font-weight: 600; color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
+    .seo-gauge-v em { display: block; font-style: normal; font-size: 10.5px; font-weight: 500; color: var(--ink-3); margin-top: 1px; }
+    .m30-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--r-inner); overflow: hidden; margin-top: 14px; }
+    .m30 { background: var(--surface); padding: 13px 14px; min-width: 0; }
+    .m30-k { font-size: 11px; color: var(--ink-3); font-weight: 500; }
+    .m30-v { margin-top: 3px; font-size: 22px; font-weight: 600; letter-spacing: -0.03em; color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1.15; }
+    .m30-v small { font-size: 12px; font-weight: 500; color: var(--ink-3); margin-left: 2px; letter-spacing: 0; }
+    .m30-s { margin-top: 4px; font-size: 11px; color: var(--ink-3); line-height: 1.45; font-variant-numeric: tabular-nums; }
+    .m30-s b { font-weight: 600; color: var(--ink-2); }
+    .seo-ai { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; padding-top: 11px; border-top: 1px solid var(--line); font-size: 12px; color: var(--ink-2); line-height: 1.5; }
+    .seo-ai:empty { display: none; }
+    .seo-ai .badge { background: var(--sunken); border: 1px solid var(--line); color: var(--ink-2); }
+
+    /* ── 방글이 작업일지: 필터·검색·일별 작업량 ──────────────── */
+    .wl-tools { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-inner); background: var(--surface); }
+    .wl-bars { display: flex; align-items: flex-end; gap: 12px; height: 70px; }
+    .wl-bar-col { flex: 1 1 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 3px; height: 100%; min-width: 0; }
+    .wl-bar-num { font-size: 11px; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+    .wl-bar-fill2 { width: 100%; max-width: 46px; border-radius: 4px 4px 2px 2px; background: var(--accent); opacity: 0.78; min-height: 3px; }
+    .wl-bar-col.is-today .wl-bar-fill2 { opacity: 1; }
+    .wl-bar-col.is-today .wl-bar-num { color: var(--ink); }
+    .wl-bar-day { font-size: 10px; color: var(--ink-4); font-variant-numeric: tabular-nums; }
+    .wl-tool-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+    .wl-tool-row .wl-filter-row { margin: 0; }
+    .wl-tool-row .search-box { flex: 1 1 150px; min-width: 120px; height: 32px; }
+    .wl-tools-meta { font-size: 11px; color: var(--ink-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .wl-tools > .wl-tools-meta { margin-bottom: 6px; }
+
+    @media (max-width: 640px) {
+      .dday-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+      .dday-num { font-size: 21px; }
+      .lot-heat { gap: 3px; }
+      .lot-heat-cell { padding: 5px 0 9px; border-radius: 6px; }
+      .lot-heat-cell b { font-size: 11px; }
+      .lot-heat-cell span { font-size: 9px; }
+      .ana-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .ana-hist { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .m30-grid { grid-template-columns: minmax(0, 1fr); }
+      .m30-v { font-size: 20px; }
+      .m30 { padding: 12px 14px; }
+      .seo-gauge-row { grid-template-columns: 50px minmax(0, 1fr) 84px; gap: 8px; }
+      .seo-gauge-nm, .seo-gauge-v { font-size: 12px; }
+      .lf-plot { gap: 4px; height: 96px; margin-bottom: 44px; }
+      .lf-lab { font-size: 9px; }
+      .ntl-item { width: 176px; }
+      .wl-bars { gap: 8px; }
+      .wl-tool-row .wl-tools-meta { order: 3; }
+    }
+
+    /* 다크에서 밝은 바탕을 그대로 쓰던 중립 배지 — 보합 0원/0.00% 가 뭉개지던 원인 */
+    [data-theme="dark"] .delta-tag.flat,
+    [data-theme="dark"] .dv-grow-badge.flat { background: rgba(255, 255, 255, 0.08); color: var(--ink-2); }
+
+    /* ══════════════════════════════════════════════════════════════
        v4 (2026-12-11) — 다크 모드 · 숫자 롤링 · 알림 토스트 · 상세 캔들차트
        ══════════════════════════════════════════════════════════════ */
 
@@ -5293,6 +5461,36 @@
 
   <!-- LOTTERY VIEW -->
   <main id="lotteryView" style="display:none;">
+    <!-- v13 — 다음 추첨 D-Day. 1초마다 갱신되고, 카드를 누르면 그 복권 탭으로 바뀐다. -->
+    <section class="panel" aria-label="다음 추첨 카운트다운">
+      <div class="dday-grid">
+        <div class="dday-card is-on" id="ddayLotto" role="button" tabindex="0" onclick="lotPickFromDday('lotto')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();lotPickFromDday('lotto')}">
+          <div class="dday-top"><span class="dday-lab">로또 6/45</span><span class="dday-when">매주 토 20:45</span></div>
+          <div class="dday-round" id="ddayLottoRound">다음 회차 계산 중</div>
+          <div class="dday-clock" id="ddayLottoClock">
+            <span class="dday-unit"><b class="dday-num">--</b><i>일</i></span><span class="dday-sep">:</span>
+            <span class="dday-unit"><b class="dday-num">--</b><i>시간</i></span><span class="dday-sep">:</span>
+            <span class="dday-unit"><b class="dday-num">--</b><i>분</i></span><span class="dday-sep">:</span>
+            <span class="dday-unit"><b class="dday-num">--</b><i>초</i></span>
+          </div>
+          <div class="dday-bar"><i id="ddayLottoFill"></i></div>
+          <div class="dday-note" id="ddayLottoNote">추첨까지 남은 시간</div>
+        </div>
+        <div class="dday-card" id="ddayPension" role="button" tabindex="0" onclick="lotPickFromDday('pension')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();lotPickFromDday('pension')}">
+          <div class="dday-top"><span class="dday-lab">연금복권 720+</span><span class="dday-when">매주 목 19:05</span></div>
+          <div class="dday-round" id="ddayPensionRound">다음 회차 계산 중</div>
+          <div class="dday-clock" id="ddayPensionClock">
+            <span class="dday-unit"><b class="dday-num">--</b><i>일</i></span><span class="dday-sep">:</span>
+            <span class="dday-unit"><b class="dday-num">--</b><i>시간</i></span><span class="dday-sep">:</span>
+            <span class="dday-unit"><b class="dday-num">--</b><i>분</i></span><span class="dday-sep">:</span>
+            <span class="dday-unit"><b class="dday-num">--</b><i>초</i></span>
+          </div>
+          <div class="dday-bar"><i id="ddayPensionFill"></i></div>
+          <div class="dday-note" id="ddayPensionNote">추첨까지 남은 시간</div>
+        </div>
+      </div>
+    </section>
+
     <div class="pill-row">
       <button class="pill-btn active" onclick="setLotType('lotto', this)">로또 6/45</button>
       <button class="pill-btn" onclick="setLotType('pension', this)">연금복권 720+</button>
@@ -5303,7 +5501,45 @@
         <span class="sec-title">내 복권 손익 · 승률 요약</span>
         <span class="meta-time" id="lotLatestMeta">불러오는 중</span>
       </div>
+      <div class="pill-row lot-scope-row" id="lotScopeRow" style="margin-bottom:10px;">
+        <button class="pill-btn active" onclick="setLotScope('all', this)">전체</button>
+        <button class="pill-btn" onclick="setLotScope('real', this)">실전만</button>
+        <button class="pill-btn" onclick="setLotScope('sim', this)">모의만</button>
+        <span class="wl-tools-meta" id="lotScopeMeta" style="margin-left:auto;"></span>
+      </div>
       <div class="stat-grid stat-grid--lot stat-grid--wide" id="lotKpiGrid" style="margin-top:0;padding-top:0;border-top:none;"></div>
+    </section>
+
+    <section class="panel">
+      <div class="sec-head">
+        <span class="sec-title">회차별 누적 손익 · ROI 흐름</span>
+        <span class="meta-time" id="lotFlowMeta">-</span>
+      </div>
+      <div class="lf-wrap" id="lotFlow"></div>
+    </section>
+
+    <section class="panel" id="lotHeatPanel">
+      <div class="sec-head">
+        <span class="sec-title">1~45번 출현 빈도 히트맵</span>
+        <span class="meta-time"><span id="lotHeatMeta">-</span><span class="lot-heat-legend" style="margin-left:10px;">적음<i style="opacity:.18"></i><i style="opacity:.55"></i><i></i>많음</span></span>
+      </div>
+      <div class="lot-heat" id="lotHeatGrid"></div>
+      <div class="lot-heat-detail" id="lotHeatDetail">번호를 누르면 역대 출현·최근 20회·미출현을 보여줍니다.</div>
+    </section>
+
+    <section class="panel" id="lotAnaPanel">
+      <div class="sec-head">
+        <span class="sec-title">번호 조합 즉시 분석기</span>
+        <span class="meta-time" id="lotAnaMeta">역대 회차 대조</span>
+      </div>
+      <div class="ana-row">
+        <input id="lotAnaInput" class="search-box" type="text" inputmode="numeric" placeholder="번호 6개 — 예: 3, 12, 18, 27, 34, 45" oninput="lotAnaRun()" />
+        <button class="btn-ghost" onclick="lotAnaClear()">지우기</button>
+      </div>
+      <div class="ana-picks" id="lotAnaPicks"></div>
+      <div class="ana-grid" id="lotAnaStats"></div>
+      <div class="ana-hist" id="lotAnaHist"></div>
+      <div class="ana-hint" id="lotAnaHint"></div>
     </section>
 
     <section class="panel">
@@ -5353,6 +5589,14 @@
 
   <!-- NOTES VIEW -->
   <main id="notesView" style="display:none;">
+    <!-- v13 — 오늘 기록된 브리핑을 시간순으로 한 줄에 이어 본다. 누르면 그 메모로 내려간다. -->
+    <section class="panel">
+      <div class="sec-head">
+        <span class="sec-title">오늘의 브리핑 타임라인</span>
+        <span class="meta-time" id="noteTlMeta">-</span>
+      </div>
+      <div class="ntl" id="noteTimeline"></div>
+    </section>
     <div class="routine-strip">
       <div class="routine-chip"><span class="rc-time">06:20 매일</span><span class="rc-name">아침 · 종목뉴스</span></div>
       <div class="routine-chip"><span class="rc-time">09:30 매일</span><span class="rc-name">3포털 SEO 색인</span></div>
@@ -5362,6 +5606,7 @@
     </div>
     <div class="pill-row">
       <button class="pill-btn active" onclick="setNoteCat('all', this)">전체</button>
+      <button class="pill-btn" onclick="setNoteCat('high', this)">중요</button>
       <button class="pill-btn" onclick="setNoteCat('morning', this)">아침브리핑</button>
       <button class="pill-btn" onclick="setNoteCat('stock', this)">주식</button>
       <button class="pill-btn" onclick="setNoteCat('crypto', this)">코인</button>
@@ -5374,7 +5619,8 @@
         <span class="meta-time" id="notesUpdated">불러오는 중</span>
       </div>
       <div style="display:flex;gap:8px;margin-bottom:12px;align-items:center;">
-        <input id="noteSearch" class="search-box" type="text" placeholder="검색" oninput="renderNotes()" style="flex:1;height:36px;">
+        <input id="noteSearch" class="search-box" type="text" placeholder="제목·본문 검색" oninput="renderNotes()" style="flex:1;height:36px;">
+        <button class="btn-ghost" style="height:36px;" onclick="noteSearchClear()">지우기</button>
         <span id="notesCount" style="font-size:12px;color:var(--ink-3);white-space:nowrap;">-</span>
       </div>
       <div id="notesList"></div>
@@ -5389,6 +5635,17 @@
         <span class="meta-time" id="seoUpdated">불러오는 중</span>
       </div>
       <div class="stat-grid stat-grid--wide" id="seoKpiGrid" style="margin-top:0;padding-top:0;border-top:none;"></div>
+    </section>
+
+    <!-- v13 — 3포털 색인률을 같은 자로 비교하고, 30일 클릭·노출·CTR을 큰 숫자로 본다. -->
+    <section class="panel">
+      <div class="sec-head">
+        <span class="sec-title">3포털 색인률 · 30일 성과</span>
+        <span class="meta-time" id="seoGaugeMeta">-</span>
+      </div>
+      <div id="seoGaugeRows"></div>
+      <div class="m30-grid" id="seo30Grid"></div>
+      <div class="seo-ai" id="seoAiBadge"></div>
     </section>
 
     <section class="panel">
@@ -5524,6 +5781,9 @@
         <select id="seoPostFilter" class="mini-select" onchange="renderSeoPosts()">
           <option value="all">전체 글</option>
           <option value="unindexed">미색인 포함만</option>
+          <option value="g_unidx">구글 미색인만</option>
+          <option value="n_unidx">네이버 미색인만</option>
+          <option value="d_unidx">다음 미색인만</option>
         </select>
       </div>
       <div id="seoPostsList"></div>
@@ -7155,15 +7415,72 @@
       return html;
     }
 
+    // v13 — 날짜 그룹을 접어 두는 상태(이 화면을 보는 동안만 기억).
+    const noteClosed = new Set();
+    function noteToggleGroup(d) {
+      if (!d) return;
+      if (noteClosed.has(d)) noteClosed.delete(d); else noteClosed.add(d);
+      const grp = Array.prototype.find.call(document.querySelectorAll("#notesList .note-date-group"), g => g.getAttribute("data-ndate") === d);
+      if (!grp) return;
+      grp.classList.toggle("is-closed", noteClosed.has(d));
+      const lab = grp.querySelector(".note-date-label");
+      if (lab) lab.setAttribute("aria-expanded", noteClosed.has(d) ? "false" : "true");
+    }
+    function noteSearchClear() {
+      const inp = document.getElementById("noteSearch");
+      if (inp) inp.value = "";
+      renderNotes();
+    }
+    // 오늘 타임라인에서 누른 메모 — 날짜 그룹을 펼치고 원문을 연 뒤 그 자리로 내려간다.
+    function noteJump(id) {
+      const row = Array.prototype.find.call(document.querySelectorAll("#notesList .note-row"), r => r.getAttribute("data-nid") === id);
+      if (!row) return;
+      const grp = row.closest(".note-date-group");
+      if (grp && grp.classList.contains("is-closed")) noteToggleGroup(grp.getAttribute("data-ndate"));
+      row.classList.add("open");
+      const h = row.querySelector(".note-toggle-hint");
+      if (h) h.textContent = "원문 접기";
+      row.scrollIntoView({ behavior: "smooth", block: "center" });
+      row.classList.add("is-flash");
+      setTimeout(() => row.classList.remove("is-flash"), 1300);
+    }
+    function renderNoteTimeline() {
+      const el = document.getElementById("noteTimeline");
+      const meta = document.getElementById("noteTlMeta");
+      if (!el || !notesData) return;
+      const today = ymd(kstNow());
+      const todayList = (notesData.notes || [])
+        .map(n => Object.assign({}, n, { _when: noteWhen(n) }))
+        .filter(n => n._when.date === today)
+        .sort((a, b) => a._when.stamp.localeCompare(b._when.stamp));
+      if (!todayList.length) {
+        el.innerHTML = `<div class="ntl-empty">오늘 기록된 메모가 아직 없습니다. 06:20 아침 브리핑부터 시간순으로 여기에 쌓입니다.</div>`;
+        if (meta) meta.textContent = "오늘 0건";
+        return;
+      }
+      if (meta) meta.textContent = `오늘 ${todayList.length}건 · ${todayList[0]._when.time || ""}~${todayList[todayList.length - 1]._when.time || ""}`;
+      el.innerHTML = todayList.map(n => `
+        <button class="ntl-item" onclick="noteJump(this.dataset.nid)" data-nid="${escHtml(n.id)}" title="${escHtml(n.title)}">
+          <span class="ntl-top"><span class="ntl-time">${n._when.time || "-"}</span><span class="ntl-cat">${catLabel[n.category] || n.category || "메모"}</span></span>
+          <span class="ntl-t">${escHtml(n.title.replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF]\s*/u, ""))}</span>
+        </button>`).join("");
+    }
+
     function renderNotes() {
       if (!notesData) return;
       document.getElementById("notesUpdated").textContent = notesData.updated_at || "-";
       const q = (document.getElementById("noteSearch")?.value || "").trim().toLowerCase();
       const list = (notesData.notes || [])
-        .filter(n => (noteCat === "all" || n.category === noteCat) && (!q || (n.title + " " + n.summary).toLowerCase().includes(q)))
+        .filter(n => {
+          const catOk = noteCat === "all" || (noteCat === "high" ? n.priority === "high" : n.category === noteCat);
+          if (!catOk) return false;
+          if (!q) return true;
+          return [n.title, n.summary, n.full_text].join(" ").toLowerCase().includes(q);
+        })
         .map(n => Object.assign({}, n, { _when: noteWhen(n) }))
         .sort((a, b) => b._when.stamp.localeCompare(a._when.stamp));
       if (document.getElementById("notesCount")) document.getElementById("notesCount").textContent = `${list.length}건`;
+      renderNoteTimeline();
       if (!list.length) {
         document.getElementById("notesList").innerHTML = `<div style="padding:18px 0;text-align:center;color:var(--ink-3);font-size:13px;">조건에 맞는 알림 메모가 없습니다.</div>`;
         return;
@@ -7174,10 +7491,10 @@
         (groups[d] = groups[d] || []).push(n);
       });
       document.getElementById("notesList").innerHTML = Object.keys(groups).sort((a, b) => b.localeCompare(a)).map(d => `
-        <div class="note-date-group">
-          <div class="note-date-label"><span>${d}</span><span>${groups[d].length}건</span></div>
+        <div class="note-date-group${noteClosed.has(d) ? " is-closed" : ""}" data-ndate="${d}">
+          <div class="note-date-label" role="button" tabindex="0" aria-expanded="${noteClosed.has(d) ? "false" : "true"}" onclick="noteToggleGroup(this.parentElement.getAttribute('data-ndate'))" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();noteToggleGroup(this.parentElement.getAttribute('data-ndate'))}"><span class="ndl-l"><i class="ndl-car">▼</i><span>${d}</span></span><span>${groups[d].length}건</span></div>
           ${groups[d].map(n => `
-            <div class="note-row" onclick="this.classList.toggle('open'); const h=this.querySelector('.note-toggle-hint'); h.textContent=this.classList.contains('open')?'원문 접기':'눌러서 원문 전체 보기';">
+            <div class="note-row" data-nid="${escHtml(n.id)}" onclick="this.classList.toggle('open'); const h=this.querySelector('.note-toggle-hint'); h.textContent=this.classList.contains('open')?'원문 접기':'눌러서 원문 전체 보기';">
               <div class="note-top">
                 <div class="note-title">
                   <span class="note-dot ${n.priority === 'high' ? 'is-high' : ''}"></span>
@@ -7363,7 +7680,7 @@
       `).join("") || `<tr><td colspan="5" style="color:var(--ink-3);font-size:13px;">3포털 색인 비교 데이터가 없습니다.</td></tr>`;
 
       // 한 섹션이 비어도 탭 전체가 깨지지 않게 섹션별로 따로 그린다.
-      [renderSeoGa4, renderAdsenseGate, renderCompAudit, renderInternalLinks, renderSeoPosts, renderSeoGrowth, initSeoReports]
+      [renderSeoGa4, renderSeoGauge, renderAdsenseGate, renderCompAudit, renderInternalLinks, renderSeoPosts, renderSeoGrowth, initSeoReports]
         .forEach(fn => { try { fn(); } catch (e) { console.warn("SEO 섹션 렌더 실패:", fn.name, e); } });
       padStatGrids();
     }
@@ -7396,6 +7713,44 @@
         <div style="margin-top:12px;font-size:12px;font-weight:500;color:var(--ink);margin-bottom:8px;">계산기 링크 0개인 고단가 핵심 글 (${(il.priority_missing_calc||[]).length}건)</div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;">${miss}</div>
       `;
+    }
+
+    // v13 — 3포털 색인률을 같은 길이의 바로 비교하고, 30일 클릭·노출·CTR을 큰 숫자로.
+    function renderSeoGauge() {
+      if (!seoData) return;
+      const rowsEl = document.getElementById("seoGaugeRows"), gridEl = document.getElementById("seo30Grid");
+      if (!rowsEl || !gridEl) return;
+      const rows = seoData.portal_index_table || [];
+      const digits = s => parseInt(String(s || "").replace(/[^0-9]/g, ""), 10) || 0;
+      const num = v => Number(v || 0).toLocaleString();
+      document.getElementById("seoGaugeMeta").textContent = rows.length ? `${rows.length}개 포털 · 발행 ${num(seoData.total_posts)}글 전수` : "-";
+      rowsEl.innerHTML = rows.map(function (r) {
+        const rate = parseFloat(String(r.rate).replace(/[^0-9.]/g, "")) || 0;
+        const idx = digits(r.indexed), no = digits(r.not_indexed);
+        return `<div class="seo-gauge-row">
+          <div class="seo-gauge-nm">${escHtml(r.portal)}</div>
+          <div class="seo-gauge-track" role="img" aria-label="${escHtml(r.portal)} 색인율 ${rate}%"><span class="seo-gauge-fill" style="width:${Math.max(2, Math.min(100, rate))}%"></span></div>
+          <div class="seo-gauge-v">${rate}%<em>${num(idx)}/${num(idx + no)} 색인</em></div>
+        </div>`;
+      }).join("") || emptyState("3포털 색인 비교 데이터가 없습니다.");
+
+      const g28 = (seoData.portals && seoData.portals.google && seoData.portals.google.period_28d) || {};
+      const hist = (seoData.history || []).slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
+      const last = hist[hist.length - 1] || {};
+      const nImpr = Number(last.n_impr || (seoData.portals.naver || {}).impressions || 0);
+      const nImprTxt = nImpr >= 10000 ? (nImpr / 10000).toFixed(1) + "만" : num(nImpr);
+      gridEl.innerHTML =
+        `<div class="m30"><div class="m30-k">Google · 최근 28일</div><div class="m30-v">${num(g28.clicks)}<small>클릭</small></div><div class="m30-s">노출 <b>${num(g28.impressions)}</b> · CTR <b>${g28.ctr != null ? g28.ctr + "%" : "-"}</b> · 평균 ${g28.avg_pos != null ? g28.avg_pos + "위" : "-위"}</div></div>` +
+        `<div class="m30"><div class="m30-k">Naver · 최근 30일</div><div class="m30-v">${num(last.n_clicks)}<small>클릭</small></div><div class="m30-s">노출 <b>${nImprTxt}</b> · CTR <b>${last.n_ctr != null ? last.n_ctr + "%" : "-"}</b></div></div>` +
+        `<div class="m30"><div class="m30-k">Daum · 10주 평균</div><div class="m30-v">${num(last.d_weekly_impr)}<small>노출</small></div><div class="m30-s">수집 <b>${num(last.d_weekly_crawl)}</b> · 색인 <b>${num(last.d_weekly_index)}</b></div></div>`;
+
+      // 네이버 AI 브리핑 인용 — 데이터가 있는 날만 깔끔하게 한 줄.
+      const aiBox = document.getElementById("seoAiBadge");
+      if (aiBox) {
+        aiBox.innerHTML = last.ai_briefing_keywords
+          ? `<span class="badge">네이버 AI 브리핑</span><span>타깃 키워드 <b style="color:var(--ink)">${last.ai_briefing_keywords}개</b>에서 브리핑 노출 · 우리 글 인용 <b style="color:var(--ink)">${last.ai_briefing_our_citations || 0}건</b></span>`
+          : "";
+      }
     }
 
     function renderSeoGa4() {
@@ -7571,6 +7926,9 @@
       const filtered = all.filter(p => {
         if (q && !String(p.title || "").toLowerCase().includes(q)) return false;
         if (f === "unindexed" && p.google === "색인됨" && p.naver === "색인됨" && p.daum === "색인됨") return false;
+        if (f === "g_unidx" && !String(p.google || "").includes("미색인")) return false;
+        if (f === "n_unidx" && !String(p.naver || "").includes("미색인")) return false;
+        if (f === "d_unidx" && !String(p.daum || "").includes("미색인")) return false;
         return true;
       });
       document.getElementById("seoPostCount").textContent = `${filtered.length} / ${all.length}개 글`;
@@ -15147,10 +15505,13 @@
     function renderLottery() {
       if (!lotData) return;
       const allTickets = getTickets().filter(tk => tk.type === lotType);
-      // 실전 구매(purchased)와 모의 구매(simulated)를 모두 투자금·당첨금·순수익·당첨률 집계에 합산한다.
-      const tickets = allTickets.slice();
+      // v13 — 전체 / 실전만 / 모의만. 집계·목록·흐름 막대가 모두 같은 필터를 따른다.
+      const tickets = allTickets.filter(tk => lotScope === "all" || (lotScope === "real" ? !tk.simulated : Boolean(tk.simulated)));
       const realCnt = allTickets.filter(tk => !tk.simulated).length;
       const simCnt = allTickets.length - realCnt;
+      const scopeTxt = lotScope === "real" ? "실전만" : lotScope === "sim" ? "모의만" : "실전 + 모의 합산";
+      const scopeMeta = document.getElementById("lotScopeMeta");
+      if (scopeMeta) scopeMeta.textContent = `표시 ${tickets.length}게임 · 실전 ${realCnt} · 모의 ${simCnt}`;
       let spent = 0, settledSpent = 0, won = 0, wins = 0, settled = 0;
       let bestWin = null;
       tickets.forEach(tk => {
@@ -15178,7 +15539,7 @@
         <div class="stat-item"><div class="stat-k">순수익</div><div class="stat-v ${net > 0 ? 'c-up' : net < 0 ? 'c-down' : ''}">${fmtKrw(net)}</div><div class="stat-s">추첨 완료 ${settled}게임 · 투자 ${settledSpent.toLocaleString()}원 기준</div></div>
         <div class="stat-item"><div class="stat-k">당첨률 (승률)</div><div class="stat-v">${winRate}% (${wins}/${settled}건)</div><div class="stat-s">추첨 완료 ${settled}게임 기준</div></div>
         <div class="stat-item stat-line"><div class="stat-k">역대 최고 당첨금</div><div class="stat-v">${bestText}</div></div>
-        <div class="stat-item stat-note" style="grid-column:1 / -1;"><div class="stat-s" style="font-size:11px;line-height:1.6;">집계는 <strong style="font-weight:600;color:var(--ink-2);">실전 + 모의 합산 기준</strong>(실전 ${realCnt}건 · 모의 ${simCnt}건)입니다. 순수익·당첨률은 <strong style="font-weight:600;color:var(--ink-2);">추첨이 끝난 게임만</strong> 계산하며, 아직 추첨 전인 ${(spent - settledSpent) / 1000}게임(${(spent - settledSpent).toLocaleString()}원)은 총 투자금에만 넣고 손익에서는 빼두었습니다.</div></div>
+        <div class="stat-item stat-note" style="grid-column:1 / -1;"><div class="stat-s" style="font-size:11px;line-height:1.6;">집계는 <strong style="font-weight:600;color:var(--ink-2);">${scopeTxt}</strong> 기준(실전 ${realCnt}건 · 모의 ${simCnt}건)입니다. 순수익·당첨률은 <strong style="font-weight:600;color:var(--ink-2);">추첨이 끝난 게임만</strong> 계산하며, 아직 추첨 전인 ${(spent - settledSpent) / 1000}게임(${(spent - settledSpent).toLocaleString()}원)은 총 투자금에만 넣고 손익에서는 빼두었습니다.</div></div>
       `;
 
       if (lotType === "lotto") {
@@ -15234,6 +15595,18 @@
         pickModel.textContent = `${lotType === "lotto" ? "로또" : "연금"} 제 ${rnd}회 · 최적화 모델 자동 추출`;
       }
       renderTickets();
+      // v13 — 순서: 흐름 막대 → 히트맵·분석기(로또 전용) → D-Day 카드 강조
+      renderLotFlow(tickets);
+      const lotOnly = lotType === "lotto";
+      const heatPanel = document.getElementById("lotHeatPanel"), anaPanel = document.getElementById("lotAnaPanel");
+      if (heatPanel) heatPanel.style.display = lotOnly ? "" : "none";
+      if (anaPanel) anaPanel.style.display = lotOnly ? "" : "none";
+      if (lotOnly) {
+        lotHeatRender();
+        lotAnaPicksRender();
+        lotAnaRun();
+      }
+      ddayMark();
       padStatGrids();
     }
 
@@ -15294,12 +15667,11 @@
     }
 
     function renderTickets() {
-      const tickets = getTickets().filter(tk => tk.type === lotType);
-      const realCnt = tickets.filter(tk => !tk.simulated).length;
-      const simCnt = tickets.length - realCnt;
-      document.getElementById("lotTicketCount").textContent = simCnt
-        ? `총 ${tickets.length}건 (실전 ${realCnt} · 모의 ${simCnt})`
-        : `${realCnt}건`;
+      const allTickets = getTickets().filter(tk => tk.type === lotType);
+      const tickets = allTickets.filter(tk => lotScope === "all" || (lotScope === "real" ? !tk.simulated : Boolean(tk.simulated)));
+      const realCnt = allTickets.filter(tk => !tk.simulated).length;
+      const simCnt = allTickets.length - realCnt;
+      document.getElementById("lotTicketCount").textContent = `표시 ${tickets.length}건 · 실전 ${realCnt} · 모의 ${simCnt}`;
       if (!tickets.length) {
         document.getElementById("lotTicketRows").innerHTML = `<div style="padding:12px 0;color:var(--ink-3);font-size:13px;">저장된 구매 내역이 없습니다. 위 추천 번호에서 <strong>구매 저장</strong>을 눌러보세요!</div>`;
         return;
@@ -15326,6 +15698,360 @@
           </div>
         `;
       }).join("");
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       v13 (2026-12-13) — 복권 D-Day · 히트맵 · 조합 분석기 · 실전/모의 분리
+       ══════════════════════════════════════════════════════════════ */
+
+    // 한국 시간 기준 현재 — 브라우저 시간대와 무관하게 추첨 시각을 센다.
+    function kstNow() {
+      const d = new Date();
+      return new Date(d.getTime() + d.getTimezoneOffset() * 60000 + 9 * 3600000);
+    }
+    const DDAY_CONF = {
+      lotto: { dow: 6, hh: 20, mm: 45, name: "로또 6/45" },
+      pension: { dow: 4, hh: 19, mm: 5, name: "연금복권 720+" },
+    };
+    function nextDrawAt(dow, hh, mm) {
+      const now = kstNow();
+      const t = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm, 0, 0);
+      let add = (dow - t.getDay() + 7) % 7;
+      if (add === 0 && now.getTime() >= t.getTime()) add = 7;
+      t.setDate(t.getDate() + add);
+      return t;
+    }
+    function ymd(d) {
+      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    }
+    // 다음 회차 = 최신 회차 + 경과한 주 수 (최소 1주)
+    function lotNextRound(kind, target) {
+      const st = lotData && lotData[kind] && lotData[kind].stats;
+      if (!st || !st.latest_date) return "";
+      const p = String(st.latest_date).split("-").map(Number);
+      const base = new Date(p[0], p[1] - 1, p[2]);
+      const weeks = Math.round((target - base) / (7 * 86400000));
+      return Number(st.latest_round) + Math.max(1, weeks);
+    }
+    let ddayEls = null;
+    function ddayStart() {
+      const grab = (kind) => {
+        const clock = document.getElementById(kind === "lotto" ? "ddayLottoClock" : "ddayPensionClock");
+        if (!clock) return null;
+        return {
+          nums: Array.prototype.slice.call(clock.querySelectorAll(".dday-num")),
+          fill: document.getElementById(kind === "lotto" ? "ddayLottoFill" : "ddayPensionFill"),
+          round: document.getElementById(kind === "lotto" ? "ddayLottoRound" : "ddayPensionRound"),
+          note: document.getElementById(kind === "lotto" ? "ddayLottoNote" : "ddayPensionNote"),
+          card: document.getElementById(kind === "lotto" ? "ddayLotto" : "ddayPension"),
+        };
+      };
+      ddayEls = { lotto: grab("lotto"), pension: grab("pension") };
+      ddayTick();
+      setInterval(ddayTick, 1000);
+    }
+    function ddayTick() {
+      if (!ddayEls) return;
+      ["lotto", "pension"].forEach(function (kind) {
+        const c = DDAY_CONF[kind], el = ddayEls[kind];
+        if (!el || !el.nums.length) return;
+        const target = nextDrawAt(c.dow, c.hh, c.mm);
+        let ms = target.getTime() - kstNow().getTime();
+        if (ms < 0) ms = 0;
+        const sec = Math.floor(ms / 1000);
+        const parts = [Math.floor(sec / 86400), Math.floor((sec % 86400) / 3600), Math.floor((sec % 3600) / 60), sec % 60];
+        parts.forEach(function (v, i) {
+          const n = el.nums[i];
+          if (n) n.textContent = i === 0 ? String(v) : String(v).padStart(2, "0");
+        });
+        if (el.fill) el.fill.style.width = Math.max(0, Math.min(100, 100 - (ms / (7 * 86400000)) * 100)).toFixed(2) + "%";
+        const rnd = lotNextRound(kind, target);
+        if (el.round) el.round.textContent = (rnd ? "제 " + rnd + "회" : "다음 회차") + " · " + ymd(target) + " " + String(c.hh).padStart(2, "0") + ":" + String(c.mm).padStart(2, "0");
+        if (el.note) {
+          const st = lotData && lotData[kind] && lotData[kind].stats;
+          el.note.innerHTML = st && st.latest_round
+            ? "지난 회차 <b>제 " + st.latest_round + "회</b> (" + escHtml(st.latest_date) + ") 추첨 완료"
+            : "추첨까지 남은 시간";
+        }
+      });
+    }
+    function ddayMark() {
+      if (!ddayEls) return;
+      ["lotto", "pension"].forEach(function (k) {
+        if (ddayEls[k] && ddayEls[k].card) ddayEls[k].card.classList.toggle("is-on", k === lotType);
+      });
+    }
+    function lotPickFromDday(kind) {
+      const btns = document.querySelectorAll("#lotteryView .pill-row .pill-btn");
+      setLotType(kind, kind === "lotto" ? btns[0] : btns[1]);
+    }
+
+    // ── 히트맵: 1~45 출현 빈도를 색 농도로. 누르면 그 번호의 역대 기록. ──
+    let lotHeatSel = 0, lotHeatRank = {};
+    function lotHeatRender() {
+      const grid = document.getElementById("lotHeatGrid");
+      if (!grid || !lotData || !lotData.lotto) return;
+      const st = lotData.lotto.stats, freqs = st.freq || {};
+      const nums = [];
+      for (let n = 1; n <= 45; n++) nums.push([n, Number(freqs[n]) || 0]);
+      const vals = nums.map(x => x[1]);
+      const min = Math.min.apply(null, vals), max = Math.max.apply(null, vals), span = Math.max(1, max - min);
+      lotHeatRank = {};
+      nums.slice().sort((a, b) => b[1] - a[1]).forEach((x, i) => { lotHeatRank[x[0]] = i + 1; });
+      grid.innerHTML = nums.map(function (x) {
+        const n = x[0], f = x[1], t = (f - min) / span;
+        return `<button class="lot-heat-cell${lotHeatSel === n ? " is-sel" : ""}" style="--tint:${(0.03 + t * 0.27).toFixed(3)}" onclick="lotHeatPick(${n})" title="${n}번 · 역대 ${f}회 출현"><b>${n}</b><span>${f}</span><i class="hb" style="width:${Math.round(10 + t * 88)}%"></i></button>`;
+      }).join("");
+      const meta = document.getElementById("lotHeatMeta");
+      if (meta) meta.textContent = `역대 ${st.total_draws.toLocaleString()}회 · 최다 ${nums.reduce((a, b) => (b[1] > a[1] ? b : a))[0]}번 ${max}회`;
+      lotHeatDetail();
+    }
+    function lotHeatPick(n) {
+      lotHeatSel = lotHeatSel === n ? 0 : n;   // 같은 번호를 다시 누르면 해제
+      document.querySelectorAll("#lotHeatGrid .lot-heat-cell").forEach(function (b) {
+        b.classList.toggle("is-sel", Number(b.querySelector("b").textContent) === lotHeatSel);
+      });
+      lotHeatDetail();
+    }
+    function lotHeatDetail() {
+      const el = document.getElementById("lotHeatDetail");
+      if (!el || !lotData || !lotData.lotto) return;
+      if (!lotHeatSel) { el.innerHTML = "번호를 누르면 역대 출현·최근 20회·미출현을 보여줍니다."; return; }
+      const st = lotData.lotto.stats;
+      const f = Number((st.freq || {})[lotHeatSel]) || 0;
+      const r = Number((st.recent20 || {})[lotHeatSel]) || 0;
+      const m = Number((st.missed || {})[lotHeatSel]) || 0;
+      el.innerHTML = `<b>${lotHeatSel}번</b> · 역대 <b>${f}회</b> 출현(45개 중 ${lotHeatRank[lotHeatSel] || "-"}위) · 최근 20회 <b>${r}회</b> · <b>${m}회</b> 연속 미출현`;
+    }
+
+    // ── 조합 분석기: 6개 번호를 역대 1,254회와 즉시 대조한다. ──
+    function lotAnaParsed() {
+      const raw = String((document.getElementById("lotAnaInput") || {}).value || "");
+      const out = [];
+      raw.split(/[^0-9]+/).forEach(function (x) {
+        const n = parseInt(x, 10);
+        if (n >= 1 && n <= 45 && out.indexOf(n) < 0) out.push(n);
+      });
+      return out.sort((a, b) => a - b).slice(0, 6);
+    }
+    function lotAnaPicksRender() {
+      const el = document.getElementById("lotAnaPicks");
+      if (!el) return;
+      const src = (generatedPicks && generatedPicks.length ? generatedPicks : (lotData && lotData.recommended && lotData.recommended.lotto) || []).filter(p => p.nums && p.nums.length === 6);
+      el.innerHTML = src.slice(0, 5).map((p, i) => `<button class="ana-pick" onclick="lotAnaPick(${i})">추천 ${i + 1} · ${p.nums.join(" ")}</button>`).join("");
+    }
+    function lotAnaPick(i) {
+      const src = (generatedPicks && generatedPicks.length ? generatedPicks : (lotData && lotData.recommended && lotData.recommended.lotto) || []).filter(p => p.nums && p.nums.length === 6);
+      const p = src[i];
+      if (!p) return;
+      document.getElementById("lotAnaInput").value = p.nums.join(", ");
+      lotAnaRun();
+    }
+    function lotAnaClear() {
+      const inp = document.getElementById("lotAnaInput");
+      if (inp) inp.value = "";
+      lotAnaRun();
+    }
+    function lotAnaRun() {
+      const stats = document.getElementById("lotAnaStats");
+      const hist = document.getElementById("lotAnaHist");
+      const hint = document.getElementById("lotAnaHint");
+      if (!stats || !hist || !hint || !lotData || !lotData.lotto) return;
+      const st = lotData.lotto.stats;
+      const meta = document.getElementById("lotAnaMeta");
+      if (meta) meta.textContent = `역대 ${st.total_draws.toLocaleString()}회 대조`;
+      const picks = lotAnaParsed();
+      const cell = (k, v, s) => `<div class="ana-cell"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s || "&nbsp;"}</div></div>`;
+      if (picks.length !== 6) {
+        stats.innerHTML = cell("총합", "—", "6개 입력") + cell("홀 : 짝", "—", "6개 입력") + cell("저 : 고", "—", "1~22 · 23~45") + cell("연속번호", "—", "6개 입력");
+        hist.innerHTML = "";
+        hint.textContent = picks.length
+          ? `${picks.length}개 입력됨 — 번호 6개를 마저 넣으면 역대 ${st.total_draws.toLocaleString()}회와 대조합니다.`
+          : "번호 6개(1~45)를 넣거나 위 추천 게임을 누르면 총합·홀짝·고저·연속번호와 역대 일치 횟수를 바로 계산합니다.";
+        return;
+      }
+      const sum = picks.reduce((a, b) => a + b, 0);
+      const odd = picks.filter(n => n % 2 === 1).length;
+      const low = picks.filter(n => n <= 22).length;
+      const consec = [];
+      for (let i = 1; i < picks.length; i++) if (picks[i] - picks[i - 1] === 1) consec.push(picks[i - 1] + "-" + picks[i]);
+      stats.innerHTML =
+        cell("총합", sum.toLocaleString(), `평균 ${(sum / 6).toFixed(1)}`) +
+        cell("홀 : 짝", `${odd} : ${6 - odd}`, odd === 3 ? "가장 흔한 균형" : "한쪽 쏠림") +
+        cell("저 : 고", `${low} : ${6 - low}`, "1~22 · 23~45") +
+        cell("연속번호", consec.length ? `${consec.length}쌍` : "없음", consec.length ? consec.join(", ") : "붙은 번호 없음");
+
+      // 역대 회차와의 가상 일치 — 실제 구매 기록이 아니라 같은 번호로 과거에 샀다면의 결과
+      let m3 = 0, m4 = 0, m5 = 0, m6 = 0, m2 = 0;
+      (lotData.lotto.draws || []).forEach(function (d) {
+        const nums = d.nums || [];
+        const hit = picks.filter(n => nums.indexOf(n) >= 0).length;
+        if (hit === 6) m6++;
+        else if (hit === 5 && picks.indexOf(d.bonus) >= 0) m2++;
+        else if (hit === 5) m5++;
+        else if (hit === 4) m4++;
+        else if (hit === 3) m3++;
+      });
+      const won = m3 * 5000 + m4 * 50000 + m5 * 1500000 + m2 * 50000000 + m6 * 2000000000;
+      const spent = st.total_draws * 1000;
+      hist.innerHTML =
+        `<div class="ana-h${m3 ? " is-win" : ""}"><div class="k">3개 일치 · 5등</div><div class="v">${m3.toLocaleString()}회</div></div>` +
+        `<div class="ana-h${m4 ? " is-win" : ""}"><div class="k">4개 일치 · 4등</div><div class="v">${m4.toLocaleString()}회</div></div>` +
+        `<div class="ana-h${m5 ? " is-win" : ""}"><div class="k">5개 일치 · 3등</div><div class="v">${m5.toLocaleString()}회</div></div>` +
+        `<div class="ana-h${m6 ? " is-win" : ""}"><div class="k">6개 일치 · 1등</div><div class="v">${m6.toLocaleString()}회</div></div>`;
+      hint.innerHTML = `같은 번호로 역대 ${st.total_draws.toLocaleString()}회를 모두 샀다면 3개 이상 일치 <b style="font-weight:600;color:var(--ink)">${(m3 + m4 + m5 + m6).toLocaleString()}회</b>${m2 ? ` · 5개+보너스(2등) ${m2}회` : ""} · 가상 회수 <b style="font-weight:600;color:var(--ink)">${won.toLocaleString()}원</b> / 투자 ${spent.toLocaleString()}원`;
+    }
+
+    // ── 실전 / 모의 분리 ──
+    let lotScope = "all";
+    function setLotScope(v, btn) {
+      lotScope = v;
+      if (btn && btn.parentElement) {
+        Array.prototype.forEach.call(btn.parentElement.querySelectorAll(".pill-btn"), b => b.classList.remove("active"));
+        btn.classList.add("active");
+      }
+      renderLottery();
+    }
+
+    // 누적 손익 흐름 — 추첨이 끝난 회차만, 0을 가운데 둔 막대로.
+    function renderLotFlow(tickets) {
+      const wrap = document.getElementById("lotFlow");
+      if (!wrap) return;
+      const byRound = new Map();
+      tickets.forEach(function (tk) {
+        const r = Number(tk.round);
+        const o = byRound.get(r) || { spent: 0, won: 0, settled: false, pending: false };
+        o.spent += 1000;
+        const g = gradeTicket(tk);
+        if (g.status === "추첨 대기") o.pending = true;
+        else { o.settled = true; if (g.prize > 0) o.won += g.prize; }
+        byRound.set(r, o);
+      });
+      let cum = 0, spentCum = 0;
+      const pts = [];
+      Array.from(byRound.keys()).sort((a, b) => a - b).forEach(function (r) {
+        const o = byRound.get(r);
+        if (!o.settled) return;
+        cum += o.won - o.spent;
+        spentCum += o.spent;
+        pts.push({ round: r, net: cum, roundNet: o.won - o.spent, roi: spentCum ? (cum / spentCum) * 100 : 0 });
+      });
+      const meta = document.getElementById("lotFlowMeta");
+      if (meta) meta.textContent = pts.length ? `추첨 완료 ${pts.length}회차 · 누적 ${fmtKrw(cum)} (ROI ${pts[pts.length - 1].roi.toFixed(1)}%)` : "추첨 완료 회차 없음";
+      if (!pts.length) {
+        wrap.innerHTML = `<div style="font-size:12.5px;color:var(--ink-3);line-height:1.55;padding:4px 0;">추첨이 끝난 구매가 아직 없습니다. 구매 기록을 저장하면 회차별 누적 손익을 그려 드립니다.</div>`;
+        return;
+      }
+      const maxAbs = Math.max.apply(null, pts.map(p => Math.abs(p.net))) || 1;
+      wrap.innerHTML = `<div class="lf-plot">` + pts.map(function (p) {
+        const h = Math.max(1.5, (Math.abs(p.net) / maxAbs) * 44);
+        const up = p.net >= 0;
+        return `<div class="lf-col" title="제 ${p.round}회 · 이번 회차 ${fmtKrw(p.roundNet)} · 누적 ${fmtKrw(p.net)} (ROI ${p.roi.toFixed(1)}%)">` +
+          `<i class="lf-bar ${up ? "is-up" : "is-down"}" style="height:${h.toFixed(1)}%"></i>` +
+          `<span class="lf-lab"><b>${p.round}회</b><em class="${up ? "is-up" : "is-down"}">${fmtKrw(p.net)}</em></span></div>`;
+      }).join("") + `</div>` +
+        `<div class="lf-foot">막대는 0을 가운데 둔 누적 순수익입니다. 붉은색은 이익, 파란색은 손실이며 마지막 회차 기준 ROI ${pts[pts.length - 1].roi.toFixed(1)}%입니다.</div>`;
+    }
+
+    /* ── v13 방글이 작업일지: 기존 .wl-entry 를 읽어 필터·검색·4일 막대를 덧붙인다.
+         마크업은 뮤즈 AI 가 직접 편집하므로 새 DOM 은 .wl-date-row 뒤에만 넣는다. ── */
+    let wlFilter = "all";
+    // 제목으로 먼저 가른다 — 본문에는 '검증·노출' 이 흔해 본문까지 세면 전부 SEO 로 쏠린다.
+    const WL_RE = {
+      publish: /발행|신규\s*글|글\s*작성|새\s*글/g,
+      improve: /수정|개선|교체|보강|정정|고도화|개편/g,
+      seo: /SEO|색인|점검|보고서|사이트맵|내부링크|검증|크롤|노출|CTR/gi,
+    };
+    function wlClassify(title, body) {
+      const T = String(title || ""), B = String(body || "").slice(0, 160);
+      const score = k => (T.match(WL_RE[k]) || []).length * 3 + (B.match(WL_RE[k]) || []).length;
+      let best = "improve", bestN = 0;
+      ["seo", "improve", "publish"].forEach(function (k) { if (score(k) > bestN) { bestN = score(k); best = k; } });
+      return best;
+    }
+    function wlSections() {
+      return Array.prototype.slice.call(document.querySelectorAll("#worklogView [data-wl-date]"));
+    }
+    function wlBuildBars() {
+      const el = document.getElementById("wlBars");
+      if (!el) return;
+      const rows = wlSections()
+        .map(s => ({ date: s.getAttribute("data-wl-date"), n: s.querySelectorAll(".wl-entry").length }))
+        .filter(r => r.n > 0)
+        .sort((a, b) => String(b.date).localeCompare(String(a.date)))
+        .slice(0, 4)
+        .reverse();
+      if (!rows.length) { el.innerHTML = ""; return; }
+      const max = Math.max.apply(null, rows.map(r => r.n)) || 1;
+      const today = ymd(kstNow());
+      el.innerHTML = rows.map(r => `<div class="wl-bar-col${r.date === today ? " is-today" : ""}" title="${r.date} · 작업 ${r.n}건">
+        <span class="wl-bar-num">${r.n}</span>
+        <i class="wl-bar-fill2" style="height:${Math.max(5, Math.round((r.n / max) * 34))}px"></i>
+        <span class="wl-bar-day">${String(r.date).slice(5)}</span></div>`).join("");
+      const meta = document.getElementById("wlBarsMeta");
+      if (meta) meta.textContent = `최근 ${rows.length}일 작업량 · ${rows.reduce((a, r) => a + r.n, 0)}건`;
+    }
+    function wlToolsStart() {
+      const view = document.getElementById("worklogView");
+      const row = view && view.querySelector(".wl-date-row");
+      if (!view || !row || document.getElementById("wlTools")) return;
+      const box = document.createElement("div");
+      box.className = "wl-tools";
+      box.id = "wlTools";
+      box.innerHTML = `
+        <div class="wl-tools-meta" id="wlBarsMeta">최근 4일 작업량</div>
+        <div class="wl-bars" id="wlBars"></div>
+        <div class="wl-tool-row">
+          <div class="pill-row wl-filter-row">
+            <button class="pill-btn active" onclick="wlSetFilter('all', this)">전체</button>
+            <button class="pill-btn" onclick="wlSetFilter('publish', this)">신규 발행</button>
+            <button class="pill-btn" onclick="wlSetFilter('improve', this)">수정·개선</button>
+            <button class="pill-btn" onclick="wlSetFilter('seo', this)">SEO·점검</button>
+          </div>
+          <input id="wlSearch" class="search-box" type="text" placeholder="작업 제목·내용 검색" oninput="wlApplyFilters()" />
+          <span class="wl-tools-meta" id="wlFilterMeta"></span>
+        </div>`;
+      row.insertAdjacentElement("afterend", box);
+      const sel = document.getElementById("wlDateSel");
+      if (sel) sel.addEventListener("change", wlApplyFilters);
+      wlBuildBars();
+      wlApplyFilters();
+    }
+    function wlSetFilter(f, btn) {
+      wlFilter = f;
+      if (btn && btn.parentElement) {
+        Array.prototype.forEach.call(btn.parentElement.querySelectorAll(".pill-btn"), b => b.classList.remove("active"));
+        btn.classList.add("active");
+      }
+      wlApplyFilters();
+    }
+    function wlApplyFilters() {
+      const view = document.getElementById("worklogView");
+      if (!view) return;
+      const sel = document.getElementById("wlDateSel");
+      const dv = sel ? sel.value : "all";
+      const q = ((document.getElementById("wlSearch") || {}).value || "").trim().toLowerCase();
+      let shown = 0, total = 0;
+      wlSections().forEach(function (sec) {
+        const d = sec.getAttribute("data-wl-date");
+        const dateOk = dv === "all" || d === dv;
+        const entries = Array.prototype.slice.call(sec.querySelectorAll(".wl-entry"));
+        if (!entries.length) { sec.style.display = dateOk ? "" : "none"; return; }
+        let vis = 0;
+        entries.forEach(function (en) {
+          total++;
+          const title = (en.querySelector(".wl-title") || {}).textContent || "";
+          const sum = (en.querySelector(".wl-sum") || {}).textContent || "";
+          const text = en.textContent || "";
+          const ok = dateOk && (wlFilter === "all" || wlClassify(title, sum) === wlFilter) && (!q || text.toLowerCase().includes(q));
+          en.style.display = ok ? "" : "none";
+          if (ok) vis++;
+        });
+        sec.style.display = vis ? "" : "none";
+        shown += vis;
+      });
+      const meta = document.getElementById("wlFilterMeta");
+      if (meta) meta.textContent = `표시 ${shown} / 전체 ${total}건`;
     }
 
     /* ══════════════════════════════════════════════════════════════
@@ -17905,6 +18631,8 @@
 
     // v6 — 관심종목 · 모바일 제스처
     wlStart();
+    ddayStart();     // v13 — 복권 다음 추첨 카운트다운(1초 틱)
+    wlToolsStart();  // v13 — 방글이 작업일지 필터·검색·4일 막대
     shDragStart();
     ptrStart();
     // 탭을 돌아오면 보이는 화면만 한 번 맞춘다(숨은 동안 그리지 않는다).
