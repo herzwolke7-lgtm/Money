@@ -1,5 +1,5 @@
 {
-    "updated_at":  "2026-12-13 08:59",
+    "updated_at":  "2026-12-14 08:02",
     "kw_transfers_isa":  [
                              {
                                  "source":  "키움ISA",
@@ -1095,12 +1095,12 @@
                                           "rt":  -1.88
                                       }
                                   ],
-                       "cash_krw":  100450,
+                       "cash_krw":  140,
                        "d2_deposit_krw":  140,
                        "tot_pur_krw":  100310,
                        "tot_evlt_krw":  97595,
                        "account":  "6689-0572",
-                       "deposit_krw":  100450,
+                       "deposit_krw":  140,
                        "tot_pl_krw":  -2715
                    },
     "kw_isa_total_realized_pl":  -141737,
@@ -5633,40 +5633,120 @@
                            "instType":  "주식",
                            "date":  "2026-09-18",
                            "pnl":  0
+                       },
+                       {
+                           "tax":  0,
+                           "id":  "kwisa_20261214_000000001",
+                           "time":  "01:58:35",
+                           "amount":  17150,
+                           "price":  17150,
+                           "currency":  "KRW",
+                           "side":  "매수",
+                           "fee":  0,
+                           "source":  "키움ISA",
+                           "symbol":  "PLUS글로벌휴머노이드로봇액티브",
+                           "qty":  1,
+                           "instType":  "주식",
+                           "date":  "2026-12-14",
+                           "pnl":  0
+                       },
+                       {
+                           "tax":  0,
+                           "id":  "kwisa_20261214_000000002",
+                           "time":  "01:58:35",
+                           "amount":  23600,
+                           "price":  23600,
+                           "currency":  "KRW",
+                           "side":  "매수",
+                           "fee":  0,
+                           "source":  "키움ISA",
+                           "symbol":  "TIGER미국S\u0026P500",
+                           "qty":  1,
+                           "instType":  "주식",
+                           "date":  "2026-12-14",
+                           "pnl":  0
+                       },
+                       {
+                           "tax":  0,
+                           "id":  "kwisa_20261214_000000003",
+                           "time":  "01:58:35",
+                           "amount":  23480,
+                           "price":  23480,
+                           "currency":  "KRW",
+                           "side":  "매수",
+                           "fee":  0,
+                           "source":  "키움ISA",
+                           "symbol":  "KODEX미국나스닥100",
+                           "qty":  1,
+                           "instType":  "주식",
+                           "date":  "2026-12-14",
+                           "pnl":  0
+                       },
+                       {
+                           "tax":  0,
+                           "id":  "kwisa_20261214_000000004",
+                           "time":  "01:58:35",
+                           "amount":  22550,
+                           "price":  22550,
+                           "currency":  "KRW",
+                           "side":  "매수",
+                           "fee":  0,
+                           "source":  "키움ISA",
+                           "symbol":  "ACEKRX금현물",
+                           "qty":  1,
+                           "instType":  "주식",
+                           "date":  "2026-12-14",
+                           "pnl":  0
+                       },
+                       {
+                           "tax":  0,
+                           "id":  "kwisa_20261214_000000005",
+                           "time":  "01:58:35",
+                           "amount":  13530,
+                           "price":  13530,
+                           "currency":  "KRW",
+                           "side":  "매수",
+                           "fee":  0,
+                           "source":  "키움ISA",
+                           "symbol":  "SOL미국배당다우존스",
+                           "qty":  1,
+                           "instType":  "주식",
+                           "date":  "2026-12-14",
+                           "pnl":  0
                        }
                    ],
     "kw_total_realized_pl":  -465511,
     "kiwoom":  {
-                   "tot_prft_rt":  -3.49,
+                   "tot_prft_rt":  -4.98,
                    "ord_alow_krw":  0,
-                   "total_est_krw":  6231303,
+                   "total_est_krw":  6137102,
                    "stocks":  [
                                   {
-                                      "pl":  -241157,
+                                      "pl":  -313003,
                                       "name":  "이랜시스",
                                       "qty":  720,
                                       "avg":  7199,
-                                      "evlt":  4953600,
-                                      "cur":  6880,
-                                      "rt":  -4.65
+                                      "evlt":  4881600,
+                                      "cur":  6780,
+                                      "rt":  -6.04
                                   },
                                   {
-                                      "pl":  20236,
+                                      "pl":  -2119,
                                       "name":  "삼현",
                                       "qty":  14,
                                       "avg":  81364,
-                                      "evlt":  1162000,
-                                      "cur":  83000,
-                                      "rt":  1.78
+                                      "evlt":  1139600,
+                                      "cur":  81400,
+                                      "rt":  -0.19
                                   }
                               ],
-                   "cash_krw":  3854238,
+                   "cash_krw":  3698713,
                    "d2_deposit_krw":  128844,
                    "tot_pur_krw":  6322440,
-                   "tot_evlt_krw":  6115600,
+                   "tot_evlt_krw":  6021200,
                    "account":  "5280-4774",
-                   "deposit_krw":  3854238,
-                   "tot_pl_krw":  -220921
+                   "deposit_krw":  3698713,
+                   "tot_pl_krw":  -315122
                },
     "trades":  [
                    {
