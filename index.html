@@ -2916,13 +2916,6 @@
       .lot-heat-cell span { font-size: 9px; }
       .ana-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .ana-hist { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .lt-hd, .lt-row { grid-template-columns: 38px minmax(0, 1fr) 44px 78px; gap: 6px; padding: 7px 9px; }
-      .lt-rank { font-size: 11px; }
-      .lt-in { font-size: 11.5px; padding: 0 6px; }
-      .lt-net { font-size: 11.5px; }
-      .lt-pre { font-size: 11px; }
-      .li-nav .btn-ghost { padding: 0 8px; font-size: 11px; }
-      .li-tk { flex-wrap: wrap; }
       .m30-grid { grid-template-columns: minmax(0, 1fr); }
       .m30-v { font-size: 20px; }
       .m30 { padding: 12px 14px; }
@@ -4479,12 +4472,41 @@
     .lt-pre { font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; line-height: 1.35; word-break: keep-all; }
     .lt-rate { font-size: 10.5px; color: var(--ink-3); text-align: center; white-space: nowrap; }
     .lt-rate.is-free { color: var(--live); }
-    .lt-net { font-size: 12.5px; font-weight: 650; color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+    .lt-net { font-size: 12.5px; font-weight: 650; color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; white-space: nowrap; }
     .lt-net small { display: block; margin-top: 1px; font-size: 10px; font-weight: 500; color: var(--ink-4); letter-spacing: 0; }
     .lt-total { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 10px; font-size: 11.5px; color: var(--ink-3); max-width: 640px; }
     .lt-total b { font-weight: 650; color: var(--ink); font-variant-numeric: tabular-nums; }
     .lt-note { margin-top: 10px; font-size: 11px; color: var(--ink-3); line-height: 1.65; word-break: keep-all; max-width: 780px; }
     .lt-note b { font-weight: 600; color: var(--ink-2); }
+
+    /* 640px 이하 — 위 기본 규칙보다 뒤에 와야 이긴다(같은 선택자 우선순위).
+       세율은 등수 아래 둘째 줄로 내려 금액 입력 칸을 넓게 쓴다(자릿수 잘림 방지). */
+    @media (max-width: 640px) {
+      .lt-hd, .lt-row {
+        grid-template-columns: 58px minmax(0, 1fr) 84px;
+        grid-template-areas: "rank pre net" "rate pre net";
+        gap: 1px 8px; padding: 8px 10px;
+      }
+      .lt-hd { grid-template-areas: "rank pre net"; align-items: end; }
+      .lt-hd span { font-size: 10px; }
+      .lt-hd span:nth-child(1) { grid-area: rank; }
+      .lt-hd span:nth-child(2) { grid-area: pre; }
+      .lt-hd span:nth-child(3) { display: none; }
+      .lt-hd span:nth-child(4) { grid-area: net; text-align: right; }
+      .lt-row .lt-rank { grid-area: rank; align-self: end; }
+      .lt-row .lt-rate { grid-area: rate; text-align: left; align-self: start; margin-top: 1px; font-size: 9.5px; }
+      .lt-row .lt-in, .lt-row .lt-pre { grid-area: pre; align-self: center; }
+      .lt-row .lt-net { grid-area: net; align-self: center; }
+      .lt-rank { font-size: 11px; }
+      .lt-in { font-size: 11px; padding: 0 6px; }
+      .lt-net { font-size: 11px; }
+      .lt-net small { font-size: 9.5px; }
+      .lt-pre { font-size: 10.5px; }
+      .lt-note { font-size: 10.5px; }
+      .li-nav { max-width: none; }
+      .li-nav .btn-ghost { padding: 0 8px; font-size: 11px; }
+      .li-tk { flex-wrap: wrap; }
+    }
 
     /* 회차 막대 인터랙션 */
     .lf-col { cursor: pointer; }
