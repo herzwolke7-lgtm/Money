@@ -4026,6 +4026,148 @@
       .sg-pin, .sg-fill, .spot-bar i { transition: none; }
     }
   </style>
+  <style>
+    /* ═══════════════════════════════════════════════════════════════
+       v12 — 오늘의 인사이트 스트립 · 브리핑 원문 시트
+                상세 시트 3거래일 수급 바 · 내 포지션 게이지
+       ═══════════════════════════════════════════════════════════════ */
+
+    /* ── 홈: 인사이트 스트립 (06:20 브리핑 · 09:02 젠포트) ─────────── */
+    .ins-strip { margin-top: 14px; }
+    /* 폰은 카드 순서(order)로 줄을 세운다 — 히어로(1) 다음, 계좌 카드(2) 앞에 같은 2로 두고 DOM 순서로 앞선다 */
+    @media (max-width: 1079px) { #insightStrip { order: 2; } }
+    .ins-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 2px; }
+    @media (min-width: 860px) { .ins-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; } }
+    .ins-card {
+      display: block; width: 100%; text-align: left; font-family: inherit; color: inherit;
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-inner);
+      padding: 13px 15px 12px; cursor: pointer; transition: border-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+    }
+    .ins-card:hover { border-color: var(--line-2); box-shadow: var(--sh-ctrl); }
+    .ins-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .ins-card.is-quiet { cursor: default; }
+    .ins-card.is-quiet:hover { border-color: var(--line); box-shadow: none; }
+    .ins-kick { display: flex; align-items: center; gap: 7px; font-size: 9.5px; font-weight: 700; letter-spacing: 0.11em; color: var(--ink-4); }
+    .ins-kick i { width: 5px; height: 5px; border-radius: 50%; background: var(--live); flex: 0 0 auto; }
+    .ins-kick.is-gp i { background: var(--c-kw); }
+    .ins-kick .t { margin-left: auto; letter-spacing: 0; font-weight: 500; font-size: 10.5px; color: var(--ink-4); font-variant-numeric: tabular-nums; }
+    .ins-title {
+      margin-top: 6px; font-size: 13.5px; font-weight: 600; letter-spacing: -0.015em; line-height: 1.45;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: keep-all;
+    }
+    .ins-sum {
+      margin-top: 4px; font-size: 11.5px; color: var(--ink-3); line-height: 1.55;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: keep-all;
+    }
+    .ins-rows { margin-top: 8px; display: flex; flex-direction: column; }
+    .ins-row {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 9px; align-items: baseline;
+      padding: 6px 0; border-top: 1px solid var(--line); font-size: 11.5px;
+    }
+    .ins-row:first-child { border-top: 0; }
+    .ins-row .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; letter-spacing: -0.01em; }
+    .ins-row .px { color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .ins-row .gap { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .ins-foot { display: flex; align-items: baseline; gap: 8px; margin-top: 9px; font-size: 11px; color: var(--ink-4); }
+    .ins-foot b { font-weight: 600; color: var(--ink-2); }
+    .ins-foot .go { margin-left: auto; color: var(--ink-3); white-space: nowrap; }
+
+    /* ── 브리핑 원문 시트 — 상세 시트와 같은 문법(PC 드로어 · 폰 하단 시트) ── */
+    .ins-veil {
+      position: fixed; inset: 0; z-index: 92; background: rgba(23, 24, 26, 0.34);
+      -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+      opacity: 0; pointer-events: none; transition: opacity 200ms ease;
+    }
+    .ins-veil.on { opacity: 1; pointer-events: auto; }
+    .ins-sheet {
+      position: fixed; z-index: 93; display: flex; flex-direction: column; visibility: hidden;
+      background: var(--surface); border: 1px solid var(--line);
+      box-shadow: 0 24px 64px -28px rgba(23, 24, 26, 0.45);
+    }
+    .ins-sheet.on { visibility: visible; }
+    @media (min-width: 860px) {
+      .ins-sheet { top: 0; right: 0; bottom: 0; width: 520px; max-width: 94vw; transform: translateX(102%); transition: transform 260ms var(--ease-out); }
+      .ins-sheet.on { transform: translateX(0); }
+    }
+    @media (max-width: 859px) {
+      .ins-sheet {
+        left: 0; right: 0; bottom: 0; max-height: 88vh;
+        border-radius: 18px 18px 0 0; border-bottom: 0;
+        transform: translateY(103%); transition: transform 300ms var(--ease-out);
+      }
+      .ins-sheet.on { transform: translateY(0); }
+    }
+    .ins-shead { display: flex; align-items: flex-start; gap: 10px; padding: 17px 20px 13px; border-bottom: 1px solid var(--line); }
+    .ins-shead .k { font-size: 9.5px; font-weight: 700; letter-spacing: 0.11em; color: var(--ink-4); }
+    .ins-stitle { margin-top: 3px; font-size: 15px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.42; word-break: keep-all; }
+    .ins-smeta { margin-top: 3px; font-size: 11px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+    .ins-sbody { overflow-y: auto; padding: 14px 20px 28px; -webkit-overflow-scrolling: touch; }
+
+    /* 메모 원문의 표(| a | b |) — 노트 탭·브리핑 시트가 같은 문법을 쓴다 */
+    .nf-tbl { margin: 8px 0 10px; border-top: 1px solid var(--line); }
+    .nf-tr { display: grid; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 12px; line-height: 1.5; word-break: keep-all; }
+    .nf-tr.is-head { padding-bottom: 5px; font-size: 10.5px; font-weight: 600; color: var(--ink-4); }
+    .nf-td { min-width: 0; }
+    .nf-td:not(:first-child) { text-align: right; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+    /* 메모 원문 마크다운(굵게·코드) — 원문 그대로 읽히되 표·머리글과 같은 문법으로 */
+    .nf-head b, .nf-kv b, .nf-sub b, .nf-td b, .nf-foot b { font-weight: 600; color: var(--ink); }
+    .nf-kv code, .nf-sub code, .nf-td code, .nf-head code, .nf-foot code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.92em; background: var(--sunken); border-radius: 4px; padding: 0 4px;
+    }
+
+    /* ── 상세 시트: 외인·기관·개인 3거래일 수급 바 ──────────────────── */
+    .sh-flow { margin-top: 16px; }
+    .sh-flow-days { margin-top: 2px; }
+    .sh-flow-day {
+      display: grid; grid-template-columns: 36px repeat(3, minmax(0, 1fr)); gap: 9px;
+      padding: 8px 0; border-bottom: 1px solid var(--line); align-items: start;
+    }
+    .sh-flow-day:last-child { border-bottom: 0; }
+    .sh-flow-day .d { padding-top: 4px; font-size: 10.5px; color: var(--ink-4); font-variant-numeric: tabular-nums; }
+    .sh-fcell { min-width: 0; }
+    .sh-fcell .k { display: block; font-size: 9.5px; color: var(--ink-4); letter-spacing: 0.02em; }
+    .sh-fcell .v { display: block; margin-top: 1px; font-size: 11.5px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .sh-fbar { position: relative; display: block; height: 4px; margin-top: 4px; border-radius: 2px; background: var(--sunken); box-shadow: inset 0 0 0 1px var(--line); }
+    .sh-fbar::after { content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: var(--line-2); }
+    .sh-fbar i { position: absolute; top: 0; bottom: 0; border-radius: 2px; background: var(--up); }
+    .sh-fbar i.neg { background: var(--down); }
+    .sh-flow-sum { display: flex; flex-wrap: wrap; gap: 3px 14px; margin-top: 9px; font-size: 11px; color: var(--ink-3); }
+    .sh-flow-sum b { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+    /* ── 상세 시트: 내 평단 ↔ 현재 ↔ 젠포트 목표·손절 위치 ──────────── */
+    .sh-pos { margin-top: 14px; }
+    .sh-pos-head {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+      padding-bottom: 6px; border-bottom: 1px solid var(--line);
+      font-size: 11.5px; font-weight: 600; color: var(--ink-2); letter-spacing: -0.01em;
+    }
+    .sh-pos-head .k { font-size: 11px; font-weight: 500; color: var(--ink-4); }
+    .sh-pos-track {
+      position: relative; height: 8px; margin: 16px 3px 8px; border-radius: 4px;
+      background: var(--sunken); box-shadow: inset 0 0 0 1px var(--line);
+    }
+    .sh-pos-fill { position: absolute; top: 0; bottom: 0; border-radius: 4px; background: color-mix(in srgb, var(--up) 15%, transparent); }
+    .sh-pos-fill.is-down { background: color-mix(in srgb, var(--down) 15%, transparent); }
+    .sh-pos-pin { position: absolute; top: 50%; width: 2px; height: 15px; border-radius: 1px; transform: translate(-50%, -50%); background: var(--ink-3); }
+    .sh-pos-pin.is-avg { height: 17px; background: var(--cs-avg); }
+    .sh-pos-pin.is-tgt { background: var(--cs-tgt); }
+    .sh-pos-pin.is-stop { background: var(--down); }
+    .sh-pos-pin.is-cur { width: 11px; height: 11px; border-radius: 50%; background: var(--surface); border: 2px solid var(--accent); box-shadow: 0 0 0 2.5px var(--surface); }
+    .sh-pos-key { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 4px; font-size: 11px; color: var(--ink-3); }
+    .sh-pos-key .it { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .sh-pos-key .it i { display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 2px; vertical-align: 1px; background: var(--ink-3); }
+    .sh-pos-key .it i.avg { background: var(--cs-avg); }
+    .sh-pos-key .it i.tgt { background: var(--cs-tgt); }
+    .sh-pos-key .it i.stop { background: var(--down); }
+    .sh-pos-key .it i.cur { border-radius: 50%; background: var(--accent); }
+    .sh-pos-key b { font-weight: 600; color: var(--ink-2); }
+    .sh-pos-note { margin-top: 6px; font-size: 10.5px; color: var(--ink-4); line-height: 1.5; word-break: keep-all; }
+    @media (max-width: 640px) {
+      .sh-flow-day { grid-template-columns: 32px repeat(3, minmax(0, 1fr)); gap: 7px; }
+      .sh-fcell .v { font-size: 11px; }
+    }
+  </style>
 </head>
 <body>
   <!-- 목표가·38일선 알림 토스트 — 켜져 있을 때만 뜬다(상단 종 아이콘) -->
@@ -4237,7 +4379,20 @@
     <div class="sh-body" id="shBody"></div>
   </aside>
 
-  <!-- PORTFOLIO VIEW -->
+  <!-- 브리핑·젠포트 원문 — 홈 인사이트 카드를 누르면 열린다 -->
+  <div class="ins-veil" id="insVeil" onclick="insClose()"></div>
+  <aside class="ins-sheet" id="insSheet" role="dialog" aria-modal="true" aria-labelledby="insTitle" aria-hidden="true">
+    <div class="ins-shead">
+      <div style="min-width:0;flex:1;">
+        <div class="k" id="insKick">BRIEFING</div>
+        <div class="ins-stitle" id="insTitle">—</div>
+        <div class="ins-smeta" id="insMetaLine"></div>
+      </div>
+      <button class="sh-x" onclick="insClose()" aria-label="닫기">✕</button>
+    </div>
+    <div class="ins-sbody" id="insBody"></div>
+  </aside>
+
   <main id="portfolioView">
     <div class="pill-row" id="acctTabs">
       <button class="pill-btn active" onclick="setAcct('all', this)">전체</button>
@@ -4247,6 +4402,16 @@
       <button class="pill-btn" onclick="setAcct('mirae', this)">미래에셋</button>
       <button class="pill-btn" onclick="setAcct('okx', this)">OKX</button>
     </div>
+
+    <!-- v12 — 오늘의 인사이트: 06:20 아침 브리핑 + 09:02 젠포트 매매 예정.
+         카드를 누르면 근거 원문이 시트로 열린다(원문은 모두 이스케이프해 넣는다). -->
+    <section class="panel ins-strip" id="insightStrip" aria-label="오늘의 인사이트">
+      <div class="sec-head">
+        <span class="sec-title">오늘의 인사이트<span class="sec-title-k"> 브리핑 · 젠포트</span></span>
+        <span class="sec-meta" id="insMeta">불러오는 중</span>
+      </div>
+      <div class="ins-grid" id="insGrid"></div>
+    </section>
 
     <!-- 토스 연금 탭: 윤종's 목표 배분 · 추가 입금 계산기 -->
     <section class="panel rb-card" id="rebalCard">
@@ -5089,7 +5254,7 @@
           <button class="p-btn active" onclick="setJOutcome('all', this)">전체</button>
           <button class="p-btn" onclick="setJOutcome('win', this)">수익만</button>
           <button class="p-btn" onclick="setJOutcome('loss', this)">손실만</button>
-          <button class="p-btn" id="holdFilterBtn" onclick="setJOutcome('hold', this)">보유중</button>
+          <button class="p-btn" id="holdFilterBtn" onclick="setJOutcome('hold', this)">보유 중</button>
         </div>
         <select id="jSortSelect" class="mini-select" onchange="renderJournal()">
           <option value="recent">최신순</option>
@@ -5151,7 +5316,7 @@
 
     <section class="panel">
       <div class="sec-head">
-        <span class="sec-title">이번 주 추천 5게임</span>
+        <span class="sec-title">다음 회차 추천 5게임</span>
         <span class="meta-time" id="lotPickModel">최적화 모델 자동 추출</span>
       </div>
       <div id="lotGenRows">
@@ -6787,7 +6952,7 @@
           <div class="stat-v">${m.pfStr}</div>
           <div class="stat-s">${m.pfSub}</div>
         </div>
-        <div class="stat-item" title="배도한 종목 중 이익이 난 비율 · 매매일지와 같은 산식">
+        <div class="stat-item" title="매도한 종목 중 이익이 난 비율 · 매매일지와 같은 산식">
           <div class="stat-k">승률</div>
           <div class="stat-v">${w ? w.rate + "%" : "—"}</div>
           <div class="stat-s">${w ? w.wins + "/" + w.n + "종목" : "기록 없음"}</div>
@@ -6933,32 +7098,60 @@
       return { date: out.date, time: out.time || "", stamp: `${out.date} ${out.time || "00:00"}` };
     }
 
+    // 메모 원문의 가벼운 마크다운 — 이스케이프한 뒤에 굵게·코드만 되살린다(HTML 은 통과시키지 않는다).
+    function nfInline(s) {
+      return escHtml(s)
+        .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+        .replace(/`([^`]+)`/g, "<code>$1</code>");
+    }
     function formatNoteFull(text) {
       const lines = String(text || "").split("\n").map(l => l.trimEnd()).filter(Boolean);
       if (!lines.length) return "";
+      const isRow = l => /^\|.*\|$/.test(l.trim());
+      const isSep = l => /^\|[\s:|-]+\|$/.test(l.trim());
       let html = "";
-      lines.forEach(line => {
-        const t = line.trim();
-        if (t.startsWith("[") && t.endsWith("]")) {
-          html += `<div class="nf-head">${escHtml(t.slice(1, -1))}</div>`;
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i], t = line.trim();
+        // v12 — 표: 연속된 '| a | b |' 줄을 한 덩어리로 묶는다(|---| 구분선은 버린다).
+        if (isRow(t)) {
+          const rows = [];
+          while (i < lines.length && isRow(lines[i].trim())) {
+            const row = lines[i].trim();
+            if (!isSep(row)) rows.push(row.slice(1, -1).split("|").map(c => c.trim()));
+            i += 1;
+          }
+          i -= 1;
+          html += `<div class="nf-tbl">` + rows.map((c, k) => {
+            const n = Math.max(1, c.length);
+            const cols = n > 1 ? `minmax(0, 1.15fr) repeat(${n - 1}, minmax(0, 1fr))` : "minmax(0, 1fr)";
+            return `<div class="nf-tr${k === 0 ? " is-head" : ""}" style="grid-template-columns:${cols}">` +
+              c.map(x => `<span class="nf-td">${nfInline(x)}</span>`).join("") + `</div>`;
+          }).join("") + `</div>`;
+          continue;
+        }
+        if (/^#{1,6}\s/.test(t)) {
+          // '### 제목' — 메모 생성기가 붙인 마크다운 머리글
+          html += `<div class="nf-head">${nfInline(t.replace(/^#{1,6}\s+/, ""))}</div>`;
+        } else if (t.startsWith("[") && t.endsWith("]")) {
+          html += `<div class="nf-head">${nfInline(t.slice(1, -1))}</div>`;
         } else if (t.startsWith("※")) {
-          html += `<div class="nf-foot">${escHtml(t)}</div>`;
+          html += `<div class="nf-foot">${nfInline(t)}</div>`;
         } else if (t.startsWith("• ") && t.includes(":")) {
           const body = t.slice(2);
           const idx = body.indexOf(":");
           const k = body.slice(0, idx).trim();
           const v = body.slice(idx + 1).trim();
           if (v) {
-            html += `<div class="nf-kv"><span class="nf-k">${escHtml(k)}</span><span class="nf-v">${escHtml(v)}</span></div>`;
+            html += `<div class="nf-kv"><span class="nf-k">${escHtml(k)}</span><span class="nf-v">${nfInline(v)}</span></div>`;
           } else {
             html += `<div class="nf-kv"><span class="nf-k" style="color:var(--ink);font-weight:500;">${escHtml(k)}</span></div>`;
           }
         } else if (line.startsWith("  ") || t.startsWith("- ")) {
-          html += `<div class="nf-sub">${escHtml(t.replace(/^- /, ""))}</div>`;
+          html += `<div class="nf-sub">${nfInline(t.replace(/^- /, ""))}</div>`;
         } else {
-          html += `<div style="padding:4px 0;font-size:13px;color:var(--ink-2);line-height:1.55;">${escHtml(t)}</div>`;
+          html += `<div style="padding:4px 0;font-size:13px;color:var(--ink-2);line-height:1.55;">${nfInline(t)}</div>`;
         }
-      });
+      }
       return html;
     }
 
@@ -6995,7 +7188,7 @@
                   <span class="note-cat-tag">${catLabel[n.category] || n.category}</span>
                 </div>
               </div>
-              <div class="note-summary">${n.summary}</div>
+              <div class="note-summary">${escHtml(n.summary || "")}</div>
               <div class="note-toggle-hint">원문 보기</div>
               <div class="note-full" onclick="event.stopPropagation()">${formatNoteFull(n.full_text || n.summary)}</div>
             </div>
@@ -8311,7 +8504,7 @@
       usSeen: false,       // 미국 지수 응답을 한 번이라도 받았는가(휴장 판정용)
       fx: null,            // 실시간 원/달러
       charts: {},          // code → { points:[[hhmm,px],…], prevClose, open, high, low, price, at }
-      nameCode: {}, targets: {}, codes: [],
+      nameCode: {}, targets: {}, stops: {}, codes: [],
       base: null,          // 시세 반영 전 파일 기준값(계좌 합계 재계산용)
       lastOk: 0, lastTick: 0, fail: 0, nextTry: 0, nextAt: 0,
       pollTimer: null, chartTimer: null, busy: false,
@@ -8353,6 +8546,7 @@
       };
       const want = c => { if (c && extra.indexOf(c) < 0) extra.push(c); return c; };
       const tg = {};
+      const st = {};
       const scan = p => {
         if (!p || typeof p !== "object") return;
         ["holdings", "buy_targets", "sell_targets"].forEach(k => {
@@ -8363,6 +8557,10 @@
             want(qtCodeClean(r["종목코드"]));
             const t = qtNum(r["목표가(원)"]);
             if (t > 0 && r["종목명"]) tg[qtNorm(r["종목명"])] = t;
+            // v12 — 포트가 준 손절가가 있으면 함께 기억한다(대개 '-' 라서 비어 있고,
+            //   그때는 상세 시트가 내 손절 설정값을 평단에 적용해 보여 준다).
+            const s2 = qtNum(r["손절가(원)"]);
+            if (s2 > 0 && r["종목명"]) st[qtNorm(r["종목명"])] = s2;
           });
         });
       };
@@ -8381,6 +8579,7 @@
       });
       QT.nameCode = m;
       QT.targets = tg;
+      QT.stops = st;
       const codes = [];
       const push = c => { if (c && codes.indexOf(c) < 0) codes.push(c); };
       ["kiwoom", "kiwoom_isa", "toss"].forEach(k => {
@@ -9307,6 +9506,23 @@
       renderLeaders(false);
     }
 
+    // v12 — 상세 시트에 연 종목의 수급. 목록 폴링(?supply=상위 12종목)에 없는 종목은
+    //   그 코드만 따로 받아 온다(미보유 종목도 수급이 보이게). 60초 캐시·코드별 1회 요청.
+    async function fdLoadSupply(code) {
+      const c = qtCodeClean(code);
+      if (!c || qtIsUS(c)) return;
+      const hit = FD.supply[c];
+      if (hit && hit.length) return;
+      if (FD.supBusy && FD.supBusy[c]) return;
+      FD.supBusy = FD.supBusy || {};
+      FD.supBusy[c] = true;
+      const j = await fdGet("?supply=" + encodeURIComponent(c));
+      FD.supBusy[c] = false;
+      if (!j || !j.supply || !j.supply[c]) return;
+      FD.supply[c] = j.supply[c];
+      if (sheetKey && sheetCodeOf() === c) renderSheet();
+    }
+
     async function fdLoadNews(code) {
       if (!code || FD.newsBusy[code]) return;
       const hit = FD.news[code];
@@ -9488,7 +9704,7 @@
       LEADV.code = String(code || "").toUpperCase();
       LEADV.name = name || LEADV.code;
       LEADV.market = market || (qtIsUS(code) ? "us" : "kospi");
-      LEADV.from = from === "watch" ? "watch" : from === "trade" ? "trade" : "lead";
+      LEADV.from = from === "watch" ? "watch" : from === "trade" ? "trade" : from === "search" ? "search" : "lead";
       sheetKey = "lead:" + LEADV.code;
       CS.lastBody = null;
       CS.tf = "min";
@@ -9509,27 +9725,83 @@
     }
 
     // 종목 상세 — 수급·뉴스·공시 블록
-    function shSupHtml(code) {
+    // v12 — 외인·기관·개인 3거래일 흐름을 날짜별 바(bars)로. 값은 짧은 단위(만/억)로 적고
+    //   전체 숫자는 호버 title 에 남긴다 — 숫자와 막대가 같은 방향을 가리키게.
+    function shFlowCell(lab, v, mx) {
+      const n = Number(v) || 0;
+      const w = mx > 0 ? Math.min(50, (Math.abs(n) / mx) * 50) : 0;
+      const left = n >= 0 ? 50 : 50 - w;
+      return `<div class="sh-fcell"><span class="k">${lab}</span>` +
+        `<span class="v ${fdCls(n)}">${fdShortQty(n)}</span>` +
+        `<span class="sh-fbar" title="${lab} ${n > 0 ? "+" : ""}${n.toLocaleString()}주">` +
+        `<i class="${n < 0 ? "neg" : ""}" style="left:${left.toFixed(1)}%;width:${w.toFixed(1)}%"></i></span></div>`;
+    }
+    function shSupHtml(code, isUS) {
+      if (isUS) return `<div class="sh-flow"><div class="sh-block-head">외인 · 기관 · 개인 수급<span class="k">국내 종목만</span></div>` +
+        `<div class="sh-empty">미국 종목의 투자자별 수급은 제공하지 않습니다.</div></div>`;
       const rows = fdSupOf(code);
-      if (!rows) return `<div class="sh-sup"><div class="sh-block-head">외인 · 기관 수급<span class="k">네이버 금융</span></div><div class="sh-empty">최근 수급을 받아오는 중입니다.</div></div>`;
+      if (!rows) {
+        if (code) fdLoadSupply(code);
+        return `<div class="sh-flow"><div class="sh-block-head">외인 · 기관 · 개인 수급<span class="k">네이버 금융</span></div>` +
+          `<div class="sh-empty">${code ? "최근 3거래일 수급을 받아오는 중입니다." : "종목코드를 찾지 못해 수급을 붙이지 못했습니다."}</div></div>`;
+      }
+      const three = rows.slice(0, 3).reverse();   // 오래된 날 → 최근
       const r = rows[0];
-      const q = v => (v == null ? "—" : (v > 0 ? "+" : "") + Number(v).toLocaleString() + "주");
-      const days = rows.slice(0, 3).map(x => {
-        const dd = String(x.date || "");
-        const lab = dd.length === 8 ? `${dd.slice(4, 6)}/${dd.slice(6, 8)}` : dd;
-        return `<div class="sh-sup-day"><span class="d">${escHtml(lab)}</span>` +
-          `<span><span class="lab">외인</span><b class="${fdCls(x.foreign)}">${fdShortQty(x.foreign)}</b></span>` +
-          `<span><span class="lab">기관</span><b class="${fdCls(x.organ)}">${fdShortQty(x.organ)}</b></span>` +
-          `<span><span class="lab">개인</span><b class="${fdCls(x.individual)}">${fdShortQty(x.individual)}</b></span></div>`;
-      }).join("");
-      return `<div class="sh-sup">
-        <div class="sh-block-head">외인 · 기관 수급<span class="k">${escHtml(fdDayLabel(r.date, true))} 기준 · 단위 주</span></div>
-        <div class="sh-sup-now">
-          <div><div class="k">외국인</div><div class="v ${fdCls(r.foreign)}">${q(r.foreign)}</div><div class="s">보유 ${escHtml(r.hold || "—")}</div></div>
-          <div><div class="k">기관</div><div class="v ${fdCls(r.organ)}">${q(r.organ)}</div><div class="s">순매수</div></div>
-          <div><div class="k">개인</div><div class="v ${fdCls(r.individual)}">${q(r.individual)}</div><div class="s">순매수</div></div>
-        </div>
-        <div class="sh-sup-days">${days}</div>
+      const mx = Math.max(1, ...three.map(x => Math.max(
+        Math.abs(Number(x.foreign) || 0), Math.abs(Number(x.organ) || 0), Math.abs(Number(x.individual) || 0))));
+      const days = three.map(x => `<div class="sh-flow-day"><span class="d">${escHtml(fdDayLabel(x.date))}</span>` +
+        shFlowCell("외인", x.foreign, mx) + shFlowCell("기관", x.organ, mx) + shFlowCell("개인", x.individual, mx) + `</div>`).join("");
+      const sum = k => three.reduce((s, x) => s + (Number(x[k]) || 0), 0);
+      const sumCell = (lab, k) => `<span>${lab} <b class="${fdCls(sum(k))}">${fdShortQty(sum(k))}</b></span>`;
+      return `<div class="sh-flow">
+        <div class="sh-block-head">외인 · 기관 · 개인 수급<span class="k">${escHtml(fdDayLabel(r.date, true))} 기준 · 단위 주</span></div>
+        <div class="sh-flow-days">${days}</div>
+        <div class="sh-flow-sum">${sumCell("3일 누적 외인", "foreign")}${sumCell("기관", "organ")}${sumCell("개인", "individual")}` +
+        `<span style="color:var(--ink-4)">외국인 보유 ${escHtml(r.hold || "—")}</span></div>
+      </div>`;
+    }
+
+    // v12 — 내 포지션 게이지: 평단 ↔ 현재가 ↔ 젠포트 목표(익절) · 손절.
+    //   포트가 손절가를 안 주면 내 손절 설정값(스포트라이트의 %)을 평단에 적용하고 그렇게 라벨에 적는다.
+    function shPosHtml(name, avg, cur, usd, codeIn) {
+      const code = codeIn || qtCodeOf(name);
+      const tgt = QT.targets[qtNorm(name)] || 0;
+      const gpStop = QT.stops[qtNorm(name)] || 0;
+      const stopPct = spotClamp(Number(SPOT.stop) || -7, -50, -0.5);
+      const myStop = (!gpStop && avg > 0) ? avg * (1 + stopPct / 100) : 0;
+      const stop = gpStop || myStop;
+      const curPos = Number(cur) || 0;
+      if (!(avg > 0) && !(tgt > 0)) return "";   // 평단도 목표도 없으면 그릴 것이 없다
+      const vals = [avg, curPos, tgt, stop].filter(v => v > 0);
+      if (vals.length < 2) return "";
+      const lo0 = Math.min(...vals), hi0 = Math.max(...vals);
+      const pad = (hi0 - lo0) * 0.06 || (hi0 * 0.01) || 1;
+      const lo = lo0 - pad, hi = hi0 + pad;
+      const at = v => csClamp(((v - lo) / (hi - lo)) * 100, 0, 100);
+      const f = v => usd ? "$" + Number(v).toFixed(2) : Math.round(v).toLocaleString() + "원";
+      const rel = v => (avg > 0 && v > 0) ? ((v / avg - 1) * 100) : null;
+      const relTxt = v => { const p = rel(v); return p == null ? "" : ` <b class="${p > 0 ? "c-up" : p < 0 ? "c-down" : ""}">${p > 0 ? "+" : ""}${p.toFixed(1)}%</b>`; };
+      const pins = [];
+      const key = [];
+      if (stop > 0) { pins.push(`<i class="sh-pos-pin is-stop" style="left:${at(stop).toFixed(2)}%" title="손절 ${f(stop)}"></i>`); }
+      if (tgt > 0) { pins.push(`<i class="sh-pos-pin is-tgt" style="left:${at(tgt).toFixed(2)}%" title="목표 ${f(tgt)}"></i>`); }
+      if (avg > 0) { pins.push(`<i class="sh-pos-pin is-avg" style="left:${at(avg).toFixed(2)}%" title="평단 ${f(avg)}"></i>`); }
+      if (curPos > 0) { pins.push(`<i class="sh-pos-pin is-cur" style="left:${at(curPos).toFixed(2)}%" title="현재 ${f(curPos)}"></i>`); }
+      if (stop > 0) key.push(`<span class="it"><i class="stop"></i>손절 <b>${f(stop)}</b>${gpStop ? "" : ` <span style="color:var(--ink-4)">· 내 설정 ${stopPct}%</span>`}</span>`);
+      if (avg > 0) key.push(`<span class="it"><i class="avg"></i>평단 <b>${f(avg)}</b></span>`);
+      if (curPos > 0) key.push(`<span class="it"><i class="cur"></i>현재 <b>${f(curPos)}</b>${relTxt(curPos)}</span>`);
+      if (tgt > 0) key.push(`<span class="it"><i class="tgt"></i>목표 <b>${f(tgt)}</b>${relTxt(tgt)} <span style="color:var(--ink-4)">젠포트</span></span>`);
+      const fillL = avg > 0 ? Math.min(at(avg), curPos > 0 ? at(curPos) : 100) : 0;
+      const fillW = avg > 0 && curPos > 0 ? Math.abs(at(curPos) - at(avg)) : 0;
+      const fillCls = curPos >= avg ? "" : " is-down";
+      const note = avg > 0
+        ? (tgt > 0 && curPos > 0 ? `목표까지 ${(((tgt / curPos) - 1) * 100) > 0 ? "+" : ""}${(((tgt / curPos) - 1) * 100).toFixed(1)}% · 손절까지 ${(((stop / curPos) - 1) * 100).toFixed(1)}%` : "")
+        : (tgt > 0 && curPos > 0 ? `젠포트 목표가 ${f(tgt)} · 지금부터 <b>${(((tgt / curPos) - 1) * 100) > 0 ? "+" : ""}${(((tgt / curPos) - 1) * 100).toFixed(1)}%</b> 더 가면 도달합니다.` : "");
+      return `<div class="sh-pos">
+        <div class="sh-pos-head">${avg > 0 ? "내 포지션 · 젠포트 목표" : "젠포트 목표까지"}<span class="k">${avg > 0 ? "평단 · 현재 · 목표 · 손절" : "현재 · 목표"}</span></div>
+        <div class="sh-pos-track">${fillW > 0 ? `<i class="sh-pos-fill${fillCls}" style="left:${fillL.toFixed(2)}%;width:${fillW.toFixed(2)}%"></i>` : ""}${pins.join("")}</div>
+        <div class="sh-pos-key">${key.join("")}</div>
+        ${note ? `<div class="sh-pos-note">${note}</div>` : ""}
       </div>`;
     }
     function shNewsHtml(code) {
@@ -9584,6 +9856,7 @@
           ${Number.isFinite(pct) ? `<span class="d ${pct > 0 ? "c-up" : pct < 0 ? "c-down" : "c-flat"}">${(pct > 0 ? "+" : "") + pct.toFixed(2)}%${diff != null ? `<span style="font-weight:500;color:var(--ink-3);margin-left:4px;">${diff > 0 ? "+$" : "-$"}${d2(Math.abs(diff))}</span>` : ""}</span>` : ""}
         </div>
         <div class="sh-usnote">원화 환산 <b>${krw.toLocaleString()}원</b> · 1$ = ${fx ? Math.round(fx).toLocaleString() + "원" : "확인 중"} · ${escHtml(sess)}${regPx && q && q.status !== "REGULAR" && q.status !== "CLOSED" ? ` · 정규장 종가 $${d2(regPx)}` : ""}</div>
+        ${shPosHtml(name, avgUsd, usd, true, code)}
         ${shInfoHtml(code, usd)}
         ${csHtml(sView, QT.charts[code], q, acct, name, true)}
         ${uaBoxHtml(code, usd, true)}
@@ -9733,9 +10006,13 @@
             ? `관심종목 · <b>${escHtml(code)}</b> · 보유 종목이 아니라 평단·수량은 없습니다.`
             : LEADV.from === "trade"
               ? `매매일지 체결 · <b>${escHtml(LEADV.name)}</b> · 지금 보유 중이 아니어도 차트·52주 위치는 그대로 볼 수 있습니다.`
+              : LEADV.from === "search"
+                ? `검색으로 연 종목 · 보유하지 않은 종목이라 평단·수량은 없고, 차트·수급·목표가는 그대로 보입니다.`
               : `오늘의 <b>${LEADV.market === "kosdaq" ? "코스닥" : "코스피"}</b> 주도주 · 보유 종목이 아니라 평단·수량은 없습니다.`}</div>`}
+        ${shPosHtml(nm, 0, px, us, code)}
         ${shInfoHtml(code, px)}
         ${csHtml(sView, us ? null : QT.charts[code], q, "lead", nm, us, code)}
+        ${us ? "" : shSupHtml(code)}
         ${obBoxHtml(code, q)}
         ${uaBoxHtml(code, px, us)}
         <div class="sh-grid">
@@ -9827,8 +10104,10 @@
           <span class="v"><b class="sh-px" data-px="${Number(s.cur) || 0}">${Number(s.cur || 0).toLocaleString()}</b><span class="won" style="font-size:0.5em;font-weight:500;margin-left:1px;">원</span></span>
           ${diffTxt ? `<span class="d ${pct > 0 ? "c-up" : pct < 0 ? "c-down" : "c-flat"}">${diffTxt}${diffAmtTxt ? `<span style="font-weight:500;color:var(--ink-3);margin-left:4px;">${diffAmtTxt}</span>` : ""}</span>` : ""}
         </div>
+        ${shPosHtml(name, Number(s.avg) || 0, Number(curPx) || 0, false, code)}
         ${shInfoHtml(code, curPx)}
         ${csHtml(s, ch, q, acct, name)}
+        ${shSupHtml(code)}
         ${obBoxHtml(code, q)}
         ${uaBoxHtml(code, curPx, false)}
         <div class="sh-budget">
@@ -9836,7 +10115,6 @@
           <div class="v">${cashAvail.toLocaleString()}원 → <b>${canBuy.toLocaleString()}주</b></div>
           <div class="s">${cashBasis} · 현재가 ${curPx.toLocaleString()}원 기준 · 시세가 바뀌면 5초마다 다시 계산됩니다</div>
         </div>
-        ${shSupHtml(code)}
         <div class="sh-grid">
           ${cell("현재가", Number(s.cur || 0).toLocaleString() + "원")}
           ${cell("전일 대비", diffTxt || '<span class="dash">—</span>', pct > 0 ? "c-up" : pct < 0 ? "c-down" : "")}
@@ -10156,7 +10434,7 @@
       if (cntEl) cntEl.textContent = `오늘 체결 ${rows.length}건`;
       const moreEl = document.getElementById("fillsMore");
       if (!rows.length) {
-        el.innerHTML = `<div class="tl-empty">오늘 체결 없음 · 장중 체결이 여기에 시간순으로 썸입니다</div>`;
+        el.innerHTML = `<div class="tl-empty">오늘 체결 없음 · 장중 체결이 여기에 시간순으로 쌓입니다</div>`;
         if (moreEl) moreEl.style.display = "none";
         return;
       }
@@ -12612,6 +12890,7 @@
       try { xrRender(); } catch (e) {}
       try { paintHeroAlpha(); } catch (e) {}
       try { uaPaintBadges(); } catch (e) {}
+      try { insRender(); } catch (e) {}
       if (privIsOn()) { try { privApply(); } catch (e) {} }
     }
 
@@ -14948,6 +15227,12 @@
       }
 
       renderGeneratedPicks();
+      // v12 — 추천 카드 머리말에 회차를 적는다(어느 회차 번호인지 바로 읽히게).
+      const pickModel = document.getElementById("lotPickModel");
+      if (pickModel) {
+        const rnd = (generatedPicks[0] && generatedPicks[0].round) || (lotType === "lotto" ? lotData.lotto.stats.latest_round + 1 : lotData.pension.stats.latest_round + 1);
+        pickModel.textContent = `${lotType === "lotto" ? "로또" : "연금"} 제 ${rnd}회 · 최적화 모델 자동 추출`;
+      }
       renderTickets();
       padStatGrids();
     }
@@ -15240,6 +15525,196 @@
         else html += `<span class="odo-c">${ch}</span>`;
       }
       return html;
+    }
+
+    // ── v12 — 홈 인사이트 스트립: 06:20 아침 브리핑 · 09:02 젠포트 매매 예정 ──
+    //   notes.json(570KB)은 첫 화면을 막지 않게 data.json 뒤에 따로 받는다.
+    //   카드를 누르면 근거 원문이 시트로 열린다 — 원문은 모두 escHtml / formatNoteFull로만 망는다.
+    const INS = { sig: "", open: false, notesBusy: false };
+    window.__ins = INS;
+    function insStampOf(w) {
+      const today = localYmdStr(Date.now());
+      const head = w.date === today ? "오늘" : String(w.date || "").slice(5).replace("-", "/");
+      return w.time ? head + " " + w.time : head;
+    }
+    function insDayOf(w) {
+      return w.date === localYmdStr(Date.now()) ? "오늘" : String(w.date || "").slice(5).replace("-", "/");
+    }
+    function insPlain(s) {
+      return String(s || "")
+        .replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF\u2B00-\u2BFF]+\s*/u, "")
+        .replace(/\s+/g, " ").trim();
+    }
+    function insLatestNote(pick) {
+      const list = ((notesData && notesData.notes) || [])
+        .map(n => ({ n: n, w: noteWhen(n) }))
+        .filter(x => pick(x.n))
+        .sort((a, b) => b.w.stamp.localeCompare(a.w.stamp));
+      return list.length ? list[0].n : null;
+    }
+    function insMorningNote() { return insLatestNote(n => n.category === "morning"); }
+    function insGenportNote() {
+      return insLatestNote(n => /_genport$/.test(String(n.id || "")) || (/09:02|9시/.test(String(n.title || "")) && /젠포트/.test(String(n.title || ""))));
+    }
+    function insGpPorts() {
+      const gp = (typeof genportLive !== "undefined" && genportLive) ? genportLive : null;
+      if (!gp) return null;
+      const one = gp.genport && gp.genport.ok ? gp.genport : null;
+      const isa = gp.genport_isa && gp.genport_isa.ok ? gp.genport_isa : null;
+      if (!one && !isa) return null;
+      return { when: gpWhenLabel(gp.updated_at) || gpWhenLabel(gp.synced_at) || "", one: one, isa: isa };
+    }
+    function insPxOf(r) {
+      const q = r.code ? qtQuoteOf(r.code) : null;
+      if (q && Number(q.price) > 0) return Number(q.price);
+      return (r.code ? qtPxCodeOf(r.name) : 0) || 0;
+    }
+    function insNoteCard(n) {
+      if (!n) return `<div class="ins-card is-quiet"><div class="ins-kick"><i></i>BRIEFING · 06:20<span class="t">대기</span></div>`
+        + `<div class="ins-sum">아침 브리핑 기록을 아직 불러오지 못했습니다.</div></div>`;
+      const w = noteWhen(n);
+      return `<button type="button" class="ins-card" data-kind="note" data-id="${escHtml(String(n.id || ""))}" onclick="insOpen(this.dataset.kind,this.dataset.id)">
+        <div class="ins-kick"><i></i>BRIEFING · 06:20<span class="t">${escHtml(insDayOf(w))}</span></div>
+        <div class="ins-title">${escHtml(insPlain(n.title))}</div>
+        <div class="ins-sum">${escHtml(insPlain(n.summary))}</div>
+        <div class="ins-foot"><span class="go">원문 보기 ›</span></div>
+      </button>`;
+    }
+    function insGpCard() {
+      const P = insGpPorts();
+      if (!P || !P.one) {
+        return `<div class="ins-card is-quiet"><div class="ins-kick is-gp"><i></i>GENPORT · 09:02<span class="t">대기</span></div>`
+          + `<div class="ins-sum">자동매매 PC가 genport_live.json을 올리면 오늘 매수·매도 예정이 여기에 표시됩니다.</div></div>`;
+      }
+      const gp = P.one;
+      const buys = gpRows(gp, "buy_targets"), sells = gpRows(gp, "sell_targets");
+      const rows = buys.slice(0, 3).map(r => {
+        const px = insPxOf(r);
+        const gap = (px > 0 && r.target > 0) ? ((r.target - px) / px) * 100 : null;
+        return `<div class="ins-row"><span class="nm">${escHtml(r.name)}</span>`
+          + `<span class="px">${px > 0 ? px.toLocaleString() + "원" : "—"}</span>`
+          + `<span class="gap ${gap == null ? "" : gap >= 0 ? "c-up" : "c-down"}">${gap == null
+            ? (r.target > 0 ? "목표 " + r.target.toLocaleString() : "—")
+            : "목표까지 " + (gap > 0 ? "+" : "") + gap.toFixed(1) + "%"}</span></div>`;
+      }).join("");
+      const more = buys.length > 3 ? `<div class="ins-row"><span class="nm" style="font-weight:500;color:var(--ink-3);">· 외 ${buys.length - 3}종목</span><span class="px"></span><span class="gap"></span></div>` : "";
+      // 기준일은 '2026.12.11'·'2026-12-11' 두 모양으로 들어온다 — 비교는 -로 통일해서.
+      const tdRaw = String(gp.target_date || "").replace(/\./g, "-");
+      const tdTxt = tdRaw.replace(/-/g, ".");
+      const tdPast = !!tdRaw && tdRaw < localYmdStr(Date.now());
+      const empty = `<div class="ins-row"><span class="nm" style="font-weight:500;color:var(--ink-3);">${tdRaw ? "기준일 " + tdTxt + " · 매수 예정 없음" : "매수 예정 없음"}</span><span class="px"></span><span class="gap">관망</span></div>`;
+      return `<button type="button" class="ins-card" data-kind="genport" onclick="insOpen(this.dataset.kind)">
+        <div class="ins-kick is-gp"><i></i>GENPORT · 09:02<span class="t">${escHtml(P.when || "동기화 전")}</span></div>
+        <div class="ins-title">1. 돈터치 v2.9 · 매수 ${buys.length}종목 · 매도 ${sells.length}종목</div>
+        <div class="ins-rows">${rows || empty}${more}</div>
+        <div class="ins-foot"><b>${tdRaw
+          ? "기준일 " + tdTxt + (tdPast ? " 지난 값 · 평일 07:40 확정 후 갱신" : "")
+          : (sells.length ? "매도 " + sells.length + "종목 포함" : "매수 타점 · 목표가")}</b><span class="go">자세히 ›</span></div>
+      </button>`;
+    }
+    function insRender() {
+      const grid = document.getElementById("insGrid");
+      if (!grid) return;
+      const mn = insMorningNote();
+      const P = insGpPorts();
+      const buys = P && P.one ? gpRows(P.one, "buy_targets") : [];
+      const sig = [mn && mn.id, P && P.when, P && P.one && P.one.target_date,
+        buys.map(r => r.code + ":" + insPxOf(r)).join(",")].join("|");
+      if (sig === INS.sig) return;
+      INS.sig = sig;
+      grid.innerHTML = insNoteCard(mn) + insGpCard();
+      const meta = document.getElementById("insMeta");
+      if (meta) meta.textContent = mn ? "아침 브리핑 " + insStampOf(noteWhen(mn)) : "아침 브리핑 대기";
+    }
+    async function insLoadNotes() {
+      if (notesData || INS.notesBusy) { insRender(); return; }
+      INS.notesBusy = true;
+      try {
+        const r = await fetch("./notes.json?t=" + Date.now());
+        notesData = await r.json();
+      } catch (e) { INS.notesBusy = false; return; }
+      INS.notesBusy = false;
+      insRender();
+    }
+    function insStart() {
+      insRender();
+      insPlace();
+      // 폰에서는 히어로(총자산) 바로 아래로 옮긴다 — 큰 숫자를 먼저 보게.
+      let t = null;
+      window.addEventListener("resize", () => { clearTimeout(t); t = setTimeout(insPlace, 200); });
+      // 첫 화면(히어로·차트)이 그려진 뒤에 570KB 메모를 받는다.
+      setTimeout(insLoadNotes, 1200);
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && INS.open) insClose(); });
+    }
+    function insPlace() {
+      const sec = document.getElementById("insightStrip");
+      const hero = document.querySelector("#portfolioView .hero");
+      const bento = document.querySelector("#portfolioView .bento");
+      if (!sec || !hero || !bento) return;
+      if (window.matchMedia("(max-width: 1079px)").matches) {
+        if (sec.previousElementSibling !== hero) hero.after(sec);
+      } else if (sec.nextElementSibling !== bento) {
+        bento.before(sec);
+      }
+    }
+    function insGpBlockHtml(label, no, port) {
+      if (!port) return `<div class="sh-block-head">${escHtml(label)}<span class="k">동기화 없음</span></div><div class="sh-empty">이 계좌의 젠포트 값을 받지 못했습니다.</div>`;
+      const buys = gpRows(port, "buy_targets"), sells = gpRows(port, "sell_targets"), holds = gpRows(port, "holdings");
+      const when = port.target_date ? "기준일 " + String(port.target_date).replace(/-/g, ".") : "기준일 미기록";
+      const line = (r, side) => {
+        const px = insPxOf(r);
+        const gap = (px > 0 && r.target > 0) ? ((r.target - px) / px) * 100 : null;
+        return `<div class="nf-tr" style="grid-template-columns:minmax(0,1fr) 76px 78px">`
+          + `<span class="nf-td">${side ? `<span class="badge" style="margin-right:5px;">${side}</span>` : ""}${escHtml(r.name)}</span>`
+          + `<span class="nf-td">${px > 0 ? px.toLocaleString() + "원" : "—"}</span>`
+          + `<span class="nf-td">${gap == null ? (r.target > 0 ? r.target.toLocaleString() : "—") : (gap > 0 ? "+" : "") + gap.toFixed(1) + "%"}</span></div>`;
+      };
+      const body = (buys.length || sells.length)
+        ? `<div class="nf-tbl"><div class="nf-tr is-head" style="grid-template-columns:minmax(0,1fr) 76px 78px"><span class="nf-td">매매 예정</span><span class="nf-td">현재가</span><span class="nf-td">목표까지</span></div>`
+          + buys.map(r => line(r, "매수")).join("") + sells.map(r => line(r, "매도")).join("") + `</div>`
+        : `<div class="sh-empty">이 기준일에는 매매 예정이 없습니다(관망).</div>`;
+      const held = holds.length ? `<div class="sh-pos-note">보유 ${holds.length}종목: ` + holds.map(h => escHtml(h.name) + (h.target > 0 ? ` (목표 ${h.target.toLocaleString()}원)` : "")).join(" · ") + `</div>` : "";
+      return `<div class="sh-block-head" style="margin-top:14px">${escHtml(label)} <span class="k">${escHtml(no)} · ${escHtml(when)}</span></div>` + body + held;
+    }
+    function insOpen(kind, id) {
+      const sheet = document.getElementById("insSheet"), veil = document.getElementById("insVeil");
+      const kick = document.getElementById("insKick"), title = document.getElementById("insTitle");
+      const meta = document.getElementById("insMetaLine"), body = document.getElementById("insBody");
+      if (!sheet || !body) return;
+      let html = "";
+      if (kind === "note") {
+        const n = ((notesData && notesData.notes) || []).find(x => String(x.id) === String(id));
+        if (!n) return;
+        const w = noteWhen(n);
+        kick.textContent = "BRIEFING · 06:20";
+        title.textContent = insPlain(n.title);
+        meta.textContent = `${w.date} ${w.time} · 알림 메모장 원문`.trim();
+        html = `<div style="padding:0 0 10px;font-size:12.5px;line-height:1.6;color:var(--ink-2);word-break:keep-all;">${escHtml(insPlain(n.summary))}</div>`
+          + formatNoteFull(n.full_text || n.summary);
+      } else {
+        const P = insGpPorts();
+        const gn = insGenportNote();
+        kick.textContent = "GENPORT · 09:02";
+        title.textContent = P ? "젠포트 매매 예정 · 키움 일반 1번 · ISA 3번" : "젠포트 동기화 대기";
+        meta.textContent = P ? `동기화 ${P.when}` : "genport_live.json 없음";
+        html = P ? insGpBlockHtml("1. 돈터치 v2.9", "5280-4774", P.one) + insGpBlockHtml("3. 자산배분 isa v0.5", "6689-0572", P.isa) : `<div class="sh-empty">자동매매 PC가 genport_live.json을 올리면 여기에 표시됩니다.</div>`;
+        if (gn) html += `<div class="sh-block-head" style="margin-top:20px">09:02 브리핑 원문 <span class="k">${escHtml(insStampOf(noteWhen(gn)))}</span></div>` + formatNoteFull(gn.full_text || gn.summary);
+      }
+      body.innerHTML = html;
+      body.scrollTop = 0;
+      INS.open = true;
+      if (sheet) { sheet.classList.add("on"); sheet.setAttribute("aria-hidden", "false"); }
+      if (veil) veil.classList.add("on");
+      document.body.style.overflow = "hidden";
+      const x = sheet.querySelector(".sh-x");
+      if (x) x.focus({ preventScroll: true });
+    }
+    function insClose() {
+      const sheet = document.getElementById("insSheet"), veil = document.getElementById("insVeil");
+      INS.open = false;
+      if (sheet) { sheet.classList.remove("on"); sheet.setAttribute("aria-hidden", "true"); }
+      if (veil) veil.classList.remove("on");
+      if (document.getElementById("stockSheet").classList.contains("on") === false) document.body.style.overflow = "";
     }
     // 20칸 기둥 기준 1칸 = 5% — Windows 125%·150% 배율에서도 누적 오차 없이 정확히 맞는다.
     const odoPos = idx => -(idx * 5) + "%";
@@ -16808,7 +17283,7 @@
       if (!it || !it.code) return;
       const held = palHeldOf(it.code);
       if (held) openStockSheet(held.acct, held.name);
-      else openLeadSheet(it.code, it.name, it.region === "US" ? "us" : (String(it.market || "").toUpperCase() === "KOSDAQ" ? "kosdaq" : "kospi"), "lead");
+      else openLeadSheet(it.code, it.name, it.region === "US" ? "us" : (String(it.market || "").toUpperCase() === "KOSDAQ" ? "kosdaq" : "kospi"), "search");
     }
     document.addEventListener("keydown", (e) => {
       const k = (e.key || "").toLowerCase();
@@ -17405,6 +17880,7 @@
     loadDivPlan();
     startMarketStrip();
     loadData();
+    insStart();      // v12 — 홈 인사이트 스트립(06:20 브리핑 · 09:02 젠포트)
 
     // v6 — 관심종목 · 모바일 제스처
     wlStart();
