@@ -2657,7 +2657,7 @@
     .tm-cell .p.up { color: #8f2b20; }
     .tm-cell .p.down { color: #1b4677; }
     .tm-cell .p.flat { color: var(--ink-3); }
-    .tm-cell .w { font-size: 11px; color: rgba(23, 21, 15, 0.56); font-variant-numeric: tabular-nums; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .tm-cell .w { font-size: 11px; line-height: 1.3; color: rgba(23, 21, 15, 0.78); font-variant-numeric: tabular-nums; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
     .tm-cell.is-tiny { padding: 4px 5px; }
     .tm-cell.is-tiny .n { display: none; }
     .tm-cell.is-tiny .p { font-size: 11px; line-height: 1.3; }
@@ -3769,7 +3769,7 @@
     [data-theme="dark"] .tm-cell .n { text-shadow: none; }
     [data-theme="dark"] .tm-cell .p.up { color: #ffb8b0; }
     [data-theme="dark"] .tm-cell .p.down { color: #a9cdff; }
-    [data-theme="dark"] .tm-cell .w { color: rgba(238, 241, 246, 0.52); }
+    [data-theme="dark"] .tm-cell .w { color: rgba(238, 241, 246, 0.78); }
     /* 좁은 화면은 16줄 목록이라 카드가 내용만큼 늘어나야 한다(id 선택자가 .is-list 보다 세서 함께 적는다) */
     #mktCard .tm-wrap.is-list { height: auto; margin-top: 6px; }
     @media (max-width: 760px) { #mktCard .tm-wrap { height: 300px; } #mktCard .tm-wrap.is-list { height: auto; } }
@@ -4788,6 +4788,84 @@
     @media (max-width: 640px) { .to-top { right: 12px; bottom: 14px; width: 38px; height: 38px; } }
     /* 숫자·단위가 줄바꿈으로 갈라지지 않게 */
     .h-goal, .h-goal-k, .h-goal-pct, .hold-sort, .ins-row { font-variant-numeric: tabular-nums; }
+
+    /* ═══════════════════════════════════════════════════════════════
+       v16 — 브리핑·메모 원문 문서 (인사이트 드로우 · 메모 리더 · 상세 시트 공통)
+       예전: 구분선이 '---' 글자로 찍히고 목록이 11.5px 회색으로 깔렸다.
+       지금: 콜아웃 → 섹션 머리 → 표(진짜 table) → 목록 순으로 위계를 만든다.
+       ═══════════════════════════════════════════════════════════════ */
+    .nf-lead {
+      margin: 0 0 18px; padding: 13px 15px; border-radius: 12px;
+      background: color-mix(in srgb, var(--accent) 7%, transparent);
+      border-left: 3px solid var(--accent);
+      font-size: 13px; line-height: 1.72; color: var(--ink); word-break: keep-all;
+    }
+    .nf-lead-k { display: block; margin-bottom: 5px; font-size: 9.5px; font-weight: 700; letter-spacing: 0.12em; color: var(--accent); }
+    .nf-h {
+      display: flex; align-items: center; gap: 9px;
+      margin: 24px 0 11px; padding-top: 18px; border-top: 1px solid var(--line);
+      font-size: 13.5px; font-weight: 700; line-height: 1.45; letter-spacing: -0.015em;
+      color: var(--ink); word-break: keep-all;
+    }
+    .nf-h:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+    .nf-h::before { content: ""; flex: 0 0 auto; width: 3px; height: 14px; border-radius: 2px; background: var(--accent); opacity: 0.8; }
+    .nf-h span { min-width: 0; }
+    .nf-p { margin: 10px 0; font-size: 13px; line-height: 1.72; color: var(--ink-2); word-break: keep-all; }
+    .nf-ul { margin: 9px 0 14px; padding: 0; list-style: none; }
+    .nf-ul li { position: relative; padding-left: 15px; font-size: 13px; line-height: 1.72; color: var(--ink-2); word-break: keep-all; }
+    .nf-ul li + li { margin-top: 7px; }
+    .nf-ul li::before { content: ""; position: absolute; left: 3px; top: 0.72em; width: 4px; height: 4px; border-radius: 50%; background: var(--ink-4); }
+    .nf-ul li.is-sub { margin-left: 14px; font-size: 12.5px; color: var(--ink-3); }
+    .nf-ul li b, .nf-p b, .nf-lead b { color: var(--ink); font-weight: 600; }
+    /* 표 — 절대 옆으로 잘리지 않게: 카드 안에서 폭을 나누고 숫자만 nowrap */
+    .nf-twrap { margin: 12px 0 16px; border: 1px solid var(--line); border-radius: 12px; overflow: auto; background: var(--surface); }
+    .nf-table { width: 100%; border-collapse: collapse; table-layout: auto; font-size: 12.5px; line-height: 1.5; }
+    .nf-table th {
+      padding: 9px 13px; text-align: left; font-size: 10.5px; font-weight: 600; letter-spacing: 0.03em;
+      color: var(--ink-3); background: var(--sunken); border-bottom: 1px solid var(--line); white-space: nowrap;
+    }
+    .nf-table td { padding: 9px 13px; border-top: 1px solid var(--line); color: var(--ink-2); vertical-align: top; word-break: keep-all; }
+    .nf-table tbody tr:first-child td { border-top: 0; }
+    .nf-table tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--sunken) 45%, transparent); }
+    .nf-table th.num, .nf-table td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .nf-table td b { color: var(--ink); font-weight: 600; }
+    .nf-p code, .nf-ul code, .nf-lead code, .nf-h code, .nf-table code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.92em; background: var(--sunken); border-radius: 4px; padding: 0 4px;
+    }
+    .nf-foot { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: 11.5px; line-height: 1.7; color: var(--ink-3); }
+    .nf-h.is-sub { margin-top: 16px; padding-top: 0; border-top: 0; font-size: 12.5px; color: var(--ink-2); }
+    .nf-h.is-sub::before { height: 11px; opacity: 0.55; }
+    .nf-h-k { margin-left: auto; padding-left: 12px; font-size: 11px; font-weight: 500; font-style: normal; color: var(--ink-3); letter-spacing: 0; white-space: nowrap; }
+    .nf-quote {
+      margin: 12px 0; padding: 11px 13px; border-radius: 10px;
+      background: var(--sunken); border-left: 2px solid var(--line-2);
+      font-size: 12.5px; line-height: 1.7; color: var(--ink-2); word-break: keep-all;
+    }
+    /* 젠포트 드로우의 매매 예정 표도 같은 카드 문법으로 (그리드 행이지만 테두리·얼룩은 동일) */
+    .nf-twrap .nf-tbl { margin: 0; border: 0; }
+    .nf-twrap .nf-tr { padding: 9px 13px; margin: 0; border-bottom: 1px solid var(--line); }
+    .nf-twrap .nf-tr:last-child { border-bottom: 0; }
+    .nf-twrap .nf-tr.is-head { background: var(--sunken); }
+    .nf-twrap .nf-tr:nth-child(even):not(.is-head) { background: color-mix(in srgb, var(--sunken) 45%, transparent); }
+
+    /* 인사이트 드로우 — 넓게, 머리는 고정, 본문은 여유 있게 */
+    @media (min-width: 860px) { .ins-sheet { width: min(620px, 92vw); } }
+    .ins-shead {
+      position: sticky; top: 0; z-index: 2; background: var(--surface);
+      padding: 18px 24px 14px; gap: 12px; border-bottom: 1px solid var(--line);
+    }
+    .ins-stitle { font-size: 16.5px; line-height: 1.45; }
+    .ins-smeta { font-size: 11.5px; }
+    .ins-sbody { padding: 18px 24px 40px; font-size: 13px; }
+    @media (max-width: 859px) {
+      .ins-shead { padding: 14px 18px 12px; }
+      .ins-stitle { font-size: 15.5px; }
+      .ins-sbody { padding: 14px 18px 34px; }
+      .nf-table { font-size: 12px; }
+      .nf-table th, .nf-table td { padding: 8px 10px; }
+      .nf-h { font-size: 13px; margin-top: 20px; }
+    }
   </style>
 </head>
 <body>
@@ -8015,16 +8093,59 @@
         .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
         .replace(/`([^`]+)`/g, "<code>$1</code>");
     }
-    function formatNoteFull(text) {
-      const lines = String(text || "").split("\n").map(l => l.trimEnd()).filter(Boolean);
+    // ── 원문 → 문서 (v16) ────────────────────────────────────────
+    //  브리핑 원문은 '---' 구분선 · [섹션] · - 목록 · | 표 | 가 섞인 마크다운이다.
+    //  예전에는 구분선이 글자로 찍히고 목록이 11.5px 회색으로 깔려 읽기 어려웠다.
+    //  여기서는 ① 첫 단락을 콜아웃 ② [..]·### 를 섹션 머리 ③ 표를 진짜 <table> ④ 목록을 <ul> 로 만든다.
+    const NF_NUM = /^[-+−]?[\d,\.]+\s*(%|원|달러|배|pt|p)?\s*(\([-+−]?[\d,\.]+%?\))?$/;
+    function nfIsNumCell(s) {
+      const t = String(s).replace(/<[^>]+>/g, "").trim();
+      return !!t && (NF_NUM.test(t) || /^\$?[-+−]?[\d,\.]+/.test(t));
+    }
+    function nfTable(rows) {
+      const cols = Math.max.apply(null, rows.map(r => r.length));
+      const body = rows.map(r => r.concat(new Array(Math.max(0, cols - r.length)).fill("")));
+      const head = body.shift() || [];
+      // 숫자 열 판정 — 값 칸의 60% 이상이 숫자면 오른쪽 정렬·줄바꿈 금지
+      const numeric = [];
+      for (let c = 0; c < cols; c++) {
+        const vals = body.map(r => r[c]).filter(v => String(v).trim());
+        numeric[c] = vals.length > 0 && vals.filter(nfIsNumCell).length / vals.length >= 0.6;
+      }
+      const cell = (v, c, tag) => `<${tag}${numeric[c] ? ' class="num"' : ""}>${nfInline(v)}</${tag}>`;
+      return `<div class="nf-twrap"><table class="nf-table">`
+        + (head.some(h => String(h).trim()) ? `<thead><tr>${head.map((v, c) => cell(v, c, "th")).join("")}</tr></thead>` : "")
+        + `<tbody>${body.map(r => `<tr>${r.map((v, c) => cell(v, c, "td")).join("")}</tr>`).join("")}</tbody>`
+        + `</table></div>`;
+    }
+    function formatNoteFull(text, opt) {
+      const lines = String(text || "").split("\n").map(l => l.replace(/\s+$/, "")).filter(l => l.trim());
       if (!lines.length) return "";
       const isRow = l => /^\|.*\|$/.test(l.trim());
       const isSep = l => /^\|[\s:|-]+\|$/.test(l.trim());
-      let html = "";
+      // 제목 단계: ##/### 는 소제목, [..]·● 은 큰 제목, 이모지로 시작하는 짧은 줄도 제목으로 본다.
+      const hLevel = t => {
+        const m = t.match(/^(#{1,6})\s/);
+        if (m) return m[1].length;
+        if (/^\[[^\]]{2,}\]$/.test(t) || /^[●■▶▸◆]\s/.test(t)) return 2;
+        if (/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF\u2B00-\u2BFF]/u.test(t) && t.length <= 48 && !/[.!?。]$/.test(t)) return 2;
+        return 0;
+      };
+      const isH = t => hLevel(t) > 0;
+      // 시트에서는 요약을 콜아웃으로 따로 띄우므로 첫 인사말 단락을 건너뛴다(섹션이 있는 글에서만).
+      const skipLead = !!(opt && opt.skipLead) && lines.some(isH);
+      const hTxt = t => t.replace(/^#{1,6}\s+/, "").replace(/^\[|\]$/g, "").replace(/^[●■▶▸◆]\s+/, "");
+      let html = "", lead = false, seenH = false, list = [];
+      const flushList = () => {
+        if (!list.length) return;
+        html += `<ul class="nf-ul">` + list.map(x => `<li${x.sub ? ' class="is-sub"' : ""}>${x.html}</li>`).join("") + `</ul>`;
+        list = [];
+      };
       for (let i = 0; i < lines.length; i++) {
-        const line = lines[i], t = line.trim();
-        // v12 — 표: 연속된 '| a | b |' 줄을 한 덩어리로 묶는다(|---| 구분선은 버린다).
+        const raw = lines[i], t = raw.trim();
+        if (/^-{3,}$/.test(t)) { flushList(); continue; }        // '---' 구분선은 글자로 찍지 않는다
         if (isRow(t)) {
+          flushList();
           const rows = [];
           while (i < lines.length && isRow(lines[i].trim())) {
             const row = lines[i].trim();
@@ -8032,37 +8153,48 @@
             i += 1;
           }
           i -= 1;
-          html += `<div class="nf-tbl">` + rows.map((c, k) => {
-            const n = Math.max(1, c.length);
-            const cols = n > 1 ? `minmax(0, 1.15fr) repeat(${n - 1}, minmax(0, 1fr))` : "minmax(0, 1fr)";
-            return `<div class="nf-tr${k === 0 ? " is-head" : ""}" style="grid-template-columns:${cols}">` +
-              c.map(x => `<span class="nf-td">${nfInline(x)}</span>`).join("") + `</div>`;
-          }).join("") + `</div>`;
+          html += nfTable(rows);
           continue;
         }
-        if (/^#{1,6}\s/.test(t)) {
-          // '### 제목' — 메모 생성기가 붙인 마크다운 머리글
-          html += `<div class="nf-head">${nfInline(t.replace(/^#{1,6}\s+/, ""))}</div>`;
-        } else if (t.startsWith("[") && t.endsWith("]")) {
-          html += `<div class="nf-head">${nfInline(t.slice(1, -1))}</div>`;
-        } else if (t.startsWith("※")) {
-          html += `<div class="nf-foot">${nfInline(t)}</div>`;
-        } else if (t.startsWith("• ") && t.includes(":")) {
-          const body = t.slice(2);
-          const idx = body.indexOf(":");
-          const k = body.slice(0, idx).trim();
-          const v = body.slice(idx + 1).trim();
-          if (v) {
-            html += `<div class="nf-kv"><span class="nf-k">${escHtml(k)}</span><span class="nf-v">${nfInline(v)}</span></div>`;
-          } else {
-            html += `<div class="nf-kv"><span class="nf-k" style="color:var(--ink);font-weight:500;">${escHtml(k)}</span></div>`;
-          }
-        } else if (line.startsWith("  ") || t.startsWith("- ")) {
-          html += `<div class="nf-sub">${nfInline(t.replace(/^- /, ""))}</div>`;
-        } else {
-          html += `<div style="padding:4px 0;font-size:13px;color:var(--ink-2);line-height:1.55;">${nfInline(t)}</div>`;
+        const lvl = hLevel(t);
+        if (lvl) {
+          flushList();
+          const txt = hTxt(t).trim();
+          if (!txt) continue;
+          // 첫 머리글 앞의 한 단락은 '핵심 요약' 콜아웃으로 올린다.
+          if (lead) { html += `<div class="nf-lead"><span class="nf-lead-k">핵심 요약</span>${lead}</div>`; lead = false; }
+          html += `<h3 class="nf-h${lvl >= 3 ? " is-sub" : ""}"><span>${nfInline(txt)}</span></h3>`;
+          seenH = true;
+          continue;
         }
+        if (/^>\s?/.test(t)) { flushList(); html += `<div class="nf-quote">${nfInline(t.replace(/^>\s?/, ""))}</div>`; continue; }
+        if (t.startsWith("※")) { flushList(); html += `<div class="nf-foot">${nfInline(t)}</div>`; continue; }
+        if (/^[-*•]\s+/.test(t)) {
+          const sub = /^\s{2,}/.test(raw);
+          const bodyTxt = t.replace(/^[-*•]\s+/, "");
+          list.push({ sub: sub, html: nfInline(bodyTxt) });
+          continue;
+        }
+        if (t.startsWith("• ") && t.includes(":")) {
+          flushList();
+          const body = t.slice(2), idx = body.indexOf(":");
+          const k = body.slice(0, idx).trim(), v = body.slice(idx + 1).trim();
+          html += v
+            ? `<div class="nf-kv"><span class="nf-k">${escHtml(k)}</span><span class="nf-v">${nfInline(v)}</span></div>`
+            : `<div class="nf-kv"><span class="nf-k" style="color:var(--ink);font-weight:500;">${escHtml(k)}</span></div>`;
+          continue;
+        }
+        flushList();
+        if (!seenH && !lead) {
+          if (skipLead) continue;
+          // 짧은 첫 줄은 제목으로, 문장처럼 긴 첫 줄만 '핵심 요약' 콜아웃으로 올린다.
+          if (t.length <= 50 && !/[.!?。]$/.test(t)) { html += `<h3 class="nf-h"><span>${nfInline(t)}</span></h3>`; seenH = true; continue; }
+          lead = nfInline(t); continue;
+        }
+        html += `<p class="nf-p">${nfInline(t)}</p>`;
       }
+      flushList();
+      if (lead) html = `<div class="nf-lead"><span class="nf-lead-k">핵심 요약</span>${lead}</div>` + html;
       return html;
     }
 
@@ -17172,11 +17304,11 @@
           + `<span class="nf-td">${gap == null ? (r.target > 0 ? r.target.toLocaleString() : "—") : (gap > 0 ? "+" : "") + gap.toFixed(1) + "%"}</span></div>`;
       };
       const body = (buys.length || sells.length)
-        ? `<div class="nf-tbl"><div class="nf-tr is-head" style="grid-template-columns:minmax(0,1fr) 76px 78px"><span class="nf-td">매매 예정</span><span class="nf-td">현재가</span><span class="nf-td">목표까지</span></div>`
-          + buys.map(r => line(r, "매수")).join("") + sells.map(r => line(r, "매도")).join("") + `</div>`
+        ? `<div class="nf-twrap"><div class="nf-tbl"><div class="nf-tr is-head" style="grid-template-columns:minmax(0,1fr) 76px 78px"><span class="nf-td">매매 예정</span><span class="nf-td">현재가</span><span class="nf-td">목표까지</span></div>`
+          + buys.map(r => line(r, "매수")).join("") + sells.map(r => line(r, "매도")).join("") + `</div></div>`
         : `<div class="sh-empty">이 기준일에는 매매 예정이 없습니다(관망).</div>`;
       const held = holds.length ? `<div class="sh-pos-note">보유 ${holds.length}종목: ` + holds.map(h => escHtml(h.name) + (h.target > 0 ? ` (목표 ${h.target.toLocaleString()}원)` : "")).join(" · ") + `</div>` : "";
-      return `<div class="sh-block-head" style="margin-top:14px">${escHtml(label)} <span class="k">${escHtml(no)} · ${escHtml(when)}</span></div>` + body + held;
+      return `<h3 class="nf-h"><span>${escHtml(label)}</span><em class="nf-h-k">${escHtml(no)} · ${escHtml(when)}</em></h3>` + body + held;
     }
     function insOpen(kind, id) {
       const sheet = document.getElementById("insSheet"), veil = document.getElementById("insVeil");
@@ -17191,8 +17323,8 @@
         kick.textContent = "BRIEFING · 06:20";
         title.textContent = insPlain(n.title);
         meta.textContent = `${w.date} ${w.time} · 알림 메모장 원문`.trim();
-        html = `<div style="padding:0 0 10px;font-size:12.5px;line-height:1.6;color:var(--ink-2);word-break:keep-all;">${escHtml(insPlain(n.summary))}</div>`
-          + formatNoteFull(n.full_text || n.summary);
+        html = `<div class="nf-lead"><span class="nf-lead-k">오늘의 핵심</span>${escHtml(insPlain(n.summary))}</div>`
+          + formatNoteFull(n.full_text || n.summary, { skipLead: true });
       } else {
         const P = insGpPorts();
         const gn = insGenportNote();
@@ -17200,7 +17332,7 @@
         title.textContent = P ? "젠포트 매매 예정 · 키움 일반 1번 · ISA 3번" : "젠포트 동기화 대기";
         meta.textContent = P ? `동기화 ${P.when}` : "genport_live.json 없음";
         html = P ? insGpBlockHtml("1. 돈터치 v2.9", "5280-4774", P.one) + insGpBlockHtml("3. 자산배분 isa v0.5", "6689-0572", P.isa) : `<div class="sh-empty">자동매매 PC가 genport_live.json을 올리면 여기에 표시됩니다.</div>`;
-        if (gn) html += `<div class="sh-block-head" style="margin-top:20px">09:02 브리핑 원문 <span class="k">${escHtml(insStampOf(noteWhen(gn)))}</span></div>` + formatNoteFull(gn.full_text || gn.summary);
+        if (gn) html += formatNoteFull(gn.full_text || gn.summary, { skipLead: false });
       }
       body.innerHTML = html;
       body.scrollTop = 0;
