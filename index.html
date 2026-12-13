@@ -15580,6 +15580,30 @@
         <div class="ins-foot"><span class="go">원문 보기 ›</span></div>
       </button>`;
     }
+    // 목표까지 남은 거리 — 카드가 이미 그려져 있을 때는 이 글자만 갈아 끼운다(5초 틱마다 카드 전체를 다시 그리지 않게).
+    function insGapInfo(px, target) {
+      const gap = (px > 0 && target > 0) ? ((target - px) / px) * 100 : null;
+      return {
+        gap: gap,
+        cls: "gap" + (gap == null ? "" : gap >= 0 ? " c-up" : " c-down"),
+        txt: gap == null ? (target > 0 ? "목표 " + target.toLocaleString() : "—") : "목표까지 " + (gap > 0 ? "+" : "") + gap.toFixed(1) + "%",
+      };
+    }
+    function insPaintGaps() {
+      const P = insGpPorts();
+      const grid = document.getElementById("insGrid");
+      if (!P || !P.one || !grid) return;
+      gpRows(P.one, "buy_targets").slice(0, 3).forEach((r, i) => {
+        const pxEl = grid.querySelector(`[data-px="${i}"]`);
+        const gpEl = grid.querySelector(`[data-gap="${i}"]`);
+        if (!gpEl) return;
+        const px = insPxOf(r);
+        const g = insGapInfo(px, r.target);
+        gpEl.className = g.cls;
+        if (gpEl.textContent !== g.txt) gpEl.textContent = g.txt;
+        if (pxEl) pxEl.textContent = px > 0 ? px.toLocaleString() + "원" : "—";
+      });
+    }
     function insGpCard() {
       const P = insGpPorts();
       if (!P || !P.one) {
@@ -15588,14 +15612,12 @@
       }
       const gp = P.one;
       const buys = gpRows(gp, "buy_targets"), sells = gpRows(gp, "sell_targets");
-      const rows = buys.slice(0, 3).map(r => {
+      const rows = buys.slice(0, 3).map((r, i) => {
         const px = insPxOf(r);
-        const gap = (px > 0 && r.target > 0) ? ((r.target - px) / px) * 100 : null;
+        const g = insGapInfo(px, r.target);
         return `<div class="ins-row"><span class="nm">${escHtml(r.name)}</span>`
-          + `<span class="px">${px > 0 ? px.toLocaleString() + "원" : "—"}</span>`
-          + `<span class="gap ${gap == null ? "" : gap >= 0 ? "c-up" : "c-down"}">${gap == null
-            ? (r.target > 0 ? "목표 " + r.target.toLocaleString() : "—")
-            : "목표까지 " + (gap > 0 ? "+" : "") + gap.toFixed(1) + "%"}</span></div>`;
+          + `<span class="px" data-px="${i}">${px > 0 ? px.toLocaleString() + "원" : "—"}</span>`
+          + `<span class="${g.cls}" data-gap="${i}">${g.txt}</span></div>`;
       }).join("");
       const more = buys.length > 3 ? `<div class="ins-row"><span class="nm" style="font-weight:500;color:var(--ink-3);">· 외 ${buys.length - 3}종목</span><span class="px"></span><span class="gap"></span></div>` : "";
       // 기준일은 '2026.12.11'·'2026-12-11' 두 모양으로 들어온다 — 비교는 -로 통일해서.
@@ -15617,10 +15639,9 @@
       if (!grid) return;
       const mn = insMorningNote();
       const P = insGpPorts();
-      const buys = P && P.one ? gpRows(P.one, "buy_targets") : [];
       const sig = [mn && mn.id, P && P.when, P && P.one && P.one.target_date,
-        buys.map(r => r.code + ":" + insPxOf(r)).join(",")].join("|");
-      if (sig === INS.sig) return;
+        P && P.one ? (gpRows(P.one, "buy_targets").map(r => r.name + ":" + r.target).join(",")) : ""].join("|");
+      if (sig === INS.sig) { insPaintGaps(); return; }
       INS.sig = sig;
       grid.innerHTML = insNoteCard(mn) + insGpCard();
       const meta = document.getElementById("insMeta");
