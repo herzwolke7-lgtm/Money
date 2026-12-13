@@ -9340,19 +9340,21 @@
       const dot = document.getElementById("lsQuoteDot");
       if (!st) return;
       const n = Object.keys(QT.quotes).length;
-      const open = n > 0 && Object.keys(QT.quotes).some(c => String(QT.quotes[c].marketStatus || "").toUpperCase() === "OPEN");
+      const stx = Object.keys(QT.quotes).map(c => String(QT.quotes[c].marketStatus || "").toUpperCase());
+      const open = n > 0 && stx.indexOf("OPEN") >= 0;
+      const pre = n > 0 && !open && stx.indexOf("PREOPEN") >= 0;   // 08:00~09:00 동시호가
       // 장 마감에는 30초 주기라 20초 기준으로 보면 절반이 '재연결 중'으로 깜빡인다 — 주기의 1.6배로 본다.
       const live = n > 0 && !!QT.lastOk && Date.now() - QT.lastOk < Math.max(20000, qtInterval() * 1.6);
       if (live) {
         const left = QT.nextAt ? Math.max(0, Math.ceil((QT.nextAt - Date.now()) / 1000)) : 5;
         if (!open) {
-          st.textContent = "장 마감";
-          if (sb) sb.textContent = n + "종목 · " + qtClock(QT.lastTick) + " 최종";
+          st.textContent = pre ? "동시호가" : "장 마감";
+          if (sb) sb.textContent = n + "종목 · " + qtClock(QT.lastTick) + (pre ? " 호가" : " 최종");
         } else if (left > 8) {
           st.textContent = "갱신 지연";
           if (sb) sb.textContent = n + "종목 · " + left + "초 후 재시도";
         } else {
-          st.textContent = "5초 실시간";
+          st.textContent = pre ? "5초 동시호가" : "5초 실시간";
           if (sb) sb.textContent = n + "종목 · " + (left > 0 ? "다음 갱신 " + left + "초" : "갱신 중");
         }
       } else if (QT.lastOk) {
@@ -9760,10 +9762,13 @@
 
     function qtInterval() {
       const qs = Object.keys(QT.quotes);
-      const krOpen = qs.some(c => String(QT.quotes[c].marketStatus || "").toUpperCase() === "OPEN");
+      const st = k => String((QT.quotes[k] || {}).marketStatus || "").toUpperCase();
+      const krOpen = qs.some(c => st(c) === "OPEN");
+      // 동시호가(PREOPEN)에도 호가는 움직인다 — 08:00~09:00 을 마감처럼 30초로 두지 않는다.
+      const krPre = qs.some(c => st(c) === "PREOPEN");
       // 미국장이 프리·정규·애프터 중이면 미국 종목을 위해 5초로 돌린다.
       const usOpen = ["PRE", "REGULAR", "POST"].indexOf(usSessionNow().key) >= 0;
-      return (krOpen || usOpen) ? 5000 : 30000;
+      return (krOpen || krPre || usOpen) ? 5000 : 30000;
     }
 
     // 지수·시세 칸을 갱신한다. 값이 바뀐 칸만 450ms 물들인다.
