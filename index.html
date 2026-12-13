@@ -4341,6 +4341,228 @@
       .sh-fcell .v { font-size: 11px; }
     }
   </style>
+  <style>
+    /* ═══════════════════════════════════════════════════════════════
+       v14 (2026-12-13) — 전 탭 Living Terminal
+         복권 Lotto Lab · 메모 라이브 리더 · SEO 색인 레이더 · 작업일지 24h
+       ═══════════════════════════════════════════════════════════════ */
+
+    /* ── 공통: 탭 페이드인 ─────────────────────────────────────── */
+    @keyframes v14TabIn { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
+    main.is-tabin { animation: v14TabIn 300ms var(--ease-out) both; }
+    html.no-motion main.is-tabin { animation: none; }
+
+    /* ── 공통: 플로팅 툴팁 (히트맵·차트·타임라인 공용) ──────────── */
+    .v14-tip {
+      position: fixed; z-index: 130; top: 0; left: 0; max-width: 250px; pointer-events: none;
+      background: #17150f; color: #fff; border-radius: 9px; padding: 8px 11px;
+      font-size: 11.5px; line-height: 1.5; font-weight: 500; letter-spacing: -0.005em;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24); opacity: 0; transform: translateY(4px);
+      transition: opacity 120ms ease, transform 120ms ease; word-break: keep-all;
+    }
+    [data-theme="dark"] .v14-tip { background: #eef1f6; color: #14161c; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6); }
+    .v14-tip.on { opacity: 1; transform: none; }
+    .v14-tip b { font-weight: 700; }
+    .v14-tip .tt-k { display: block; font-size: 10px; font-weight: 600; opacity: 0.62; letter-spacing: 0.04em; margin-bottom: 2px; }
+    .v14-tip .tt-r { display: flex; justify-content: space-between; gap: 12px; }
+    .v14-tip .tt-r em { font-style: normal; opacity: 0.72; }
+
+    /* ══ 1. 복권 — Lotto Lab ════════════════════════════════════ */
+    .ll-lab { position: relative; }
+    .ll-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .ll-head .ll-meta { margin-left: auto; font-size: 11.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .ll-slots {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 52px;
+      margin-top: 12px; padding: 9px 12px; border: 1px solid var(--line); border-radius: var(--r-inner);
+      background: var(--sunken);
+    }
+    .ll-slots.is-full { border-color: color-mix(in srgb, var(--accent) 42%, var(--line)); }
+    .ll-slot {
+      width: 34px; height: 34px; border-radius: 50%; flex: 0 0 auto;
+      border: 1px dashed var(--line-2); background: transparent; padding: 0;
+    }
+    .ll-ball {
+      width: 34px; height: 34px; border-radius: 50%; flex: 0 0 auto; border: none; padding: 0;
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+      font-family: inherit; font-size: 13.5px; font-weight: 700; font-variant-numeric: tabular-nums;
+      color: #fff; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.16), 0 2px 7px rgba(0, 0, 0, 0.10);
+      transition: transform 140ms var(--ease-out);
+    }
+    .ll-ball:hover { transform: translateY(-2px); }
+    .ll-ball:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .ll-ball.is-pop { animation: llPop 520ms cubic-bezier(0.2, 1.42, 0.42, 1) both; }
+    .ll-ball.is-settle { animation: llSettle 240ms var(--ease-out) both; }
+    @keyframes llPop {
+      0% { transform: scale(0.25) rotate(-150deg); opacity: 0; }
+      58% { transform: scale(1.16) rotate(7deg); opacity: 1; }
+      78% { transform: scale(0.95) rotate(-2deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    @keyframes llSettle { from { transform: scale(0.86); } to { transform: scale(1); } }
+    html.no-motion .ll-ball.is-pop, html.no-motion .ll-ball.is-settle { animation: none; }
+    .ll-acts { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .ll-cta {
+      height: 36px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--accent);
+      background: var(--accent); color: #fff; font-family: inherit; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; letter-spacing: -0.01em; transition: filter 160ms ease, transform 140ms var(--ease-out);
+    }
+    [data-theme="dark"] .ll-cta { color: #14161c; }
+    .ll-cta:hover { filter: brightness(1.08); }
+    .ll-cta:active { transform: scale(0.97); }
+    .ll-acts .btn-ghost { height: 34px; padding: 0 12px; }
+    .ll-acts .btn-ghost:disabled { opacity: 0.45; cursor: default; border-color: var(--line); color: var(--ink-3); }
+    #lotGenRows .gen-row { cursor: pointer; border-radius: 9px; transition: background-color 160ms ease; }
+    #lotGenRows .gen-row:hover { background: var(--sunken); }
+    .ll-hint { margin-top: 10px; font-size: 11.5px; color: var(--ink-3); line-height: 1.55; word-break: keep-all; }
+    .ll-hint b { font-weight: 600; color: var(--ink-2); }
+    .ll-stage-note { display: none; }
+    .lot-heat-cell.is-in { box-shadow: inset 0 0 0 1.6px var(--accent); }
+    .lot-heat-cell.is-in b { color: var(--accent); }
+
+    /* 회차 막대 인터랙션 */
+    .lf-col { cursor: pointer; }
+    .lf-col:hover .lf-bar { filter: brightness(1.06); }
+    .lf-col.is-sel .lf-bar { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .lf-col:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+    /* ══ 2. 메모 — 라이브 커맨드 피드 ══════════════════════════ */
+    .nrd-head { display: inline-flex; align-items: center; gap: 10px; flex: 0 0 auto; margin-left: auto; }
+    .nrd-play { height: 30px; padding: 0 12px; border-radius: 999px; font-weight: 600; }
+    #noteReader { display: none; }
+    #noteReader.is-open { display: block; animation: nrdOpen 260ms var(--ease-out) both; }
+    @keyframes nrdOpen { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+    html.no-motion #noteReader.is-open { animation: none; }
+    .nrd-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 11.5px; color: var(--ink-3); }
+    .nrd-t { margin-top: 9px; font-size: 16px; font-weight: 600; letter-spacing: -0.016em; line-height: 1.42; color: var(--ink); word-break: keep-all; }
+    .nrd-sum { margin-top: 8px; font-size: 12.5px; color: var(--ink-2); line-height: 1.6; word-break: keep-all; }
+    .nrd-body { margin-top: 10px; max-height: 330px; overflow-y: auto; overscroll-behavior: contain; padding-right: 6px; }
+    .nrd-body::-webkit-scrollbar { width: 6px; }
+    .nrd-body::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 3px; }
+    .nrd-nav { display: flex; align-items: center; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+    .nrd-nav .btn-ghost { height: 32px; padding: 0 12px; }
+    .nrd-idx { font-size: 11.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; margin: 0 auto 0 2px; }
+    .nrd-card { animation: nrdIn 260ms var(--ease-out) both; }
+    .nrd-card.is-next { animation-name: nrdInNext; }
+    @keyframes nrdIn { from { opacity: 0; transform: translateX(-16px); } to { opacity: 1; transform: none; } }
+    @keyframes nrdInNext { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+    .nrd-card.is-out { animation: nrdOut 140ms ease both; }
+    @keyframes nrdOut { from { opacity: 1; } to { opacity: 0; } }
+    html.no-motion .nrd-card { animation: none; }
+    /* 원문 하이라이트 — 숫자·등락률은 인디고, 종목·포털 키워드는 앰버 */
+    .h-n { color: var(--accent); font-weight: 600; }
+    .h-k { color: var(--warn); font-weight: 600; }
+    [data-theme="dark"] .h-k { color: #e8bd6c; }
+    mark.nhl { background: #ffe98a; color: inherit; border-radius: 2px; padding: 0 1px; }
+    [data-theme="dark"] mark.nhl { background: rgba(255, 214, 90, 0.30); color: var(--ink); }
+    .note-title mark.nhl, .note-summary mark.nhl { font-weight: 600; }
+
+    /* ══ 3. SEO — 색인 레이더 매트릭스 ═════════════════════════ */
+    .seo-gauge-fill { transition: width 760ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .smx-filter { margin: 0 0 12px; }
+    .smx-filter .pill-btn { height: 28px; padding: 0 10px; font-size: 11.5px; }
+    .smx-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 11px; color: var(--ink-3); margin-bottom: 10px; }
+    .smx-legend .it { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+    .smx-legend i { width: 10px; height: 10px; border-radius: 2.5px; display: inline-block; }
+    .smx-legend b { font-weight: 600; color: var(--ink-2); }
+    .smx {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(11px, 1fr)); gap: 3px;
+      padding: 2px; align-content: start;
+    }
+    .smx-t {
+      aspect-ratio: 1 / 1; width: 100%; padding: 0; border: none; border-radius: 2.5px;
+      background: var(--smx-ok); cursor: pointer; transition: opacity 160ms ease, transform 120ms var(--ease-out), box-shadow 120ms ease;
+      min-width: 0;
+    }
+    .smx-t.is-one { background: var(--smx-one); }
+    .smx-t.is-two { background: var(--smx-two); }
+    .smx-t.is-dim { opacity: 0.14; }
+    .smx-t:hover, .smx-t:focus-visible { transform: scale(1.35); box-shadow: 0 0 0 2px var(--ink); z-index: 2; position: relative; outline: none; }
+    .smx-t.is-locked { box-shadow: 0 0 0 2px var(--ink); position: relative; z-index: 1; }
+    :root { --smx-ok: #3f8a63; --smx-one: #c08a2e; --smx-two: #bf4a3f; }
+    [data-theme="dark"] { --smx-ok: #4fae7f; --smx-one: #d9a447; --smx-two: #d9635a; }
+    .smx-insp {
+      margin-top: 14px; padding: 13px 15px; border: 1px solid var(--line); border-radius: var(--r-inner);
+      background: var(--sunken); min-height: 88px; transition: border-color 160ms ease;
+    }
+    .smx-insp.is-live { border-color: var(--line-2); }
+    .smx-insp .si-ph { font-size: 12px; color: var(--ink-3); line-height: 1.6; }
+    .smx-insp .si-t { font-size: 13.5px; font-weight: 600; color: var(--ink); line-height: 1.45; word-break: keep-all; }
+    .smx-insp .si-meta { margin-top: 4px; font-size: 11px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+    .smx-insp .si-badges { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .smx-insp .si-b { font-size: 11px; font-weight: 500; border-radius: 5px; padding: 1px 7px; border: 1px solid var(--line); color: var(--ink-3); background: var(--surface); white-space: nowrap; }
+    .smx-insp .si-b.on { color: #fff; border-color: transparent; background: var(--smx-ok); }
+    .smx-insp .si-b.off { color: #fff; border-color: transparent; background: var(--smx-two); }
+    .smx-insp .si-link { display: inline-block; margin-top: 9px; font-size: 11.5px; font-weight: 600; color: var(--accent); text-decoration: none; }
+    .smx-insp .si-link:hover { text-decoration: underline; }
+
+    /* ══ 4. 방글이 작업일지 — 24시간 활동 리본 ═════════════════ */
+    .wl-ops { margin-top: 12px; padding: 13px 14px 12px; border: 1px solid var(--line); border-radius: var(--r-inner); background: var(--surface); }
+    .wl-ops-h { display: flex; align-items: baseline; gap: 8px; font-size: 11.5px; color: var(--ink-3); margin-bottom: 8px; }
+    .wl-ops-h b { font-weight: 600; color: var(--ink-2); letter-spacing: 0.01em; }
+    .wl-ops-h .wl-ops-meta { margin-left: auto; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .wl-rail { position: relative; height: 40px; margin: 0 2px; }
+    .wl-rail-track { position: absolute; left: 0; right: 0; top: 50%; height: 3px; border-radius: 999px; background: var(--sunken); border: 1px solid var(--line); transform: translateY(-50%); }
+    .wl-rail-track i { position: absolute; inset: 0; border-radius: inherit; background: color-mix(in srgb, var(--accent) 12%, transparent); }
+    .wl-dot {
+      position: absolute; top: 50%; width: 10px; height: 10px; padding: 0; border-radius: 50%;
+      transform: translate(-50%, -50%); border: 2px solid var(--surface); cursor: pointer;
+      background: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 26%, transparent);
+      transition: transform 140ms var(--ease-out), box-shadow 140ms ease;
+    }
+    .wl-dot.is-publish { background: var(--live); box-shadow: 0 0 0 2px color-mix(in srgb, var(--live) 28%, transparent); }
+    .wl-dot.is-seo { background: var(--warn); box-shadow: 0 0 0 2px color-mix(in srgb, var(--warn) 28%, transparent); }
+    .wl-dot:hover, .wl-dot:focus-visible { transform: translate(-50%, -50%) scale(1.45); outline: none; z-index: 3; }
+    .wl-dot.is-sel { transform: translate(-50%, -50%) scale(1.55); box-shadow: 0 0 0 3px var(--ink); }
+    .wl-rail-now { position: absolute; top: 4px; bottom: 4px; width: 1px; background: var(--ink-3); opacity: 0.5; transform: translateX(-0.5px); }
+    .wl-rail-now::after { content: "지금"; position: absolute; top: -1px; left: 50%; transform: translateX(-50%); font-size: 8.5px; color: var(--ink-3); white-space: nowrap; }
+    .wl-rail-ticks { position: relative; display: flex; justify-content: space-between; margin: 2px 2px 0; font-size: 9.5px; color: var(--ink-4); font-variant-numeric: tabular-nums; }
+    .wl-cat { margin-top: 12px; }
+    .wl-cat-bar { display: flex; height: 9px; border-radius: 999px; overflow: hidden; background: var(--sunken); border: 1px solid var(--line); }
+    .wl-cat-bar i { display: block; height: 100%; transition: width 640ms var(--ease-out); }
+    .wl-cat-bar .c-publish { background: var(--live); }
+    .wl-cat-bar .c-improve { background: var(--accent); }
+    .wl-cat-bar .c-seo { background: var(--warn); }
+    .wl-cat-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: 11px; color: var(--ink-3); }
+    .wl-cat-legend .it { display: inline-flex; align-items: center; gap: 5px; }
+    .wl-cat-legend .it > i { width: 8px; height: 8px; border-radius: 2px; flex: 0 0 auto; }
+    .wl-cat-legend b { font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .wl-cat-legend .pct { color: var(--ink-4); font-variant-numeric: tabular-nums; }
+    .wl-entry.is-flash2 { animation: wlFlash2 1.5s ease; }
+    @keyframes wlFlash2 {
+      0% { box-shadow: inset 3px 0 0 var(--accent), 0 0 0 1px var(--accent); background: var(--accent-soft); }
+      100% { box-shadow: inset 3px 0 0 transparent, 0 0 0 1px transparent; background: transparent; }
+    }
+    /* 카드 호버 리프트 + 좌측 액센트 — CSS 만으로 (마크업 불변) */
+    .wl-entry { position: relative; border-radius: 10px; transition: background-color 180ms ease, box-shadow 180ms ease; }
+    .wl-entry::before {
+      content: ""; position: absolute; left: -12px; top: 18px; bottom: 18px; width: 2px; border-radius: 2px;
+      background: var(--accent); opacity: 0; transition: opacity 180ms ease, transform 180ms var(--ease-out);
+      transform: scaleY(0.4);
+    }
+    @media (hover: hover) {
+      .wl-entry:hover { background: var(--sunken); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 10px 22px -18px rgba(0, 0, 0, 0.28); }
+      .wl-entry:hover::before { opacity: 1; transform: scaleY(1); }
+    }
+    .wl-bar-fill2 { transform-origin: bottom center; animation: wlGrow 620ms var(--ease-out) both; }
+    @keyframes wlGrow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+    html.no-motion .wl-bar-fill2 { animation: none; }
+
+    @media (max-width: 640px) {
+      .ll-slots { gap: 6px; padding: 8px 10px; min-height: 48px; }
+      .ll-ball, .ll-slot { width: 30px; height: 30px; font-size: 12.5px; }
+      .ll-acts .ll-cta { height: 34px; padding: 0 14px; font-size: 12px; }
+      .ll-acts .btn-ghost { height: 32px; padding: 0 10px; }
+      .nrd-t { font-size: 14.5px; }
+      .nrd-body { max-height: 280px; }
+      .smx { grid-template-columns: repeat(auto-fill, minmax(9px, 1fr)); gap: 2.5px; }
+      .wl-rail { height: 36px; }
+      .wl-cat-legend { gap: 3px 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ll-ball.is-pop, .ll-ball.is-settle, main.is-tabin, .nrd-card, .wl-bar-fill2 { animation: none; }
+      .seo-gauge-fill, .wl-cat-bar i { transition: none; }
+    }
+  </style>
 </head>
 <body>
   <!-- 목표가·38일선 알림 토스트 — 켜져 있을 때만 뜬다(상단 종 아이콘) -->
@@ -5536,6 +5758,22 @@
       <div class="lot-heat-detail" id="lotHeatDetail">번호를 누르면 역대 출현·최근 20회·미출현을 보여줍니다.</div>
     </section>
 
+    <!-- v14 — Lotto Lab: 볼 머신 · 내 조합 슬롯 · 6개가 차면 분석기 자동 실행 -->
+    <section class="panel ll-lab" id="lotLabPanel" aria-label="인터랙티브 볼 머신">
+      <div class="sec-head">
+        <span class="sec-title">인터랙티브 볼 머신 <span class="sec-title-k">Lotto Lab</span></span>
+        <span class="ll-meta" id="llMeta">내 조합 0/6</span>
+      </div>
+      <div class="ll-slots" id="lotSlots" role="group" aria-label="내 조합 슬롯"></div>
+      <div class="ll-acts">
+        <button class="ll-cta" id="llDrawBtn" onclick="llDrawOne()">🎲 지금 1게임 뽑기</button>
+        <button class="btn-ghost" onclick="llDrawFive()">5게임 다시 뽑기</button>
+        <button class="btn-ghost" onclick="llClear()">비우기</button>
+        <button class="btn-ghost" id="llSaveBtn" onclick="llSave()" disabled>이 조합 구매 저장</button>
+      </div>
+      <p class="ll-hint" id="llHint">히트맵 번호를 눌러 슬롯에 담으면 <b>6개가 차는 순간</b> 아래 분석기가 역대 회차와 바로 대조합니다.</p>
+    </section>
+
     <section class="panel" id="lotAnaPanel">
       <div class="sec-head">
         <span class="sec-title">번호 조합 즉시 분석기</span>
@@ -5602,9 +5840,27 @@
     <section class="panel">
       <div class="sec-head">
         <span class="sec-title">오늘의 브리핑 타임라인</span>
-        <span class="meta-time" id="noteTlMeta">-</span>
+        <span class="nrd-head">
+          <span class="meta-time" id="noteTlMeta">-</span>
+          <button class="btn-ghost nrd-play" onclick="noteReaderOpen()">▶ 순차 보기</button>
+        </span>
       </div>
       <div class="ntl" id="noteTimeline"></div>
+    </section>
+    <!-- v14 — 라이브 프리뷰 리더: ◀ / ▶ 로 오늘 브리핑을 슬라이드로 읽는다 -->
+    <section class="panel" id="noteReader" aria-label="오늘 브리핑 라이브 리더">
+      <div class="sec-head">
+        <span class="sec-title">라이브 프리뷰 <span class="sec-title-k" id="nrdKicker">오늘의 브리핑</span></span>
+        <span class="meta-time" id="nrdMeta">-</span>
+      </div>
+      <div class="nrd-stage" id="nrdStage"></div>
+      <div class="nrd-nav">
+        <button class="btn-ghost" id="nrdPrev" onclick="noteReaderStep(-1)">◀ 이전</button>
+        <button class="btn-ghost" id="nrdNext" onclick="noteReaderStep(1)">다음 ▶</button>
+        <span class="nrd-idx" id="nrdIdx">-</span>
+        <button class="btn-ghost" id="nrdJump" onclick="noteReaderJump()">원문으로 ↓</button>
+        <button class="btn-ghost" onclick="noteReaderClose()">닫기</button>
+      </div>
     </section>
     <div class="routine-strip">
       <div class="routine-chip"><span class="rc-time">06:20 매일</span><span class="rc-name">아침 · 종목뉴스</span></div>
@@ -5655,6 +5911,24 @@
       <div id="seoGaugeRows"></div>
       <div class="m30-grid" id="seo30Grid"></div>
       <div class="seo-ai" id="seoAiBadge"></div>
+    </section>
+
+    <!-- v14 — 185개 글 × 3포털 색인 상태를 잔디형 타일로. 필터·인스펙터 연동 -->
+    <section class="panel" id="smxPanel" aria-label="색인 레이더 매트릭스">
+      <div class="sec-head">
+        <span class="sec-title">색인 레이더 매트릭스 <span class="sec-title-k" id="smxTotal">발행 글 전수</span></span>
+        <span class="meta-time" id="smxMeta">-</span>
+      </div>
+      <div class="pill-row smx-filter" id="smxFilter">
+        <button class="pill-btn active" data-smx="all" onclick="smxFilterSet('all', this)">전체</button>
+        <button class="pill-btn" data-smx="unidx" onclick="smxFilterSet('unidx', this)">미색인만</button>
+        <button class="pill-btn" data-smx="g" onclick="smxFilterSet('g', this)">구글 X</button>
+        <button class="pill-btn" data-smx="n" onclick="smxFilterSet('n', this)">네이버 X</button>
+        <button class="pill-btn" data-smx="d" onclick="smxFilterSet('d', this)">다음 X</button>
+      </div>
+      <div class="smx-legend" id="smxLegend"></div>
+      <div class="smx" id="smxGrid" role="group" aria-label="발행 글별 3포털 색인 상태"></div>
+      <div class="smx-insp" id="smxInsp"></div>
     </section>
 
     <section class="panel">
@@ -7751,8 +8025,8 @@
         const idx = digits(r.indexed), no = digits(r.not_indexed);
         return `<div class="seo-gauge-row">
           <div class="seo-gauge-nm">${escHtml(r.portal)}</div>
-          <div class="seo-gauge-track" role="img" aria-label="${escHtml(r.portal)} 색인율 ${rate}%"><span class="seo-gauge-fill" style="width:${Math.max(2, Math.min(100, rate))}%"></span></div>
-          <div class="seo-gauge-v">${rate}%<em>${num(idx)}/${num(idx + no)} 색인</em></div>
+          <div class="seo-gauge-track" role="img" aria-label="${escHtml(r.portal)} 색인율 ${rate}%"><span class="seo-gauge-fill" data-t="${Math.max(2, Math.min(100, rate))}%" style="width:${Math.max(2, Math.min(100, rate))}%"></span></div>
+          <div class="seo-gauge-v"><span class="sg-num" data-t="${rate}">${rate}</span>%<em>${num(idx)}/${num(idx + no)} 색인</em></div>
         </div>`;
       }).join("") || emptyState("3포털 색인 비교 데이터가 없습니다.");
 
@@ -15958,8 +16232,9 @@
         if (!o.settled) return;
         cum += o.won - o.spent;
         spentCum += o.spent;
-        pts.push({ round: r, net: cum, roundNet: o.won - o.spent, roi: spentCum ? (cum / spentCum) * 100 : 0 });
+        pts.push({ round: r, net: cum, roundNet: o.won - o.spent, roi: spentCum ? (cum / spentCum) * 100 : 0, spent: o.spent, won: o.won, games: o.spent / 1000 });
       });
+      window.__lotFlow = pts;
       const meta = document.getElementById("lotFlowMeta");
       if (meta) meta.textContent = pts.length ? `추첨 완료 ${pts.length}회차 · 누적 ${fmtKrw(cum)} (ROI ${pts[pts.length - 1].roi.toFixed(1)}%)` : "추첨 완료 회차 없음";
       if (!pts.length) {
@@ -15970,7 +16245,7 @@
       wrap.innerHTML = `<div class="lf-plot">` + pts.map(function (p) {
         const h = Math.max(1.5, (Math.abs(p.net) / maxAbs) * 44);
         const up = p.net >= 0;
-        return `<div class="lf-col" title="제 ${p.round}회 · 이번 회차 ${fmtKrw(p.roundNet)} · 누적 ${fmtKrw(p.net)} (ROI ${p.roi.toFixed(1)}%)">` +
+        return `<div class="lf-col" data-round="${p.round}" data-ix="${pts.indexOf(p)}" tabindex="0" aria-label="제 ${p.round}회 누적 ${fmtKrw(p.net)}" title="제 ${p.round}회 · 이번 회차 ${fmtKrw(p.roundNet)} · 누적 ${fmtKrw(p.net)} (ROI ${p.roi.toFixed(1)}%)">` +
           `<i class="lf-bar ${up ? "is-up" : "is-down"}" style="height:${h.toFixed(1)}%"></i>` +
           `<span class="lf-lab"><b>${p.round}회</b><em class="${up ? "is-up" : "is-down"}">${fmtKrw(p.net)}</em></span></div>`;
       }).join("") + `</div>` +
@@ -18733,6 +19008,828 @@
       });
       setMode(h, sub);
     });
+  </script>
+
+  <script>
+    /* ══════════════════════════════════════════════════════════════
+       v14 (2026-12-13) — 전 탭 Living Terminal
+         복권 Lotto Lab · 메모 라이브 리더 · SEO 색인 레이더 · 작업일지 24h
+       원칙: 기존 마크업은 지우지 않고, 렌더 뒤에 읽거나 덧붙이기만 한다.
+         (.wl-entry 는 뮤즈 AI 가 직접 고치는 자리라 CSS 보강 + 읽기만)
+       ══════════════════════════════════════════════════════════════ */
+
+    const V14 = {
+      tip: null,
+      slots: [],
+      noteCount: null,
+      nrd: { open: false, i: 0 },
+      smx: { f: "all", lock: -1, rows: [] },
+      wlPrev: {},
+    };
+    window.__v14 = V14;
+    const v14Motion = () => !document.documentElement.classList.contains("no-motion");
+
+    /* ── 공용 플로팅 툴팁 ─────────────────────────────────────── */
+    function v14TipShow(html, x, y) {
+      if (!V14.tip) {
+        const d = document.createElement("div");
+        d.className = "v14-tip";
+        d.setAttribute("role", "tooltip");
+        document.body.appendChild(d);
+        V14.tip = d;
+      }
+      const t = V14.tip;
+      t.innerHTML = html;
+      t.classList.add("on");
+      const w = t.offsetWidth, h = t.offsetHeight;
+      let left = Math.min(Math.max(8, x - w / 2), window.innerWidth - w - 8);
+      let top = y - h - 10;
+      if (top < 8) top = y + 18;
+      t.style.left = Math.round(left) + "px";
+      t.style.top = Math.round(top) + "px";
+    }
+    function v14TipHide() {
+      if (V14.tip) V14.tip.classList.remove("on");
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       1. 복권 — Lotto Lab (볼 머신 · 내 조합 슬롯 · 6개 자동 분석)
+       ══════════════════════════════════════════════════════════════ */
+
+    function llRound() {
+      const st = lotData && lotData.lotto && lotData.lotto.stats;
+      return st && st.latest_round ? Number(st.latest_round) + 1 : "";
+    }
+    function llRandom6() {
+      const pool = [];
+      for (let i = 1; i <= 45; i++) pool.push(i);
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+      }
+      return pool.slice(0, 6).sort(function (a, b) { return a - b; });
+    }
+    function llBallEl(n) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "ll-ball " + ballColor(n);
+      b.textContent = n;
+      b.title = n + "번 빼기";
+      b.setAttribute("aria-label", n + "번 · 눌러서 조합에서 빼기");
+      b.onclick = function () { llRemove(n); };
+      return b;
+    }
+    function llPaint(animate) {
+      const box = document.getElementById("lotSlots");
+      if (!box) return;
+      box.innerHTML = "";
+      for (let i = 0; i < 6; i++) {
+        const n = V14.slots[i];
+        if (n === undefined) {
+          const s = document.createElement("span");
+          s.className = "ll-slot is-empty";
+          s.setAttribute("aria-hidden", "true");
+          box.appendChild(s);
+        } else {
+          const b = llBallEl(n);
+          if (animate) { b.classList.add("is-pop"); b.style.animationDelay = (i * 120) + "ms"; }
+          box.appendChild(b);
+        }
+      }
+      box.classList.toggle("is-full", V14.slots.length === 6);
+      llMetaPaint();
+      llHeatPaint();
+    }
+    function llMetaPaint() {
+      const m = document.getElementById("llMeta");
+      if (m) m.textContent = "내 조합 " + V14.slots.length + "/6";
+      const save = document.getElementById("llSaveBtn");
+      if (save) save.disabled = V14.slots.length !== 6;
+      const hint = document.getElementById("llHint");
+      if (!hint) return;
+      if (V14.slots.length === 6) {
+        const st = lotData && lotData.lotto && lotData.lotto.stats;
+        hint.innerHTML = "6개가 모두 찼습니다 — 아래 분석기가 <b>역대 " + (st ? Number(st.total_draws).toLocaleString() : "-") +
+          "회</b>와 대조했습니다. <b>이 조합 구매 저장</b>을 누르면 제 " + llRound() + "회 구매 기록으로 남습니다.";
+      } else if (V14.slots.length) {
+        hint.innerHTML = "<b>" + (6 - V14.slots.length) + "개</b> 더 고르면 분석기가 자동 실행됩니다. 공을 누르면 더 빠집니다.";
+      } else {
+        hint.innerHTML = "히트맵 번호를 눌러 슬롯에 담으면 <b>6개가 차는 순간</b> 아래 분석기가 역대 회차와 바로 대조합니다.";
+      }
+    }
+    // 히트맵 셀에게 “이미 담긴 번호” 표시를 돌려준다.
+    function llHeatPaint() {
+      const cells = document.querySelectorAll("#lotHeatGrid .lot-heat-cell");
+      Array.prototype.forEach.call(cells, function (c) {
+        const n = Number((c.querySelector("b") || {}).textContent);
+        c.classList.toggle("is-in", V14.slots.indexOf(n) >= 0);
+      });
+    }
+    function llSyncInput() {
+      const inp = document.getElementById("lotAnaInput");
+      if (inp) inp.value = V14.slots.join(", ");
+      lotAnaRun();
+    }
+    function llSet(nums, animate) {
+      V14.slots = (nums || []).slice(0, 6).sort(function (a, b) { return a - b; });
+      llPaint(animate);
+      llSyncInput();
+    }
+    function llClear() {
+      V14.slots = [];
+      llPaint(false);
+      const inp = document.getElementById("lotAnaInput");
+      if (inp) inp.value = "";
+      lotAnaRun();
+    }
+    function llRemove(n) {
+      const i = V14.slots.indexOf(n);
+      if (i < 0) return;
+      V14.slots.splice(i, 1);
+      llPaint(false);
+      llSyncInput();
+    }
+    // 히트맵 클릭 → 슬롯 담기/빼기. 6개가 차면 분석기는 위에서 자동 실행된다.
+    function llToggle(n) {
+      const i = V14.slots.indexOf(n);
+      if (i >= 0) {
+        V14.slots.splice(i, 1);
+      } else if (V14.slots.length >= 6) {
+        toast("조합은 6개", "이미 6개가 찼습니다 — 공을 눌러 하나 빼고 담아 주세요", "near", 2600);
+        return;
+      } else {
+        V14.slots.push(n);
+        V14.slots.sort(function (a, b) { return a - b; });
+      }
+      llPaint(false);
+      const just = document.querySelectorAll("#lotSlots .ll-ball");
+      Array.prototype.forEach.call(just, function (b) {
+        if (Number(b.textContent) === n && V14.slots.indexOf(n) >= 0) b.classList.add("is-pop");
+      });
+      llSyncInput();
+    }
+    // 뽑는 중: 빈 슬롯 자리에 하나씩 공을 끼워 넣는다(왼쪽부터, 뽑힌 순서대로).
+    function llPushBall(n) {
+      V14.slots.push(n);
+      const box = document.getElementById("lotSlots");
+      if (!box) return;
+      const empty = box.querySelector(".ll-slot.is-empty");
+      const b = llBallEl(n);
+      b.classList.add("is-pop");
+      if (empty) empty.replaceWith(b); else box.appendChild(b);
+      box.classList.toggle("is-full", V14.slots.length === 6);
+      llMetaPaint();
+      llHeatPaint();
+    }
+    function llDrawOne() {
+      if (!lotData || !lotData.lotto) return;
+      const nums = llRandom6();
+      V14.slots = [];
+      llPaint(false);
+      const inp = document.getElementById("lotAnaInput");
+      if (inp) inp.value = "";
+      lotAnaRun();
+      const btn = document.getElementById("llDrawBtn");
+      if (btn) { btn.disabled = true; btn.setAttribute("aria-busy", "true"); }
+      nums.forEach(function (n, i) {
+        setTimeout(function () {
+          llPushBall(n);
+          if (inp) inp.value = V14.slots.slice().sort(function (a, b) { return a - b; }).join(", ");
+          if (i === nums.length - 1) {
+            setTimeout(function () {
+              V14.slots.sort(function (a, b) { return a - b; });
+              llPaint(false);
+              if (v14Motion()) {
+                Array.prototype.forEach.call(document.querySelectorAll("#lotSlots .ll-ball"), function (b, k) {
+                  b.classList.add("is-settle");
+                  b.style.animationDelay = (k * 26) + "ms";
+                });
+              }
+              llSyncInput();
+              if (btn) { btn.disabled = false; btn.removeAttribute("aria-busy"); }
+              const save = document.getElementById("llSaveBtn");
+              if (save) { save.classList.add("is-ready"); setTimeout(function () { save.classList.remove("is-ready"); }, 1200); }
+            }, 150);
+          }
+        }, 120 * (i + 1));
+      });
+    }
+    function llDrawFive() {
+      if (!lotData || !lotData.lotto) return;
+      const round = llRound();
+      const rows = [];
+      for (let i = 0; i < 5; i++) rows.push(llRandom6());
+      generatedPicks = rows.map(function (nums, i) { return { type: "lotto", round: round, nums: nums, idx: i }; });
+      renderGeneratedPicks();
+      lotAnaPicksRender();
+      llSet(rows[0], true);
+      const pm = document.getElementById("lotPickModel");
+      if (pm) pm.textContent = "볼 머신이 방금 뽑은 5게임 · 제 " + round + "회";
+      toast("5게임 다시 뽑기", "제 " + round + "회 추천 5게임을 새로 뽑았습니다 — 첫 게임은 바로 분석까지", "hit", 4600);
+    }
+    function llSave() {
+      if (V14.slots.length !== 6) return;
+      const round = llRound();
+      if (!round) return;
+      const tickets = getTickets();
+      tickets.unshift({ id: "lab_" + Date.now(), type: "lotto", round: Number(round), nums: V14.slots.slice(), purchased: true, created: localYmdStr(Date.now()) });
+      setTickets(tickets);
+      renderLottery();
+      toast("구매 저장", "제 " + round + "회 · " + V14.slots.join(" ") + " — 내 구매 기록에 남겼습니다", "hit", 4600);
+    }
+    function llRefresh() {
+      const panel = document.getElementById("lotLabPanel");
+      if (panel) panel.style.display = lotType === "lotto" ? "" : "none";
+      if (!document.getElementById("lotSlots").childElementCount) llPaint(false);
+      llMetaPaint();
+      llHeatPaint();
+    }
+    // 추천 5게임 줄을 누르면 그 조합이 슬롯·분석기로 들어온다.
+    function llBindPickRows() {
+      const box = document.getElementById("lotGenRows");
+      if (!box || box.__v14) return;
+      box.__v14 = true;
+      box.addEventListener("click", function (e) {
+        if (e.target.closest("button")) return;
+        const row = e.target.closest(".gen-row");
+        if (!row || lotType !== "lotto") return;
+        const rows = Array.prototype.slice.call(box.querySelectorAll(".gen-row"));
+        const idx = rows.indexOf(row);
+        const p = generatedPicks[idx];
+        if (p && p.nums) {
+          llSet(p.nums, true);
+          const lab = document.getElementById("lotLabPanel");
+          if (lab) lab.scrollIntoView({ behavior: v14Motion() ? "smooth" : "auto", block: "center" });
+        }
+      });
+    }
+
+    /* ── 회차 막대 → 플로팅 툴팁 (이벤트 위임) ─────────────────── */
+    function lfBind() {
+      const wrap = document.getElementById("lotFlow");
+      if (!wrap || wrap.__v14) return;
+      wrap.__v14 = true;
+      function show(col) {
+        const pts = window.__lotFlow || [];
+        const p = pts[Number(col.getAttribute("data-ix"))];
+        if (!p) return;
+        const r = col.getBoundingClientRect();
+        v14TipShow(
+          '<span class="tt-k">제 ' + p.round + "회</span>" +
+          '<div class="tt-r"><em>구매</em><span>' + p.games + "게임 · " + Number(p.spent).toLocaleString() + "원</span></div>" +
+          '<div class="tt-r"><em>당첨</em><span>' + Number(p.won).toLocaleString() + "원</span></div>" +
+          '<div class="tt-r"><em>이번 회차</em><span><b>' + fmtKrw(p.roundNet) + "</b></span></div>" +
+          '<div class="tt-r"><em>누적</em><span>' + fmtKrw(p.net) + " · ROI " + p.roi.toFixed(1) + "%</span></div>",
+          r.left + r.width / 2, r.top - 2
+        );
+      }
+      wrap.addEventListener("pointerover", function (e) {
+        const c = e.target.closest(".lf-col");
+        if (c) show(c);
+      });
+      wrap.addEventListener("pointermove", function (e) {
+        const c = e.target.closest(".lf-col");
+        if (c && e.pointerType !== "touch") show(c);
+      });
+      wrap.addEventListener("pointerout", function (e) {
+        if (e.target.closest(".lf-col")) v14TipHide();
+      });
+      wrap.addEventListener("focusin", function (e) {
+        const c = e.target.closest(".lf-col");
+        if (c) show(c);
+      });
+      wrap.addEventListener("focusout", v14TipHide);
+      wrap.addEventListener("click", function (e) {
+        const c = e.target.closest(".lf-col");
+        if (!c) return;
+        const on = c.classList.contains("is-sel");
+        Array.prototype.forEach.call(wrap.querySelectorAll(".lf-col"), function (x) { x.classList.remove("is-sel"); });
+        if (!on) c.classList.add("is-sel");
+        show(c);
+      });
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       2. 메모 — 라이브 커맨드 피드 (순차 리더 · 하이라이트 · 오도미터)
+       ══════════════════════════════════════════════════════════════ */
+
+    function nrdList() {
+      const src = notesData && notesData.notes ? notesData.notes : [];
+      const today = ymd(kstNow());
+      return src
+        .map(function (n) { return Object.assign({}, n, { _when: noteWhen(n) }); })
+        .filter(function (n) { return n._when.date === today; })
+        .sort(function (a, b) { return a._when.stamp.localeCompare(b._when.stamp); });
+    }
+    function nrdTitle(n) {
+      return String(n.title || "").replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF]\s*/u, "");
+    }
+    // 숫자·등락률·종목/포털 키워드만 골라 색을 입힌다(텍스트만 건드리고 마크업은 안 바꾼다).
+    const V14_NUM = /([+\-]?\d[\d,]*(?:\.\d+)?\s*%|\$[\d,.]+|[+\-]?\d[\d,]*(?:\.\d+)?\s*원)/g;
+    const V14_KW = /(코스피|코스닥|나스닥|S&P500|비트코인|이더리움|BTC|OKX|애드센스|네이버|구글|다음|SEO|색인|키움|젠포트|이랜시스|삼현)/g;
+    function v14HlKind(root, rx, cls, tag) {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+      const hits = [];
+      while (walker.nextNode()) {
+        const t = walker.currentNode;
+        if (!t.nodeValue || !t.nodeValue.trim()) continue;
+        rx.lastIndex = 0;
+        if (rx.test(t.nodeValue)) hits.push(t);
+      }
+      hits.forEach(function (t) {
+        const s = t.nodeValue;
+        const frag = document.createDocumentFragment();
+        let last = 0, m;
+        rx.lastIndex = 0;
+        while ((m = rx.exec(s))) {
+          if (!m[0]) { rx.lastIndex++; continue; }
+          if (m.index > last) frag.appendChild(document.createTextNode(s.slice(last, m.index)));
+          const sp = document.createElement(tag || "span");
+          sp.className = cls;
+          sp.textContent = m[0];
+          frag.appendChild(sp);
+          last = m.index + m[0].length;
+        }
+        if (last < s.length) frag.appendChild(document.createTextNode(s.slice(last)));
+        if (t.parentNode) t.parentNode.replaceChild(frag, t);
+      });
+    }
+    function v14HlNumbers(root) {
+      if (!root) return;
+      v14HlKind(root, V14_NUM, "h-n");
+      v14HlKind(root, V14_KW, "h-k");
+    }
+    // 검색어 하이라이트 — 제목·요약 안의 매칭 글자만 <mark>로.
+    function v14HlQuery(el, q) {
+      if (!el || !q) return;
+      const rx = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi");
+      v14HlKind(el, rx, "nhl", "mark");
+    }
+    function v14Odo(el, num) {
+      if (!el) return;
+      if (!el.querySelector(".odo")) {
+        el.innerHTML = '<span class="odo"></span><span class="v14-u">건</span>';
+      }
+      const prev = el.__n == null ? num : el.__n;
+      odoLoop(el.querySelector(".odo"), num, prev, 0);
+      el.__n = num;
+    }
+    function nrdPaint(dir) {
+      const list = nrdList();
+      const n = list[V14.nrd.i];
+      const stage = document.getElementById("nrdStage");
+      if (!stage || !n) return;
+      const cat = catLabel[n.category] || n.category || "메모";
+      stage.innerHTML =
+        '<article class="nrd-card' + (dir > 0 ? " is-next" : "") + '">' +
+          '<div class="nrd-top"><span class="note-cat-tag">' + escHtml(cat) + "</span><span>" + (n._when.time || "-") +
+          "</span><span>" + escHtml(n._when.date || "") + "</span></div>" +
+          '<h3 class="nrd-t">' + escHtml(nrdTitle(n)) + "</h3>" +
+          '<p class="nrd-sum">' + escHtml(n.summary || "") + "</p>" +
+          '<div class="nrd-body">' + formatNoteFull(n.full_text || n.summary || "") + "</div>" +
+        "</article>";
+      v14HlNumbers(stage.querySelector(".nrd-card"));
+      const idx = document.getElementById("nrdIdx");
+      if (idx) idx.textContent = (V14.nrd.i + 1) + " / " + list.length;
+      const prev = document.getElementById("nrdPrev"), next = document.getElementById("nrdNext");
+      if (prev) prev.disabled = V14.nrd.i <= 0;
+      if (next) next.disabled = V14.nrd.i >= list.length - 1;
+      const meta = document.getElementById("nrdMeta");
+      if (meta) meta.textContent = "오늘 " + list.length + "건 · " + (n._when.time || "-");
+    }
+    function noteReaderOpen(nid) {
+      const list = nrdList();
+      const box = document.getElementById("noteReader");
+      if (!box) return;
+      if (!list.length) {
+        toast("오늘 브리핑 없음", "오늘 기록된 브리핑이 아직 없습니다", "near", 3200);
+        return;
+      }
+      const k = nid ? list.findIndex(function (n) { return n.id === nid; }) : 0;
+      V14.nrd.i = k < 0 ? 0 : k;
+      V14.nrd.open = true;
+      box.classList.add("is-open");
+      nrdPaint(0);
+      box.scrollIntoView({ behavior: v14Motion() ? "smooth" : "auto", block: "nearest" });
+    }
+    function noteReaderClose() {
+      V14.nrd.open = false;
+      const box = document.getElementById("noteReader");
+      if (box) box.classList.remove("is-open");
+    }
+    function noteReaderStep(d) {
+      const list = nrdList();
+      const i = Math.min(list.length - 1, Math.max(0, V14.nrd.i + d));
+      if (i === V14.nrd.i) return;
+      V14.nrd.i = i;
+      const stage = document.getElementById("nrdStage");
+      const card = stage && stage.firstElementChild;
+      if (card && v14Motion()) {
+        card.classList.add("is-out");
+        setTimeout(function () { nrdPaint(d); }, 140);
+      } else {
+        nrdPaint(d);
+      }
+    }
+    function noteReaderJump() {
+      const n = nrdList()[V14.nrd.i];
+      if (n) noteJump(n.id);
+    }
+    function v14NotesAfter() {
+      const q = ((document.getElementById("noteSearch") || {}).value || "").trim();
+      if (q) {
+        Array.prototype.forEach.call(document.querySelectorAll("#notesList .note-title, #notesList .note-summary"), function (el) {
+          v14HlQuery(el, q);
+        });
+      }
+      const cnt = document.getElementById("notesCount");
+      if (cnt) v14Odo(cnt, document.querySelectorAll("#notesList .note-row").length);
+      // 타임라인 카드는 “미리보기”를 연다 — 원문 이동은 리더 안의 [원문으로 ↓].
+      Array.prototype.forEach.call(document.querySelectorAll("#noteTimeline .ntl-item"), function (b) {
+        b.onclick = function (ev) {
+          if (ev) ev.preventDefault();
+          noteReaderOpen(b.getAttribute("data-nid"));
+        };
+      });
+      if (V14.nrd.open) {
+        const list = nrdList();
+        if (!list.length) noteReaderClose();
+        else { V14.nrd.i = Math.min(V14.nrd.i, list.length - 1); nrdPaint(0); }
+      }
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       3. SEO — 색인 레이더 매트릭스 (185글 픽셀 · 필터 · 인스펙터)
+       ══════════════════════════════════════════════════════════════ */
+
+    function smxOk(v) { return !String(v || "").includes("미색인"); }
+    function smxRows() {
+      const src = seoData && seoData.posts ? seoData.posts : [];
+      return src.map(function (p, i) {
+        const g = smxOk(p.google), n = smxOk(p.naver), d = smxOk(p.daum);
+        return {
+          i: i, p: p, g: g, n: n, d: d,
+          miss: (g ? 0 : 1) + (n ? 0 : 1) + (d ? 0 : 1),
+          title: String(p.title || "(제목 없음)"),
+          url: p.url || p.decoded_url || "",
+        };
+      });
+    }
+    function smxFilterSet(f, btn) {
+      V14.smx.f = f;
+      if (btn && btn.parentElement) {
+        Array.prototype.forEach.call(btn.parentElement.querySelectorAll(".pill-btn"), function (b) { b.classList.remove("active"); });
+        btn.classList.add("active");
+      }
+      smxPaintFilter();
+    }
+    function smxMatch(r) {
+      const f = V14.smx.f;
+      if (f === "g") return !r.g;
+      if (f === "n") return !r.n;
+      if (f === "d") return !r.d;
+      if (f === "unidx") return r.miss > 0;
+      return true;
+    }
+    function smxPaintFilter() {
+      const grid = document.getElementById("smxGrid");
+      if (!grid) return;
+      let shown = 0;
+      Array.prototype.forEach.call(grid.children, function (t) {
+        const r = V14.smx.rows[Number(t.getAttribute("data-i"))];
+        const on = r ? smxMatch(r) : false;
+        t.classList.toggle("is-dim", !on);
+        if (on) shown++;
+      });
+      const meta = document.getElementById("smxMeta");
+      if (meta) {
+        const f = V14.smx.f;
+        const label = f === "all" ? "전체" : f === "unidx" ? "미색인 포함" : f === "g" ? "구글 미색인" : f === "n" ? "네이버 미색인" : "다음 미색인";
+        meta.textContent = label + " " + shown + " / " + V14.smx.rows.length + "글";
+      }
+    }
+    function smxInsp(i) {
+      const box = document.getElementById("smxInsp");
+      if (!box) return;
+      const r = i == null ? null : V14.smx.rows[i];
+      if (!r) {
+        box.classList.remove("is-live");
+        box.innerHTML = '<div class="si-ph">타일을 누르면 글 제목 · G/N/D 색인 상태 · 바로가기 링크가 여기 뜨고, 다시 누르면 고정이 풀립니다. PC에서는 마우스를 올리기만 해도 바뀝니다.</div>';
+        return;
+      }
+      const p = r.p;
+      const badge = function (k, ok, raw) {
+        return '<span class="si-b ' + (ok ? "on" : "off") + '" title="' + escHtml(String(raw || "")) + '">' + k + " " + (ok ? "색인" : "미색인") + "</span>";
+      };
+      box.classList.add("is-live");
+      box.innerHTML =
+        '<div class="si-t">' + escHtml(r.title) + "</div>" +
+        '<div class="si-meta">' + escHtml(String(p.cluster || "-")) + " · 최근 수정 " + escHtml(String(p.lastmod || "-")) + "</div>" +
+        '<div class="si-badges">' + badge("G", r.g, p.google) + badge("N", r.n, p.naver) + badge("D", r.d, p.daum) + "</div>" +
+        (r.url ? '<a class="si-link" href="' + safeHref(r.url) + '" target="_blank" rel="noopener noreferrer">글 바로가기 →</a>' : "");
+    }
+    function smxRender() {
+      const grid = document.getElementById("smxGrid");
+      if (!grid) return;
+      const rows = smxRows();
+      V14.smx.rows = rows;
+      if (!rows.length) {
+        grid.innerHTML = "";
+        const meta = document.getElementById("smxMeta");
+        if (meta) meta.textContent = "SEO 데이터를 아직 읽지 못했습니다";
+        return;
+      }
+      let ok = 0, one = 0, two = 0, unidx = 0;
+      rows.forEach(function (r) {
+        if (r.miss === 0) ok++; else if (r.miss === 1) one++; else two++;
+        if (r.miss) unidx++;
+      });
+      grid.innerHTML = rows.map(function (r) {
+        const cls = r.miss === 0 ? "" : r.miss === 1 ? " is-one" : " is-two";
+        return '<button type="button" class="smx-t' + cls + '" data-i="' + r.i + '" aria-label="' + escHtml(r.title) +
+          " · 구글 " + (r.g ? "색인" : "미색인") + " · 네이버 " + (r.n ? "색인" : "미색인") + " · 다음 " + (r.d ? "색인" : "미색인") + '"></button>';
+      }).join("");
+      const total = document.getElementById("smxTotal");
+      if (total) total.textContent = rows.length + "글 × 3포털";
+      const leg = document.getElementById("smxLegend");
+      if (leg) {
+        leg.innerHTML =
+          '<span class="it"><i style="background:var(--smx-ok)"></i>3포털 모두 색인 <b>' + ok + "</b></span>" +
+          '<span class="it"><i style="background:var(--smx-one)"></i>1곳 미색인 <b>' + one + "</b></span>" +
+          '<span class="it"><i style="background:var(--smx-two)"></i>2곳 이상 미색인 <b>' + two + "</b></span>" +
+          '<span class="it" style="margin-left:auto">미색인 누계 <b>' + unidx + "</b></span>";
+      }
+      smxPaintFilter();
+      smxInsp(V14.smx.lock >= 0 ? V14.smx.lock : null);
+    }
+    function smxBind() {
+      const grid = document.getElementById("smxGrid");
+      if (!grid || grid.__v14) return;
+      grid.__v14 = true;
+      grid.addEventListener("pointerover", function (e) {
+        const t = e.target.closest(".smx-t");
+        if (!t || V14.smx.lock >= 0) return;
+        smxInsp(Number(t.getAttribute("data-i")));
+      });
+      grid.addEventListener("pointerleave", function () {
+        if (V14.smx.lock < 0) smxInsp(null);
+      });
+      grid.addEventListener("focusin", function (e) {
+        const t = e.target.closest(".smx-t");
+        if (t && V14.smx.lock < 0) smxInsp(Number(t.getAttribute("data-i")));
+      });
+      grid.addEventListener("click", function (e) {
+        const t = e.target.closest(".smx-t");
+        if (!t) return;
+        const i = Number(t.getAttribute("data-i"));
+        const on = V14.smx.lock === i;
+        Array.prototype.forEach.call(grid.querySelectorAll(".smx-t.is-locked"), function (x) { x.classList.remove("is-locked"); });
+        V14.smx.lock = on ? -1 : i;
+        if (!on) t.classList.add("is-locked");
+        smxInsp(on ? null : i);
+      });
+    }
+    function seoGaugeAnim() {
+      const fills = document.querySelectorAll("#seoGaugeRows .seo-gauge-fill");
+      const nums = document.querySelectorAll("#seoGaugeRows .sg-num");
+      if (!fills.length || !nums.length) return;
+      if (!v14Motion()) return;
+      Array.prototype.forEach.call(fills, function (f) { f.style.width = "0%"; });
+      Array.prototype.forEach.call(nums, function (n) { n.textContent = "0"; });
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          Array.prototype.forEach.call(fills, function (f) {
+            const t = f.getAttribute("data-t");
+            if (t) f.style.width = t;
+          });
+        });
+      });
+      const t0 = performance.now(), dur = 760;
+      (function step(t) {
+        const k = Math.min(1, (t - t0) / dur);
+        const e = 1 - Math.pow(1 - k, 3);
+        Array.prototype.forEach.call(nums, function (n) {
+          const target = Number(n.getAttribute("data-t") || 0);
+          if (k >= 1) { n.textContent = n.getAttribute("data-t"); return; }
+          const v = target * e;
+          n.textContent = (String(target).indexOf(".") >= 0 ? v.toFixed(1) : String(Math.round(v)));
+        });
+        if (k < 1) requestAnimationFrame(step);
+      })(t0);
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       4. 방글이 작업일지 — 에이전트 라이브 오퍼레이션 (24h 리본 · 비중)
+       ══════════════════════════════════════════════════════════════ */
+
+    function wlOpsEntries() {
+      const sel = document.getElementById("wlDateSel");
+      const dv = sel ? sel.value : "all";
+      const out = [];
+      Array.prototype.forEach.call(document.querySelectorAll("#worklogView [data-wl-date]"), function (sec) {
+        const entries = sec.querySelectorAll(".wl-entry");
+        if (!entries.length) return;
+        const d = sec.getAttribute("data-wl-date");
+        if (dv !== "all" && d !== dv) return;
+        Array.prototype.forEach.call(entries, function (en) {
+          const t = ((en.querySelector(".wl-time") || {}).textContent || "").trim();
+          const m = t.match(/(\d{1,2}):(\d{2})/);
+          const title = ((en.querySelector(".wl-title") || {}).textContent || "").trim();
+          const sum = ((en.querySelector(".wl-sum") || {}).textContent || "").trim();
+          out.push({
+            el: en, date: d, time: t,
+            min: m ? (+m[1]) * 60 + (+m[2]) : null,
+            title: title, cat: wlClassify(title, sum),
+            off: en.style.display === "none",
+          });
+        });
+      });
+      return out;
+    }
+    function wlJump(en) {
+      if (!en) return;
+      en.scrollIntoView({ behavior: v14Motion() ? "smooth" : "auto", block: "center" });
+      en.classList.remove("is-flash2");
+      void en.offsetWidth;
+      en.classList.add("is-flash2");
+      setTimeout(function () { en.classList.remove("is-flash2"); }, 1600);
+    }
+    const V14_CAT = [
+      ["publish", "신규 발행", "c-publish", "var(--live)"],
+      ["improve", "수정·개선", "c-improve", "var(--accent)"],
+      ["seo", "SEO·점검", "c-seo", "var(--warn)"],
+    ];
+    function wlOpsSync() {
+      const rail = document.getElementById("wlRail");
+      if (!rail) return;
+      Array.prototype.forEach.call(rail.querySelectorAll(".wl-dot, .wl-rail-now"), function (x) { x.remove(); });
+      const all = wlOpsEntries();
+      const shown = all.filter(function (e) { return !e.off; });
+      const timed = shown.filter(function (e) { return e.min != null; }).sort(function (a, b) { return a.min - b.min; });
+      const meta = document.getElementById("wlRailMeta");
+      if (meta) {
+        meta.textContent = timed.length
+          ? timed.length + "건 · " + timed[0].time + "~" + timed[timed.length - 1].time
+          : "시각 기록 없음";
+      }
+      const used = [];
+      const LANES = [26, 50, 74];
+      timed.forEach(function (e) {
+        const pct = Math.min(100, Math.max(0, (e.min / 1440) * 100));
+        let lane = 0;
+        while (lane < LANES.length - 1 && used.some(function (u) { return u.lane === lane && Math.abs(u.pct - pct) < 4.2; })) lane++;
+        used.push({ pct: pct, lane: lane });
+        const d = document.createElement("button");
+        d.type = "button";
+        d.className = "wl-dot" + (e.cat === "publish" ? " is-publish" : e.cat === "seo" ? " is-seo" : "");
+        d.style.left = pct.toFixed(2) + "%";
+        d.style.top = LANES[lane] + "%";
+        d.setAttribute("aria-label", e.time + " " + e.title);
+        const tip = function () {
+          const r = d.getBoundingClientRect();
+          const cat = e.cat === "publish" ? "신규 발행" : e.cat === "seo" ? "SEO·점검" : "수정·개선";
+          v14TipShow('<span class="tt-k">' + escHtml(e.time) + " · " + cat + "</span>" + escHtml(e.title), r.left + r.width / 2, r.top - 2);
+        };
+        d.addEventListener("pointerenter", tip);
+        d.addEventListener("pointerleave", v14TipHide);
+        d.addEventListener("focus", tip);
+        d.addEventListener("blur", v14TipHide);
+        d.addEventListener("click", function () { v14TipHide(); wlJump(e.el); });
+        rail.appendChild(d);
+      });
+      const sel = document.getElementById("wlDateSel");
+      const dv = sel ? sel.value : "all";
+      if (dv === "all" || dv === ymd(kstNow())) {
+        const now = kstNow();
+        const pct = Math.min(100, ((now.getHours() * 60 + now.getMinutes()) / 1440) * 100);
+        const mk = document.createElement("span");
+        mk.className = "wl-rail-now";
+        mk.style.left = pct.toFixed(2) + "%";
+        rail.appendChild(mk);
+      }
+      wlCatSync(shown);
+    }
+    function wlCatSync(list) {
+      const bar = document.getElementById("wlCatBar");
+      const leg = document.getElementById("wlCatLegend");
+      if (!bar || !leg) return;
+      const cnt = { publish: 0, improve: 0, seo: 0 };
+      list.forEach(function (e) { cnt[e.cat] = (cnt[e.cat] || 0) + 1; });
+      const total = list.length || 1;
+      bar.innerHTML = V14_CAT.map(function (c) {
+        const w = (cnt[c[0]] / total) * 100;
+        return '<i class="' + c[2] + '" style="width:' + w.toFixed(1) + '%"></i>';
+      }).join("");
+      leg.innerHTML = V14_CAT.map(function (c) {
+        const pc = Math.round((cnt[c[0]] / total) * 100);
+        return '<span class="it"><i style="background:' + c[3] + '"></i>' + c[1] +
+          ' <b class="odo" data-cat="' + c[0] + '"></b><span class="pct">' + pc + "%</span></span>";
+      }).join("") + '<span class="it" style="margin-left:auto">총 <b>' + list.length + "건</b></span>";
+      V14_CAT.forEach(function (c) {
+        const b = leg.querySelector('[data-cat="' + c[0] + '"]');
+        if (!b) return;
+        const num = cnt[c[0]] || 0;
+        const prev = V14.wlPrev[c[0]] == null ? num : V14.wlPrev[c[0]];
+        odoLoop(b, num, prev, 0);
+        V14.wlPrev[c[0]] = num;
+      });
+    }
+    function wlOpsStart() {
+      const view = document.getElementById("worklogView");
+      if (!view || document.getElementById("wlOps")) return;
+      const box = document.createElement("div");
+      box.id = "wlOps";
+      box.className = "wl-ops";
+      box.innerHTML =
+        '<div class="wl-ops-h"><b>24시간 활동 타임라인</b><span class="wl-ops-meta" id="wlRailMeta">-</span></div>' +
+        '<div class="wl-rail" id="wlRail"><div class="wl-rail-track"><i></i></div></div>' +
+        '<div class="wl-rail-ticks"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>' +
+        '<div class="wl-cat"><div class="wl-cat-bar" id="wlCatBar"></div><div class="wl-cat-legend" id="wlCatLegend"></div></div>';
+      const tools = document.getElementById("wlTools");
+      if (tools) tools.insertAdjacentElement("beforebegin", box);
+      else {
+        const row = view.querySelector(".wl-date-row");
+        if (row) row.insertAdjacentElement("afterend", box); else view.prepend(box);
+      }
+      const sel = document.getElementById("wlDateSel");
+      if (sel) sel.addEventListener("change", function () { setTimeout(wlOpsSync, 0); });
+      wlOpsSync();
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       5. 탭 전환 — 페이드인 + 탭별 진입 모션
+       ══════════════════════════════════════════════════════════════ */
+
+    function v14Mode(mode) {
+      const m = document.getElementById(mode + "View");
+      if (m) {
+        m.classList.remove("is-tabin");
+        void m.offsetWidth;
+        m.classList.add("is-tabin");
+      }
+      if (mode === "seo") { smxRender(); setTimeout(seoGaugeAnim, 60); }
+      else if (mode === "worklog") { wlOpsSync(); if (typeof wlBuildBars === "function") wlBuildBars(); }
+      else if (mode === "lottery") { llRefresh(); }
+      else if (mode === "notes") { v14NotesAfter(); }
+      if (window.revealSweep) setTimeout(window.revealSweep, 120);
+    }
+
+    // 기존 함수는 건드리지 않고, 끝난 뒤에 v14 화면만 덧붙인다.
+    const v14BaseSetMode = setMode;
+    setMode = function (mode, btn) {
+      const r = v14BaseSetMode.apply(this, arguments);
+      try { v14Mode(mode); } catch (e) { console.warn("v14 탭 모션 실패:", mode, e); }
+      return r;
+    };
+    const v14BaseRenderNotes = renderNotes;
+    renderNotes = function () {
+      const r = v14BaseRenderNotes.apply(this, arguments);
+      try { v14NotesAfter(); } catch (e) { console.warn("v14 메모 하이라이트 실패:", e); }
+      return r;
+    };
+    const v14BaseRenderLottery = renderLottery;
+    renderLottery = function () {
+      const r = v14BaseRenderLottery.apply(this, arguments);
+      try { llRefresh(); llBindPickRows(); } catch (e) { console.warn("v14 복권 랩 실패:", e); }
+      return r;
+    };
+    const v14BaseRenderSeo = renderSeo;
+    renderSeo = function () {
+      const r = v14BaseRenderSeo.apply(this, arguments);
+      try { smxRender(); smxBind(); } catch (e) { console.warn("v14 색인 레이더 실패:", e); }
+      return r;
+    };
+    const v14BaseWlApply = wlApplyFilters;
+    wlApplyFilters = function () {
+      const r = v14BaseWlApply.apply(this, arguments);
+      try { wlOpsSync(); } catch (e) { console.warn("v14 작업일지 리본 실패:", e); }
+      return r;
+    };
+    const v14BaseWlPick = wlPickDate;
+    wlPickDate = function () {
+      const r = v14BaseWlPick.apply(this, arguments);
+      try { wlOpsSync(); } catch (e) { console.warn("v14 작업일지 날짜 실패:", e); }
+      return r;
+    };
+    const v14BaseLotHeatPick = lotHeatPick;
+    lotHeatPick = function (n) {
+      const r = v14BaseLotHeatPick.apply(this, arguments);
+      try { if (lotType === "lotto") llToggle(Number(n)); } catch (e) { console.warn("v14 히트맵 슬롯 실패:", e); }
+      return r;
+    };
+
+    /* ── 첫 화면 준비 ─────────────────────────────────────────── */
+    lfBind();
+    wlOpsStart();
+    smxBind();
+    llPaint(false);
+    const v14Inp = document.getElementById("lotAnaInput");
+    if (v14Inp) {
+      v14Inp.addEventListener("input", function () {
+        const p = lotAnaParsed();
+        if (p.length === 6 && p.join(",") !== V14.slots.join(",")) { V14.slots = p.slice(); llPaint(false); }
+      });
+    }
   </script>
 </body>
 </html>
