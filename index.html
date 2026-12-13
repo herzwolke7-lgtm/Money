@@ -16777,7 +16777,7 @@
     }
     function privApply() {
       if (!privIsOn()) return;
-      const hosts = [document.getElementById("portfolioView"), document.getElementById("stockSheet")].filter(Boolean);
+      const hosts = [document.getElementById("portfolioView"), document.getElementById("stockSheet"), document.getElementById("insSheet")].filter(Boolean);
       hosts.forEach((host) => {
         const w = document.createTreeWalker(host, NodeFilter.SHOW_TEXT, {
           acceptNode(n) {
