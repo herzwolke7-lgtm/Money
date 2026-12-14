@@ -26148,6 +26148,7 @@ html.no-motion .wl-rail-now::before { animation: none; opacity: 0.1; }
 })();
 
   </script>
+
 <!-- v21 premium start -->
   <style id="v21css">
 /* ══════════════════════════════════════════════════════════════════
@@ -26635,6 +26636,11 @@ html.js-reveal .v18-hub { opacity: 1; transform: none; }
 }
 
 /* ── ②-1. 메모 — 슬림 칩 · 검색 ───────────────────────────── */
+/* 오늘 브리핑 타임라인 — 오른쪽 끝이 잘린 채 멈춘 것처럼 보이지 않게 스크롤 페이드를 준다 */
+#noteTimeline.ntl {
+  -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 26px), transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 26px), transparent 100%);
+}
 #notesView > .pill-row { gap: 4px; padding-bottom: 12px; margin-bottom: 16px; }
 #notesView > .pill-row .pill-btn {
   height: 27px; padding: 0 12px; border-radius: 999px; font-size: 12px; letter-spacing: -0.012em;
