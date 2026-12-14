@@ -5024,6 +5024,8 @@
       body { max-width: 1420px; }
       .v17-g2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
       .v17-g2 > .panel { margin-bottom: 0; }
+      /* 와이드에서는 시뮬레이터가 넓고 목록이 좁은 1.12 : 0.88 로 균형을 잡는다 */
+      .v17-grid2 { grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr); }
     }
 
     /* 21 — 슬라이딩 언더라인 */
