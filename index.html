@@ -2154,6 +2154,7 @@
     .wl-map-table .wl-src { color: var(--ink); font-weight: 500; overflow-wrap: anywhere; word-break: normal; }
     /* 성장표 — 첫 패널 안에서 날짜 선택 바로 아래, 요약 통계보다 위. 헤어라인으로 구분한다. */
     .wl-growth { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+    #wlGrowth > .wl-growth.is-first { margin-top: 0; padding-top: 0; border-top: 0; }
     /* 작은 단위(숫자+단위, "글 보기 →")가 줄 끝에서 떨어지지 않게 묶는다. */
     .wl-keep { white-space: nowrap; }
     .wl-num { white-space: nowrap; }
@@ -2194,37 +2195,119 @@
     .wl-date-sel { max-width: 100%; }
     .wl-date-row .mini-select { height: 36px; font-size: 13px; background-position: calc(100% - 14px) 16px, calc(100% - 9px) 16px; }
     .wl-date-info { flex: 1 1 100%; font-size: 12.5px; color: var(--ink-2); line-height: 1.6; word-break: keep-all; }
-    /* 활동 타임라인 — 왼쪽 점+연결선, 한 줄 항목, 시간대 그룹. 날짜 선택과 무관하게 항상 표시. */
-    .wl-sched { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
-    .wl-tl { margin-top: 6px; }
-    .wl-tl-gh { margin: 14px 0 0; font-size: 12px; font-weight: 700; color: var(--ink-3); letter-spacing: .04em; }
-    .wl-tl-gh:first-child { margin-top: 6px; }
-    .wl-tl-list { list-style: none; margin: 2px 0 0; padding: 0 0 0 8px; border-left: 2px solid var(--line); }
-    .wl-tl-list li { position: relative; display: flex; align-items: baseline; gap: 8px; padding: 4px 0 4px 14px; font-size: 13px; line-height: 1.6; word-break: keep-all; }
-    .wl-tl-list li::before { content: ""; position: absolute; left: -12px; top: 12px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--accent); }
-    .wl-tl-time { flex: none; min-width: 86px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .wl-tl-name { flex: 1; min-width: 0; color: var(--ink-2); overflow-wrap: anywhere; }
+    @media (min-width: 641px) { .wl-date-info { flex: 1 1 auto; min-width: 0; text-align: right; } .wl-bars { max-width: 440px; } .wl-tool-row .search-box { max-width: 420px; } }
+    /* ── 방글이 작업일지 · 24시간 통합 타임라인 (v19) ─────────────
+       세로로만 길던 '활동 타임라인'을 24시간 리본 하나로 합쳤다.
+       리본 = 완료 점(채움) + 예약 점(빈 링) + 지금 마커. 하단 상태 바에
+       지금 · 직전 완료 · 다음 예정 한 줄, 예약 루틴 18건은 접이식 칩 그리드. */
+    .wl-hub { position: relative; }
+    .wl-hub-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-width: 0; }
+    .wl-hub-t { display: flex; align-items: baseline; gap: 7px; min-width: 0; flex-wrap: wrap; }
+    .wl-hub-k { font-size: 11.5px; font-weight: 500; color: var(--ink-4); white-space: nowrap; }
+    .wl-hub-meta { flex: 0 0 auto; font-size: 11.5px; font-weight: 500; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    /* 오늘 루틴 진행 — 얇은 바 하나로만 */
+    .wl-hub-prog { display: flex; align-items: center; gap: 9px; margin-top: 13px; }
+    .wl-hub-prog[hidden] { display: none; }
+    .wl-hub-prog-k { flex: 0 0 auto; font-size: 10.5px; font-weight: 650; color: var(--ink-4); letter-spacing: 0.02em; white-space: nowrap; }
+    .wl-hub-prog-bar { flex: 1 1 auto; min-width: 40px; height: 5px; border-radius: 999px; background: var(--sunken); border: 1px solid var(--line); overflow: hidden; }
+    .wl-hub-prog-bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--accent); transition: width 520ms var(--ease-out); }
+    .wl-hub-prog-v { flex: 0 0 auto; font-size: 11.5px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    /* 리본 범례 — 점의 뜻을 리본 바로 아래에서 읽는다 */
+    .wl-rail-leg { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 12px; margin-top: 6px; font-size: 10.5px; color: var(--ink-3); }
+    .wl-rail-leg span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+    .wl-rail-leg i { flex: 0 0 auto; }
+    .wl-rail-leg .lg-done { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+    .wl-rail-leg .lg-plan { width: 8px; height: 8px; border-radius: 50%; background: var(--surface); border: 1.5px solid color-mix(in srgb, var(--ink-4) 60%, transparent); }
+    .wl-rail-leg .lg-now { width: 2px; height: 11px; border-radius: 2px; background: var(--accent); }
+    .wl-rail-leg .lg-hint { margin-left: auto; color: var(--ink-4); }
+    /* 예약 점 — 아직 기록이 없는 오늘 루틴 시각(빈 링). 지난 시각은 점선 */
+    .wl-plan { position: absolute; width: 9px; height: 9px; padding: 0; border-radius: 50%; transform: translate(-50%, -50%);
+      background: var(--surface); border: 1.5px solid color-mix(in srgb, var(--ink-4) 55%, transparent); cursor: default; }
+    .wl-plan::before { content: ""; position: absolute; inset: -8px; border-radius: 50%; }
+    .wl-plan.is-past { border-style: dashed; opacity: .75; }
+    /* 지금 마커 라벨은 JS가 data-lbl 로 넣는다(지금 12:26). 끝에 붙으면 안쪽으로 */
+    .wl-rail-now.is-edge::after { left: auto; right: 0; transform: none; }
+    /* 같은 시각대 기록 묶음 점 — 개수만큼 숫자 */
+    .wl-dot.is-cluster { width: 15px; height: 15px; display: inline-flex; align-items: center; justify-content: center;
+      font-family: inherit; font-size: 9.5px; font-weight: 700; line-height: 1; color: var(--surface);
+      background: var(--accent); border: 2px solid var(--surface); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 26%, transparent); }
+    .wl-dot.is-cluster:hover, .wl-dot.is-cluster:focus-visible { transform: translate(-50%, -50%) scale(1.12); }
+    .wl-tl-badge-miss { color: var(--ink-3); border: 1px dashed var(--line-2); background: var(--surface); }
+    .wl-cat-legend .it.is-total { margin-left: auto; }
+    @media (max-width: 640px) { .wl-cat-legend .it.is-total { display: none; } }
+    /* 상태 바 — 지금 · 직전 완료 · 다음 예정 */
+    .wl-now { display: grid; grid-template-columns: auto minmax(0, 1.2fr) minmax(0, 1fr); margin-top: 12px;
+      border: 1px solid var(--line); border-radius: var(--r-inner); background: var(--sunken); overflow: hidden; }
+    .wl-now-i { display: flex; align-items: baseline; gap: 8px; min-width: 0; padding: 9px 12px; }
+    .wl-now-i + .wl-now-i { border-left: 1px solid var(--line); }
+    .wl-now-k { flex: 0 0 auto; font-size: 10.5px; font-weight: 650; letter-spacing: 0.02em; color: var(--ink-4); white-space: nowrap; }
+    .wl-now-v { min-width: 0; font-size: 12.5px; font-weight: 600; color: var(--ink); line-height: 1.45; word-break: keep-all;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .wl-now-v b { font-weight: 700; font-variant-numeric: tabular-nums; }
+    .wl-now-i.is-live .wl-now-v { color: var(--accent); font-variant-numeric: tabular-nums; }
+    .wl-now-i.is-live .wl-now-k::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 5px; border-radius: 50%;
+      background: var(--accent); vertical-align: 1px; animation: wlLivePulse 2.6s ease-out infinite; }
+    html.no-motion .wl-now-i.is-live .wl-now-k::before { animation: none; }
+    @keyframes wlLivePulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); } 60% { box-shadow: 0 0 0 4px transparent; } }
+    /* 예약 루틴 토글 + 칩 그리드 */
+    .wl-rt-toggle { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 38px;
+      margin-top: 12px; padding: 9px 12px; border: 1px solid var(--line); border-radius: var(--r-ctrl);
+      background: var(--surface); box-shadow: var(--sh-ctrl); color: var(--ink-2);
+      font-family: inherit; font-size: 12px; font-weight: 600; letter-spacing: -0.01em; cursor: pointer;
+      transition: background-color 140ms ease, border-color 140ms ease; }
+    .wl-rt-toggle:hover { background: var(--sunken); border-color: var(--line-2); }
+    .wl-rt-toggle b { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+    .wl-rt-chev { flex: 0 0 auto; width: 7px; height: 7px; border-right: 1.6px solid var(--ink-3); border-bottom: 1.6px solid var(--ink-3);
+      transform: rotate(45deg) translate(-1px, -1px); transition: transform 200ms var(--ease-out); }
+    .wl-rt-toggle[aria-expanded="true"] .wl-rt-chev { transform: rotate(-135deg) translate(-1px, -1px); }
+    @media (min-width: 641px) {
+      .wl-rt-toggle { width: auto; min-width: 232px; }
+      .wl-rt-toggle .wl-rt-chev { margin-left: 14px; }
+    }
+    .wl-rt { display: grid; gap: 13px; margin-top: 14px; }
+    .wl-rt[hidden] { display: none; }
+    .wl-rt-g { min-width: 0; }
+    .wl-rt-k { display: flex; align-items: center; gap: 8px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; color: var(--ink-4); }
+    .wl-rt-k::after { content: ""; flex: 1 1 auto; height: 1px; background: var(--line); }
+    .wl-rt-list { list-style: none; margin: 7px 0 0; padding: 0; display: grid; gap: 6px;
+      grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); }
+    .wl-rt-chip { position: relative; min-width: 0; padding: 8px 10px 9px; border: 1px solid var(--line);
+      border-radius: 9px; background: var(--sunken); }
+    .wl-rt-t { display: block; font-size: 11px; font-weight: 700; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+    .wl-rt-chip .wl-tl-name { display: block; margin-top: 1px; font-size: 12.5px; font-weight: 550; line-height: 1.45;
+      color: var(--ink-2); word-break: keep-all; overflow-wrap: anywhere; }
+    .wl-rt-chip.is-done { background: var(--surface); border-color: var(--line-2); }
+    .wl-rt-chip.is-done .wl-rt-t { color: var(--live); }
+    .wl-rt-chip.is-done .wl-tl-name { color: var(--ink-3); }
+    .wl-rt-chip.is-now { background: color-mix(in srgb, var(--accent) 6%, var(--surface)); border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+    .wl-rt-chip.is-now .wl-tl-name { font-weight: 700; color: var(--ink); }
+    .wl-rt-chip.is-past { border-style: dashed; background: transparent; }
+    .wl-rt-chip.is-past .wl-tl-name { color: var(--ink-3); }
+    .wl-rt-chip.is-hold { border-style: dashed; }
+    .wl-rt-chip .wl-tl-badge { position: absolute; top: 7px; right: 8px; font-size: 10px; font-weight: 700; line-height: 1.6;
+      padding: 0 5px; border-radius: 999px; white-space: nowrap; }
+    .wl-tl-badge-done { color: var(--live); border: 1px solid color-mix(in srgb, var(--live) 55%, transparent); background: var(--surface); }
+    .wl-rt-chip a { padding: 0 !important; margin: 0 !important; color: inherit; text-decoration: none; }
+    .wl-rt-chip a:hover { text-decoration: underline; }
     .badge.wl-hold { color: var(--warn); border-color: var(--warn); background: transparent; }
-    .wl-tl .wl-note { margin-top: 12px; }
-    /* 활동 타임라인 상태 표시 — JS(wlTlSync)가 KST 현재 시각과 오늘 작업일지 기록으로 동적 계산. 정적 하드코딩 없음. */
-    .wl-tl-nowline { margin: 8px 0 0; padding: 7px 10px; font-size: 12.5px; line-height: 1.6; word-break: keep-all; color: var(--ink-2); background: color-mix(in srgb, var(--accent) 8%, transparent); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 8px; }
-    .wl-tl-nowline b { color: var(--ink); font-variant-numeric: tabular-nums; }
-    .wl-tl-badge { flex: none; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 999px; white-space: nowrap; }
-    .wl-tl-badge-done { color: var(--live); border: 1px solid var(--live); }
-    .wl-tl-badge-now { color: var(--accent); border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
-    .wl-tl-list li.is-now { background: color-mix(in srgb, var(--accent) 10%, transparent); border-radius: 8px; }
-    .wl-tl-list li.is-now::before { background: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 32%, transparent); }
-    .wl-tl-list li.is-now .wl-tl-name { font-weight: 700; color: var(--ink); }
-    .wl-tl-list li.is-done::before { background: var(--live); box-shadow: 0 0 0 1px var(--live); }
-    .wl-tl-list li.is-done .wl-tl-name { color: var(--ink-3); }
-    .wl-tl-list li.is-done a { color: inherit; text-decoration: none; }
-    .wl-tl-list li.is-done a:hover { text-decoration: underline; }
-    .wl-tl-list li.is-past { opacity: .72; }
-    .wl-tl-list li.is-future { opacity: .85; }
-    @media (max-width: 520px) {
-      .wl-tl-list li { gap: 6px; padding-left: 12px; }
-      .wl-tl-time { min-width: 78px; font-size: 12.5px; }
-      .wl-tl-name { font-size: 12.5px; }
+    .wl-rt-note { grid-column: 1 / -1; margin: 0; font-size: 11.5px; line-height: 1.6; color: var(--ink-3); word-break: keep-all; }
+    @media (max-width: 700px) {
+      .wl-now { grid-template-columns: auto minmax(0, 1fr); }
+      .wl-now-i { padding: 8px 11px; }
+      .wl-now-i:nth-child(3) { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--line); }
+      .wl-rail-leg .lg-hint { display: none; }
+    }
+    @media (max-width: 640px) {
+      .wl-date-info { display: none; }
+      #wlFoot .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .wl-rt-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+      .wl-rt-chip { padding: 7px 8px 8px; }
+      .wl-rt-t { font-size: 10.5px; }
+      .wl-rt-chip .wl-tl-name { font-size: 12px; }
+      .wl-hub-prog { gap: 8px; }
+    }
+    @media (max-width: 400px) {
+      .wl-hub-k { display: none; }
     }
     @media (max-width: 520px) {
       .wl-map-wrap { overflow-x: visible; }
@@ -2985,7 +3068,7 @@
     .seo-ai .badge { background: var(--sunken); border: 1px solid var(--line); color: var(--ink-2); }
 
     /* ── 방글이 작업일지: 필터·검색·일별 작업량 ──────────────── */
-    .wl-tools { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-inner); background: var(--surface); }
+    .wl-tools { margin-top: 14px; padding: 14px 0 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; }
     .wl-bars { display: flex; align-items: flex-end; gap: 12px; height: 70px; }
     .wl-bar-col { flex: 1 1 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 3px; height: 100%; min-width: 0; }
     .wl-bar-num { font-size: 11px; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
@@ -4671,11 +4754,11 @@
     .wl-ops-h { display: flex; align-items: baseline; gap: 8px; font-size: 11.5px; color: var(--ink-3); margin-bottom: 8px; }
     .wl-ops-h b { font-weight: 600; color: var(--ink-2); letter-spacing: 0.01em; }
     .wl-ops-h .wl-ops-meta { margin-left: auto; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .wl-rail { position: relative; height: 40px; margin: 0 2px; }
-    .wl-rail-track { position: absolute; left: 0; right: 0; top: 50%; height: 3px; border-radius: 999px; background: var(--sunken); border: 1px solid var(--line); transform: translateY(-50%); }
+    .wl-rail { position: relative; height: 60px; margin: 0 2px; }
+    .wl-rail-track { position: absolute; left: 0; right: 0; top: 64%; height: 3px; border-radius: 999px; background: var(--sunken); border: 1px solid var(--line); transform: translateY(-50%); }
     .wl-rail-track i { position: absolute; inset: 0; border-radius: inherit; background: color-mix(in srgb, var(--accent) 12%, transparent); }
     .wl-dot {
-      position: absolute; top: 50%; width: 10px; height: 10px; padding: 0; border-radius: 50%;
+      position: absolute; top: 50%; z-index: 2; width: 10px; height: 10px; padding: 0; border-radius: 50%;
       transform: translate(-50%, -50%); border: 2px solid var(--surface); cursor: pointer;
       background: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 26%, transparent);
       transition: transform 140ms var(--ease-out), box-shadow 140ms ease;
@@ -4684,8 +4767,8 @@
     .wl-dot.is-seo { background: var(--warn); box-shadow: 0 0 0 2px color-mix(in srgb, var(--warn) 28%, transparent); }
     .wl-dot:hover, .wl-dot:focus-visible { transform: translate(-50%, -50%) scale(1.45); outline: none; z-index: 3; }
     .wl-dot.is-sel { transform: translate(-50%, -50%) scale(1.55); box-shadow: 0 0 0 3px var(--ink); }
-    .wl-rail-now { position: absolute; top: 4px; bottom: 4px; width: 2px; background: var(--accent); opacity: .95; transform: translateX(-1px); z-index: 2; }
-    .wl-rail-now::after { content: "지금"; position: absolute; top: -1px; left: 50%; transform: translateX(-50%); font-size: 10px; font-weight: 700; color: var(--accent); background: var(--surface); padding: 0 3px; border: 1px solid var(--accent); border-radius: 4px; white-space: nowrap; z-index: 3; }
+    .wl-rail-now { position: absolute; top: 2px; bottom: 4px; width: 2px; background: var(--accent); opacity: .95; transform: translateX(-1px); z-index: 2; }
+    .wl-rail-now::after { content: attr(data-lbl); position: absolute; top: -3px; left: 50%; transform: translateX(-50%); font-size: 10px; font-weight: 700; color: var(--accent); background: var(--surface); padding: 0 3px; border: 1px solid var(--accent); border-radius: 4px; white-space: nowrap; z-index: 3; }
     .wl-rail-ticks { position: relative; display: flex; justify-content: space-between; margin: 2px 2px 0; font-size: 9.5px; color: var(--ink-4); font-variant-numeric: tabular-nums; }
     .wl-cat { margin-top: 12px; }
     .wl-cat-bar { display: flex; height: 9px; border-radius: 999px; overflow: hidden; background: var(--sunken); border: 1px solid var(--line); }
@@ -4726,7 +4809,7 @@
       .nrd-t { font-size: 14.5px; }
       .nrd-body { max-height: 280px; }
       .smx { grid-template-columns: repeat(auto-fill, minmax(9px, 1fr)); gap: 2.5px; }
-      .wl-rail { height: 36px; }
+      .wl-rail { height: 60px; }
       .wl-cat-legend { gap: 3px 12px; }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -5329,7 +5412,8 @@
 
     /* ── 46 — 뮤즈 AI 타임라인 ────────────────────────────────── */
     .v17-muse { display: flex; flex-direction: column; gap: 0; }
-    .v17-muse-row { display: grid; grid-template-columns: 44px 16px minmax(0, 1fr) auto; gap: 8px; align-items: start; padding: 9px 0; border-bottom: 1px solid var(--line); }
+    .v17-muse-row { display: grid; grid-template-columns: 44px 16px minmax(0, 1fr) auto; gap: 8px; align-items: start; padding: 9px 0; border-bottom: 1px solid var(--line); cursor: pointer; border-radius: 8px; transition: background-color 140ms ease; }
+    .v17-muse-row:hover { background: var(--sunken); }
     .v17-muse-row:last-child { border-bottom: 0; }
     .v17-muse-t { font-size: 10.5px; font-weight: 650; color: var(--ink-4); font-variant-numeric: tabular-nums; padding-top: 2px; }
     /* v18 — 점 색은 뜻을 가진 전용 색을 쓴다(밝은 화면에서도 초록·파랑이 갈리게) */
@@ -7193,295 +7277,118 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
 
   <!-- 방글이 작업일지 VIEW -->
   <main id="worklogView" style="display:none;">
-    <section class="panel">
+
+    <!-- ① 24시간 통합 활동 타임라인 — 오늘 진행률 · 지금 상태 · 다음 예정 · 접이식 예약 루틴 -->
+    <section class="panel wl-hub" id="wlHub">
+      <div class="wl-hub-top">
+        <div class="wl-hub-t">
+          <span class="sec-title">24시간 활동 타임라인</span>
+          <span class="wl-hub-k">방글이 · 뮤즈 AI</span>
+        </div>
+        <span class="wl-hub-meta" id="wlHubMeta">-</span>
+      </div>
+      <div class="wl-hub-prog" id="wlHubProg">
+        <span class="wl-hub-prog-k">오늘 루틴 진행</span>
+        <span class="wl-hub-prog-bar" role="img" aria-label="오늘 예약 루틴 진행률"><i id="wlHubProgFill"></i></span>
+        <span class="wl-hub-prog-v" id="wlHubProgVal">-</span>
+      </div>
+      <div class="wl-rail" id="wlRail"><div class="wl-rail-track"><i></i></div></div>
+      <div class="wl-rail-ticks"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+      <div class="wl-rail-leg">
+        <span><i class="lg-done"></i>완료</span>
+        <span><i class="lg-plan"></i>예약</span>
+        <span class="lg-hint">점을 누르면 그 기록으로 이동합니다</span>
+      </div>
+      <div class="wl-now" id="wlTlNow">
+        <div class="wl-now-i is-live" id="wlNowCellNow"><span class="wl-now-k" id="wlNowK">지금</span><b class="wl-now-v" id="wlNowT">--:--</b></div>
+        <div class="wl-now-i"><span class="wl-now-k" id="wlNowDoneK">직전 완료</span><b class="wl-now-v" id="wlNowDone">-</b></div>
+        <div class="wl-now-i"><span class="wl-now-k" id="wlNowNextK">다음 예정</span><b class="wl-now-v" id="wlNowNext">-</b></div>
+      </div>
+      <div class="wl-cat">
+        <div class="wl-cat-bar" id="wlCatBar"></div>
+        <div class="wl-cat-legend" id="wlCatLegend"></div>
+      </div>
+      <button type="button" class="wl-rt-toggle" id="wlRtToggle" aria-expanded="false" aria-controls="wlRt">
+        <span>예약 루틴 전체 <b id="wlRtCount">18건</b> 보기</span><i class="wl-rt-chev" aria-hidden="true"></i>
+      </button>
+      <div class="wl-rt" id="wlRt" hidden>
+        <div class="wl-rt-g">
+          <span class="wl-rt-k">아침</span>
+          <ul class="wl-rt-list">
+            <li class="wl-rt-chip" data-tl-min="488" data-tl-keys="발행"><span class="wl-rt-t">08:08</span><span class="wl-tl-name">아침 발행 <span class="wl-num">1건</span></span></li>
+            <li class="wl-rt-chip" data-tl-min="583" data-tl-keys="키워드 채집|채집기|V51"><span class="wl-rt-t">09:43</span><span class="wl-tl-name">키워드 채집</span></li>
+          </ul>
+        </div>
+        <div class="wl-rt-g">
+          <span class="wl-rt-k">오전</span>
+          <ul class="wl-rt-list">
+            <li class="wl-rt-chip" data-tl-min="630" data-tl-keys="내부링크"><span class="wl-rt-t">10:30쯤</span><span class="wl-tl-name">내부링크·허브 강화</span></li>
+            <li class="wl-rt-chip" data-tl-min="706" data-tl-keys="SEO 보고서|SEO 점검|SEO 일일"><span class="wl-rt-t">11:46</span><span class="wl-tl-name">SEO 보고서 점검</span></li>
+          </ul>
+        </div>
+        <div class="wl-rt-g">
+          <span class="wl-rt-k">오후</span>
+          <ul class="wl-rt-list">
+            <li class="wl-rt-chip" data-tl-min="780" data-tl-keys="두 번째 발행|세탁기 동파방지"><span class="wl-rt-t">13:00쯤</span><span class="wl-tl-name">두 번째 발행 <span class="wl-num">1건</span></span></li>
+            <li class="wl-rt-chip is-hold" data-tl-min="870" data-tl-hold="1"><span class="wl-rt-t">14:30쯤</span><span class="wl-tl-name">SNS 콘텐츠 제작 <span class="badge wl-hold">보류</span></span></li>
+            <li class="wl-rt-chip" data-tl-min="924" data-tl-keys="오후 개선"><span class="wl-rt-t">15:24</span><span class="wl-tl-name">오후 개선 <span class="wl-num">4건</span></span></li>
+            <li class="wl-rt-chip" data-tl-min="1038" data-tl-keys="배포·백링크|백링크|티스토리"><span class="wl-rt-t">17:18</span><span class="wl-tl-name">배포·백링크 <span class="wl-num">2건</span></span></li>
+          </ul>
+        </div>
+        <div class="wl-rt-g">
+          <span class="wl-rt-k">저녁</span>
+          <ul class="wl-rt-list">
+            <li class="wl-rt-chip" data-tl-min="1140" data-tl-keys="성과 분석|성과 브리프"><span class="wl-rt-t">19:00쯤</span><span class="wl-tl-name">성과 분석·내일 브리프</span></li>
+            <li class="wl-rt-chip" data-tl-min="1202" data-tl-keys="저녁 점검|저녁 준비"><span class="wl-rt-t">20:02</span><span class="wl-tl-name">저녁 점검·준비</span></li>
+            <li class="wl-rt-chip" data-tl-min="1305" data-tl-keys="자기발전"><span class="wl-rt-t">21:45</span><span class="wl-tl-name">자기발전</span></li>
+          </ul>
+        </div>
+        <div class="wl-rt-g">
+          <span class="wl-rt-k">주간 · 월간</span>
+          <ul class="wl-rt-list">
+            <li class="wl-rt-chip is-week"><span class="wl-rt-t">월 03:45</span><span class="wl-tl-name">V51 전체 키워드 채집</span></li>
+            <li class="wl-rt-chip is-week"><span class="wl-rt-t">월 10:03</span><span class="wl-tl-name">주간 SEO 리뷰</span></li>
+            <li class="wl-rt-chip is-week"><span class="wl-rt-t">수 10:03</span><span class="wl-tl-name">클러스터 기획</span></li>
+            <li class="wl-rt-chip is-week"><span class="wl-rt-t">금 10:03</span><span class="wl-tl-name">경쟁사·SERP 감사</span></li>
+            <li class="wl-rt-chip is-week"><span class="wl-rt-t">일 15:00</span><span class="wl-tl-name">배치 준비 <span class="wl-num">초안 2건</span></span></li>
+            <li class="wl-rt-chip is-week"><span class="wl-rt-t">매월 1일 10:03</span><span class="wl-tl-name">월간 SEO 감사</span></li>
+            <li class="wl-rt-chip is-week"><span class="wl-rt-t">매월 15일 10:03</span><span class="wl-tl-name">백링크·새로고침 스프린트</span></li>
+          </ul>
+        </div>
+        <p class="wl-rt-note">SNS는 계정 차단이 풀리지 않아 계획만 유지하고 게시를 보류합니다. <span class="wl-num">2026-12-14 13:04</span>에는 채널 상태 점검만 진행합니다. 하루 목표: 발행 <span class="wl-num">2건</span> · 개선 <span class="wl-num">4건</span> · 배포 <span class="wl-num">2건</span>.</p>
+      </div>
+    </section>
+
+    <!-- ② 뮤즈 AI 실시간 피드 — v17 buildMuse()가 이 허브 바로 뒤에 붙인다 -->
+
+    <!-- ③ 날짜·카테고리 필터 · 4일 작업량 → ④ 날짜별 상세 카드 -->
+    <section class="panel" id="wlPanel">
       <div class="sec-head">
-        <span class="sec-title">방글이 작업일지</span>
+        <span class="sec-title">날짜별 작업일지<span class="sec-title-k">상세 기록</span></span>
         <span class="meta-time">뮤즈 AI · 날짜별 작업 기록</span>
       </div>
-      <p class="wl-lead">스테이앤플랜 블로그를 세계 1등으로, 하루 애드센스 <span class="wl-num">$100</span>을 목표로 뮤즈 AI가 한 작업을 날짜별로 기록합니다. 무엇을 바꿨는지, 언제·어떤 순서로 했는지, 링크는 어디인지 함께 남깁니다.</p>
-      <div class="wl-sched">
-        <div class="sec-head">
-          <span class="sec-title">활동 타임라인</span>
-          <span class="meta-time">한국 시간(KST) 기준 · 예약된 루틴 · 시간은 대략</span>
-        </div>
-        <p class="wl-lead">방글이가 매일·매주 언제 무슨 작업을 하는지 한눈에 정리했습니다. 아래 날짜를 바꿔도 이 타임라인은 그대로 보입니다.</p>
-        <p class="wl-tl-nowline" id="wlTlNow">현재 시간대와 다음 작업은 자바스크립트로 표시됩니다.</p>
-        <div class="wl-tl">
-          <p class="wl-tl-gh">아침</p>
-          <ul class="wl-tl-list">
-            <li data-tl-min="488" data-tl-keys="발행"><span class="wl-tl-time">08:08</span><span class="wl-tl-name">아침 발행 <span class="wl-num">1건</span></span></li>
-            <li data-tl-min="583" data-tl-keys="키워드 채집|채집기|V51"><span class="wl-tl-time">09:43</span><span class="wl-tl-name">키워드 채집</span></li>
-          </ul>
-          <p class="wl-tl-gh">오전</p>
-          <ul class="wl-tl-list">
-            <li data-tl-min="630" data-tl-keys="내부링크"><span class="wl-tl-time">10:30쯤</span><span class="wl-tl-name">내부링크·허브 강화</span></li>
-            <li data-tl-min="706" data-tl-keys="SEO 보고서|SEO 점검|SEO 일일"><span class="wl-tl-time">11:46</span><span class="wl-tl-name">SEO 보고서 점검</span></li>
-          </ul>
-          <p class="wl-tl-gh">오후</p>
-          <ul class="wl-tl-list">
-            <li data-tl-min="780" data-tl-keys="두 번째 발행|세탁기 동파방지"><span class="wl-tl-time">13:00쯤</span><span class="wl-tl-name">두 번째 발행 <span class="wl-num">1건</span></span></li>
-            <li data-tl-min="870" data-tl-hold="1"><span class="wl-tl-time">14:30쯤</span><span class="wl-tl-name">SNS 콘텐츠 제작 <span class="badge wl-hold">보류</span></span></li>
-            <li data-tl-min="924" data-tl-keys="오후 개선"><span class="wl-tl-time">15:24</span><span class="wl-tl-name">오후 개선 <span class="wl-num">4건</span></span></li>
-            <li data-tl-min="1038" data-tl-keys="배포·백링크|백링크|티스토리"><span class="wl-tl-time">17:18</span><span class="wl-tl-name">배포·백링크 <span class="wl-num">2건</span></span></li>
-          </ul>
-          <p class="wl-tl-gh">저녁</p>
-          <ul class="wl-tl-list">
-            <li data-tl-min="1140" data-tl-keys="성과 분석|성과 브리프"><span class="wl-tl-time">19:00쯤</span><span class="wl-tl-name">성과 분석·내일 브리프</span></li>
-            <li data-tl-min="1202" data-tl-keys="저녁 점검|저녁 준비"><span class="wl-tl-time">20:02</span><span class="wl-tl-name">저녁 점검·준비</span></li>
-            <li data-tl-min="1305" data-tl-keys="자기발전"><span class="wl-tl-time">21:45</span><span class="wl-tl-name">자기발전</span></li>
-          </ul>
-          <p class="wl-tl-gh">주간 · 월간</p>
-          <ul class="wl-tl-list">
-            <li><span class="wl-tl-time">월 03:45</span><span class="wl-tl-name">V51 전체 키워드 채집</span></li>
-            <li><span class="wl-tl-time">월 10:03</span><span class="wl-tl-name">주간 SEO 리뷰</span></li>
-            <li><span class="wl-tl-time">수 10:03</span><span class="wl-tl-name">클러스터 기획</span></li>
-            <li><span class="wl-tl-time">금 10:03</span><span class="wl-tl-name">경쟁사·SERP 감사</span></li>
-            <li><span class="wl-tl-time">일 15:00</span><span class="wl-tl-name">배치 준비 <span class="wl-num">초안 2건</span></span></li>
-            <li><span class="wl-tl-time">매월 1일 10:03</span><span class="wl-tl-name">월간 SEO 감사</span></li>
-            <li><span class="wl-tl-time">매월 15일 10:03</span><span class="wl-tl-name">백링크·새로고침 스프린트</span></li>
-          </ul>
-          <p class="wl-note">SNS는 계정 차단이 풀리지 않아 계획만 유지하고 게시를 보류합니다. <span class="wl-num">2026-12-14 13:04</span>에는 채널 상태 점검만 진행합니다. 하루 목표: 발행 <span class="wl-num">2건</span> · 개선 <span class="wl-num">4건</span> · 배포 <span class="wl-num">2건</span>.</p>
-        </div>
-      </div>
+      <p class="wl-lead">뮤즈 AI가 스테이앤플랜에 한 작업을 날짜별로 기록합니다 — 무엇을 바꿨는지, 언제·어떤 순서로 했는지, 링크는 어디인지 함께 남깁니다.</p>
       <div class="wl-date-row">
         <label for="wlDateSel">날짜 선택</label>
         <select id="wlDateSel" class="mini-select wl-date-sel" onchange="wlPickDate()">
-          <option value="2026-12-14" data-info="선택한 날짜: 2026-12-14 월요일 · 작업 12건 (완료&nbsp;12건)" selected>2026-12-14 월요일 · 작업 12건</option>
+          <option value="2026-12-14" data-info="선택한 날짜: 2026-12-14 월요일 · 작업 13건 (완료&nbsp;13건)" selected>2026-12-14 월요일 · 작업 13건</option>
           <option value="2026-12-13" data-info="선택한 날짜: 2026-12-13 일요일 · 작업 8건 (완료&nbsp;8건)">2026-12-13 일요일 · 작업 8건</option>
           <option value="2026-12-12" data-info="선택한 날짜: 2026-12-12 토요일 · 작업 9건 (완료&nbsp;9건)">2026-12-12 토요일 · 작업 9건</option>
           <option value="2026-12-11" data-info="선택한 날짜: 2026-12-11 금요일 · 작업 15건 (완료&nbsp;15건)">2026-12-11 금요일 · 작업 15건</option>
           <option value="2026-12-10" data-info="선택한 날짜: 2026-12-10 목요일 · 작업 12건 (완료&nbsp;12건)">2026-12-10 목요일 · 작업 12건</option>
           <option value="all" data-info="모든 날짜의 기록을 보여줍니다.">전체 보기</option>
         </select>
-        <span class="wl-date-info" id="wlDateInfo">선택한 날짜: 2026-12-14 월요일 · 작업 12건 <span class="wl-num">(완료&nbsp;12건)</span></span>
+        <span class="wl-date-info" id="wlDateInfo">선택한 날짜: 2026-12-14 월요일 · 작업 13건 <span class="wl-num">(완료&nbsp;13건)</span></span>
       </div>
-                        <div class="wl-growth" data-wl-date="2026-12-14">
-      <div class="sec-head">
-        <span class="sec-title">스테이앤플랜 성장표</span>
-        <span class="meta-time">기준 2026-12-14</span>
-      </div>
-      <p class="wl-lead">지금 성장 중인지, 멈췄는지, 하락세인지 한눈에 보는 신호판입니다. 자세한 수치는 메모·SEO 탭에 있습니다.</p>
-      <div class="wl-signals">
-        <div class="wl-signal wl-signal-up">
-          <div class="wl-signal-k">트래픽</div>
-          <div class="wl-signal-v">성장 중</div>
-          <div class="wl-signal-s">네이버 클릭 <span class="wl-num">+397.7%</span> · 노출 <span class="wl-num">+223.1%</span> (12-14 확인값)</div>
-        </div>
-        <div class="wl-signal wl-signal-up">
-          <div class="wl-signal-k">신규 발행</div>
-          <div class="wl-signal-v">성장 중</div>
-          <div class="wl-signal-s">오늘 <span class="wl-num">1건</span> 발행 완료(08:18) · 티스토리 백링크 <span class="wl-num">2건</span> 발행(08:42) · 이미지 전면 교체(09:22)</div>
-        </div>
-      </div>
-      <p class="wl-sub">포털별 추세</p>
-      <ul class="wl-ul">
-        <li><span class="wl-arrow wl-up">↑↑</span> 네이버 — 급상승 · 30일 클릭 <span class="wl-num">1,900</span> (<span class="wl-num">+397.7%</span>, 12-14 확인값) · 최근 7일 클릭 -12.6%로 둔화</li>
-        <li><span class="wl-arrow wl-arrow-flat">→</span> 구글 — 횡보 · 7일 클릭 <span class="wl-num">8</span> · 노출 <span class="wl-num">597</span> · CTR <span class="wl-num">1.3%</span> · 평균 <span class="wl-num">11.4위</span> (12-14 주간 실측)</li>
-        <li><span class="wl-arrow wl-arrow-flat">→</span> 다음 — 횡보 · 일평균 검색 노출 <span class="wl-num">27</span> (12-13 확인값)</li>
-        <li><span class="wl-arrow wl-up">↑↑</span> 신규 발행 — 성장 중 · 오늘 가습기 구연산 세척 1건 발행 완료(08:18), 티스토리 재작성 백링크 2건 공개 발행(08:38·08:42)</li>
-      </ul>
-      <p class="wl-sub">목표 달성률</p>
-      <div class="wl-goal">
-        <div class="wl-goal-head"><span>애드센스 수익 목표</span><span class="wl-num">$0 / $100 · 0%</span></div>
-        <div class="wl-bar"><div class="wl-bar-fill" style="width:0%"></div></div>
-        <p class="wl-note">심사 대기 중이라 아직 수익이 없습니다.</p>
-      </div>
-      <p class="wl-note">기준 <span class="wl-num">2026-12-14 12:12</span> 내부링크 8개 추가(고아 글 3건) · 트래픽 수치는 12-14 확인값(네이버 30일 +397.7%·구글 7일 클릭 8·CTR 1.3% 정체)으로 갱신. 애드센스 준비 중(수익 <span class="wl-num">$0</span>).</p>
-      </div>
-<div class="wl-growth" data-wl-date="2026-12-13" style="display:none">
-      <div class="sec-head">
-        <span class="sec-title">스테이앤플랜 성장표</span>
-        <span class="meta-time">기준 2026-12-13</span>
-      </div>
-      <p class="wl-lead">지금 성장 중인지, 멈췄는지, 하락세인지 한눈에 보는 신호판입니다. 자세한 수치는 메모·SEO 탭에 있습니다.</p>
-      <div class="wl-signals">
-        <div class="wl-signal wl-signal-up">
-          <div class="wl-signal-k">트래픽</div>
-          <div class="wl-signal-v">성장 중</div>
-          <div class="wl-signal-s">네이버 클릭 <span class="wl-num">+577.8%</span> · 노출 <span class="wl-num">+326.9%</span></div>
-        </div>
-        <div class="wl-signal wl-signal-up">
-          <div class="wl-signal-k">신규 발행</div>
-          <div class="wl-signal-v">성장 중</div>
-          <div class="wl-signal-s">오늘 <span class="wl-num">1건</span> 발행 완료(09:51)</div>
-        </div>
-      </div>
-      <p class="wl-sub">포털별 추세</p>
-      <ul class="wl-ul">
-        <li><span class="wl-arrow wl-up">↑↑</span> 네이버 — 급상승 · 30일 클릭 <span class="wl-num">1,900</span> (<span class="wl-num">+577.8%</span>)</li>
-        <li><span class="wl-arrow wl-arrow-flat">→</span> 구글 — 횡보 · 28일 클릭 <span class="wl-num">39</span>, 평균 <span class="wl-num">12.2위</span> (오늘 실측)</li>
-        <li><span class="wl-arrow wl-arrow-flat">→</span> 다음 — 횡보 · 일평균 검색 노출 <span class="wl-num">27</span></li>
-        <li><span class="wl-arrow wl-up">↑↑</span> 신규 발행 — 성장 중 · 오늘 온열빨래건조대 1건 발행 완료(09:51)</li>
-      </ul>
-      <p class="wl-sub">목표 달성률</p>
-      <div class="wl-goal">
-        <div class="wl-goal-head"><span>애드센스 수익 목표</span><span class="wl-num">$0 / $100 · 0%</span></div>
-        <div class="wl-bar"><div class="wl-bar-fill" style="width:0%"></div></div>
-        <p class="wl-note">심사 대기 중이라 아직 수익이 없습니다.</p>
-      </div>
-      <p class="wl-note">기준 <span class="wl-num">2026-12-13</span> 11:46 확인 · 구글은 Search Console 오늘 실측, 네이버 30일 <span class="wl-num">1,900클릭</span>·노출 <span class="wl-num">22.6만</span>(12-12 리포트), 애드센스 준비 중(수익 <span class="wl-num">$0</span>). 오후 개선으로 스텐·요양기관정보마당·퇴직연금 글 3건을 고쳤습니다(15:49).</p>
-      </div>
-<div class="wl-growth" data-wl-date="2026-12-12" style="display:none">
-      <div class="sec-head">
-        <span class="sec-title">스테이앤플랜 성장표</span>
-        <span class="meta-time">기준 2026-12-12</span>
-      </div>
-      <p class="wl-lead">지금 성장 중인지, 멈췄는지, 하락세인지 한눈에 보는 신호판입니다. 자세한 수치는 메모·SEO 탭에 있습니다.</p>
-      <div class="wl-signals">
-        <div class="wl-signal wl-signal-up">
-          <div class="wl-signal-k">트래픽</div>
-          <div class="wl-signal-v">성장 중</div>
-          <div class="wl-signal-s">네이버 클릭 <span class="wl-num">+577.8%</span> · 노출 <span class="wl-num">+326.9%</span></div>
-        </div>
-        <div class="wl-signal wl-signal-up">
-          <div class="wl-signal-k">신규 발행</div>
-          <div class="wl-signal-v">성장 중</div>
-          <div class="wl-signal-s">오늘 <span class="wl-num">3건</span> 발행</div>
-        </div>
-      </div>
-      <p class="wl-sub">포털별 추세</p>
-      <ul class="wl-ul">
-        <li><span class="wl-arrow wl-up">↑↑</span> 네이버 — 급상승 · 30일 클릭 <span class="wl-num">1,900</span> (<span class="wl-num">+577.8%</span>)</li>
-        <li><span class="wl-arrow wl-arrow-flat">→</span> 구글 — 횡보 · 28일 클릭 <span class="wl-num">41</span>, 평균 <span class="wl-num">12.3위</span></li>
-        <li><span class="wl-arrow wl-arrow-flat">→</span> 다음 — 횡보 · 일평균 노출 <span class="wl-num">29</span></li>
-        <li><span class="wl-arrow wl-up">↑↑</span> 신규 발행 — 성장 중 · 오늘 <span class="wl-num">3건</span> 발행</li>
-      </ul>
-      <p class="wl-sub">클릭 막대</p>
-      <div class="wl-goal">
-        <div class="wl-goal-head"><span>네이버 30일 클릭</span><span class="wl-num">1,900</span></div>
-        <div class="wl-bar"><div class="wl-bar-fill" style="width:100%"></div></div>
-      </div>
-      <div class="wl-goal">
-        <div class="wl-goal-head"><span>구글 3개월 클릭</span><span class="wl-num">122</span></div>
-        <div class="wl-bar"><div class="wl-bar-fill" style="width:6%"></div></div>
-      </div>
-      <p class="wl-sub">목표 달성률</p>
-      <div class="wl-goal">
-        <div class="wl-goal-head"><span>애드센스 수익 목표</span><span class="wl-num">$0 / $100 · 0%</span></div>
-        <div class="wl-bar"><div class="wl-bar-fill" style="width:0%"></div></div>
-        <p class="wl-note">심사 대기 중이라 아직 수익이 없습니다.</p>
-      </div>
-      <p class="wl-note">기준 <span class="wl-num">2026-12-12</span> · 매일 오전 11시 자동 확인으로 업데이트됩니다. 자세한 수치는 메모·SEO 탭에서 확인하세요.</p>
-      <p class="wl-note">오늘 사업소득세계산기(08:05), 한파경보 기준(09:48), 수도 동파방지(09:53) 글 발행으로 오늘 3건 발행했습니다.</p>
-      </div>
-<div class="wl-growth" data-wl-date="2026-12-11" style="display:none">
-      <div class="sec-head">
-        <span class="sec-title">스테이앤플랜 성장표</span>
-        <span class="meta-time">기준 2026-12-11</span>
-      </div>
-      <p class="wl-lead">지금 성장 중인지, 멈췄는지, 하락세인지 한눈에 보는 신호판입니다. 자세한 수치는 메모·SEO 탭에 있습니다.</p>
-      <div class="wl-signals">
-        <div class="wl-signal wl-signal-up">
-          <div class="wl-signal-k">트래픽</div>
-          <div class="wl-signal-v">성장 중</div>
-          <div class="wl-signal-s">네이버 클릭 <span class="wl-num">+577.8%</span> · 노출 <span class="wl-num">+326.9%</span></div>
-        </div>
-        <div class="wl-signal wl-signal-up">
-          <div class="wl-signal-k">신규 발행</div>
-          <div class="wl-signal-v">성장 중</div>
-          <div class="wl-signal-s">오늘 <span class="wl-num">2건</span> 발행</div>
-        </div>
-      </div>
-      <p class="wl-sub">포털별 추세</p>
-      <ul class="wl-ul">
-        <li><span class="wl-arrow wl-up">↑↑</span> 네이버 — 급상승 · 30일 클릭 <span class="wl-num">1,900</span> (<span class="wl-num">+577.8%</span>)</li>
-        <li><span class="wl-arrow wl-arrow-flat">→</span> 구글 — 횡보 · 28일 클릭 <span class="wl-num">41</span>, 평균 <span class="wl-num">12.3위</span></li>
-        <li><span class="wl-arrow wl-arrow-flat">→</span> 다음 — 횡보 · 일평균 노출 <span class="wl-num">29</span></li>
-        <li><span class="wl-arrow wl-up">↑↑</span> 신규 발행 — 성장 중 · 오늘 <span class="wl-num">2건</span> 발행</li>
-      </ul>
-      <p class="wl-sub">클릭 막대</p>
-      <div class="wl-goal">
-        <div class="wl-goal-head"><span>네이버 30일 클릭</span><span class="wl-num">1,900</span></div>
-        <div class="wl-bar"><div class="wl-bar-fill" style="width:100%"></div></div>
-      </div>
-      <div class="wl-goal">
-        <div class="wl-goal-head"><span>구글 3개월 클릭</span><span class="wl-num">122</span></div>
-        <div class="wl-bar"><div class="wl-bar-fill" style="width:6%"></div></div>
-      </div>
-      <p class="wl-sub">목표 달성률</p>
-      <div class="wl-goal">
-        <div class="wl-goal-head"><span>애드센스 수익 목표</span><span class="wl-num">$0 / $100 · 0%</span></div>
-        <div class="wl-bar"><div class="wl-bar-fill" style="width:0%"></div></div>
-        <p class="wl-note">심사 대기 중이라 아직 수익이 없습니다.</p>
-      </div>
-      <p class="wl-note">기준 <span class="wl-num">2026-12-11</span> · 매일 오전 11시 자동 확인으로 업데이트됩니다. 자세한 수치는 메모·SEO 탭에서 확인하세요.</p>
-      <p class="wl-note">오늘 13:10 난방비, 13:23 퇴직금 글 발행으로 오늘 2건 발행했습니다.</p>
-      </div>
-      <div class="wl-growth" data-wl-date="2026-12-10" style="display:none">
-      <div class="sec-head">
-        <span class="sec-title">스테이앤플랜 성장표</span>
-        <span class="meta-time">기준 2026-12-10</span>
-      </div>
-      <p class="wl-lead">지금 성장 중인지, 멈췄는지, 하락세인지 한눈에 보는 신호판입니다. 자세한 수치는 메모·SEO 탭에 있습니다.</p>
-      <div class="wl-signals">
-        <div class="wl-signal wl-signal-up">
-          <div class="wl-signal-k">트래픽</div>
-          <div class="wl-signal-v">성장 중</div>
-          <div class="wl-signal-s">네이버 클릭 <span class="wl-num">+629.8%</span> · 노출 <span class="wl-num">+363%</span></div>
-        </div>
-        <div class="wl-signal wl-signal-stop">
-          <div class="wl-signal-k">신규 발행</div>
-          <div class="wl-signal-v">멈춤</div>
-          <div class="wl-signal-s">신규 발행 <span class="wl-num">18일째 0건</span></div>
-        </div>
-      </div>
-      <p class="wl-sub">포털별 추세</p>
-      <ul class="wl-ul">
-        <li><span class="wl-arrow wl-up">↑↑</span> 네이버 — 급상승 · 30일 클릭 <span class="wl-num">1,800</span> (<span class="wl-num">+629.8%</span>)</li>
-        <li><span class="wl-arrow wl-arrow-flat">→</span> 구글 — 횡보 · 3개월 클릭 <span class="wl-num">118</span>, 평균 <span class="wl-num">11.2위</span></li>
-        <li><span class="wl-arrow wl-arrow-flat">→</span> 다음 — 횡보 · 일평균 노출 <span class="wl-num">29</span></li>
-        <li><span class="wl-arrow wl-arrow-down">↓</span> 신규 발행 — 멈춤 · <span class="wl-num">18일째 0건</span></li>
-      </ul>
-      <p class="wl-sub">클릭 막대</p>
-      <div class="wl-goal">
-        <div class="wl-goal-head"><span>네이버 30일 클릭</span><span class="wl-num">1,800</span></div>
-        <div class="wl-bar"><div class="wl-bar-fill" style="width:100%"></div></div>
-      </div>
-      <div class="wl-goal">
-        <div class="wl-goal-head"><span>구글 3개월 클릭</span><span class="wl-num">118</span></div>
-        <div class="wl-bar"><div class="wl-bar-fill" style="width:7%"></div></div>
-      </div>
-      <p class="wl-sub">목표 달성률</p>
-      <div class="wl-goal">
-        <div class="wl-goal-head"><span>애드센스 수익 목표</span><span class="wl-num">$0 / $100 · 0%</span></div>
-        <div class="wl-bar"><div class="wl-bar-fill" style="width:0%"></div></div>
-        <p class="wl-note">심사 대기 중이라 아직 수익이 없습니다.</p>
-      </div>
-      <p class="wl-note">기준 <span class="wl-num">2026-12-10</span> · 매일 오전 11시 자동 확인으로 업데이트됩니다. 자세한 수치는 메모·SEO 탭에서 확인하세요.</p>
-      <p class="wl-note">오늘 17:19 새 글 발행으로 18일 만의 발행이 재개됐습니다. 위 “신규 발행 멈춤” 신호는 18일 공백 기간의 추세이며, 내일 자동 확인 때 갱신합니다.</p>
-      </div>
-      <div class="stat-grid stat-grid--wide">
-        <div class="stat-item">
-          <div class="stat-k">설치한 스킬</div>
-          <div class="stat-v"><span class="wl-num">20개</span></div>
-          <div class="stat-s">SEO · AEO · GEO · 네이버 · 다음 · 빙</div>
-        </div>
-        <div class="stat-item">
-          <div class="stat-k">301 리디렉션 확정</div>
-          <div class="stat-v"><span class="wl-num">12개</span></div>
-          <div class="stat-s">순수 404 14개 중 10개 + 라이브 404 2건</div>
-        </div>
-        <div class="stat-item">
-          <div class="stat-k">네이버 30일 클릭</div>
-          <div class="stat-v"><span class="wl-num">1,900개</span></div>
-          <div class="stat-s">노출 22.5만 · CTR 0.8%</div>
-        </div>
-        <div class="stat-item">
-          <div class="stat-k">네이버 색인</div>
-          <div class="stat-v">약 <span class="wl-num">163개</span></div>
-          <div class="stat-s">179개 발행 글 중 · 12월 8일 기준</div>
-        </div>
-      </div>
-      <div class="today-strip wl-strip"><span class="live-dot-sm"></span><span class="ts-count wl-done">완료</span><span class="ts-body">내부링크 강화 완료 (12:12) — 고아 글 3건에 링크 8개 추가·공개 검증 완료. 오늘 작업 12건입니다.</span></div>
-    </section>
+          </section>
 
 
     <section class="panel" data-wl-date="2026-12-14">
       <div class="sec-head">
         <span class="sec-title">2026-12-14 <span class="sec-title-k">월요일</span></span>
-        <span class="meta-time">오늘 작업 12건 · 완료 12건</span>
+        <span class="meta-time">오늘 작업 13건 · 완료 13건</span>
       </div>
-      <p class="wl-day-sum"><b>월요일</b> · 오늘 작업 <b>12건</b> 중 완료&nbsp;<b>12건</b> · 첫 완료 <span class="wl-num">08:18</span> · 마지막 완료 <span class="wl-num">12:12</span></p>
+      <p class="wl-day-sum"><b>월요일</b> · 오늘 작업 <b>13건</b> 중 완료&nbsp;<b>13건</b> · 첫 완료 <span class="wl-num">08:18</span> · 마지막 완료 <span class="wl-num">12:46</span></p>
 
       <article class="wl-entry">
         <div class="wl-head"><span class="wl-seq">1</span><span class="note-dot"></span><div class="wl-title">가습기 구연산 세척 글 신규 발행 (아침 발행 루틴)</div><span class="badge wl-done">완료</span></div>
@@ -7641,6 +7548,19 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
           <li>애드센스 수익 <span class="wl-num">$0</span> (심사 대기 중)</li>
         </ul>
         <a class="wl-link" href="https://staynplan.com/가습기-구연산-세척/" target="_blank" rel="noopener">글 보기 →</a>
+      </article>
+      <article class="wl-entry">
+        <div class="wl-head"><span class="wl-seq">13</span><span class="note-dot"></span><div class="wl-title">작업일지 24시간 타임라인 통합 — 세로 목록 걷어내고 모바일 중요도 순 재배열 (개선)</div><span class="badge wl-done">완료</span></div>
+        <div class="wl-meta"><span class="wl-time">12:46</span></div>
+        <p class="wl-sum">세로로만 길던 활동 타임라인을 24시간 리본 하나로 녹이고, 화면 순서를 중요도대로 다시 세웠습니다. 모바일에서 첫 화면에 &lsquo;지금 상태·다음 예정&rsquo;이 바로 보이고, 예약 루틴 18건은 필요할 때만 펼칩니다.</p>
+        <ul class="wl-ul">
+          <li>리본 통합 — 완료 기록 점(채움·작업 종류별 색) + 아직 기록이 없는 예약 루틴 점(빈 링·선 아래) + 지금 마커(<span class="wl-num">지금 HH:MM</span>)를 24시간 축 하나에 올렸습니다. 화면에서 10px 안에 겹치는 기록은 숫자 점으로 묶고, 누르면 그 카드로 이동합니다</li>
+          <li>상태 바 — <span class="wl-num">지금 · 직전 완료(시각+제목) · 다음 예정(시각+루틴)</span>을 한 줄에. 오늘 루틴 진행률(완료/예약)도 얇은 바로 표시합니다</li>
+          <li>예약 루틴 — 세로 목록 <span class="wl-num">18건</span>(매일 11·주간/월간 7)을 아침/오전/오후/저녁/주간·월간 칩 그리드로 옮기고 기본 접힘으로. ✓완료·미기록·보류 배지와 실시간 상태는 기존 로직 그대로 연동</li>
+          <li>순서 개편 — ① 24시간 통합 타임라인 ② 뮤즈 AI 실시간 피드(최근 6건 내림차순·누르면 그 카드로) ③ 날짜·카테고리 필터·4일 작업량 ④ 날짜별 상세 카드 ⑤ 운영 요약</li>
+          <li>정리 — 쓰지 않게 된 구버전 세로 타임라인 CSS·마크업을 지우고, 중복 카드(도구 상자)를 헤어라인으로 평탄화</li>
+          <li>검증 — PC 1440 · 모바일 390, 라이트/다크: 가로 넘침 <span class="wl-num">0</span> · WCAG AA 미달 <span class="wl-num">0</span> · 터치 28px 미만 <span class="wl-num">0</span> · JS pageerror <span class="wl-num">0</span> (투자·매매일지·복권·메모·SEO·작업일지 전수)</li>
+        </ul>
       </article>
     </section>
 
@@ -8316,6 +8236,235 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
       </article>
     </section>
 
+
+
+    <section class="panel" id="wlGrowth">
+<div class="wl-growth is-first" data-wl-date="2026-12-14">
+      <div class="sec-head">
+        <span class="sec-title">스테이앤플랜 성장표</span>
+        <span class="meta-time">기준 2026-12-14</span>
+      </div>
+      <p class="wl-lead">지금 성장 중인지, 멈췄는지, 하락세인지 한눈에 보는 신호판입니다. 자세한 수치는 메모·SEO 탭에 있습니다.</p>
+      <div class="wl-signals">
+        <div class="wl-signal wl-signal-up">
+          <div class="wl-signal-k">트래픽</div>
+          <div class="wl-signal-v">성장 중</div>
+          <div class="wl-signal-s">네이버 클릭 <span class="wl-num">+397.7%</span> · 노출 <span class="wl-num">+223.1%</span> (12-14 확인값)</div>
+        </div>
+        <div class="wl-signal wl-signal-up">
+          <div class="wl-signal-k">신규 발행</div>
+          <div class="wl-signal-v">성장 중</div>
+          <div class="wl-signal-s">오늘 <span class="wl-num">1건</span> 발행 완료(08:18) · 티스토리 백링크 <span class="wl-num">2건</span> 발행(08:42) · 이미지 전면 교체(09:22)</div>
+        </div>
+      </div>
+      <p class="wl-sub">포털별 추세</p>
+      <ul class="wl-ul">
+        <li><span class="wl-arrow wl-up">↑↑</span> 네이버 — 급상승 · 30일 클릭 <span class="wl-num">1,900</span> (<span class="wl-num">+397.7%</span>, 12-14 확인값) · 최근 7일 클릭 -12.6%로 둔화</li>
+        <li><span class="wl-arrow wl-arrow-flat">→</span> 구글 — 횡보 · 7일 클릭 <span class="wl-num">8</span> · 노출 <span class="wl-num">597</span> · CTR <span class="wl-num">1.3%</span> · 평균 <span class="wl-num">11.4위</span> (12-14 주간 실측)</li>
+        <li><span class="wl-arrow wl-arrow-flat">→</span> 다음 — 횡보 · 일평균 검색 노출 <span class="wl-num">27</span> (12-13 확인값)</li>
+        <li><span class="wl-arrow wl-up">↑↑</span> 신규 발행 — 성장 중 · 오늘 가습기 구연산 세척 1건 발행 완료(08:18), 티스토리 재작성 백링크 2건 공개 발행(08:38·08:42)</li>
+      </ul>
+      <p class="wl-sub">목표 달성률</p>
+      <div class="wl-goal">
+        <div class="wl-goal-head"><span>애드센스 수익 목표</span><span class="wl-num">$0 / $100 · 0%</span></div>
+        <div class="wl-bar"><div class="wl-bar-fill" style="width:0%"></div></div>
+        <p class="wl-note">심사 대기 중이라 아직 수익이 없습니다.</p>
+      </div>
+      <p class="wl-note">기준 <span class="wl-num">2026-12-14 12:12</span> 내부링크 8개 추가(고아 글 3건) · 트래픽 수치는 12-14 확인값(네이버 30일 +397.7%·구글 7일 클릭 8·CTR 1.3% 정체)으로 갱신. 애드센스 준비 중(수익 <span class="wl-num">$0</span>).</p>
+      </div>
+<div class="wl-growth" data-wl-date="2026-12-13" style="display:none">
+      <div class="sec-head">
+        <span class="sec-title">스테이앤플랜 성장표</span>
+        <span class="meta-time">기준 2026-12-13</span>
+      </div>
+      <p class="wl-lead">지금 성장 중인지, 멈췄는지, 하락세인지 한눈에 보는 신호판입니다. 자세한 수치는 메모·SEO 탭에 있습니다.</p>
+      <div class="wl-signals">
+        <div class="wl-signal wl-signal-up">
+          <div class="wl-signal-k">트래픽</div>
+          <div class="wl-signal-v">성장 중</div>
+          <div class="wl-signal-s">네이버 클릭 <span class="wl-num">+577.8%</span> · 노출 <span class="wl-num">+326.9%</span></div>
+        </div>
+        <div class="wl-signal wl-signal-up">
+          <div class="wl-signal-k">신규 발행</div>
+          <div class="wl-signal-v">성장 중</div>
+          <div class="wl-signal-s">오늘 <span class="wl-num">1건</span> 발행 완료(09:51)</div>
+        </div>
+      </div>
+      <p class="wl-sub">포털별 추세</p>
+      <ul class="wl-ul">
+        <li><span class="wl-arrow wl-up">↑↑</span> 네이버 — 급상승 · 30일 클릭 <span class="wl-num">1,900</span> (<span class="wl-num">+577.8%</span>)</li>
+        <li><span class="wl-arrow wl-arrow-flat">→</span> 구글 — 횡보 · 28일 클릭 <span class="wl-num">39</span>, 평균 <span class="wl-num">12.2위</span> (오늘 실측)</li>
+        <li><span class="wl-arrow wl-arrow-flat">→</span> 다음 — 횡보 · 일평균 검색 노출 <span class="wl-num">27</span></li>
+        <li><span class="wl-arrow wl-up">↑↑</span> 신규 발행 — 성장 중 · 오늘 온열빨래건조대 1건 발행 완료(09:51)</li>
+      </ul>
+      <p class="wl-sub">목표 달성률</p>
+      <div class="wl-goal">
+        <div class="wl-goal-head"><span>애드센스 수익 목표</span><span class="wl-num">$0 / $100 · 0%</span></div>
+        <div class="wl-bar"><div class="wl-bar-fill" style="width:0%"></div></div>
+        <p class="wl-note">심사 대기 중이라 아직 수익이 없습니다.</p>
+      </div>
+      <p class="wl-note">기준 <span class="wl-num">2026-12-13</span> 11:46 확인 · 구글은 Search Console 오늘 실측, 네이버 30일 <span class="wl-num">1,900클릭</span>·노출 <span class="wl-num">22.6만</span>(12-12 리포트), 애드센스 준비 중(수익 <span class="wl-num">$0</span>). 오후 개선으로 스텐·요양기관정보마당·퇴직연금 글 3건을 고쳤습니다(15:49).</p>
+      </div>
+<div class="wl-growth" data-wl-date="2026-12-12" style="display:none">
+      <div class="sec-head">
+        <span class="sec-title">스테이앤플랜 성장표</span>
+        <span class="meta-time">기준 2026-12-12</span>
+      </div>
+      <p class="wl-lead">지금 성장 중인지, 멈췄는지, 하락세인지 한눈에 보는 신호판입니다. 자세한 수치는 메모·SEO 탭에 있습니다.</p>
+      <div class="wl-signals">
+        <div class="wl-signal wl-signal-up">
+          <div class="wl-signal-k">트래픽</div>
+          <div class="wl-signal-v">성장 중</div>
+          <div class="wl-signal-s">네이버 클릭 <span class="wl-num">+577.8%</span> · 노출 <span class="wl-num">+326.9%</span></div>
+        </div>
+        <div class="wl-signal wl-signal-up">
+          <div class="wl-signal-k">신규 발행</div>
+          <div class="wl-signal-v">성장 중</div>
+          <div class="wl-signal-s">오늘 <span class="wl-num">3건</span> 발행</div>
+        </div>
+      </div>
+      <p class="wl-sub">포털별 추세</p>
+      <ul class="wl-ul">
+        <li><span class="wl-arrow wl-up">↑↑</span> 네이버 — 급상승 · 30일 클릭 <span class="wl-num">1,900</span> (<span class="wl-num">+577.8%</span>)</li>
+        <li><span class="wl-arrow wl-arrow-flat">→</span> 구글 — 횡보 · 28일 클릭 <span class="wl-num">41</span>, 평균 <span class="wl-num">12.3위</span></li>
+        <li><span class="wl-arrow wl-arrow-flat">→</span> 다음 — 횡보 · 일평균 노출 <span class="wl-num">29</span></li>
+        <li><span class="wl-arrow wl-up">↑↑</span> 신규 발행 — 성장 중 · 오늘 <span class="wl-num">3건</span> 발행</li>
+      </ul>
+      <p class="wl-sub">클릭 막대</p>
+      <div class="wl-goal">
+        <div class="wl-goal-head"><span>네이버 30일 클릭</span><span class="wl-num">1,900</span></div>
+        <div class="wl-bar"><div class="wl-bar-fill" style="width:100%"></div></div>
+      </div>
+      <div class="wl-goal">
+        <div class="wl-goal-head"><span>구글 3개월 클릭</span><span class="wl-num">122</span></div>
+        <div class="wl-bar"><div class="wl-bar-fill" style="width:6%"></div></div>
+      </div>
+      <p class="wl-sub">목표 달성률</p>
+      <div class="wl-goal">
+        <div class="wl-goal-head"><span>애드센스 수익 목표</span><span class="wl-num">$0 / $100 · 0%</span></div>
+        <div class="wl-bar"><div class="wl-bar-fill" style="width:0%"></div></div>
+        <p class="wl-note">심사 대기 중이라 아직 수익이 없습니다.</p>
+      </div>
+      <p class="wl-note">기준 <span class="wl-num">2026-12-12</span> · 매일 오전 11시 자동 확인으로 업데이트됩니다. 자세한 수치는 메모·SEO 탭에서 확인하세요.</p>
+      <p class="wl-note">오늘 사업소득세계산기(08:05), 한파경보 기준(09:48), 수도 동파방지(09:53) 글 발행으로 오늘 3건 발행했습니다.</p>
+      </div>
+<div class="wl-growth" data-wl-date="2026-12-11" style="display:none">
+      <div class="sec-head">
+        <span class="sec-title">스테이앤플랜 성장표</span>
+        <span class="meta-time">기준 2026-12-11</span>
+      </div>
+      <p class="wl-lead">지금 성장 중인지, 멈췄는지, 하락세인지 한눈에 보는 신호판입니다. 자세한 수치는 메모·SEO 탭에 있습니다.</p>
+      <div class="wl-signals">
+        <div class="wl-signal wl-signal-up">
+          <div class="wl-signal-k">트래픽</div>
+          <div class="wl-signal-v">성장 중</div>
+          <div class="wl-signal-s">네이버 클릭 <span class="wl-num">+577.8%</span> · 노출 <span class="wl-num">+326.9%</span></div>
+        </div>
+        <div class="wl-signal wl-signal-up">
+          <div class="wl-signal-k">신규 발행</div>
+          <div class="wl-signal-v">성장 중</div>
+          <div class="wl-signal-s">오늘 <span class="wl-num">2건</span> 발행</div>
+        </div>
+      </div>
+      <p class="wl-sub">포털별 추세</p>
+      <ul class="wl-ul">
+        <li><span class="wl-arrow wl-up">↑↑</span> 네이버 — 급상승 · 30일 클릭 <span class="wl-num">1,900</span> (<span class="wl-num">+577.8%</span>)</li>
+        <li><span class="wl-arrow wl-arrow-flat">→</span> 구글 — 횡보 · 28일 클릭 <span class="wl-num">41</span>, 평균 <span class="wl-num">12.3위</span></li>
+        <li><span class="wl-arrow wl-arrow-flat">→</span> 다음 — 횡보 · 일평균 노출 <span class="wl-num">29</span></li>
+        <li><span class="wl-arrow wl-up">↑↑</span> 신규 발행 — 성장 중 · 오늘 <span class="wl-num">2건</span> 발행</li>
+      </ul>
+      <p class="wl-sub">클릭 막대</p>
+      <div class="wl-goal">
+        <div class="wl-goal-head"><span>네이버 30일 클릭</span><span class="wl-num">1,900</span></div>
+        <div class="wl-bar"><div class="wl-bar-fill" style="width:100%"></div></div>
+      </div>
+      <div class="wl-goal">
+        <div class="wl-goal-head"><span>구글 3개월 클릭</span><span class="wl-num">122</span></div>
+        <div class="wl-bar"><div class="wl-bar-fill" style="width:6%"></div></div>
+      </div>
+      <p class="wl-sub">목표 달성률</p>
+      <div class="wl-goal">
+        <div class="wl-goal-head"><span>애드센스 수익 목표</span><span class="wl-num">$0 / $100 · 0%</span></div>
+        <div class="wl-bar"><div class="wl-bar-fill" style="width:0%"></div></div>
+        <p class="wl-note">심사 대기 중이라 아직 수익이 없습니다.</p>
+      </div>
+      <p class="wl-note">기준 <span class="wl-num">2026-12-11</span> · 매일 오전 11시 자동 확인으로 업데이트됩니다. 자세한 수치는 메모·SEO 탭에서 확인하세요.</p>
+      <p class="wl-note">오늘 13:10 난방비, 13:23 퇴직금 글 발행으로 오늘 2건 발행했습니다.</p>
+      </div>
+      <div class="wl-growth" data-wl-date="2026-12-10" style="display:none">
+      <div class="sec-head">
+        <span class="sec-title">스테이앤플랜 성장표</span>
+        <span class="meta-time">기준 2026-12-10</span>
+      </div>
+      <p class="wl-lead">지금 성장 중인지, 멈췄는지, 하락세인지 한눈에 보는 신호판입니다. 자세한 수치는 메모·SEO 탭에 있습니다.</p>
+      <div class="wl-signals">
+        <div class="wl-signal wl-signal-up">
+          <div class="wl-signal-k">트래픽</div>
+          <div class="wl-signal-v">성장 중</div>
+          <div class="wl-signal-s">네이버 클릭 <span class="wl-num">+629.8%</span> · 노출 <span class="wl-num">+363%</span></div>
+        </div>
+        <div class="wl-signal wl-signal-stop">
+          <div class="wl-signal-k">신규 발행</div>
+          <div class="wl-signal-v">멈춤</div>
+          <div class="wl-signal-s">신규 발행 <span class="wl-num">18일째 0건</span></div>
+        </div>
+      </div>
+      <p class="wl-sub">포털별 추세</p>
+      <ul class="wl-ul">
+        <li><span class="wl-arrow wl-up">↑↑</span> 네이버 — 급상승 · 30일 클릭 <span class="wl-num">1,800</span> (<span class="wl-num">+629.8%</span>)</li>
+        <li><span class="wl-arrow wl-arrow-flat">→</span> 구글 — 횡보 · 3개월 클릭 <span class="wl-num">118</span>, 평균 <span class="wl-num">11.2위</span></li>
+        <li><span class="wl-arrow wl-arrow-flat">→</span> 다음 — 횡보 · 일평균 노출 <span class="wl-num">29</span></li>
+        <li><span class="wl-arrow wl-arrow-down">↓</span> 신규 발행 — 멈춤 · <span class="wl-num">18일째 0건</span></li>
+      </ul>
+      <p class="wl-sub">클릭 막대</p>
+      <div class="wl-goal">
+        <div class="wl-goal-head"><span>네이버 30일 클릭</span><span class="wl-num">1,800</span></div>
+        <div class="wl-bar"><div class="wl-bar-fill" style="width:100%"></div></div>
+      </div>
+      <div class="wl-goal">
+        <div class="wl-goal-head"><span>구글 3개월 클릭</span><span class="wl-num">118</span></div>
+        <div class="wl-bar"><div class="wl-bar-fill" style="width:7%"></div></div>
+      </div>
+      <p class="wl-sub">목표 달성률</p>
+      <div class="wl-goal">
+        <div class="wl-goal-head"><span>애드센스 수익 목표</span><span class="wl-num">$0 / $100 · 0%</span></div>
+        <div class="wl-bar"><div class="wl-bar-fill" style="width:0%"></div></div>
+        <p class="wl-note">심사 대기 중이라 아직 수익이 없습니다.</p>
+      </div>
+      <p class="wl-note">기준 <span class="wl-num">2026-12-10</span> · 매일 오전 11시 자동 확인으로 업데이트됩니다. 자세한 수치는 메모·SEO 탭에서 확인하세요.</p>
+      <p class="wl-note">오늘 17:19 새 글 발행으로 18일 만의 발행이 재개됐습니다. 위 “신규 발행 멈춤” 신호는 18일 공백 기간의 추세이며, 내일 자동 확인 때 갱신합니다.</p>
+      </div>
+    </section>
+
+    <section class="panel" id="wlFoot">
+      <div class="sec-head">
+        <span class="sec-title">작업일지 요약<span class="sec-title-k">운영 지표</span></span>
+        <span class="meta-time">뮤즈 AI · 누적 기준</span>
+      </div>
+      <div class="stat-grid stat-grid--wide">
+        <div class="stat-item">
+          <div class="stat-k">설치한 스킬</div>
+          <div class="stat-v"><span class="wl-num">20개</span></div>
+          <div class="stat-s">SEO · AEO · GEO · 네이버 · 다음 · 빙</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-k">301 리디렉션 확정</div>
+          <div class="stat-v"><span class="wl-num">12개</span></div>
+          <div class="stat-s">순수 404 14개 중 10개 + 라이브 404 2건</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-k">네이버 30일 클릭</div>
+          <div class="stat-v"><span class="wl-num">1,900개</span></div>
+          <div class="stat-s">노출 22.5만 · CTR 0.8%</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-k">네이버 색인</div>
+          <div class="stat-v">약 <span class="wl-num">163개</span></div>
+          <div class="stat-s">179개 발행 글 중 · 12월 8일 기준</div>
+        </div>
+      </div>
+      <div class="today-strip wl-strip"><span class="live-dot-sm"></span><span class="ts-count wl-done">완료</span><span class="ts-body">24시간 타임라인 통합 완료 (12:46) — 세로 활동 타임라인을 리본 하나로 합치고 모바일 순서를 중요도대로 재배열. 오늘 작업 13건입니다.</span></div>
+    </section>
 
   </main>
 
@@ -21700,31 +21849,133 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
       ["improve", "수정·개선", "c-improve", "var(--accent)"],
       ["seo", "SEO·점검", "c-seo", "var(--warn)"],
     ];
+    function wlHHMM(min) {
+      return String(Math.floor(min / 60)).padStart(2, "0") + ":" + String(min % 60).padStart(2, "0");
+    }
+    function wlTodayEntries() {
+      const today = ymd(kstNow());
+      const out = [];
+      Array.prototype.forEach.call(document.querySelectorAll('#worklogView [data-wl-date="' + today + '"] .wl-entry'), function (en) {
+        const m = (((en.querySelector(".wl-time") || {}).textContent || "").trim().match(/(\d{1,2}):(\d{2})/));
+        out.push({
+          el: en, min: m ? (+m[1]) * 60 + (+m[2]) : null,
+          title: ((en.querySelector(".wl-title") || {}).textContent || "").trim(),
+          text: ((en.querySelector(".wl-title") || {}).textContent || "") + " " + ((en.querySelector(".wl-sum") || {}).textContent || ""),
+        });
+      });
+      return out.sort(function (a, b) { return (a.min == null ? 1e9 : a.min) - (b.min == null ? 1e9 : b.min); });
+    }
+    function wlRoutineItems() {
+      return Array.prototype.slice.call(document.querySelectorAll("#wlRt li[data-tl-min]"));
+    }
+    // 리본 — 완료 기록 점(채움) + 아직 기록이 없는 예약 루틴 점(빈 링) + 지금 마커.
     function wlOpsSync() {
       const rail = document.getElementById("wlRail");
       if (!rail) return;
-      Array.prototype.forEach.call(rail.querySelectorAll(".wl-dot, .wl-rail-now"), function (x) { x.remove(); });
-      const all = wlOpsEntries();
-      const shown = all.filter(function (e) { return !e.off; });
+      Array.prototype.forEach.call(rail.querySelectorAll(".wl-dot, .wl-rail-now, .wl-plan"), function (x) { x.remove(); });
+      const sel = document.getElementById("wlDateSel");
+      const dv = sel ? sel.value : "all";
+      const now = kstNow();
+      const today = ymd(now);
+      const isToday = dv === "all" || dv === today;
+      const nowMin = now.getHours() * 60 + now.getMinutes();
+      const shownAll = wlOpsEntries().filter(function (e) { return !e.off; });
+      // 허브는 '오늘'의 24시간 — 전체 보기에서도 리본은 오늘 기록만 그린다(전체 날짜를 한 축에 겹치면 거짓말이 된다).
+      const shown = dv === "all" ? shownAll.filter(function (e) { return e.date === today; }) : shownAll;
       const timed = shown.filter(function (e) { return e.min != null; }).sort(function (a, b) { return a.min - b.min; });
-      const meta = document.getElementById("wlRailMeta");
-      if (meta) {
-        meta.textContent = timed.length
-          ? timed.length + "건 · " + timed[0].time + "~" + timed[timed.length - 1].time
-          : "시각 기록 없음";
+
+      // 허브 머리 — 오늘(또는 선택일) 기록 건수
+      const hubMeta = document.getElementById("wlHubMeta");
+      if (hubMeta) {
+        const doneN = shown.filter(function (e) {
+          return /완료/.test(((e.el.querySelector(".badge") || {}).textContent || ""));
+        }).length;
+        hubMeta.textContent = isToday
+          ? "오늘 작업 " + shown.length + "건 · 완료 " + doneN + "건"
+          : dv.slice(5).replace("-", ".") + " 기록 " + shown.length + "건";
       }
+
+      // 점 배치 — 레인 3개. 간격 기준은 리본 실제 폭(px)에서 뽑아 좁은 화면에서도 겹치지 않게.
+      // 6분 안에 끝난 기록들은 숫자 점 하나로 묶는다(모바일에서 08~12시 기록이 한 덩어리로 뭉치던 문제).
+      const LANES = [40, 62];       // 완료 기록은 선 위 두 레인
+      const PLAN_LANE = 88;         // 예약 루틴(빈 링)은 선 아래 한 레인 — 완료와 세로로 갈라 읽힌다
+      const railW = rail.clientWidth || 360;
+      const gapPct = Math.max(1.35, (15 / railW) * 100);
       const used = [];
-      const LANES = [26, 50, 74];
-      timed.forEach(function (e) {
-        const pct = Math.min(100, Math.max(0, (e.min / 1440) * 100));
+      const place = function (min) {
+        const pct = Math.min(100, Math.max(0, (min / 1440) * 100));
         let lane = 0;
-        while (lane < LANES.length - 1 && used.some(function (u) { return u.lane === lane && Math.abs(u.pct - pct) < 4.2; })) lane++;
+        while (lane < LANES.length - 1 && used.some(function (u) { return u.lane === lane && Math.abs(u.pct - pct) < gapPct; })) lane++;
         used.push({ pct: pct, lane: lane });
+        return { pct: pct, lane: lane };
+      };
+      const marks = [];
+      const MIN_PX = 10;      // 점 사이 최소 간격(px) — 이보다 가까운 기록은 숫자 점으로 묶는다
+      timed.forEach(function (e) {
+        const last = marks.length ? marks[marks.length - 1] : null;
+        const dx = last ? ((e.min - last.min) / 1440) * railW : 1e9;
+        if (last && !last.plan && dx < MIN_PX) { last.items.push(e); return; }
+        marks.push({ min: e.min, items: [e] });
+      });
+      if (isToday) {
+        wlRoutineItems().forEach(function (li) {
+          const min = +li.dataset.tlMin;
+          if (li.dataset.tlHold === "1") return;
+          if (li.classList.contains("is-done")) return;   // 완료 루틴은 기록 점이 이미 있다
+          marks.push({ min: min, plan: li });             // 예약 점은 선 아래 전용 레인 — 기록 점과 세로로 갈라 겹치지 않는다
+        });
+      }
+      marks.sort(function (a, b) { return a.min - b.min || (a.items ? -1 : 1); });
+      marks.forEach(function (m) {
+        const pos = m.plan ? { pct: Math.min(100, Math.max(0, (m.min / 1440) * 100)), lane: 0 } : place(m.min);
+        if (m.plan) {
+          const nm = ((m.plan.querySelector(".wl-tl-name") || {}).textContent || "").replace(/\s+/g, " ").trim();
+          const past = m.min <= nowMin;
+          const p = document.createElement("button");
+          p.type = "button";
+          p.className = "wl-plan" + (past ? " is-past" : "");
+          p.style.left = pos.pct.toFixed(2) + "%";
+          p.style.top = PLAN_LANE + "%";
+          p.setAttribute("aria-label", "예약 " + wlHHMM(m.min) + " " + nm);
+          const ptip = function () {
+            const r = p.getBoundingClientRect();
+            v14TipShow('<span class="tt-k">예약 · ' + wlHHMM(m.min) + (past ? " (지남)" : " 예정") + "</span>" + escHtml(nm), r.left + r.width / 2, r.top - 2);
+          };
+          p.addEventListener("pointerenter", ptip);
+          p.addEventListener("pointerleave", v14TipHide);
+          p.addEventListener("focus", ptip);
+          p.addEventListener("blur", v14TipHide);
+          rail.appendChild(p);
+          return;
+        }
+        const list = m.items;
+        if (list.length > 1) {
+          const d = document.createElement("button");
+          d.type = "button";
+          d.className = "wl-dot is-cluster";
+          d.style.left = pos.pct.toFixed(2) + "%";
+          d.style.top = LANES[pos.lane] + "%";
+          d.textContent = String(list.length);
+          d.setAttribute("aria-label", list.length + "건 · " + list[0].time + "~" + list[list.length - 1].time);
+          const ctip = function () {
+            const r = d.getBoundingClientRect();
+            v14TipShow('<span class="tt-k">' + list.length + "건 · " + escHtml(list[0].time) + "~" + escHtml(list[list.length - 1].time) + "</span>"
+              + list.map(function (x) { return escHtml(x.title); }).join(" · "), r.left + r.width / 2, r.top - 2);
+          };
+          d.addEventListener("pointerenter", ctip);
+          d.addEventListener("pointerleave", v14TipHide);
+          d.addEventListener("focus", ctip);
+          d.addEventListener("blur", v14TipHide);
+          d.addEventListener("click", function () { v14TipHide(); wlJump(list[list.length - 1].el); });
+          rail.appendChild(d);
+          return;
+        }
+        const e = list[0];
         const d = document.createElement("button");
         d.type = "button";
         d.className = "wl-dot" + (e.cat === "publish" ? " is-publish" : e.cat === "seo" ? " is-seo" : "");
-        d.style.left = pct.toFixed(2) + "%";
-        d.style.top = LANES[lane] + "%";
+        d.style.left = pos.pct.toFixed(2) + "%";
+        d.style.top = LANES[pos.lane] + "%";
         d.setAttribute("aria-label", e.time + " " + e.title);
         const tip = function () {
           const r = d.getBoundingClientRect();
@@ -21738,37 +21989,32 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
         d.addEventListener("click", function () { v14TipHide(); wlJump(e.el); });
         rail.appendChild(d);
       });
-      const sel = document.getElementById("wlDateSel");
-      const dv = sel ? sel.value : "all";
-      if (dv === "all" || dv === ymd(kstNow())) {
-        const now = kstNow();
-        const pct = Math.min(100, ((now.getHours() * 60 + now.getMinutes()) / 1440) * 100);
+
+      // 지금 마커 — 오늘(또는 전체)에서만
+      if (isToday) {
+        const pct = Math.min(100, (nowMin / 1440) * 100);
         const mk = document.createElement("span");
-        mk.className = "wl-rail-now";
+        mk.className = "wl-rail-now" + (pct > 86 ? " is-edge" : "");
         mk.style.left = pct.toFixed(2) + "%";
+        mk.setAttribute("data-lbl", "지금 " + wlHHMM(nowMin));
         rail.appendChild(mk);
       }
       wlCatSync(shown);
       try { wlTlSync(); } catch (e) { console.warn("v14 타임라인 상태 실패:", e); }
     }
-    // 활동 타임라인 상태: KST 현재 시각 + 오늘 작업일지 기록으로 완료/지금/예정을 표시한다.
-    // shortcut: 완료 판별은 제목·요약 키워드 + 예정 시각 전후 60분/180분 창 매칭 — 제목이 바뀌면 매칭이 안 될 수 있다.
+    // 예약 루틴 상태 + 상태 바(지금·직전 완료·다음 예정) + 오늘 루틴 진행률.
+    // 완료 판별: 제목·요약 키워드 + 예정 시각 전후 60분/180분 창 매칭(제목이 바뀌면 매칭이 빗나갈 수 있다).
     function wlTlSync() {
-      const nowEl = document.getElementById("wlTlNow");
-      const items = Array.prototype.slice.call(document.querySelectorAll(".wl-tl-list li[data-tl-min]"));
-      if (!items.length) return;
+      const items = wlRoutineItems();
+      const sel = document.getElementById("wlDateSel");
+      const dv = sel ? sel.value : "all";
       const now = kstNow();
       const nowMin = now.getHours() * 60 + now.getMinutes();
       const today = ymd(now);
-      const done = [];
-      Array.prototype.forEach.call(document.querySelectorAll('#worklogView [data-wl-date="' + today + '"] .wl-entry'), function (en) {
-        const m = (((en.querySelector(".wl-time") || {}).textContent || "").trim().match(/(\d{1,2}):(\d{2})/));
-        done.push({
-          el: en, min: m ? (+m[1]) * 60 + (+m[2]) : null,
-          text: ((en.querySelector(".wl-title") || {}).textContent || "") + " " + ((en.querySelector(".wl-sum") || {}).textContent || ""),
-        });
-      });
-      let cur = null, next = null;
+      const isToday = dv === "all" || dv === today;
+      const done = wlTodayEntries();
+
+      let next = null, dailyDone = 0, dailyTotal = 0;
       items.forEach(function (li) {
         const min = +li.dataset.tlMin;
         const hold = li.dataset.tlHold === "1";
@@ -21776,15 +22022,15 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
         li.classList.remove("is-done", "is-now", "is-past", "is-future");
         Array.prototype.forEach.call(li.querySelectorAll(".wl-tl-badge"), function (b) { b.remove(); });
         const name = li.querySelector(".wl-tl-name");
-        if (!name || !name.dataset.tlPlain) {
-          if (name) { name.dataset.tlPlain = name.innerHTML; }
-        }
+        if (name && !name.dataset.tlPlain) name.dataset.tlPlain = name.innerHTML;
         if (name) name.innerHTML = name.dataset.tlPlain;
         let hit = null;
-        if (!hold) hit = done.find(function (e) {
+        if (!hold && isToday) hit = done.find(function (e) {
           return e.min != null && e.min >= min - 60 && e.min <= min + 180 && keys.some(function (k) { return e.text.indexOf(k) !== -1; });
         });
+        if (!hold) dailyTotal++;
         if (hit) {
+          if (!hold) dailyDone++;
           li.classList.add("is-done");
           const b = document.createElement("span");
           b.className = "wl-tl-badge wl-tl-badge-done";
@@ -21798,32 +22044,72 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
             name.innerHTML = "";
             name.appendChild(a);
           }
+        } else if (!isToday) {
+          /* 지난 기록일 — 시계 기준 상태는 의미가 없어 그대로 둔다 */
         } else if (min <= nowMin) {
           li.classList.add("is-past");
           li.title = "아직 작업일지 기록이 없습니다";
+          const b = document.createElement("span");
+          b.className = "wl-tl-badge wl-tl-badge-miss";
+          b.textContent = "미기록";
+          li.appendChild(b);
         } else {
           li.classList.add("is-future");
         }
-        if (!hold && min <= nowMin) cur = { li: li, min: min, done: !!hit };
-        if (!hold && !next && min > nowMin) next = { li: li, min: min };
+        if (!hold && isToday && !next && min > nowMin) next = { li: li, min: min };
       });
-      if (cur && !cur.done) {
-        cur.li.classList.remove("is-past");
-        cur.li.classList.add("is-now");
-        const b = document.createElement("span");
-        b.className = "wl-tl-badge wl-tl-badge-now";
-        b.textContent = "지금";
-        cur.li.appendChild(b);
+
+      // 오늘 루틴 진행 바
+      const prog = document.getElementById("wlHubProg");
+      if (prog) prog.hidden = !isToday;
+      if (isToday) {
+        const fill = document.getElementById("wlHubProgFill");
+        const val = document.getElementById("wlHubProgVal");
+        const pct = dailyTotal ? Math.round((dailyDone / dailyTotal) * 100) : 0;
+        if (fill) fill.style.width = pct + "%";
+        if (val) val.textContent = dailyDone + "/" + dailyTotal + " · " + pct + "%";
       }
-      if (nowEl) {
-        const hh = String(now.getHours()).padStart(2, "0"), mm = String(now.getMinutes()).padStart(2, "0");
-        const nm = function (li) { return (li.querySelector(".wl-tl-name") || {}).textContent.replace(/\s+/g, " ").trim(); };
-        const tm = function (min) { return String(Math.floor(min / 60)).padStart(2, "0") + ":" + String(min % 60).padStart(2, "0"); };
-        let t = "지금은 <b>" + hh + ":" + mm + "</b>";
-        if (cur) t += " · 지금 시간대: <b>" + nm(cur.li) + "(" + tm(cur.min) + ")" + (cur.done ? " 완료" : "") + "</b>";
-        if (next) t += " · 다음 작업: <b>" + nm(next.li) + "(" + tm(next.min) + ")</b>";
-        else t += " · 오늘 루틴 종료 · 내일 첫 작업: <b>아침 발행(08:08)</b>";
-        nowEl.innerHTML = t;
+
+      // 상태 바 — 지금 / 직전 완료 / 다음 예정
+      const cellNow = document.getElementById("wlNowCellNow");
+      const kNow = document.getElementById("wlNowK");
+      const tEl = document.getElementById("wlNowT");
+      const dK = document.getElementById("wlNowDoneK"), dEl = document.getElementById("wlNowDone");
+      const nK = document.getElementById("wlNowNextK"), nEl = document.getElementById("wlNowNext");
+      const nm = function (li) { return ((li.querySelector(".wl-tl-name") || {}).textContent || "").replace(/\s+/g, " ").trim(); };
+      if (isToday) {
+        if (cellNow) cellNow.classList.add("is-live");
+        if (kNow) kNow.textContent = "지금";
+        if (tEl) tEl.textContent = wlHHMM(nowMin);
+        if (dK) dK.textContent = "직전 완료";
+        const last = done.length ? done[done.length - 1] : null;
+        if (dEl) dEl.innerHTML = last && last.min != null
+          ? "<b>" + wlHHMM(last.min) + "</b> " + escHtml(last.title)
+          : "오늘 기록 없음";
+        if (nK) nK.textContent = "다음 예정";
+        if (nEl) nEl.innerHTML = next
+          ? "<b>" + wlHHMM(next.min) + "</b> " + escHtml(nm(next.li))
+          : "오늘 루틴 종료 · 내일 08:08 아침 발행";
+      } else {
+        // 지난 기록일 — 시계 대신 그날의 기록 요약
+        const dayEntries = Array.prototype.slice.call(document.querySelectorAll('#worklogView [data-wl-date="' + dv + '"] .wl-entry'))
+          .filter(function (en) { return en.style.display !== "none"; });
+        const mins = dayEntries.map(function (en) {
+          const m = (((en.querySelector(".wl-time") || {}).textContent || "").match(/(\d{1,2}):(\d{2})/));
+          return m ? (+m[1]) * 60 + (+m[2]) : null;
+        }).filter(function (v) { return v != null; });
+        const lastEn = dayEntries[dayEntries.length - 1];
+        if (cellNow) cellNow.classList.remove("is-live");
+        if (kNow) kNow.textContent = "기록일";
+        if (tEl) tEl.textContent = dv.slice(5).replace("-", ".");
+        if (dK) dK.textContent = "마지막 완료";
+        if (dEl) dEl.innerHTML = lastEn
+          ? "<b>" + (((lastEn.querySelector(".wl-time") || {}).textContent || "").trim().slice(0, 5)) + "</b> " + escHtml(((lastEn.querySelector(".wl-title") || {}).textContent || "").trim())
+          : "기록 없음";
+        if (nK) nK.textContent = "총 작업";
+        if (nEl) nEl.innerHTML = dayEntries.length
+          ? "<b>" + dayEntries.length + "건</b> · " + wlHHMM(Math.min.apply(null, mins)) + "~" + wlHHMM(Math.max.apply(null, mins))
+          : "-";
       }
     }
     function wlCatSync(list) {
@@ -21841,7 +22127,7 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
         const pc = Math.round((cnt[c[0]] / total) * 100);
         return '<span class="it"><i style="background:' + c[3] + '"></i>' + c[1] +
           ' <b class="odo" data-cat="' + c[0] + '"></b><span class="pct">' + pc + "%</span></span>";
-      }).join("") + '<span class="it" style="margin-left:auto">총 <b>' + list.length + "건</b></span>";
+      }).join("") + '<span class="it is-total">총 <b>' + list.length + "건</b></span>";
       V14_CAT.forEach(function (c) {
         const b = leg.querySelector('[data-cat="' + c[0] + '"]');
         if (!b) return;
@@ -21853,25 +22139,29 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
     }
     function wlOpsStart() {
       const view = document.getElementById("worklogView");
-      if (!view || document.getElementById("wlOps")) return;
-      const box = document.createElement("div");
-      box.id = "wlOps";
-      box.className = "wl-ops";
-      box.innerHTML =
-        '<div class="wl-ops-h"><b>24시간 활동 타임라인</b><span class="wl-ops-meta" id="wlRailMeta">-</span></div>' +
-        '<div class="wl-rail" id="wlRail"><div class="wl-rail-track"><i></i></div></div>' +
-        '<div class="wl-rail-ticks"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>' +
-        '<div class="wl-cat"><div class="wl-cat-bar" id="wlCatBar"></div><div class="wl-cat-legend" id="wlCatLegend"></div></div>';
-      const tools = document.getElementById("wlTools");
-      if (tools) tools.insertAdjacentElement("beforebegin", box);
-      else {
-        const row = view.querySelector(".wl-date-row");
-        if (row) row.insertAdjacentElement("afterend", box); else view.prepend(box);
+      if (!view) return;
+      const tgl = document.getElementById("wlRtToggle");
+      const rt = document.getElementById("wlRt");
+      if (tgl && rt && !tgl.__wlBound) {
+        tgl.__wlBound = true;
+        const KEY = "money.wl.routine";
+        try { if (localStorage.getItem(KEY) === "1") { rt.hidden = false; tgl.setAttribute("aria-expanded", "true"); } } catch (e) {}
+        tgl.addEventListener("click", function () {
+          const open = tgl.getAttribute("aria-expanded") === "true";
+          tgl.setAttribute("aria-expanded", open ? "false" : "true");
+          rt.hidden = open;
+          try { localStorage.setItem(KEY, open ? "0" : "1"); } catch (e) {}
+        });
       }
+      const cnt = document.getElementById("wlRtCount");
+      if (cnt) cnt.textContent = document.querySelectorAll("#wlRt li").length + "건";
       const sel = document.getElementById("wlDateSel");
-      if (sel) sel.addEventListener("change", function () { setTimeout(wlOpsSync, 0); });
+      if (sel && !sel.__wlBound) {
+        sel.__wlBound = true;
+        sel.addEventListener("change", function () { setTimeout(wlOpsSync, 0); });
+      }
       wlOpsSync();
-      if (!wlOpsStart.__tlTimer) wlOpsStart.__tlTimer = setInterval(function () { try { wlTlSync(); } catch (e) {} }, 60000);
+      if (!wlOpsStart.__tlTimer) wlOpsStart.__tlTimer = setInterval(function () { try { wlOpsSync(); } catch (e) {} }, 60000);
     }
 
     /* ══════════════════════════════════════════════════════════════
@@ -23694,17 +23984,20 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
       function buildMuse() {
         const view = document.getElementById("worklogView");
         if (!view || document.getElementById("v17Muse")) return;
-        const sec = V.section("v17Muse", "뮤즈 AI 활동 타임라인", "방글이 작업일지 실시간", "—");
+        const sec = V.section("v17Muse", "뮤즈 AI 실시간 피드", "최신 완료 내역", "—");
         sec.innerHTML += `<div class="v17-body">
           <div class="v18-legend" id="v17MuseLegend" aria-label="타임라인 점 색 안내">
             <span><i class="pub"></i><b>신규 발행</b></span>
             <span><i></i><b>수정·개선</b></span>
             <span><i class="seo"></i><b>SEO·점검</b></span>
-            <span style="color:var(--ink-4);">점 색 = 작업 종류</span>
+            <span style="color:var(--ink-4);">점 색 = 작업 종류 · 최근 6건</span>
           </div>
           <div class="v17-muse" id="v17MuseList"></div>
           <div class="v17-note" id="v17MuseNote"></div></div>`;
-        view.insertBefore(sec, view.firstChild);
+        // 허브(24시간 통합 타임라인) 바로 뒤 = 두 번째 중요도
+        const hub = document.getElementById("wlHub");
+        if (hub && hub.parentElement === view) hub.insertAdjacentElement("afterend", sec);
+        else view.insertBefore(sec, view.firstChild);
         V.reveal(sec);
       }
       V.museRender = function () {
@@ -23719,7 +24012,7 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
         const date = target.getAttribute("data-wl-date");
         const entries = [...target.querySelectorAll(".wl-entry")];
         const meta = document.getElementById("v17MuseMeta");
-        const rows = entries.slice(0, 6).map(en => {
+        const rows = entries.slice(-6).reverse().map(en => {
           const t = ((en.querySelector(".wl-time") || {}).textContent || "").trim();
           const title = ((en.querySelector(".wl-title") || {}).textContent || "").trim();
           const badge = ((en.querySelector(".badge") || {}).textContent || "").trim();
@@ -23727,7 +24020,7 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
           const cls = typeof wlClassify === "function" ? wlClassify(title, sum) : "improve";
           const kind = cls === "publish" ? "pub" : cls === "seo" ? "seo" : "";
           const kindLab = cls === "publish" ? "발행" : cls === "seo" ? "SEO" : "개선";
-          return `<div class="v17-muse-row">
+          return `<div class="v17-muse-row" data-i="${entries.indexOf(en)}" role="button" tabindex="0" aria-label="${esc(title)} — 작업일지에서 보기">
             <span class="v17-muse-t">${esc(t || "—")}</span>
             <span class="v17-muse-i ${kind}" title="${kindLab}" aria-label="${kindLab}"></span>
             <div class="v17-muse-b"><b class="v17-ellip" title="${esc(title)}">${esc(title)}</b><span>${esc(sum.slice(0, 78))}${sum.length > 78 ? "…" : ""}</span></div>
@@ -23743,8 +24036,22 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
         const done = entries.filter(en => /완료/.test(((en.querySelector(".badge") || {}).textContent || ""))).length;
         if (meta) meta.textContent = `${date} · ${entries.length}건 (완료 ${done})`;
         box.innerHTML = rows.length ? rows.join("") : V.empty("이 날짜에는 기록이 없습니다", "다른 날짜를 고르면 그날의 작업이 여기 표시됩니다.");
+        if (!box.__jump) {
+          box.__jump = true;
+          const jump = row => {
+            const i = Number(row.getAttribute("data-i"));
+            const arr = [...target.querySelectorAll(".wl-entry")];
+            if (arr[i] && typeof wlJump === "function") wlJump(arr[i]);
+          };
+          box.addEventListener("click", ev => { const row = ev.target.closest(".v17-muse-row"); if (row) jump(row); });
+          box.addEventListener("keydown", ev => {
+            if (ev.key !== "Enter" && ev.key !== " ") return;
+            const row = ev.target.closest(".v17-muse-row");
+            if (row) { ev.preventDefault(); jump(row); }
+          });
+        }
         const note = document.getElementById("v17MuseNote");
-        if (note) note.textContent = `${date} 요약 · 신규 발행 ${counts.publish}건 · 수정·개선 ${counts.improve}건 · SEO·점검 ${counts.seo}건 (제목 우선 분류)`;
+        if (note) note.innerHTML = `<b style="color:var(--ink-2);white-space:nowrap;">${esc(date)}</b> 요약 · 신규 발행 <b>${counts.publish}건</b> · 수정·개선 <b>${counts.improve}건</b> · SEO·점검 <b>${counts.seo}건</b> <span style="white-space:nowrap;color:var(--ink-4);">(제목 우선 분류)</span>`;
       };
 
       /* ── 47 — 집중도(HHI) · 방어력(베타) 진단 ──────────────── */
