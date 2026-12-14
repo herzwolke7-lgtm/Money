@@ -2196,6 +2196,17 @@
     .wl-date-sel { max-width: 100%; }
     .wl-date-row .mini-select { height: 36px; font-size: 13px; background-position: calc(100% - 14px) 16px, calc(100% - 9px) 16px; }
     .wl-date-info { flex: 1 1 100%; font-size: 12.5px; color: var(--ink-2); line-height: 1.6; word-break: keep-all; }
+    /* 작업 시간표 — 날짜 선택과 무관하게 항상 보이는 예약 루틴 목록. */
+    .wl-sched { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+    .wl-sched-list { list-style: none; margin: 10px 0 0; padding: 0; }
+    .wl-sched-list li { display: flex; gap: 12px; align-items: flex-start; padding: 9px 12px; border: 1px solid var(--line); border-radius: var(--r-ctrl); background: var(--sunken); margin-top: 8px; }
+    .wl-sched-time { flex: none; min-width: 104px; padding-top: 1px; font-size: 13px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .wl-sched-body { flex: 1; min-width: 0; font-size: 13px; color: var(--ink-2); line-height: 1.65; word-break: keep-all; overflow-wrap: anywhere; }
+    .wl-sched-body b { margin-right: 6px; color: var(--ink); font-weight: 700; }
+    @media (max-width: 520px) {
+      .wl-sched-list li { flex-direction: column; gap: 2px; }
+      .wl-sched-time { min-width: 0; }
+    }
     @media (max-width: 520px) {
       .wl-map-wrap { overflow-x: visible; }
       .wl-map-table { font-size: 12px; }
@@ -7011,17 +7022,45 @@
         <span class="meta-time">뮤즈 AI · 날짜별 작업 기록</span>
       </div>
       <p class="wl-lead">스테이앤플랜 블로그를 세계 1등으로, 하루 애드센스 <span class="wl-num">$100</span>을 목표로 뮤즈 AI가 한 작업을 날짜별로 기록합니다. 무엇을 바꿨는지, 언제·어떤 순서로 했는지, 링크는 어디인지 함께 남깁니다.</p>
+
+      <div class="wl-sched">
+        <div class="sec-head">
+          <span class="sec-title">작업 시간표</span>
+          <span class="meta-time">한국 시간(KST) 기준 · 예약된 루틴</span>
+        </div>
+        <p class="wl-lead">방글이가 매일·매주 언제 무슨 작업을 하는지 정리했습니다. 아래 날짜를 바꿔도 이 시간표는 그대로 보입니다.</p>
+        <p class="wl-sub">매일 루틴</p>
+        <ul class="wl-sched-list">
+          <li><span class="wl-sched-time">08:08</span><div class="wl-sched-body"><b>아침 발행</b>준비된 초안 1건 발행 (없으면 작성·발행, 이미 발행했으면 개선으로 대체)</div></li>
+          <li><span class="wl-sched-time">09:43</span><div class="wl-sched-body"><b>키워드 채집</b>새 키워드 후보 수집</div></li>
+          <li><span class="wl-sched-time">11:46</span><div class="wl-sched-body"><b>SEO 보고서 점검</b>머니사이트 SEO 보고서 확인·검증·필요 작업 실행</div></li>
+          <li><span class="wl-sched-time">15:24</span><div class="wl-sched-body"><b>오후 개선</b>기존 글 개선 2~3건 (제목·메타·내부링크·이미지)</div></li>
+          <li><span class="wl-sched-time">17:18</span><div class="wl-sched-body"><b>배포·백링크</b>티스토리 재작성 발행 + 네이버 블로그 초안</div></li>
+          <li><span class="wl-sched-time">20:02</span><div class="wl-sched-body"><b>저녁 점검·준비</b>오늘 정리 + 내일 글 주제 선정·초안 준비</div></li>
+          <li><span class="wl-sched-time">21:45</span><div class="wl-sched-body"><b>자기발전</b>스킬·도구·프로세스 개선 1건 실행</div></li>
+        </ul>
+        <p class="wl-sub">주간·월간</p>
+        <ul class="wl-sched-list">
+          <li><span class="wl-sched-time">월요일 03:45</span><div class="wl-sched-body"><b>V51 전체 키워드 채집</b>수집 → 정제 → 검색량 → 채점</div></li>
+          <li><span class="wl-sched-time">월요일 10:03</span><div class="wl-sched-body"><b>주간 SEO 리뷰</b>성과 확인·다음 주 계획</div></li>
+          <li><span class="wl-sched-time">매월 1일 10:03</span><div class="wl-sched-body"><b>월간 SEO 감사</b>전수 점검·다음 달 계획</div></li>
+        </ul>
+        <p class="wl-sub">예정된 일회성</p>
+        <ul class="wl-sched-list">
+          <li><span class="wl-sched-time">2026-12-14 13:04</span><div class="wl-sched-body"><b>SNS 채널 시작</b>인스타·유튜브·쓰레드·페이스북 점검·첫 게시</div></li>
+        </ul>
+      </div>
       <div class="wl-date-row">
         <label for="wlDateSel">날짜 선택</label>
         <select id="wlDateSel" class="mini-select wl-date-sel" onchange="wlPickDate()">
-          <option value="2026-12-14" data-info="선택한 날짜: 2026-12-14 월요일 · 작업 4건 (완료&nbsp;4건)" selected>2026-12-14 월요일 · 작업 4건</option>
+          <option value="2026-12-14" data-info="선택한 날짜: 2026-12-14 월요일 · 작업 5건 (완료&nbsp;5건)" selected>2026-12-14 월요일 · 작업 5건</option>
           <option value="2026-12-13" data-info="선택한 날짜: 2026-12-13 일요일 · 작업 8건 (완료&nbsp;8건)">2026-12-13 일요일 · 작업 8건</option>
           <option value="2026-12-12" data-info="선택한 날짜: 2026-12-12 토요일 · 작업 9건 (완료&nbsp;9건)">2026-12-12 토요일 · 작업 9건</option>
           <option value="2026-12-11" data-info="선택한 날짜: 2026-12-11 금요일 · 작업 15건 (완료&nbsp;15건)">2026-12-11 금요일 · 작업 15건</option>
           <option value="2026-12-10" data-info="선택한 날짜: 2026-12-10 목요일 · 작업 12건 (완료&nbsp;12건)">2026-12-10 목요일 · 작업 12건</option>
           <option value="all" data-info="모든 날짜의 기록을 보여줍니다.">전체 보기</option>
         </select>
-        <span class="wl-date-info" id="wlDateInfo">선택한 날짜: 2026-12-14 월요일 · 작업 4건 <span class="wl-num">(완료&nbsp;4건)</span></span>
+        <span class="wl-date-info" id="wlDateInfo">선택한 날짜: 2026-12-14 월요일 · 작업 5건 <span class="wl-num">(완료&nbsp;5건)</span></span>
       </div>
                         <div class="wl-growth" data-wl-date="2026-12-14">
       <div class="sec-head">
@@ -7054,7 +7093,7 @@
         <div class="wl-bar"><div class="wl-bar-fill" style="width:0%"></div></div>
         <p class="wl-note">심사 대기 중이라 아직 수익이 없습니다.</p>
       </div>
-      <p class="wl-note">기준 <span class="wl-num">2026-12-14</span> 이미지 전면 교체 완료 시점(09:22) · 트래픽 수치는 12-13 확인값을 이어 적었고, 오늘 SEO 일일 확인(11:46)에서 갱신합니다. 애드센스 준비 중(수익 <span class="wl-num">$0</span>).</p>
+      <p class="wl-note">기준 <span class="wl-num">2026-12-14</span> 작업 시간표 추가 완료 시점(11:23) · 트래픽 수치는 12-13 확인값을 이어 적었고, 오늘 SEO 일일 확인(11:46)에서 갱신합니다. 애드센스 준비 중(수익 <span class="wl-num">$0</span>).</p>
       </div>
 <div class="wl-growth" data-wl-date="2026-12-13" style="display:none">
       <div class="sec-head">
@@ -7240,16 +7279,16 @@
           <div class="stat-s">179개 발행 글 중 · 12월 8일 기준</div>
         </div>
       </div>
-      <div class="today-strip wl-strip"><span class="live-dot-sm"></span><span class="ts-count wl-done">완료</span><span class="ts-body">이미지 전면 교체 완료 (09:22) — 가습기 글·세탁기 초안 제미나이 실사 이미지 적용. 오늘 작업 4건입니다.</span></div>
+      <div class="today-strip wl-strip"><span class="live-dot-sm"></span><span class="ts-count wl-done">완료</span><span class="ts-body">작업 시간표 추가 완료 (11:23) — 매일·주간·월간 루틴과 예정 일정을 작업일지 탭 상단에 기재. 오늘 작업 5건입니다.</span></div>
     </section>
 
 
     <section class="panel" data-wl-date="2026-12-14">
       <div class="sec-head">
         <span class="sec-title">2026-12-14 <span class="sec-title-k">월요일</span></span>
-        <span class="meta-time">오늘 작업 4건 · 완료 4건</span>
+        <span class="meta-time">오늘 작업 5건 · 완료 5건</span>
       </div>
-      <p class="wl-day-sum"><b>월요일</b> · 오늘 작업 <b>4건</b> 중 완료&nbsp;<b>4건</b> · 첫 완료 <span class="wl-num">08:18</span> · 마지막 완료 <span class="wl-num">09:22</span></p>
+      <p class="wl-day-sum"><b>월요일</b> · 오늘 작업 <b>5건</b> 중 완료&nbsp;<b>5건</b> · 첫 완료 <span class="wl-num">08:18</span> · 마지막 완료 <span class="wl-num">11:23</span></p>
 
       <article class="wl-entry">
         <div class="wl-head"><span class="wl-seq">1</span><span class="note-dot"></span><div class="wl-title">가습기 구연산 세척 글 신규 발행 (아침 발행 루틴)</div><span class="badge wl-done">완료</span></div>
@@ -7302,6 +7341,18 @@
           <li>애드센스 수익 <span class="wl-num">$0</span> (심사 대기 중)</li>
         </ul>
         <a class="wl-link" href="https://staynplan.com/가습기-구연산-세척/" target="_blank" rel="noopener">글 보기 →</a>
+      </article>
+      <article class="wl-entry">
+        <div class="wl-head"><span class="wl-seq">5</span><span class="note-dot"></span><div class="wl-title">작업일지 탭에 작업 시간표 섹션 추가 (개선)</div><span class="badge wl-done">완료</span></div>
+        <div class="wl-meta"><span class="wl-time">11:23</span></div>
+        <p class="wl-sum">언제언제 작업하는지 알 수 있게, 예약된 루틴 전체를 작업일지 탭 상단에 시간표로 기재했습니다.</p>
+        <ul class="wl-ul">
+          <li>추가 — 방글이 작업일지 탭 상단(날짜 선택 위)에 작업 시간표 섹션 신설, 날짜를 바꿔도 항상 표시</li>
+          <li>매일 루틴 <span class="wl-num">7건</span> — <span class="wl-num">08:08</span> 아침 발행 · <span class="wl-num">09:43</span> 키워드 채집 · <span class="wl-num">11:46</span> SEO 보고서 점검 · <span class="wl-num">15:24</span> 오후 개선 · <span class="wl-num">17:18</span> 배포·백링크 · <span class="wl-num">20:02</span> 저녁 점검·준비 · <span class="wl-num">21:45</span> 자기발전</li>
+          <li>주간·월간 <span class="wl-num">3건</span> — 월요일 <span class="wl-num">03:45</span> V51 전체 키워드 채집 · 월요일 <span class="wl-num">10:03</span> 주간 SEO 리뷰 · 매월 1일 <span class="wl-num">10:03</span> 월간 SEO 감사</li>
+          <li>예정 일회성 — <span class="wl-num">2026-12-14 13:04</span> SNS 채널 시작 (인스타·유튜브·쓰레드·페이스북 점검·첫 게시)</li>
+          <li>애드센스 수익 <span class="wl-num">$0</span> (심사 대기 중)</li>
+        </ul>
       </article>
     </section>
 
