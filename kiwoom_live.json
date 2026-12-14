@@ -1,5 +1,5 @@
 {
-    "updated_at":  "2026-12-14 10:07",
+    "updated_at":  "2026-12-14 10:08",
     "kw_transfers_isa":  [
                              {
                                  "source":  "키움ISA",
@@ -1045,7 +1045,7 @@
                          }
                      ],
     "kiwoom_isa":  {
-                       "tot_prft_rt":  -1.5,
+                       "tot_prft_rt":  -1.51,
                        "ord_alow_krw":  0,
                        "total_est_krw":  98940,
                        "stocks":  [
@@ -1077,31 +1077,31 @@
                                           "rt":  -1.51
                                       },
                                       {
-                                          "pl":  -365,
+                                          "pl":  -380,
                                           "name":  "ACE KRX금현물",
                                           "qty":  1,
                                           "avg":  22550,
-                                          "evlt":  22185,
-                                          "cur":  22185,
-                                          "rt":  -1.62
+                                          "evlt":  22170,
+                                          "cur":  22170,
+                                          "rt":  -1.69
                                       },
                                       {
-                                          "pl":  -395,
+                                          "pl":  -390,
                                           "name":  "SOL 미국배당다우존스",
                                           "qty":  1,
                                           "avg":  13530,
-                                          "evlt":  13135,
-                                          "cur":  13135,
-                                          "rt":  -2.92
+                                          "evlt":  13140,
+                                          "cur":  13140,
+                                          "rt":  -2.88
                                       }
                                   ],
                        "cash_krw":  140,
                        "d2_deposit_krw":  140,
                        "tot_pur_krw":  100310,
-                       "tot_evlt_krw":  98810,
+                       "tot_evlt_krw":  98800,
                        "account":  "6689-0572",
                        "deposit_krw":  140,
-                       "tot_pl_krw":  -1500
+                       "tot_pl_krw":  -1510
                    },
     "kw_isa_total_realized_pl":  -141737,
     "kiwoom_isa_error":  null,
@@ -5717,27 +5717,27 @@
                    ],
     "kw_total_realized_pl":  -465511,
     "kiwoom":  {
-                   "tot_prft_rt":  0.43,
+                   "tot_prft_rt":  0.67,
                    "ord_alow_krw":  0,
-                   "total_est_krw":  6156466,
+                   "total_est_krw":  6157863,
                    "stocks":  [
                                   {
-                                      "pl":  2444,
+                                      "pl":  3841,
                                       "name":  "삼현",
                                       "qty":  7,
                                       "avg":  81364,
-                                      "evlt":  573300,
-                                      "cur":  81900,
-                                      "rt":  0.43
+                                      "evlt":  574700,
+                                      "cur":  82100,
+                                      "rt":  0.67
                                   }
                               ],
                    "cash_krw":  3598713,
                    "d2_deposit_krw":  5584392,
                    "tot_pur_krw":  569550,
-                   "tot_evlt_krw":  573300,
+                   "tot_evlt_krw":  574700,
                    "account":  "5280-4774",
                    "deposit_krw":  3598713,
-                   "tot_pl_krw":  2444
+                   "tot_pl_krw":  3841
                },
     "trades":  [
                    {
