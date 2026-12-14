@@ -6860,6 +6860,18 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
 
   <!-- LOTTERY VIEW -->
   <main id="lotteryView" style="display:none;">
+    <!-- v21:v21Sim — 모의투자 상태 보드 -->
+    <section class="panel v21-sim is-in" id="v21Sim" aria-label="모의투자 모드 상태">
+      <div class="v21-sim-top">
+        <span class="v21-sim-tag"><i aria-hidden="true"></i>모의투자 모드 가동 중</span>
+        <span class="v21-sim-week">매주 <b>10,000원</b> · 로또 5,000 + 연금 5,000 모의 검증</span>
+        <span class="v21-sim-round" id="v21SimRound">-</span>
+      </div>
+      <div class="v21-sim-grid" id="v21SimStats"></div>
+      <p class="v21-sim-note" id="v21SimNote">-</p>
+    </section>
+    <!-- /v21:v21Sim -->
+
     <!-- v13 — 다음 추첨 D-Day. 1초마다 갱신되고, 카드를 누르면 그 복권 탭으로 바뀐다. -->
     <section class="panel" aria-label="다음 추첨 카운트다운">
       <div class="dday-grid">
@@ -6917,6 +6929,30 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
       <div class="lf-wrap" id="lotFlow"></div>
     </section>
 
+
+    <!-- v21:v21Radar — 30번호 분산 레이더 -->
+    <section class="panel is-in" id="v21Radar" aria-label="30번호 분산 레이더">
+      <div class="sec-head">
+        <span class="sec-title">30번호 분산 레이더<span class="sec-title-k">1~45번 · 최근 10회 히트맵</span></span>
+        <span class="meta-time" id="v21RadarMeta">-</span>
+      </div>
+      <div class="v21-radar-wrap">
+        <div class="v21-radar-left">
+          <div class="v21-ring" id="v21RadarRing" style="--p:66.7">
+            <span class="v21-ring-b"><b id="v21RadarCover">30</b><span>번호 커버</span></span>
+          </div>
+          <div class="v21-radar-legend">
+            <span><i class="is-on" aria-hidden="true"></i>이번 회차 추천 30번호</span>
+            <span><i class="is-freq" aria-hidden="true"></i>막대 = 최근 10회 출현</span>
+            <span><i aria-hidden="true"></i>추천 제외 15번호</span>
+          </div>
+          <div class="v21-radar-note" id="v21RadarGames">-</div>
+        </div>
+        <div class="v21-radar-grid" id="v21RadarGrid" role="group" aria-label="1~45번 추천 분포"></div>
+      </div>
+      <div class="v21-radar-detail" id="v21RadarDetail"></div>
+    </section>
+    <!-- /v21:v21Radar -->
     <section class="panel" id="lotHeatPanel">
       <div class="sec-head">
         <span class="sec-title">1~45번 출현 빈도 히트맵</span>
@@ -7034,6 +7070,24 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
       <div id="lotTaxBody"></div>
       <p class="lt-note" id="lotTaxNote"></p>
     </section>
+    <!-- v21:v21Pen — 연금 끝자리 5개 분산 카드 -->
+    <section class="panel is-in" id="v21Pen" aria-label="연금복권 720+ 끝자리 5개 분산">
+      <div class="sec-head">
+        <span class="sec-title">연금복권 720+ 끝자리 5개 분산<span class="sec-title-k">1~5조 각 1게임 · 50%</span></span>
+        <span class="meta-time" id="v21PenMeta">-</span>
+      </div>
+      <div class="v21-pen-top">
+        <div class="v21-pen-sum">
+          <div class="v21-dial" id="v21PenGauge" style="--p:50"><span class="v21-dial-b"><b>50<small style="font-size:9px;">%</small></b><span>7등 이상</span></span></div>
+          <div class="v21-digits" id="v21DigitSlots" role="img" aria-label="끝자리 0~9 중 추천 5개"></div>
+        </div>
+        <div class="v21-pen-bars" id="v21PenBars"></div>
+      </div>
+      <div class="v21-pen-rows" id="v21PenRows"></div>
+      <p class="v21-pen-foot" id="v21PenFoot">-</p>
+    </section>
+    <!-- /v21:v21Pen -->
+
   </main>
 
   <!-- NOTES VIEW -->
@@ -7085,17 +7139,40 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
         <span class="sec-title">루틴별 알림 메모장</span>
         <span class="meta-time" id="notesUpdated">불러오는 중</span>
       </div>
-      <div style="display:flex;gap:8px;margin-bottom:12px;align-items:center;">
-        <input id="noteSearch" class="search-box" type="text" placeholder="제목·본문 검색" oninput="renderNotes()" style="flex:1;height:36px;">
-        <button class="btn-ghost" style="height:36px;" onclick="noteSearchClear()">지우기</button>
-        <span id="notesCount" style="font-size:12px;color:var(--ink-3);white-space:nowrap;">-</span>
+      <div class="v21-nsearch">
+        <div class="v21-nsearch-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+          <input id="noteSearch" class="v21-nsearch-in" type="text" placeholder="제목·본문 검색 — 예: OKX, 색인, 퇴직연금" oninput="renderNotes()" aria-label="메모 검색">
+          <kbd class="v21-kbd">⌘K</kbd>
+        </div>
+        <button class="btn-ghost v21-nclear" onclick="noteSearchClear()">지우기</button>
+        <span id="notesCount" class="v21-ncount">-</span>
       </div>
       <div id="notesList"></div>
     </section>
   </main>
 
+
+    <!-- v21:v21DHost — 메모 원문 드로어 -->
+<div class="v21-dhost" id="v21DHost" aria-hidden="true">
+      <div class="v21-scrim" onclick="V21.noteClose()"></div>
+      <aside class="v21-drawer" id="v21Drawer" role="dialog" aria-modal="true" aria-label="메모 원문"></aside>
+    </div>
+    <!-- /v21:v21DHost -->
   <!-- SEO VIEW -->
   <main id="seoView" style="display:none;">
+    <!-- v21:v21SeoTop — 3포털 색인 요약 -->
+    <section class="panel v21-seo-top is-in" id="v21SeoTop" aria-label="3포털 색인 요약">
+      <div class="sec-head">
+        <span class="sec-title">3포털 색인 레이더<span class="sec-title-k">발행 글 전수 × 구글·네이버·다음</span></span>
+        <span class="meta-time" id="v21SeoMeta">-</span>
+      </div>
+      <div class="v21-rings" id="v21SeoRings"></div>
+      <div class="v21-traffic" id="v21SeoTraffic"></div>
+      <p class="v21-seo-foot" id="v21SeoFoot">-</p>
+    </section>
+    <!-- /v21:v21SeoTop -->
+
     <section class="panel">
       <div class="sec-head">
         <span class="sec-title">스테이앤플랜 3포털 성장 · 색인 요약</span>
@@ -26071,5 +26148,1677 @@ html.no-motion .wl-rail-now::before { animation: none; opacity: 0.1; }
 })();
 
   </script>
+<!-- v21 premium start -->
+  <style id="v21css">
+/* ══════════════════════════════════════════════════════════════════
+   v21 (2026-12-14) — 복권 · 메모 · SEO 하이엔드 고도화
+   ① 복권: 모의투자 상태 보드 · 30번호 분산 레이더 · 연금 끝자리 5개 카드
+           · 볼 머신 빛 반사 · 세후 계산기 히어로/세금 휠 · 인스펙터 대비
+   ② 메모: 슬림 칩 · 2줄 카드 · 620px 슬라이드 드로어 · ⌘K · 고정
+   ③ SEO: 3포털 색인 링 요약 · 마이크로 인디케이터 매트릭스
+   기존 클래스·DOM 계약(note-row[data-nid], .smx-t[data-i], .lt-in[data-tk])은
+   그대로 두고 표현만 바꾼다 — 작업일지(#worklogView)는 건드리지 않는다.
+   ══════════════════════════════════════════════════════════════════ */
+
+:root {
+  --v21-amber: #7d5a12;          /* 흰 카드 6.4:1 */
+  --v21-amber-soft: rgba(164, 121, 31, 0.10);
+  --v21-g: #3a63b0;
+  --v21-n: #2c7a52;
+  --v21-d: #8a6118;
+  --v21-num-bg: #fbfaf7;
+}
+[data-theme="dark"] {
+  --v21-amber: #e6bb6b;
+  --v21-amber-soft: rgba(224, 176, 94, 0.14);
+  --v21-g: #85a9f2;
+  --v21-n: #79ccA2;
+  --v21-d: #dcb374;
+  --v21-num-bg: #20242c;
+}
+
+/* reveal 로 못 잡는 동적 카드(로또 인터랙티브 랩)가 opacity 0 으로 남던 문제 */
+html.js-reveal .v18-hub { opacity: 1; transform: none; }
+
+/* 공통 — 숫자 탭ular, 헤어라인 링 */
+.v21-panel { position: relative; }
+.v21-kicker { font-weight: 500; color: var(--ink-3); font-size: 12.5px; margin-left: 6px; letter-spacing: 0; }
+
+/* ── ①-1. 모의투자 모드 상태 보드 ─────────────────────────── */
+.v21-sim {
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--v21-amber-soft) 62%, var(--surface)) 0%, var(--surface) 58%);
+  border-color: color-mix(in srgb, var(--warn) 20%, var(--line));
+}
+.v21-sim::before {
+  content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 3px;
+  border-radius: 0 3px 3px 0; background: var(--warn); opacity: 0.85;
+}
+.v21-sim-top { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
+.v21-sim-tag {
+  display: inline-flex; align-items: center; gap: 7px; height: 25px; padding: 0 11px 0 9px;
+  border-radius: 999px; background: color-mix(in srgb, var(--warn) 14%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--warn) 26%, transparent);
+  color: var(--v21-amber); font-size: 11.5px; font-weight: 650; letter-spacing: -0.01em; white-space: nowrap;
+}
+.v21-sim-tag i {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--warn); flex: 0 0 auto;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--warn) 18%, transparent);
+  animation: v21Pulse 2.6s ease-in-out infinite;
+}
+@keyframes v21Pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(0.82); } }
+.v21-sim-week { font-size: 12.5px; color: var(--ink-2); font-weight: 500; letter-spacing: -0.01em; }
+.v21-sim-week b { font-weight: 650; color: var(--ink); font-variant-numeric: tabular-nums; }
+.v21-sim-round { margin-left: auto; font-size: 11.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.v21-sim-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px;
+  margin-top: 13px; background: var(--line); border: 1px solid var(--line);
+  border-radius: 12px; overflow: hidden;
+}
+.v21-sim-cell { background: var(--surface); padding: 12px 14px 11px; min-width: 0; }
+.v21-sim-k { display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 500; color: var(--ink-3); white-space: nowrap; }
+.v21-sim-v {
+  margin-top: 4px; font-size: 19px; font-weight: 650; letter-spacing: -0.024em; line-height: 1.15;
+  color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.v21-sim-v small { font-size: 11px; font-weight: 500; color: var(--ink-3); letter-spacing: 0; margin-left: 3px; }
+.v21-sim-s { margin-top: 3px; font-size: 10.5px; color: var(--ink-4); line-height: 1.45; }
+.v21-sim-bar { margin-top: 8px; height: 4px; border-radius: 99px; background: var(--sunken); overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); }
+.v21-sim-bar i { display: block; height: 100%; border-radius: 99px; background: var(--accent); transition: width 620ms var(--ease-out); }
+.v21-sim-note { margin-top: 11px; font-size: 11px; color: var(--ink-3); line-height: 1.62; word-break: keep-all; }
+.v21-sim-note b { font-weight: 600; color: var(--ink-2); }
+
+/* ── ①-2. 30번호 분산 레이더 ──────────────────────────────── */
+.v21-radar-wrap { display: grid; grid-template-columns: 176px minmax(0, 1fr); gap: 20px; align-items: start; }
+.v21-radar-left { display: flex; flex-direction: column; align-items: center; gap: 11px; }
+.v21-ring {
+  position: relative; width: 108px; height: 108px; border-radius: 50%;
+  background: conic-gradient(var(--accent) calc(var(--p) * 1%), color-mix(in srgb, var(--accent) 9%, var(--sunken)) 0);
+  display: grid; place-items: center;
+}
+.v21-ring::before { content: ""; position: absolute; inset: 9px; border-radius: 50%; background: var(--surface); box-shadow: 0 0 0 1px var(--line) inset; }
+.v21-ring-b { position: relative; text-align: center; line-height: 1.1; }
+.v21-ring-b b { display: block; font-size: 21px; font-weight: 650; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--ink); }
+.v21-ring-b span { display: block; margin-top: 2px; font-size: 9.5px; font-weight: 600; letter-spacing: 0.06em; color: var(--ink-3); }
+.v21-radar-legend { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.v21-radar-legend span { display: flex; align-items: center; gap: 7px; font-size: 11px; color: var(--ink-2); line-height: 1.35; }
+.v21-radar-legend i { width: 12px; height: 12px; border-radius: 4px; flex: 0 0 auto; border: 1px solid var(--line); }
+.v21-radar-legend i.is-on { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); border-color: color-mix(in srgb, var(--accent) 36%, var(--line)); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 5px 9px -7px rgba(47, 59, 143, 0.6); }
+.v21-radar-legend i.is-freq { background: linear-gradient(180deg, var(--surface) 55%, color-mix(in srgb, var(--accent) 26%, var(--surface)) 55%); }
+.v21-radar-note { font-size: 10.5px; color: var(--ink-4); text-align: center; line-height: 1.5; font-variant-numeric: tabular-nums; }
+
+.v21-radar-grid { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 5px; }
+@media (max-width: 860px) {
+  .v21-radar-wrap { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .v21-radar-left { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 10px 14px; }
+  .v21-ring { width: 86px; height: 86px; }
+  .v21-ring-b b { font-size: 18px; }
+  .v21-radar-legend { flex: 1 1 150px; gap: 5px; }
+  .v21-radar-note { flex: 1 1 100%; text-align: left; }
+  .v21-radar-grid { gap: 4px; }
+  .v21-num { height: 35px; padding-bottom: 5px; }
+  .v21-num b { font-size: 11.5px; }
+  .v21-num::before, .v21-num::after { left: 5px; right: 5px; bottom: 4px; }
+  .v21-num::after { max-width: calc(100% - 10px); width: calc((100% - 10px) * var(--f, 0)); }
+}
+.v21-num {
+  position: relative; height: 39px; padding: 0 0 6px; border-radius: 9px; cursor: pointer;
+  border: 1px solid transparent; background: var(--sunken); color: var(--ink-3);
+  font-family: inherit; display: flex; align-items: center; justify-content: center;
+  transition: border-color 140ms ease, box-shadow 160ms ease, transform 140ms var(--ease-out), background-color 160ms ease;
+}
+.v21-num::before {
+  content: ""; position: absolute; left: 7px; right: 7px; bottom: 5px; height: 2px; border-radius: 2px;
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+.v21-num::after {
+  content: ""; position: absolute; left: 7px; bottom: 5px; height: 2px; border-radius: 2px;
+  width: calc((100% - 14px) * var(--f, 0)); max-width: calc(100% - 14px);
+  background: var(--accent); opacity: 0.5;
+}
+.v21-num b { font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; color: inherit; }
+.v21-num i {
+  position: absolute; right: 4px; top: 2px; font-style: normal; font-size: 8px; font-weight: 700;
+  color: var(--ink-4); font-variant-numeric: tabular-nums; letter-spacing: 0;
+}
+.v21-num.is-on {
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  border-color: color-mix(in srgb, var(--accent) 36%, var(--line));
+  color: var(--ink); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 7px 13px -9px rgba(47, 59, 143, 0.62);
+  transform: translateY(-1px);
+}
+.v21-num.is-on b { color: var(--accent); font-weight: 700; }
+.v21-num.is-on i { color: color-mix(in srgb, var(--accent) 62%, var(--ink-4)); }
+.v21-num.is-on::before { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.v21-num.is-on::after { opacity: 0.7; }
+.v21-num:hover { border-color: var(--line-2); color: var(--ink-2); }
+.v21-num:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.v21-num.is-sel { box-shadow: 0 0 0 2px var(--accent), 0 1px 0 rgba(255, 255, 255, 0.8) inset; }
+.v21-radar-detail {
+  margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line);
+  font-size: 11.5px; color: var(--ink-2); line-height: 1.6; min-height: 21px; word-break: keep-all;
+}
+.v21-radar-detail b { font-weight: 650; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+/* ── ①-3. 볼 머신 — 테두리 · 빛 반사 정돈 ─────────────────── */
+.ll-slots {
+  position: relative; overflow: hidden;
+  background:
+    radial-gradient(120% 80% at 50% -22%, rgba(255, 255, 255, 0.85), transparent 62%),
+    var(--sunken);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 -12px 22px -18px rgba(26, 23, 18, 0.35);
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+[data-theme="dark"] .ll-slots {
+  background: radial-gradient(120% 80% at 50% -22%, rgba(120, 140, 200, 0.13), transparent 62%), var(--sunken);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), inset 0 -12px 22px -18px rgba(0, 0, 0, 0.9);
+}
+.ll-slots::after {
+  content: ""; position: absolute; left: 10px; right: 10px; top: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--surface) 90%, transparent), transparent);
+  pointer-events: none;
+}
+.ll-slots.is-full { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 0 0 3px color-mix(in srgb, var(--accent) 10%, transparent); }
+.ll-slots .ll-ball, .ll-slots .ll-slot { position: relative; }
+.ll-slots .ll-ball::before {
+  content: ""; position: absolute; left: 20%; top: 14%; width: 40%; height: 30%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.66), transparent 100%);
+  pointer-events: none;
+}
+.ll-slots .ll-ball { box-shadow: inset 0 -3px 6px rgba(0, 0, 0, 0.22), inset 0 2px 2px rgba(255, 255, 255, 0.28), 0 3px 8px -2px rgba(0, 0, 0, 0.28); }
+.ll-cta { box-shadow: 0 6px 16px -10px color-mix(in srgb, var(--accent) 70%, transparent); }
+
+/* ── ①-4. 당첨금 세후 계산기 (로또) — 히어로 · 세금 휠 ────── */
+.v21-tax-top { display: grid; grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr); gap: 18px; align-items: stretch; }
+.v21-tax-l { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.v21-tax-k { font-size: 11px; font-weight: 500; color: var(--ink-3); }
+.v21-tax-inline { display: flex; align-items: center; gap: 8px; }
+.v21-tax-in {
+  flex: 1 1 auto; min-width: 0; height: 46px; padding: 0 14px; border-radius: 11px;
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--ink);
+  font-family: inherit; font-size: 19px; font-weight: 650; letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums; text-align: right; appearance: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.v21-tax-in:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent); }
+.v21-tax-unit { font-size: 13px; font-weight: 500; color: var(--ink-3); flex: 0 0 auto; }
+.v21-tax-range {
+  -webkit-appearance: none; appearance: none; width: 100%; height: 26px; background: transparent; cursor: pointer;
+}
+.v21-tax-range::-webkit-slider-runnable-track {
+  height: 6px; border-radius: 99px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 76%, var(--surface)) var(--fill, 30%), var(--sunken) var(--fill, 30%));
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.v21-tax-range::-moz-range-track { height: 6px; border-radius: 99px; background: var(--sunken); box-shadow: inset 0 0 0 1px var(--line); }
+.v21-tax-range::-moz-range-progress { height: 6px; border-radius: 99px; background: color-mix(in srgb, var(--accent) 76%, var(--surface)); }
+.v21-tax-range::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 20px; height: 20px; margin-top: -7px; border-radius: 50%;
+  background: var(--surface); border: 1px solid var(--line-2);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18), 0 0 0 3px color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.v21-tax-range::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--surface); border: 1px solid var(--line-2); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18); }
+.v21-tax-range:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 99px; }
+.v21-tax-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.v21-tax-chip {
+  height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink-2); font-family: inherit; font-size: 11.5px; font-weight: 600;
+  font-variant-numeric: tabular-nums; cursor: pointer; white-space: nowrap;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+.v21-tax-chip:hover { border-color: var(--line-2); color: var(--ink); }
+.v21-tax-chip.is-on { background: color-mix(in srgb, var(--accent) 8%, var(--surface)); border-color: color-mix(in srgb, var(--accent) 36%, var(--line)); color: var(--accent); }
+.v21-tax-r {
+  display: flex; align-items: center; gap: 14px; padding: 13px 14px;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--sunken); min-width: 0;
+}
+.v21-dial {
+  --p: 30; position: relative; width: 82px; height: 82px; border-radius: 50%; flex: 0 0 auto;
+  background: conic-gradient(var(--accent) calc(var(--p) * 1%), color-mix(in srgb, var(--accent) 10%, var(--sunken)) 0);
+  display: grid; place-items: center;
+}
+.v21-dial::before { content: ""; position: absolute; inset: 8px; border-radius: 50%; background: var(--surface); box-shadow: 0 0 0 1px var(--line) inset; }
+.v21-dial-b { position: relative; text-align: center; line-height: 1.12; }
+.v21-dial-b b { display: block; font-size: 14px; font-weight: 650; color: var(--ink); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.v21-dial-b span { display: block; margin-top: 2px; font-size: 8.5px; font-weight: 600; letter-spacing: 0.05em; color: var(--ink-3); }
+.v21-tax-sum { min-width: 0; }
+.v21-tax-sum .k { font-size: 10.5px; font-weight: 500; color: var(--ink-3); }
+.v21-tax-sum .v { margin-top: 2px; font-size: 20px; font-weight: 650; letter-spacing: -0.026em; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.v21-tax-sum .s { margin-top: 5px; font-size: 11px; color: var(--ink-3); line-height: 1.5; }
+.v21-tax-sum .s b { font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.v21-tax-rows { margin-top: 14px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.v21-tax-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 9px 13px; border-bottom: 1px solid var(--line); background: var(--surface);
+}
+.v21-tax-row:last-child { border-bottom: 0; }
+.v21-tax-row .rk { flex: 0 0 38px; font-size: 11.5px; font-weight: 600; color: var(--ink); white-space: nowrap; }
+.v21-tax-row .in {
+  flex: 0 0 220px; max-width: 220px;
+  width: 100%; height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--sunken); color: var(--ink); font-family: inherit; font-size: 12.5px; font-weight: 600;
+  font-variant-numeric: tabular-nums; text-align: right; min-width: 0; appearance: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+.v21-tax-row .in:focus { outline: none; background: var(--surface); border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 13%, transparent); }
+.v21-tax-row .in::placeholder { color: var(--ink-4); font-size: 11px; font-weight: 500; }
+.v21-tax-row .bar { flex: 0 0 190px; height: 22px; display: flex; align-items: center; gap: 7px; min-width: 0; }
+.v21-tax-row .bar .track { flex: 1 1 auto; height: 5px; border-radius: 99px; background: var(--sunken); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+.v21-tax-row .bar .track i { display: block; height: 100%; background: var(--accent); opacity: 0.75; border-radius: 99px; }
+.v21-tax-row .bar .rate { font-size: 10.5px; font-weight: 600; color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.v21-tax-row .bar .rate.is-free { color: var(--live); }
+.v21-tax-row .net { margin-left: auto; font-size: 13px; font-weight: 650; color: var(--ink); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.v21-tax-row .net small { display: block; font-size: 10px; font-weight: 500; color: var(--ink-4); margin-top: 1px; }
+.v21-tax-row .fix { flex: 0 0 220px; max-width: 220px; font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v21-tax-row .free-pill { flex: 0 0 190px; display: flex; }
+.v21-tax-row .free-pill span { height: 22px; padding: 0 9px; border-radius: 999px; background: color-mix(in srgb, var(--live) 12%, var(--surface)); color: var(--live); font-size: 10.5px; font-weight: 600; display: inline-flex; align-items: center; }
+.v21-tax-foot { margin-top: 11px; font-size: 11px; color: var(--ink-3); line-height: 1.65; max-width: 860px; word-break: keep-all; }
+.v21-tax-foot b { font-weight: 600; color: var(--ink-2); }
+@media (max-width: 720px) {
+  .v21-tax-top { grid-template-columns: minmax(0, 1fr); }
+  .v21-tax-row { display: grid; grid-template-columns: 34px minmax(0, 1fr) 92px; grid-template-areas: "rk in net" "bar bar bar"; gap: 5px 8px; }
+  .v21-tax-row .rk { grid-area: rk; flex: none; }
+  .v21-tax-row .in { grid-area: in; height: 34px; flex: none; max-width: none; }
+  .v21-tax-row .bar { grid-area: bar; height: 14px; flex: none; }
+  .v21-tax-row .fix { grid-area: in; flex: none; max-width: none; }
+  .v21-tax-row .free-pill { grid-area: bar; flex: none; }
+  .v21-tax-row .net { grid-area: net; flex: none; margin-left: 0; font-size: 12px; }
+  .v21-tax-row.is-lead .fix { display: none; }
+  .v21-tax-row.is-lead .bar { grid-area: in; height: 22px; }
+  .v21-tax-in { height: 44px; font-size: 17px; }
+  .v21-dial { width: 70px; height: 70px; }
+  .v21-tax-sum .v { font-size: 17px; }
+}
+
+/* ── ①-5. 회차 인스펙터 — 일치 링 대비 · 줄바꿈 방지 ──────── */
+.li-cell .v { white-space: nowrap; }
+.li-cell .k, .li-cell .s { white-space: normal; }
+.li-hero b, .li-hero span { white-space: nowrap; }
+.ball.is-hit { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink), inset 0 -2px 0 rgba(0, 0, 0, 0.16); }
+.li-tk .ball-row { gap: 5px; }
+.li-tk .st { white-space: nowrap; }
+@media (max-width: 640px) {
+  .li-grid { max-width: none; }
+  .li-cell { padding: 9px 10px; }
+  .li-cell .v { font-size: 13px; letter-spacing: -0.024em; }
+  .li-tk { flex-wrap: nowrap; align-items: center; gap: 8px; }
+  .li-tk .ball-row { flex-wrap: nowrap; gap: 4px; min-width: 0; }
+  .li-tk .ball { width: 25px; height: 25px; font-size: 11px; }
+  .li-tk .st { flex: 0 0 auto; font-size: 11px; }
+}
+
+/* ── ①-6. 연금복권 720+ 끝자리 5개 분산 카드 ──────────────── */
+.v21-pen-top { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: center; }
+.v21-pen-sum { display: flex; align-items: center; gap: 14px; }
+.v21-pen-sum .v21-dial { width: 76px; height: 76px; }
+.v21-pen-sum .v21-dial-b b { font-size: 15px; }
+.v21-pen-sum .v21-dial-b span { font-size: 8px; }
+.v21-pen-gauge { display: flex; flex-direction: column; gap: 4px; }
+.v21-digits { display: flex; gap: 5px; flex: 1 1 auto; min-width: 0; }
+.v21-dslot {
+  flex: 1 1 0; min-width: 20px; max-width: 34px;
+  width: 34px; height: 38px; border-radius: 9px; border: 1px solid var(--line); background: var(--v21-num-bg);
+  display: grid; place-items: center; font-size: 12.5px; font-weight: 600; color: var(--ink-3);
+  font-variant-numeric: tabular-nums; transition: transform 150ms var(--ease-out);
+}
+.v21-dslot.on {
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+  border-color: color-mix(in srgb, var(--accent) 34%, var(--line));
+  color: var(--accent); font-weight: 700;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 6px 11px -9px rgba(47, 59, 143, 0.6);
+  transform: translateY(-2px);
+}
+.v21-pen-bars { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+.v21-pen-bar { display: grid; grid-template-columns: 84px minmax(0, 1fr) 54px; align-items: center; gap: 10px; }
+.v21-pen-bar .k { font-size: 11.5px; color: var(--ink-2); white-space: nowrap; }
+.v21-pen-bar .track { height: 6px; border-radius: 99px; background: var(--sunken); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+.v21-pen-bar .track i { display: block; height: 100%; border-radius: 99px; background: var(--accent); transition: width 620ms var(--ease-out); }
+.v21-pen-bar .v { font-size: 12px; font-weight: 650; color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.v21-pen-rows { margin-top: 14px; border-top: 1px solid var(--line); }
+.v21-pen-row {
+  display: grid; grid-template-columns: 40px auto minmax(0, 1fr) auto; align-items: center; gap: 10px;
+  padding: 9px 0; border-bottom: 1px solid var(--line);
+}
+.v21-pen-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.v21-pen-digits { display: flex; align-items: center; gap: 5px; }
+.v21-pen-g {
+  height: 24px; padding: 0 8px; border-radius: 7px; background: var(--sunken); border: 1px solid var(--line);
+  display: inline-flex; align-items: center; font-size: 11px; font-weight: 650; color: var(--ink-2); white-space: nowrap;
+}
+.v21-pd {
+  width: 27px; height: 31px; border-radius: 7px; display: grid; place-items: center;
+  background: var(--sunken); border: 1px solid var(--line); color: var(--ink-2);
+  font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums;
+}
+.v21-pd.is-end {
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+  border-color: color-mix(in srgb, var(--accent) 32%, var(--line)); color: var(--accent); font-weight: 700;
+}
+.v21-pen-mid { font-size: 11px; color: var(--ink-3); line-height: 1.45; min-width: 0; word-break: keep-all; }
+.v21-pen-mid b { font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.v21-pen-st { font-size: 11px; color: var(--ink-3); white-space: nowrap; font-variant-numeric: tabular-nums; text-align: right; }
+.v21-pen-st.is-win { color: var(--up); font-weight: 600; }
+.v21-pen-foot { margin-top: 11px; font-size: 11px; color: var(--ink-3); line-height: 1.65; word-break: keep-all; }
+.v21-pen-foot b { font-weight: 600; color: var(--ink-2); }
+@media (max-width: 760px) {
+  .v21-pen-top { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .v21-pen-sum { justify-content: flex-start; flex-wrap: wrap; gap: 10px; }
+  .v21-pen-sum .v21-dial { width: 64px; height: 64px; }
+  .v21-dslot { height: 34px; font-size: 11.5px; min-width: 18px; }
+  .v21-pen-row { grid-template-columns: 38px auto minmax(0, 1fr); grid-template-areas: "g digits st" "g mid mid"; row-gap: 3px; }
+  .v21-pen-row .v21-pen-g { grid-area: g; }
+  .v21-pen-row .v21-pen-digits { grid-area: digits; }
+  .v21-pen-row .v21-pen-mid { grid-area: mid; }
+  .v21-pen-row .v21-pen-st { grid-area: st; }
+  .v21-pd { width: 24px; height: 28px; font-size: 11.5px; }
+  .v21-pen-bar { grid-template-columns: 74px minmax(0, 1fr) 48px; gap: 8px; }
+}
+
+/* ── ①-7. 구매 기록 — 한 줄 정렬 ─────────────────────────── */
+#lotTicketRows { display: flex; flex-direction: column; }
+.v21-tk {
+  display: grid; grid-template-columns: 58px 42px minmax(0, 1fr) auto 26px;
+  align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line);
+}
+.v21-tk:first-child { padding-top: 0; }
+.v21-tk:last-child { border-bottom: 0; padding-bottom: 0; }
+.v21-tk-r { font-size: 11.5px; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.v21-tk-b {
+  height: 19px; border-radius: 5px; font-size: 9.5px; font-weight: 650; letter-spacing: -0.01em;
+  display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;
+}
+.v21-tk-b.is-sim { background: var(--sunken); color: var(--ink-3); border: 1px solid var(--line); }
+.v21-tk-b.is-real { background: color-mix(in srgb, var(--up) 9%, var(--surface)); color: var(--up); }
+.v21-tk-balls { min-width: 0; }
+.v21-tk-balls .ball-row { gap: 4px; flex-wrap: nowrap; margin: 0; }
+.v21-tk-balls .ball { width: 24px; height: 24px; font-size: 11px; }
+.v21-tk-balls .ball.b-pt { width: 22px; height: 23px; font-size: 11px; }
+.v21-tk-balls .ball.b-grp { height: 23px; font-size: 10.5px; padding: 0 6px; }
+.v21-tk-st { font-size: 11.5px; font-weight: 600; text-align: right; white-space: nowrap; }
+.v21-tk-st small { display: block; font-size: 9.5px; font-weight: 500; color: var(--ink-4); }
+.v21-tk-x {
+  width: 24px; height: 24px; border-radius: 6px; border: 1px solid transparent; background: none;
+  color: var(--ink-4); font-size: 15px; line-height: 1; cursor: pointer; font-family: inherit;
+}
+.v21-tk-x:hover { background: color-mix(in srgb, var(--up) 8%, transparent); color: var(--up); }
+@media (max-width: 560px) {
+  .v21-tk { grid-template-columns: 46px 34px minmax(0, 1fr) auto 22px; gap: 6px; padding: 8px 0; }
+  .v21-tk-r { font-size: 10.5px; }
+  .v21-tk-b { height: 17px; font-size: 9px; }
+  .v21-tk-balls .ball-row { gap: 3px; }
+  .v21-tk-balls .ball { width: 19px; height: 19px; font-size: 9.5px; }
+  .v21-tk-balls .ball.b-pt { width: 18px; height: 19px; font-size: 9.5px; }
+  .v21-tk-st { font-size: 10.5px; }
+  .v21-tk-x { width: 22px; height: 22px; font-size: 14px; }
+}
+
+/* ── ③-3. 중복 카드 정리 · v18 허브 탭 슬림 ─────────────── */
+.v21-merged { display: none !important; }
+#v18LotLab .v18-seg { display: inline-flex; width: auto; max-width: 100%; }
+#v18LotLab { opacity: 1 !important; transform: none !important; }
+.v17-tagbar { gap: 5px; margin: 0 0 14px; }
+.v17-tagbar .v17-chip {
+  height: 24px; padding: 0 9px; border-radius: 999px; font-size: 10.5px; font-weight: 550;
+  border-color: var(--line); background: transparent; color: var(--ink-3);
+}
+.v17-tagbar .v17-chip:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.v17-tagbar .v17-chip.is-on { background: color-mix(in srgb, var(--accent) 9%, var(--surface)); border-color: color-mix(in srgb, var(--accent) 32%, var(--line)); color: var(--accent); }
+.v17-tagbar .v17-chip b { font-weight: 650; opacity: 0.7; margin-left: 2px; }
+
+/* ── ③-1. SEO 상단 요약 (3포털 색인 링 + 30일 트래픽) ─────── */
+.v21-seo-top .v21-rings { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.v21-gcell { background: var(--surface); padding: 14px 10px 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; }
+.v21-gauge {
+  --p: 90; --c: var(--accent);
+  position: relative; width: 66px; height: 66px; border-radius: 50%;
+  background: conic-gradient(var(--c) calc(var(--p) * 1%), color-mix(in srgb, var(--c) 12%, var(--sunken)) 0);
+  display: grid; place-items: center;
+}
+.v21-gauge::before { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: var(--surface); box-shadow: 0 0 0 1px var(--line) inset; }
+.v21-gauge b { position: relative; font-size: 13.5px; font-weight: 650; color: var(--ink); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.v21-gauge b small { font-size: 9px; font-weight: 600; color: var(--ink-3); margin-left: 1px; letter-spacing: 0; }
+.v21-gcell .n { font-size: 11.5px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+.v21-gcell .s { font-size: 10.5px; color: var(--ink-4); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.v21-gcell.is-all { background: color-mix(in srgb, var(--accent) 4%, var(--surface)); }
+
+.v21-traffic { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.v21-tcell { padding: 11px 13px; border: 1px solid var(--line); border-radius: 11px; background: var(--sunken); min-width: 0; }
+.v21-tcell .k { display: flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 600; color: var(--ink-3); white-space: nowrap; }
+.v21-tcell .k i { width: 6px; height: 6px; border-radius: 50%; background: var(--v21-g); flex: 0 0 auto; }
+.v21-tcell.is-n .k i { background: var(--v21-n); }
+.v21-tcell.is-d .k i { background: var(--v21-d); }
+.v21-tcell .v { margin-top: 4px; font-size: 17px; font-weight: 650; color: var(--ink); letter-spacing: -0.024em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.v21-tcell .v small { font-size: 10.5px; font-weight: 500; color: var(--ink-3); margin-left: 2px; letter-spacing: 0; }
+.v21-tcell .s { margin-top: 2px; font-size: 10.5px; color: var(--ink-4); line-height: 1.45; font-variant-numeric: tabular-nums; }
+.v21-seo-foot { margin-top: 10px; font-size: 11px; color: var(--ink-3); line-height: 1.6; word-break: keep-all; }
+@media (max-width: 720px) {
+  .v21-seo-top .v21-rings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .v21-traffic { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .v21-gauge { width: 58px; height: 58px; }
+}
+
+/* ── ③-2. 색인 레이더 매트릭스 — 마이크로 인디케이터 ─────── */
+.smx { grid-template-columns: repeat(auto-fill, minmax(27px, 1fr)); gap: 4px; padding: 0; }
+.smx-t {
+  aspect-ratio: 1 / 1; border-radius: 7px; border: 1px solid var(--line); background: var(--v21-num-bg);
+  display: flex; align-items: center; justify-content: center; gap: 2px; padding: 0; min-width: 0;
+  cursor: pointer; transition: transform 130ms var(--ease-out), border-color 140ms ease, box-shadow 140ms ease, opacity 160ms ease;
+}
+.smx-t i { width: 4px; height: 4px; border-radius: 50%; background: color-mix(in srgb, var(--ink-4) 30%, transparent); flex: 0 0 auto; display: block; }
+.smx-t i.on { background: var(--smx-ok); }
+.smx-t i.off { background: var(--smx-two); opacity: 0.9; }
+.smx-t.is-one { border-color: color-mix(in srgb, var(--smx-one) 38%, var(--line)); background: color-mix(in srgb, var(--smx-one) 7%, var(--v21-num-bg)); }
+.smx-t.is-two { border-color: color-mix(in srgb, var(--smx-two) 38%, var(--line)); background: color-mix(in srgb, var(--smx-two) 7%, var(--v21-num-bg)); }
+.smx-t.is-dim { opacity: 0.16; }
+.smx-t:hover, .smx-t:focus-visible { transform: translateY(-2px) scale(1.06); box-shadow: 0 0 0 2px var(--ink); z-index: 2; position: relative; outline: none; }
+.smx-t.is-locked { box-shadow: 0 0 0 2px var(--ink); position: relative; z-index: 1; }
+.smx-legend { gap: 6px 8px; margin-bottom: 12px; }
+.smx-legend .it {
+  display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--surface);
+  font-size: 10.5px; color: var(--ink-3); font-variant-numeric: tabular-nums;
+}
+.smx-legend .it b { font-weight: 650; color: var(--ink); }
+.smx-legend .it i { width: 7px; height: 7px; border-radius: 50%; }
+.smx-legend .it.is-sum { margin-left: auto; border-style: dashed; }
+.smx-insp { min-height: 0; padding: 12px 14px; }
+.smx-insp .si-badges { gap: 6px; }
+.smx-insp .si-b { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; font-size: 10.5px; font-weight: 600; }
+@media (max-width: 640px) {
+  .smx { grid-template-columns: repeat(auto-fill, minmax(23px, 1fr)); gap: 3px; }
+  .smx-t { border-radius: 6px; gap: 1.5px; }
+  .smx-t i { width: 3.5px; height: 3.5px; }
+  .smx-legend .it { height: 22px; padding: 0 7px; font-size: 10px; }
+  .smx-legend .it.is-sum { margin-left: 0; }
+}
+
+/* ── ②-1. 메모 — 슬림 칩 · 검색 ───────────────────────────── */
+#notesView > .pill-row { gap: 4px; padding-bottom: 12px; margin-bottom: 16px; }
+#notesView > .pill-row .pill-btn {
+  height: 27px; padding: 0 12px; border-radius: 999px; font-size: 12px; letter-spacing: -0.012em;
+  border-color: transparent; background: transparent; color: var(--ink-3);
+}
+#notesView > .pill-row .pill-btn:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); color: var(--ink-2); }
+#notesView > .pill-row .pill-btn.active {
+  background: var(--ink); border-color: var(--ink); color: var(--surface); font-weight: 600; box-shadow: none;
+}
+[data-theme="dark"] #notesView > .pill-row .pill-btn.active { background: var(--ink); color: #14161c; border-color: var(--ink); }
+
+.v21-nsearch { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+.v21-nsearch-box { position: relative; flex: 1 1 auto; min-width: 0; }
+.v21-nsearch-box > svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; color: var(--ink-3); pointer-events: none; }
+#noteSearch.v21-nsearch-in {
+  width: 100%; height: 42px; padding: 0 74px 0 36px; border-radius: 11px;
+  border: 1px solid var(--line); background: var(--sunken); color: var(--ink);
+  font-family: inherit; font-size: 13px; letter-spacing: -0.01em;
+  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+#noteSearch.v21-nsearch-in::placeholder { color: var(--ink-4); }
+#noteSearch.v21-nsearch-in:focus {
+  outline: none; background: var(--surface); border-color: color-mix(in srgb, var(--accent) 46%, var(--line));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.v21-kbd {
+  position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+  display: inline-flex; align-items: center; gap: 2px; height: 21px; padding: 0 6px;
+  border: 1px solid var(--line-2); border-radius: 6px; background: var(--surface);
+  font-size: 10px; font-weight: 600; color: var(--ink-3); font-family: inherit; letter-spacing: 0.02em;
+  pointer-events: none;
+}
+.v21-nsearch .v21-nclear { height: 36px; padding: 0 11px; flex: 0 0 auto; }
+.v21-nsearch .v21-ncount { font-size: 11.5px; color: var(--ink-3); white-space: nowrap; font-variant-numeric: tabular-nums; flex: 0 0 auto; min-width: 108px; text-align: right; }
+@media (max-width: 560px) {
+  .v21-nsearch { flex-wrap: wrap; }
+  .v21-nsearch .v21-ncount { order: 3; margin-left: auto; }
+  .v21-kbd { display: none; }
+}
+
+@media (max-width: 560px) {
+  #notesView > .pill-row {
+    display: flex; flex-wrap: nowrap; grid-template-columns: none;
+    overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    gap: 6px; padding-bottom: 10px; margin-bottom: 12px;
+  }
+  #notesView > .pill-row::-webkit-scrollbar { display: none; }
+  #notesView > .pill-row .pill-btn { flex: 0 0 auto; width: auto; height: 27px; padding: 0 12px; text-align: center; }
+  .v17-tagbar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
+  .v17-tagbar::-webkit-scrollbar { display: none; }
+  .v17-tagbar .v17-chip { flex: 0 0 auto; }
+  .v21-nsearch { flex-wrap: wrap; }
+  .v21-nsearch .v21-ncount { order: 3; margin-left: auto; }
+  .v21-kbd { display: none; }
+}
+
+/* ── ②-2. 메모 카드 (날짜 그룹 · 2줄 요약) ────────────────── */
+.v21-nday { margin-top: 22px; }
+.v21-nday:first-child { margin-top: 0; }
+.v21-nday-h { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; }
+.v21-nday-d { font-size: 12.5px; font-weight: 650; color: var(--ink); letter-spacing: -0.012em; font-variant-numeric: tabular-nums; }
+.v21-nday-w { font-size: 11px; color: var(--ink-3); }
+.v21-nday-line { flex: 1 1 auto; height: 1px; background: var(--line); margin: 0 4px; align-self: center; }
+.v21-nday-c { font-size: 11px; color: var(--ink-4); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.v21-ncards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 900px) { .v21-ncards { grid-template-columns: minmax(0, 1fr); } }
+
+.note-row.v21-card {
+  position: relative; display: flex; flex-direction: column; gap: 6px;
+  padding: 12px 13px 11px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--surface); cursor: pointer; box-shadow: var(--sh-ctrl);
+  transition: border-color 150ms ease, box-shadow 180ms ease, transform 150ms var(--ease-out);
+}
+.note-row.v21-card:hover { border-color: var(--line-2); box-shadow: 0 10px 22px -20px rgba(0, 0, 0, 0.5), var(--sh-ctrl); }
+.note-row.v21-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.note-row.v21-card:last-child { border-bottom: 1px solid var(--line); padding-bottom: 11px; }
+.v21-card-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+@media (max-width: 640px) {
+  .note-row.v21-card .note-top.v21-card-top { flex-direction: row; justify-content: space-between; align-items: center; gap: 8px; }
+  .note-row.v21-card .note-summary, .note-row.v21-card .note-toggle-hint { padding-left: 0; }
+}
+.v21-time {
+  height: 20px; padding: 0 7px; border-radius: 6px; background: var(--sunken); border: 1px solid var(--line);
+  display: inline-flex; align-items: center; font-size: 10.5px; font-weight: 650; color: var(--ink-2);
+  font-variant-numeric: tabular-nums; letter-spacing: -0.01em;
+}
+.note-row.v21-card .note-cat-tag { height: 20px; display: inline-flex; align-items: center; font-size: 10.5px; padding: 0 7px; }
+.note-row.v21-card .note-title {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  font-size: 13px; font-weight: 600; line-height: 1.46; letter-spacing: -0.014em; color: var(--ink);
+  gap: 0; padding: 0;
+}
+.note-row.v21-card .note-summary {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  padding-left: 0; font-size: 11.5px; line-height: 1.58; color: var(--ink-2);
+}
+.note-row.v21-card .note-toggle-hint { padding-left: 0; margin-top: 1px; font-size: 10.5px; color: var(--ink-4); font-weight: 500; }
+.note-row.v21-card .note-full { display: none !important; }
+.note-row.v21-card .v17-star { margin: 0 0 0 auto; width: 24px; height: 24px; flex: 0 0 auto; }
+.note-row.v21-card .v17-star svg { width: 13px; height: 13px; }
+
+.v21-pins { margin-bottom: 4px; padding: 12px 13px; border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--line)); border-radius: 12px; background: color-mix(in srgb, var(--accent) 4%, var(--surface)); }
+.v21-pins-h { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 650; color: var(--accent); margin-bottom: 8px; letter-spacing: -0.01em; }
+.v21-pins-h b { font-weight: 650; color: var(--ink-3); margin-left: auto; font-variant-numeric: tabular-nums; }
+.v21-pin-row {
+  display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 0; border: 0; background: none;
+  font-family: inherit; text-align: left; cursor: pointer; border-top: 1px solid color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.v21-pin-row:first-of-type { border-top: 0; }
+.v21-pin-row .t { flex: 1 1 auto; min-width: 0; font-size: 12px; font-weight: 500; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v21-pin-row .d { flex: 0 0 auto; font-size: 10.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.v21-pin-row:hover .t { color: var(--accent); }
+
+.v21-more { display: flex; justify-content: center; margin-top: 18px; }
+.v21-more button {
+  height: 38px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--surface);
+  color: var(--ink); font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+  box-shadow: var(--sh-ctrl); transition: border-color 150ms ease, background-color 150ms ease;
+}
+.v21-more button:hover { background: var(--sunken); border-color: var(--ink-4); }
+.v21-more span { margin-left: 6px; color: var(--ink-3); font-weight: 500; font-variant-numeric: tabular-nums; }
+
+.v21-tagbar { margin: -4px 0 16px; }
+
+/* ── ②-3. 메모 드로어 (620px) ─────────────────────────────── */
+.v21-dhost { position: fixed; inset: 0; z-index: 95; pointer-events: none; overflow: hidden; }
+.v21-scrim {
+  position: absolute; inset: 0; background: rgba(20, 18, 14, 0.36);
+  opacity: 0; transition: opacity 240ms ease; -webkit-backdrop-filter: blur(1.5px); backdrop-filter: blur(1.5px);
+}
+.v21-dhost.is-open .v21-scrim { opacity: 1; pointer-events: auto; }
+.v21-drawer {
+  position: absolute; top: 0; right: 0; bottom: 0; width: min(620px, 100vw);
+  display: flex; flex-direction: column; pointer-events: auto;
+  background: var(--surface); border-left: 1px solid var(--line);
+  box-shadow: -30px 0 70px -40px rgba(0, 0, 0, 0.55);
+  transform: translateX(100%); transition: transform 320ms var(--ease-out);
+  visibility: hidden;
+}
+.v21-dhost.is-open .v21-drawer { transform: none; visibility: visible; }
+[data-theme="dark"] .v21-drawer { background: var(--surface); }
+.v21-dw-head { padding: 18px 22px 14px; border-bottom: 1px solid var(--line); flex: 0 0 auto; }
+.v21-dw-meta { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-size: 11px; color: var(--ink-3); }
+.v21-dw-meta .v21-time { height: 21px; }
+.v21-dw-cat { height: 21px; padding: 0 8px; border-radius: 6px; background: var(--sunken); border: 1px solid var(--line); display: inline-flex; align-items: center; font-size: 10.5px; font-weight: 600; color: var(--ink-2); }
+.v21-dw-date { font-variant-numeric: tabular-nums; }
+.v21-dw-x {
+  margin-left: auto; width: 30px; height: 30px; border-radius: 8px; border: 1px solid transparent; background: transparent;
+  color: var(--ink-3); cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+}
+.v21-dw-x:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink); }
+.v21-dw-x svg { width: 16px; height: 16px; }
+.v21-dw-t { margin-top: 9px; font-size: 17px; font-weight: 650; letter-spacing: -0.02em; line-height: 1.38; color: var(--ink); word-break: keep-all; }
+.v21-dw-sum { margin-top: 7px; font-size: 12.5px; color: var(--ink-2); line-height: 1.6; word-break: keep-all; }
+.v21-dw-body { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding: 16px 22px 26px; }
+.v21-dw-body::-webkit-scrollbar { width: 8px; }
+.v21-dw-body::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 4px; }
+.v21-dw-body .nf-p, .v21-dw-body .nf-ul li { font-size: 13.5px; }
+.v21-dw-foot {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 11px 22px calc(11px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line); background: var(--surface);
+}
+.v21-dw-foot .btn-ghost { height: 32px; padding: 0 12px; }
+.v21-dw-foot .v21-dw-pin { height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); font-family: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+.v21-dw-foot .v21-dw-pin.is-on { background: color-mix(in srgb, var(--accent) 8%, var(--surface)); border-color: color-mix(in srgb, var(--accent) 34%, var(--line)); color: var(--accent); }
+.v21-dw-foot .v21-dw-idx { margin-left: auto; font-size: 11px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) {
+  .v21-drawer { top: auto; left: 0; right: 0; width: 100%; height: 88vh; border-left: 0; border-top: 1px solid var(--line); border-radius: 18px 18px 0 0; transform: translateY(100%); box-shadow: 0 -20px 60px -30px rgba(0, 0, 0, 0.5); }
+  .v21-dhost.is-open .v21-drawer { transform: none; }
+  .v21-dw-head { padding: 14px 16px 12px; }
+  .v21-dw-t { font-size: 15px; }
+  .v21-dw-body { padding: 14px 16px 22px; }
+  .v21-dw-foot { padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); }
+  .v21-dw-foot .btn-ghost, .v21-dw-foot .v21-dw-pin { height: 34px; font-size: 11px; padding: 0 10px; }
+}
+html.no-motion .v21-drawer, html.no-motion .v21-scrim { transition: none; }
+body.v21-lock { overflow: hidden; }
+
+/* 다크 — 밝은 값을 박아 둔 곳만 다시 칠한다 */
+[data-theme="dark"] .v21-num { background: var(--v21-num-bg); border-color: var(--line); }
+[data-theme="dark"] .v21-num.is-on { background: color-mix(in srgb, var(--accent) 13%, var(--surface)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 7px 13px -9px rgba(0, 0, 0, 0.8); }
+[data-theme="dark"] .v21-dslot, [data-theme="dark"] .v21-pd { background: var(--v21-num-bg); }
+[data-theme="dark"] .v21-sim { background: linear-gradient(180deg, color-mix(in srgb, var(--v21-amber-soft) 55%, var(--surface)) 0%, var(--surface) 58%); }
+[data-theme="dark"] .smx-t { background: var(--v21-num-bg); }
+[data-theme="dark"] .v21-ring::before, [data-theme="dark"] .v21-gauge::before, [data-theme="dark"] .v21-dial::before { background: var(--surface); }
+[data-theme="dark"] .v21-tax-in, [data-theme="dark"] .v21-tax-row .in { background: var(--sunken); }
+[data-theme="dark"] .v21-scrim { background: rgba(4, 5, 8, 0.55); }
+
+@media (prefers-reduced-motion: reduce) {
+  .v21-sim-tag i { animation: none; }
+  .v21-num, .v21-dslot, .smx-t { transition: none; }
+}
+
+  </style>
+  <script id="v21js">
+/* ══════════════════════════════════════════════════════════════════
+   v21 (2026-12-14) — 복권 · 메모 · SEO 하이엔드 고도화 (스크립트)
+   기존 함수는 감싸기만 하고(원본 보존), 새 화면은 이 파일에서 그린다.
+   ══════════════════════════════════════════════════════════════════ */
+(function () {
+  "use strict";
+  var V21 = (window.V21 = window.V21 || {});
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+    });
+  };
+  var nInt = function (v) { return Math.round(Number(v) || 0).toLocaleString("ko-KR"); };
+  var short = function (v) {
+    var n = Math.abs(Number(v) || 0);
+    if (n >= 10000) return String(Math.round(n / 1000) / 10).replace(/\.0$/, "") + "만";
+    if (n >= 1000) return String(Math.round(n / 100) / 10).replace(/\.0$/, "") + "천";
+    return nInt(n);
+  };
+  var won = function (v) { return nInt(v) + "원"; };
+  var jsStr = function (s) {
+    return String(s == null ? "" : s).replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;");
+  };
+
+  /* ══════════════════════════════════════════════════════════════
+     ① 복권 — 모의투자 상태 보드
+     ══════════════════════════════════════════════════════════════ */
+  function simStats() {
+    var list = [];
+    try { list = (getTickets() || []).filter(function (t) { return t && t.simulated; }); } catch (e) { list = []; }
+    var spentSettled = 0, wonSum = 0, wins = 0, settled = 0, pending = 0, best = null;
+    list.forEach(function (t) {
+      var g;
+      try { g = gradeTicket(t); } catch (e) { return; }
+      if (!g || g.status === "추첨 대기") { pending++; return; }
+      settled++; spentSettled += 1000;
+      if (g.prize > 0) {
+        wins++; wonSum += g.prize;
+        if (!best || g.prize > best.prize) best = { prize: g.prize, round: t.round };
+      }
+    });
+    return {
+      games: list.length, settled: settled, pending: pending, spent: spentSettled,
+      won: wonSum, wins: wins, best: best,
+      net: wonSum - spentSettled,
+      rate: spentSettled ? (wonSum / spentSettled) * 100 : null
+    };
+  }
+  V21.simStats = simStats;
+
+  V21.simRender = function () {
+    var host = $("v21Sim");
+    if (!host || typeof lotData === "undefined" || !lotData) return;
+    var s = simStats();
+    var rt = [];
+    if (lotData.lotto && lotData.lotto.stats) rt.push("로또 제 " + (Number(lotData.lotto.stats.latest_round) + 1) + "회");
+    if (lotData.pension && lotData.pension.stats) rt.push("연금 제 " + (Number(lotData.pension.stats.latest_round) + 1) + "회");
+    var roundEl = $("v21SimRound");
+    if (roundEl) roundEl.textContent = rt.join(" · ");
+    var netTxt = (s.net > 0 ? "+" : "") + nInt(s.net) + "원";
+    var netCls = s.net > 0 ? "c-up" : s.net < 0 ? "c-down" : "c-flat";
+    var rateTxt = s.rate == null ? "—" : (Math.round(s.rate * 10) / 10).toFixed(1);
+    var barW = Math.max(0, Math.min(100, s.rate == null ? 0 : s.rate));
+    var bestTxt = s.best ? ("최고 " + won(s.best.prize) + " · " + s.best.round + "회") : "아직 당첨 없음";
+    var grid = $("v21SimStats");
+    if (grid) {
+      grid.innerHTML =
+        '<div class="v21-sim-cell">' +
+          '<div class="v21-sim-k">누적 모의 손익</div>' +
+          '<div class="v21-sim-v ' + netCls + '">' + netTxt + "</div>" +
+          '<div class="v21-sim-s">추첨 완료 ' + s.settled + "게임 · 투자 " + won(s.spent) + "</div>" +
+        "</div>" +
+        '<div class="v21-sim-cell">' +
+          '<div class="v21-sim-k">누적 모의 당첨금</div>' +
+          '<div class="v21-sim-v ' + (s.won > 0 ? "c-up" : "") + '">' + won(s.won) + "</div>" +
+          '<div class="v21-sim-s">당첨 ' + s.wins + "게임 · " + bestTxt + "</div>" +
+        "</div>" +
+        '<div class="v21-sim-cell">' +
+          '<div class="v21-sim-k">모의 회수율</div>' +
+          '<div class="v21-sim-v">' + rateTxt + "<small>%</small></div>" +
+          '<div class="v21-sim-s">회수 ' + won(s.won) + " ÷ 투자 " + won(s.spent) + "</div>" +
+          '<div class="v21-sim-bar" role="img" aria-label="모의 회수율 ' + rateTxt + '%"><i style="width:' + barW.toFixed(1) + '%"></i></div>' +
+        "</div>";
+    }
+    var note = $("v21SimNote");
+    if (note) {
+      note.innerHTML = "로또 5게임(<b>5,000원</b>) + 연금 5게임(<b>5,000원</b>)을 실제 구매 없이 기록만 남기는 검증 모드입니다. " +
+        "추첨 전 <b>" + s.pending + "게임</b>은 손익·회수율에서 제외하고 추첨이 끝난 회차만 채점합니다. 실전 전환은 각 게임 <b>구매 저장</b>으로.";
+    }
+    host.setAttribute("data-sim-games", String(s.games));
+  };
+
+  /* ══════════════════════════════════════════════════════════════
+     ① 복권 — 구매 기록 (회차 · 모의/실전 · 번호 · 채점 · 삭제를 한 줄에)
+     ══════════════════════════════════════════════════════════════ */
+  V21.renderTickets = function () {
+    var host = $("lotTicketRows");
+    if (!host || typeof getTickets !== "function") return;
+    var all = getTickets().filter(function (tk) { return tk.type === lotType; });
+    var list = all.filter(function (tk) {
+      return lotScope === "all" || (lotScope === "real" ? !tk.simulated : !!tk.simulated);
+    });
+    var realCnt = all.filter(function (t) { return !t.simulated; }).length;
+    var simCnt = all.length - realCnt;
+    var cnt = $("lotTicketCount");
+    if (cnt) cnt.textContent = "표시 " + list.length + "건 · 실전 " + realCnt + " · 모의 " + simCnt;
+    if (!list.length) {
+      host.innerHTML = '<div style="padding:12px 0;color:var(--ink-3);font-size:13px;">저장된 구매 내역이 없습니다. 위 추천 번호에서 <strong>구매 저장</strong>을 눌러보세요!</div>';
+      return;
+    }
+    host.innerHTML = list.map(function (tk) {
+      var g;
+      try { g = gradeTicket(tk); } catch (e) { g = { status: "-", prize: 0 }; }
+      var cls = g.prize > 0 ? "c-up" : (g.status === "추첨 대기" ? "c-flat" : "c-down");
+      var balls = tk.type === "lotto"
+        ? (typeof renderLottoBalls === "function" ? renderLottoBalls(tk.nums) : "")
+        : (typeof renderPensionBalls === "function" ? renderPensionBalls(tk.group, tk.num) : "");
+      var id = jsStr(tk.id);
+      return '<div class="v21-tk">' +
+        '<span class="v21-tk-r">' + esc(tk.round) + "회</span>" +
+        '<span class="v21-tk-b ' + (tk.simulated ? "is-sim" : "is-real") + '">' + (tk.simulated ? "모의" : "실전") + "</span>" +
+        '<span class="v21-tk-balls">' + balls + "</span>" +
+        '<span class="v21-tk-st ' + cls + '">' + esc(g.status) + (g.prize > 0 ? "<small>" + won(g.prize) + "</small>" : "") + "</span>" +
+        '<button type="button" class="v21-tk-x" aria-label="' + esc(tk.round) + '회 기록 삭제" onclick="deleteTicket(\'' + id + '\')">×</button>' +
+        "</div>";
+    }).join("");
+  };
+
+  /* ══════════════════════════════════════════════════════════════
+     ① 복권 — 30번호 분산 레이더
+     ══════════════════════════════════════════════════════════════ */
+  var RD = { sel: 0 };
+  function radarData() {
+    if (typeof lotData === "undefined" || !lotData || !lotData.lotto) return null;
+    var src = (typeof generatedPicks !== "undefined" && generatedPicks && generatedPicks.length)
+      ? generatedPicks
+      : ((lotData.recommended || {}).lotto || []);
+    var games = src.filter(function (p) { return p && p.nums && p.nums.length === 6; }).slice(0, 5);
+    var cover = {};
+    games.forEach(function (p, i) { p.nums.forEach(function (n) { if (cover[n] == null) cover[n] = i; }); });
+    var draws = (lotData.lotto.draws || []).slice(0, 10);
+    var recent = {};
+    draws.forEach(function (d) { (d.nums || []).forEach(function (n) { recent[n] = (recent[n] || 0) + 1; }); });
+    var freq = (lotData.lotto.stats || {}).freq || {};
+    var ranks = {};
+    Object.keys(freq).map(function (k) { return [Number(k), Number(freq[k]) || 0]; })
+      .sort(function (a, b) { return b[1] - a[1]; })
+      .forEach(function (x, i) { ranks[x[0]] = i + 1; });
+    return { games: games, cover: cover, recent: recent, recentN: draws.length, freq: freq, ranks: ranks, round: games[0] && games[0].round };
+  }
+  V21.radarData = radarData;
+
+  V21.radarRender = function () {
+    var panel = $("v21Radar");
+    if (!panel) return;
+    var isLotto = (typeof lotType === "undefined" || lotType === "lotto");
+    panel.style.display = isLotto ? "" : "none";
+    if (!isLotto) return;
+    var d = radarData();
+    var grid = $("v21RadarGrid");
+    if (!d || !grid) return;
+    var coverN = Object.keys(d.cover).length;
+    var pct = coverN / 45 * 100;
+
+    var ring = $("v21RadarRing");
+    if (ring) ring.style.setProperty("--p", pct.toFixed(2));
+    var cov = $("v21RadarCover");
+    if (cov) cov.textContent = String(coverN);
+    var meta = $("v21RadarMeta");
+    if (meta) meta.textContent = (d.round ? "제 " + d.round + "회 · " : "") + "커버리지 " + (Math.round(pct * 10) / 10).toFixed(1) + "%";
+
+    var maxR = 1;
+    for (var i = 1; i <= 45; i++) maxR = Math.max(maxR, d.recent[i] || 0);
+    var cells = "";
+    for (var n = 1; n <= 45; n++) {
+      var on = d.cover[n] != null;
+      var f = (d.recent[n] || 0) / maxR;
+      cells += '<button type="button" class="v21-num' + (on ? " is-on" : "") + (RD.sel === n ? " is-sel" : "") + '"' +
+        ' data-n="' + n + '" style="--f:' + f.toFixed(3) + '"' +
+        ' aria-label="' + n + "번 · " + (on ? (d.cover[n] + 1) + "게임 추천" : "추천 제외") +
+        " · 최근 " + d.recentN + "회 " + (d.recent[n] || 0) + '회 출현"' +
+        ' onclick="V21.radarPick(' + n + ')">' +
+        "<b>" + n + "</b>" + (on ? "<i>" + (d.cover[n] + 1) + "</i>" : "") +
+        "</button>";
+    }
+    grid.innerHTML = cells;
+
+    var gamesNote = $("v21RadarGames");
+    if (gamesNote) {
+      gamesNote.innerHTML = d.games.length
+        ? d.games.length + "게임 × 6 = <b>" + coverN + "개</b>" + (coverN === d.games.length * 6 ? " · 중복 0" : "")
+        : "추천 5게임을 불러오지 못했습니다";
+    }
+    V21.radarDetail();
+  };
+
+  V21.radarPick = function (n) {
+    RD.sel = (RD.sel === n) ? 0 : n;
+    var grid = $("v21RadarGrid");
+    if (grid) {
+      Array.prototype.forEach.call(grid.querySelectorAll(".v21-num"), function (b) {
+        b.classList.toggle("is-sel", Number(b.getAttribute("data-n")) === RD.sel);
+      });
+    }
+    V21.radarDetail();
+  };
+
+  V21.radarDetail = function () {
+    var el = $("v21RadarDetail");
+    if (!el) return;
+    var d = radarData();
+    if (!d) { el.textContent = ""; return; }
+    if (!RD.sel) {
+      el.innerHTML = "번호를 누르면 <b>이번 회차 몇 게임에 담겼는지</b>, 최근 10회 출현과 역대 순위를 보여줍니다.";
+      return;
+    }
+    var n = RD.sel;
+    var game = d.cover[n] != null ? (d.cover[n] + 1) + "게임" : "제외";
+    el.innerHTML = "<b>" + n + "번</b> · 이번 회차 <b>" + game + "</b> · 최근 " + d.recentN + "회 <b>" + (d.recent[n] || 0) + "회</b> 출현" +
+      " · 역대 <b>" + nInt(d.freq[n] || 0) + "회</b>" + (d.ranks[n] ? " (" + d.ranks[n] + "위)" : "");
+  };
+
+  /* ══════════════════════════════════════════════════════════════
+     ① 복권 — 연금복권 720+ 끝자리 5개 분산 카드
+     ══════════════════════════════════════════════════════════════ */
+  V21.penRender = function () {
+    var host = $("v21Pen");
+    if (!host || typeof lotData === "undefined" || !lotData || !lotData.pension) return;
+    var src = ((typeof lotType !== "undefined" && lotType === "pension") && typeof generatedPicks !== "undefined" && generatedPicks && generatedPicks.length)
+      ? generatedPicks
+      : ((lotData.recommended || {}).pension || []);
+    var games = src.filter(function (p) { return p && p.num; }).slice(0, 5);
+    if (!games.length) return;
+    var round = games[0].round;
+    var meta = $("v21PenMeta");
+    if (meta) meta.textContent = (round ? "제 " + round + "회 · " : "") + games.length + "게임";
+
+    var ends = games.map(function (g) { return String(g.num).slice(-1); });
+    var uniq = {};
+    ends.forEach(function (x) { uniq[x] = 1; });
+    var uniqN = Object.keys(uniq).length;
+    var groups = {};
+    games.forEach(function (g) { groups[String(g.group)] = g; });
+    var groupN = Object.keys(groups).length;
+
+    var slots = "";
+    for (var d0 = 0; d0 <= 9; d0++) slots += '<span class="v21-dslot' + (uniq[String(d0)] ? " on" : "") + '">' + d0 + "</span>";
+    var ds = $("v21DigitSlots"); if (ds) ds.innerHTML = slots;
+
+    var bars = $("v21PenBars");
+    if (bars) {
+      bars.innerHTML =
+        '<div class="v21-pen-bar"><span class="k">1~5조 커버</span><span class="track"><i style="width:' + (groupN / 5 * 100) + '%"></i></span><span class="v">' + groupN + "/5조</span></div>" +
+        '<div class="v21-pen-bar"><span class="k">끝자리 분산</span><span class="track"><i style="width:' + (uniqN / 10 * 100) + '%"></i></span><span class="v">' + uniqN + "/10개</span></div>";
+    }
+
+    var tickets = [];
+    try { tickets = getTickets() || []; } catch (e) { tickets = []; }
+    var rows = [1, 2, 3, 4, 5].map(function (g) {
+      var gm = groups[String(g)];
+      if (!gm) {
+        return '<div class="v21-pen-row"><span class="v21-pen-g">' + g + '조</span><span class="v21-pen-mid">이 조 게임이 없습니다</span><span></span><span class="v21-pen-st">—</span></div>';
+      }
+      var digits = String(gm.num).split("");
+      var boxes = digits.map(function (ch, i) {
+        return '<span class="v21-pd' + (i === digits.length - 1 ? " is-end" : "") + '">' + esc(ch) + "</span>";
+      }).join("");
+      var st = "추첨 대기";
+      var tk = tickets.filter(function (t) {
+        return t.type === "pension" && Number(t.round) === Number(gm.round) && String(t.group) === String(g) && String(t.num) === String(gm.num);
+      })[0];
+      if (tk) {
+        try { var gr = gradeTicket(tk); if (gr && gr.status) st = gr.status; } catch (e) {}
+      }
+      var win = st.indexOf("당첨") >= 0;
+      return '<div class="v21-pen-row">' +
+        '<span class="v21-pen-g">' + g + "조</span>" +
+        '<span class="v21-pen-digits">' + boxes + "</span>" +
+        '<span class="v21-pen-mid">끝자리 <b>' + esc(digits[5]) + "</b> · 앞 5자리는 자리별 전이 12배 가중</span>" +
+        '<span class="v21-pen-st' + (win ? " is-win" : "") + '">' + esc(st) + "</span>" +
+        "</div>";
+    }).join("");
+    var rowsEl = $("v21PenRows"); if (rowsEl) rowsEl.innerHTML = rows;
+
+    var gauge = $("v21PenGauge");
+    if (gauge) {
+      gauge.style.setProperty("--p", (uniqN / 10 * 100).toFixed(1));
+      var b = gauge.querySelector("b");
+      if (b) b.innerHTML = (uniqN * 10) + "<small>%</small>";
+    }
+    var foot = $("v21PenFoot");
+    if (foot) {
+      foot.innerHTML = "끝자리 <b>" + uniqN + "개</b>가 서로 달라 7등(1,000원) 이상을 <b>" + (uniqN * 10) + "%</b> 확률로 노립니다. " +
+        "1~5조를 모두 담아 조(1/5) 조건은 <b>100%</b> 커버하고, 나머지 자리는 자리별 전이 12배·최근 20회 2배 가중으로 채웁니다. " +
+        "1등(조+6자리 일치)은 월 700만원 × 20년입니다.";
+    }
+  };
+
+  /* ══════════════════════════════════════════════════════════════
+     ① 복권 — 세후 실수령 계산기 (로또 모드)
+     ══════════════════════════════════════════════════════════════ */
+  function taxBar(v) {
+    var tax = (typeof lotTaxOf === "function") ? lotTaxOf(v) : 0;
+    var pct = v > 0 ? Math.min(100, tax / v * 100) : 0;
+    var label = (typeof lotTaxRateLabel === "function") ? lotTaxRateLabel(v) : (tax > 0 ? "22%" : "—");
+    return '<span class="bar"><span class="track"><i style="width:' + pct.toFixed(1) + '%"></i></span>' +
+      '<span class="rate' + (v > 0 && tax === 0 ? " is-free" : "") + '">' + esc(label) + "</span></span>";
+  }
+  function netHtml(v) {
+    if (!(v > 0)) return '<span style="color:var(--ink-4);">—</span>';
+    var tax = (typeof lotTaxOf === "function") ? lotTaxOf(v) : 0;
+    return won(v - tax) + "<small>세금 " + (tax > 0 ? won(tax) : "없음") + "</small>";
+  }
+
+  V21.taxLotto = function () {
+    var body = $("lotTaxBody");
+    if (!body) return;
+    if (typeof lotTaxPills === "function") { try { lotTaxPills(); } catch (e) {} }
+    var meta = $("lotTaxMeta");
+    if (meta) meta.textContent = "기타소득세 22% / 33% · 200만원 이하 비과세";
+    var note = $("lotTaxNote");
+    if (note) { note.textContent = ""; note.style.display = "none"; }
+
+    var amt = Math.max(0, Math.round(Number(LOT_TAX.amounts[1]) || 0));
+    var d = (typeof lotInsCurrent === "function") ? lotInsCurrent() : null;
+    // 비어 있으면 그 회차 실제 1인당 당첨금으로 채운다 — 빈 계산기보다 바로 쓸 수 있는 값이 낫다.
+    if (!amt && d && Number(d.first_amt) > 0) {
+      amt = Math.round(Number(d.first_amt));
+      LOT_TAX.amounts[1] = amt;
+    }
+    var tax = (typeof lotTaxOf === "function") ? lotTaxOf(amt) : 0;
+    var net = amt - tax;
+    var share = amt ? (net / amt * 100) : 0;
+    var max = Math.max(2000000000, amt);
+    var fill = max ? Math.min(100, amt / max * 100) : 0;
+    var chips = [100000000, 300000000, 500000000, 1000000000, 2000000000];
+    var chipLabels = ["1억", "3억", "5억", "10억", "20억"];
+
+    var chipHtml = chips.map(function (v, i) {
+      return '<button type="button" class="v21-tax-chip' + (amt === v ? " is-on" : "") + '" onclick="V21.taxSet(' + v + ')">' + chipLabels[i] + "</button>";
+    }).join("");
+    if (d && d.first_amt) {
+      chipHtml += '<button type="button" class="v21-tax-chip' + (amt === Number(d.first_amt) ? " is-on" : "") + '" onclick="V21.taxSet(' + Number(d.first_amt) + ')">' + d.round + "회 실제</button>";
+    }
+    var rowHtml = [2, 3].map(function (r) {
+      var v = Math.max(0, Math.round(Number(LOT_TAX.amounts[r]) || 0));
+      return '<div class="v21-tax-row">' +
+        '<span class="rk">' + r + "등</span>" +
+        '<input class="in" type="text" inputmode="numeric" data-tk="' + r + '" value="' + (v > 0 ? nInt(v) : "") + '" placeholder="세전 당첨금 입력" aria-label="' + r + '등 세전 당첨금" oninput="V21.taxEdit(this)">' +
+        '<span id="v21TaxBar' + r + '">' + taxBar(v) + "</span>" +
+        '<span class="net" id="v21TaxNet' + r + '">' + netHtml(v) + "</span>" +
+        "</div>";
+    }).join("");
+
+    body.innerHTML =
+      '<div class="v21-tax-top">' +
+        '<div class="v21-tax-l">' +
+          '<div class="v21-tax-k">1등 세전 당첨금 — 직접 입력하거나 슬라이더로 조정</div>' +
+          '<div class="v21-tax-inline">' +
+            '<input class="v21-tax-in" id="v21TaxAmt" type="text" inputmode="numeric" value="' + (amt > 0 ? nInt(amt) : "") + '" placeholder="예: 1,465,062,394" aria-label="1등 세전 당첨금">' +
+            '<span class="v21-tax-unit">원</span>' +
+          "</div>" +
+          '<input class="v21-tax-range" id="v21TaxRange" type="range" min="0" max="' + max + '" step="10000000" value="' + amt + '"' +
+            ' style="--fill:' + fill.toFixed(2) + '%" aria-label="1등 세전 당첨금 슬라이더 (1천만원 단위)">' +
+          '<div class="v21-tax-chips">' + chipHtml + "</div>" +
+        "</div>" +
+        '<div class="v21-tax-r">' +
+          '<div class="v21-dial" style="--p:' + Math.max(0, Math.min(100, share)).toFixed(1) + '">' +
+            '<span class="v21-dial-b"><b>' + (Math.round(share * 10) / 10).toFixed(1) + '<small style="font-size:9px;">%</small></b><span>실수령 비중</span></span>' +
+          "</div>" +
+          '<div class="v21-tax-sum">' +
+            '<div class="k">세후 실수령</div>' +
+            '<div class="v" id="v21TaxNet">' + (amt > 0 ? won(net) : "—") + "</div>" +
+            '<div class="s" id="v21TaxTax">' + (amt > 0 ? "세금 <b>" + won(tax) + "</b> · " + esc(lotTaxRateLabel(amt)) : "금액을 넣으면 바로 계산합니다") + "</div>" +
+          "</div>" +
+        "</div>" +
+      "</div>" +
+      '<div class="v21-tax-rows">' +
+        '<div class="v21-tax-row is-lead">' +
+          '<span class="rk">1등</span>' +
+          '<span class="fix" id="v21TaxFix1">' + (amt > 0 ? nInt(amt) + "원" : "위에서 입력") + "</span>" +
+          taxBar(amt) +
+          '<span class="net" id="v21TaxNet1">' + netHtml(amt) + "</span>" +
+        "</div>" +
+        rowHtml +
+        '<div class="v21-tax-row"><span class="rk">4등</span><span class="fix">50,000원 (고정)</span><span class="free-pill"><span>비과세</span></span><span class="net">50,000원</span></div>' +
+        '<div class="v21-tax-row"><span class="rk">5등</span><span class="fix">5,000원 (고정)</span><span class="free-pill"><span>비과세</span></span><span class="net">5,000원</span></div>' +
+      "</div>" +
+      '<p class="v21-tax-foot">복권 당첨금은 <b>기타소득</b>입니다. 200만원 이하 <b>비과세</b>, 3억원 이하 <b>22%</b>(소득세 20% + 지방소득세 2%), ' +
+        "3억원 초과분은 <b>33%</b>(초과분에만 적용). 1등은 그 회차 실제 1인당 당첨금으로 채워지고, 2·3등은 판매량에 따라 매주 달라져 직접 입력하면 바로 계산합니다. " +
+        "원 단위 반올림이라 실제 지급 시 10원 미만 절사로 몇 원 차이가 날 수 있습니다.</p>";
+
+    var inp = $("v21TaxAmt"), rng = $("v21TaxRange");
+    if (inp) inp.addEventListener("input", function () { V21.taxInput(inp); });
+    if (rng) rng.addEventListener("input", function () {
+      LOT_TAX.amounts[1] = Number(rng.value) || 0;
+      if (inp) inp.value = nInt(LOT_TAX.amounts[1]);
+      V21.taxSync();
+    });
+  };
+
+  V21.taxSet = function (v) {
+    LOT_TAX.amounts[1] = Math.max(0, Number(v) || 0);
+    var inp = $("v21TaxAmt"), rng = $("v21TaxRange");
+    if (inp) inp.value = nInt(LOT_TAX.amounts[1]);
+    if (rng) rng.value = String(LOT_TAX.amounts[1]);
+    V21.taxSync();
+  };
+
+  V21.taxInput = function (el) {
+    var v = Math.max(0, Number(String(el.value || "").replace(/[^0-9]/g, "")) || 0);
+    LOT_TAX.amounts[1] = v;
+    var fmt = v > 0 ? nInt(v) : "";
+    if (el.value !== fmt) el.value = fmt;
+    var rng = $("v21TaxRange");
+    if (rng) {
+      if (Number(rng.max) < v) rng.max = String(v);
+      rng.value = String(v);
+    }
+    V21.taxSync();
+  };
+
+  V21.taxEdit = function (el) {
+    var r = Number(el.getAttribute("data-tk"));
+    var v = Math.max(0, Number(String(el.value || "").replace(/[^0-9]/g, "")) || 0);
+    LOT_TAX.amounts[r] = v;
+    var fmt = v > 0 ? nInt(v) : "";
+    if (el.value !== fmt) el.value = fmt;
+    var bar = $("v21TaxBar" + r), net = $("v21TaxNet" + r);
+    if (bar) bar.innerHTML = taxBar(v);
+    if (net) net.innerHTML = netHtml(v);
+  };
+
+  V21.taxSync = function () {
+    var amt = Math.max(0, Math.round(Number(LOT_TAX.amounts[1]) || 0));
+    var tax = (typeof lotTaxOf === "function") ? lotTaxOf(amt) : 0;
+    var net = amt - tax;
+    var share = amt ? (net / amt * 100) : 0;
+    var d = (typeof lotInsCurrent === "function") ? lotInsCurrent() : null;
+    var dial = document.querySelector("#lotTaxBody .v21-dial");
+    if (dial) {
+      dial.style.setProperty("--p", Math.max(0, Math.min(100, share)).toFixed(1));
+      var b = dial.querySelector("b");
+      if (b) b.innerHTML = (Math.round(share * 10) / 10).toFixed(1) + '<small style="font-size:9px;">%</small>';
+    }
+    var netEl = $("v21TaxNet");
+    if (netEl) netEl.textContent = amt > 0 ? won(net) : "—";
+    var taxEl = $("v21TaxTax");
+    if (taxEl) taxEl.innerHTML = amt > 0 ? "세금 <b>" + won(tax) + "</b> · " + esc(lotTaxRateLabel(amt)) : "금액을 넣으면 바로 계산합니다";
+    var fix1 = $("v21TaxFix1");
+    if (fix1) fix1.textContent = amt > 0 ? nInt(amt) + "원" : "위에서 입력";
+    var row1 = document.querySelector("#lotTaxBody .v21-tax-row");
+    if (row1) {
+      var barHost = row1.querySelector(".bar");
+      if (barHost) barHost.outerHTML = taxBar(amt);
+      var n1 = $("v21TaxNet1");
+      if (n1) n1.innerHTML = netHtml(amt);
+    }
+    var rng = $("v21TaxRange");
+    if (rng) {
+      var max = Math.max(2000000000, amt);
+      if (String(rng.max) !== String(max)) rng.max = String(max);
+      rng.value = String(amt);
+      rng.style.setProperty("--fill", (max ? Math.min(100, amt / max * 100) : 0).toFixed(2) + "%");
+    }
+    Array.prototype.forEach.call(document.querySelectorAll("#lotTaxBody .v21-tax-chip"), function (btn) {
+      var label = btn.textContent, val = -1;
+      if (label === "1억") val = 1e8;
+      else if (label === "3억") val = 3e8;
+      else if (label === "5억") val = 5e8;
+      else if (label === "10억") val = 1e9;
+      else if (label === "20억") val = 2e9;
+      else if (d && d.first_amt) val = Number(d.first_amt);
+      btn.classList.toggle("is-on", amt > 0 && val === amt);
+    });
+  };
+
+  /* ══════════════════════════════════════════════════════════════
+     ③ SEO — 3포털 색인 링 요약 + 30일 트래픽
+     ══════════════════════════════════════════════════════════════ */
+  V21.seoTopRender = function () {
+    var host = $("v21SeoTop");
+    if (!host || typeof seoData === "undefined" || !seoData) return;
+    var posts = seoData.posts || [];
+    var total = posts.length;
+    if (!total) return;
+    var isOk = function (v) { return String(v || "").trim() === "색인됨"; };
+    var g = 0, n = 0, d = 0, allOk = 0;
+    posts.forEach(function (p) {
+      var a = isOk(p.google), b = isOk(p.naver), c = isOk(p.daum);
+      if (a) g++;
+      if (b) n++;
+      if (c) d++;
+      if (a && b && c) allOk++;
+    });
+    var all = (g + n + d) / (total * 3) * 100;
+    var pct = function (x) { return x / total * 100; };
+    var cell = function (name, cls, p, v, basis, c) {
+      return '<div class="v21-gcell' + (cls ? " " + cls : "") + '">' +
+        '<div class="v21-gauge" style="--p:' + p.toFixed(1) + ';--c:var(' + c + ')">' +
+          "<b>" + (Math.round(p * 10) / 10).toFixed(1) + "<small>%</small></b>" +
+        "</div>" +
+        '<div class="n">' + name + "</div>" +
+        '<div class="s">' + basis + "</div>" +
+        "</div>";
+    };
+    var rings = $("v21SeoRings");
+    if (rings) {
+      rings.innerHTML =
+        cell("구글", "", pct(g), g, nInt(g) + "/" + nInt(total) + "글", "--v21-g") +
+        cell("네이버", "", pct(n), n, nInt(n) + "/" + nInt(total) + "글", "--v21-n") +
+        cell("다음", "", pct(d), d, nInt(d) + "/" + nInt(total) + "글", "--v21-d") +
+        cell("통합", "is-all", all, g + n + d, nInt(g + n + d) + "/" + nInt(total * 3) + "칸", "--accent");
+    }
+    var meta = $("v21SeoMeta");
+    if (meta) meta.textContent = "통합 " + (Math.round(all * 10) / 10).toFixed(1) + "% · " + nInt(total) + "글 × 3포털";
+
+    var P = seoData.portals || {};
+    var nv = P.naver || {}, gg = P.google || {}, dm = P.daum || {};
+    var g28 = gg.period_28d || {};
+    var tc = $("v21SeoTraffic");
+    if (tc) {
+      tc.innerHTML =
+        '<div class="v21-tcell is-n"><div class="k"><i></i>네이버 · 최근 30일</div>' +
+          '<div class="v">' + short(nv.clicks || 0) + "<small>클릭</small></div>" +
+          '<div class="s">노출 ' + short(nv.impressions || 0) + " · CTR " + (nv.ctr != null ? nv.ctr + "%" : "-") + "</div></div>" +
+        '<div class="v21-tcell"><div class="k"><i></i>구글 · 최근 28일</div>' +
+          '<div class="v">' + short(g28.clicks || 0) + "<small>클릭</small></div>" +
+          '<div class="s">노출 ' + short(g28.impressions || 0) + " · CTR " + (g28.ctr != null ? g28.ctr + "%" : "-") + "</div></div>" +
+        '<div class="v21-tcell is-d"><div class="k"><i></i>다음 · 10주 평균</div>' +
+          '<div class="v">' + short(dm.weekly_impr || 0) + "<small>노출</small></div>" +
+          '<div class="s">주간 수집 ' + short(dm.weekly_crawl || 0) + " · 오늘 검색 " + nInt(dm.today_impr || 0) + "</div></div>";
+    }
+    var foot = $("v21SeoFoot");
+    if (foot) {
+      var g3 = seoData.portals && seoData.portals.google ? seoData.portals.google : {};
+      foot.innerHTML = "3포털 모두 색인 <b>" + nInt(allOk) + "편</b> · 한 곳이라도 빠진 글 <b>" + nInt(total - allOk) + "편</b> · " +
+        "구글 3개월 <b>" + nInt(g3.clicks || 0) + "클릭</b>" + (g3.avg_pos != null ? " (평균 " + g3.avg_pos + "위)" : "") + " · " +
+        "네이버 30일 클릭 전월 대비 <b>" + esc(nv.growth_clicks || "-") + "</b> · " +
+        "목표 <b>" + esc("일 $" + ((seoData.goal || {}).daily_adsense_usd != null ? seoData.goal.daily_adsense_usd : 100)) + "</b>" +
+        ((seoData.goal || {}).target_daily_pv ? " · 일 PV " + nInt(seoData.goal.target_daily_pv) : "") +
+        " — 값은 seo.json · naver_seo_live.json 실측 기록 그대로입니다.";
+    }
+
+    // 옛 카드 3개는 새 요약과 같은 숫자를 되풀이했다 — AI 브리핑 배지만 옮겨오고 카드는 접는다.
+    try {
+      var ai = $("seoAiBadge");
+      if (ai && ai.parentElement !== host) {
+        var anchor = foot && foot.parentElement === host ? foot : null;
+        if (anchor) host.insertBefore(ai, anchor); else host.appendChild(ai);
+      }
+      ["seoKpiGrid", "seoGaugeRows"].forEach(function (id) {
+        var el = $(id);
+        var sec = el && el.closest("section");
+        if (sec && sec !== host) sec.classList.add("v21-merged");
+      });
+    } catch (e) {}
+  };
+
+  /* ══════════════════════════════════════════════════════════════
+     ③ SEO — 색인 레이더 매트릭스 (마이크로 인디케이터)
+     ══════════════════════════════════════════════════════════════ */
+  V21.smxRender = function () {
+    var grid = $("smxGrid");
+    if (!grid) return;
+    var rows = (typeof smxRows === "function") ? smxRows() : [];
+    if (!rows.length) {
+      var m0 = $("smxMeta");
+      if (m0) m0.textContent = "SEO 데이터를 아직 읽지 못했습니다";
+      return;
+    }
+    V14.smx.rows = rows;
+    var ok = 0, one = 0, two = 0, unidx = 0;
+    rows.forEach(function (r) {
+      if (r.miss === 0) ok++; else if (r.miss === 1) one++; else two++;
+      if (r.miss) unidx++;
+    });
+    var total = rows.length;
+    grid.innerHTML = rows.map(function (r) {
+      var cls = r.miss === 0 ? "" : r.miss === 1 ? " is-one" : " is-two";
+      var dots = '<i class="' + (r.g ? "on" : "off") + '"></i><i class="' + (r.n ? "on" : "off") + '"></i><i class="' + (r.d ? "on" : "off") + '"></i>';
+      return '<button type="button" class="smx-t' + cls + '" data-i="' + r.i + '"' +
+        ' aria-label="' + esc(r.title) + " · 구글 " + (r.g ? "색인" : "미색인") + " · 네이버 " + (r.n ? "색인" : "미색인") + " · 다음 " + (r.d ? "색인" : "미색인") + '">' +
+        dots + "</button>";
+    }).join("");
+    var totalEl = $("smxTotal");
+    if (totalEl) totalEl.textContent = total + "글 × 3포털";
+    var leg = $("smxLegend");
+    if (leg) {
+      var p = function (x) { return (x / total * 100).toFixed(0); };
+      leg.innerHTML =
+        '<span class="it"><i style="background:var(--smx-ok)"></i>3포털 모두 <b>' + ok + "</b> · " + p(ok) + "%</span>" +
+        '<span class="it"><i style="background:var(--smx-one)"></i>1곳 미색인 <b>' + one + "</b> · " + p(one) + "%</span>" +
+        '<span class="it"><i style="background:var(--smx-two)"></i>2곳 이상 <b>' + two + "</b> · " + p(two) + "%</span>" +
+        '<span class="it is-sum">미색인 누계 <b>' + unidx + "</b></span>";
+    }
+    if (typeof smxPaintFilter === "function") smxPaintFilter();
+    if (typeof smxInsp === "function") smxInsp(V14.smx.lock >= 0 ? V14.smx.lock : null);
+  };
+
+  /* ══════════════════════════════════════════════════════════════
+     ② 메모 — 카드 목록 · 고정 · 더 보기 · 드로어
+     ══════════════════════════════════════════════════════════════ */
+  var N = { limit: 24, sig: "" };
+  var PIN_KEY = "money.noteStars.v1";
+  var WD = ["일", "월", "화", "수", "목", "금", "토"];
+
+  function pins() {
+    try {
+      var a = JSON.parse(localStorage.getItem(PIN_KEY) || "[]");
+      return Array.isArray(a) ? a.map(String) : [];
+    } catch (e) { return []; }
+  }
+  function pinHas(id) { return pins().indexOf(String(id)) >= 0; }
+  function pinToggle(id) {
+    var a = pins(), i = a.indexOf(String(id));
+    if (i >= 0) a.splice(i, 1); else a.unshift(String(id));
+    try { localStorage.setItem(PIN_KEY, JSON.stringify(a)); } catch (e) {}
+    return i < 0;
+  }
+  V21.pins = pins;
+
+  function tagOfChip() {
+    var c = document.querySelector("#v17TagBar .v17-chip.is-on[data-ntag]");
+    return c ? String(c.getAttribute("data-ntag") || "") : "";
+  }
+  function starOnly() {
+    return !!document.querySelector("#v17TagBar .v17-chip.is-on[data-nstar]");
+  }
+
+  function noteList() {
+    if (typeof notesData === "undefined" || !notesData) return [];
+    var el = $("noteSearch");
+    var q = (el && el.value ? el.value : "").trim().toLowerCase();
+    var tag = tagOfChip();
+    var onlyStar = starOnly();
+    var pinIds = onlyStar ? pins() : null;
+    return (notesData.notes || [])
+      .filter(function (n) {
+        if (typeof noteCat !== "undefined" && noteCat !== "all") {
+          if (noteCat === "high" ? n.priority !== "high" : n.category !== noteCat) return false;
+        }
+        if (tag && [n.title, n.summary, n.full_text].join(" ").indexOf(tag) < 0) return false;
+        if (onlyStar && pinIds.indexOf(String(n.id)) < 0) return false;
+        if (!q) return true;
+        return [n.title, n.summary, n.full_text].join(" ").toLowerCase().indexOf(q) >= 0;
+      })
+      .map(function (n) { return Object.assign({}, n, { _when: noteWhen(n) }); })
+      .sort(function (a, b) { return String(b._when.stamp).localeCompare(String(a._when.stamp)); });
+  }
+  V21.noteList = noteList;
+
+  function catOf(n) {
+    if (typeof catLabel === "object" && catLabel) return catLabel[n.category] || n.category || "메모";
+    return n.category || "메모";
+  }
+  function dayLabel(d) {
+    var m = String(d || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return { main: d || "날짜 미상", wd: "" };
+    var dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    return { main: m[2] + "." + m[3], wd: WD[dt.getDay()] + "요일" };
+  }
+  function cardHtml(n) {
+    var t = String(n.title || "").replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF]\s*/u, "");
+    var id = jsStr(n.id);
+    return '<div class="note-row v21-card" data-nid="' + esc(n.id) + '" role="button" tabindex="0"' +
+      ' aria-label="' + esc(t) + ' 원문 열기"' +
+      ' onclick="V21.noteOpen(\'' + id + '\')"' +
+      ' onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();V21.noteOpen(\'' + id + '\')}">' +
+      '<div class="note-top v21-card-top">' +
+        '<span class="note-meta" style="display:inline-flex;align-items:center;gap:6px;">' +
+          '<span class="v21-time">' + esc(n._when.time || "-") + "</span>" +
+          '<span class="note-cat-tag">' + esc(catOf(n)) + "</span>" +
+        "</span>" +
+      "</div>" +
+      '<div class="note-title">' + esc(t) + "</div>" +
+      '<div class="note-summary">' + esc(n.summary || "") + "</div>" +
+      '<div class="note-toggle-hint">원문 보기 →</div>' +
+      '<div class="note-full"></div>' +
+      "</div>";
+  }
+  function pinsHtml(list) {
+    return '<div class="v21-pins">' +
+      '<div class="v21-pins-h">★ 고정한 메모<b>' + list.length + "건</b></div>" +
+      list.map(function (n) {
+        return '<button type="button" class="v21-pin-row" onclick="V21.noteOpen(\'' + jsStr(n.id) + '\')">' +
+          '<span class="d">' + esc(String(n._when.date || "").slice(5)) + " " + esc(n._when.time || "") + "</span>" +
+          '<span class="t">' + esc(String(n.title || "").replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF]\s*/u, "")) + "</span>" +
+          "</button>";
+      }).join("") +
+      "</div>";
+  }
+
+  function renderNotes21() {
+    if (typeof notesData === "undefined" || !notesData) return;
+    var upd = $("notesUpdated");
+    if (upd) upd.textContent = notesData.updated_at || "-";
+    var el = $("noteSearch");
+    var q = (el && el.value ? el.value : "").trim();
+    var sig = q + "|" + (typeof noteCat !== "undefined" ? noteCat : "all") + "|" + tagOfChip() + "|" + (starOnly() ? 1 : 0);
+    if (sig !== N.sig) { N.sig = sig; N.limit = 24; }
+    var host = $("notesList");
+    if (!host) return;
+    if (typeof renderNoteTimeline === "function") { try { renderNoteTimeline(); } catch (e) {} }
+    var list = noteList();
+    if (!list.length) {
+      host.innerHTML = '<div style="padding:22px 0;text-align:center;color:var(--ink-3);font-size:12.5px;">조건에 맞는 알림 메모가 없습니다.</div>';
+      var c0 = $("notesCount");
+      if (c0) c0.textContent = "0건";
+      return;
+    }
+    var pinIds = pins();
+    var pinned = list.filter(function (n) { return pinIds.indexOf(String(n.id)) >= 0; }).slice(0, 5);
+    var shown = list.slice(0, N.limit);
+    var groups = {};
+    shown.forEach(function (n) {
+      var d = n._when.date || "날짜 미상";
+      (groups[d] = groups[d] || []).push(n);
+    });
+    var html = pinned.length ? pinsHtml(pinned) : "";
+    Object.keys(groups).sort(function (a, b) { return b.localeCompare(a); }).forEach(function (d) {
+      var lab = dayLabel(d);
+      html += '<div class="v21-nday note-date-group" data-ndate="' + esc(d) + '">' +
+        '<div class="v21-nday-h"><span class="v21-nday-d">' + esc(lab.main) + '</span><span class="v21-nday-w">' + esc(lab.wd) + "</span>" +
+        '<span class="v21-nday-line"></span><span class="v21-nday-c">' + groups[d].length + "건</span></div>" +
+        '<div class="v21-ncards">' + groups[d].map(cardHtml).join("") + "</div>" +
+        "</div>";
+    });
+    if (list.length > shown.length) {
+      html += '<div class="v21-more"><button type="button" onclick="V21.moreNotes()">더 보기<span>+' +
+        Math.min(24, list.length - shown.length) + " / 남은 " + (list.length - shown.length) + "건</span></button></div>";
+    }
+    host.innerHTML = html;
+    try { var vv = window.V17 || window.V; if (vv && typeof vv.noteFilters === "function") vv.noteFilters(); } catch (e) {}
+    N.lastLen = list.length; N.lastShown = shown.length;
+    V21.syncCount();
+    bindTagbar();
+    if (q && typeof v14HlQuery === "function") {
+      Array.prototype.forEach.call(host.querySelectorAll(".note-title, .note-summary"), function (n2) {
+        v14HlQuery(n2, q);
+      });
+    }
+  }
+  V21.moreNotes = function () {
+    N.limit += 24;
+    renderNotes21();
+  };
+  V21.renderNotes = renderNotes21;
+
+  // 고정한 메모 미리보기 — 목록을 다시 그리지 않고 핀 블록만 갈아끼운다.
+  V21.paintPins = function () {
+    var host = $("notesList");
+    if (!host || typeof notesData === "undefined" || !notesData) return;
+    var pinIds = pins();
+    var pinned = noteList().filter(function (n) { return pinIds.indexOf(String(n.id)) >= 0; }).slice(0, 5);
+    var box = host.querySelector(".v21-pins");
+    if (!pinned.length) { if (box) box.remove(); return; }
+    var html = pinsHtml(pinned);
+    if (box) box.outerHTML = html;
+    else host.insertAdjacentHTML("afterbegin", html);
+  };
+
+  // 태그·북마크 필터 — 목록을 다시 그려 ‘걸린 것만’ 남기고 건수도 그것을 센다.
+  function bindTagbar() {
+    var bar = $("v17TagBar");
+    if (!bar || bar.__v21bind) return;
+    bar.__v21bind = true;
+    bar.addEventListener("click", function () {
+      setTimeout(function () { renderNotes21(); }, 0);
+    });
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    if (!t || !t.closest || !t.closest("#notesList .v17-star")) return;
+    setTimeout(function () { try { V21.paintPins(); } catch (err) {} }, 40);
+  }, true);
+
+  // 태그·북마크 필터가 걸려 있지 않을 때만 건수 문구를 우리 기준으로 맞춘다(V17 noteFilters가 덮어쓰므로).
+  V21.syncCount = function () {
+    var cnt = $("notesCount");
+    if (!cnt) return;
+    var len = N.lastLen == null ? 0 : N.lastLen, shown = N.lastShown == null ? len : N.lastShown;
+    cnt.textContent = len > shown ? len + "건 · " + shown + "건 표시" : len + "건";
+  };
+  function wrapNoteFilters() {
+    var vv0 = window.V17 || window.V;
+    if (!vv0 || typeof vv0.noteFilters !== "function" || vv0.noteFilters.__v21) return;
+    var base = vv0.noteFilters;
+    var fn = function () {
+      var r = base.apply(this, arguments);
+      try { V21.syncCount(); } catch (e) {}
+      return r;
+    };
+    fn.__v21 = true;
+    vv0.noteFilters = fn;
+  }
+
+  /* ── 드로어 ───────────────────────────────────────────────── */
+  var DW = { open: false, list: [], idx: 0, dirty: false };
+
+  function drawDrawer() {
+    var box = $("v21Drawer");
+    if (!box) return;
+    var n = DW.list[DW.idx];
+    if (!n) return;
+    var t = String(n.title || "").replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF]\s*/u, "");
+    var w = n._when || (typeof noteWhen === "function" ? noteWhen(n) : { date: "", time: "" });
+    var body = "";
+    try { body = formatNoteFull(n.full_text || n.summary || ""); } catch (e) { body = '<p class="nf-p">' + esc(n.summary || "") + "</p>"; }
+    var pinned = pinHas(n.id);
+    var starPath = '<path d="M12 3.6l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9-5.3-2.9-5.3 2.9 1.1-5.9L3.5 9.8l5.9-.8z"/>';
+    box.innerHTML =
+      '<div class="v21-dw-head">' +
+        '<div class="v21-dw-meta">' +
+          '<span class="v21-time">' + esc(w.time || "-") + "</span>" +
+          '<span class="v21-dw-cat">' + esc(catOf(n)) + "</span>" +
+          '<span class="v21-dw-date">' + esc(w.date || "") + "</span>" +
+          '<button type="button" class="v21-dw-x" id="v21DwClose" aria-label="닫기" onclick="V21.noteClose()">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>' +
+          "</button>" +
+        "</div>" +
+        '<div class="v21-dw-t">' + esc(t) + "</div>" +
+        (n.summary ? '<div class="v21-dw-sum">' + esc(n.summary) + "</div>" : "") +
+      "</div>" +
+      '<div class="v21-dw-body">' + body + "</div>" +
+      '<div class="v21-dw-foot">' +
+        '<button type="button" class="v21-dw-pin' + (pinned ? " is-on" : "") + '" id="v21DwPin" onclick="V21.notePin()" aria-pressed="' + pinned + '">' +
+          '<svg viewBox="0 0 24 24" width="12" height="12" fill="' + (pinned ? "currentColor" : "none") + '" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">' + starPath + "</svg>" +
+          (pinned ? "고정됨" : "고정") +
+        "</button>" +
+        '<button type="button" class="btn-ghost" onclick="V21.noteStep(-1)" aria-label="이전 메모">◀ 이전</button>' +
+        '<button type="button" class="btn-ghost" onclick="V21.noteStep(1)" aria-label="다음 메모">다음 ▶</button>' +
+        '<span class="v21-dw-idx">' + (DW.idx + 1) + " / " + DW.list.length + "</span>" +
+      "</div>";
+  }
+
+  V21.noteOpen = function (id) {
+    if (typeof notesData === "undefined" || !notesData) return;
+    var list = noteList();
+    var idx = -1, i;
+    for (i = 0; i < list.length; i++) if (String(list[i].id) === String(id)) { idx = i; break; }
+    if (idx < 0) {
+      var all = notesData.notes || [];
+      var found = null;
+      for (i = 0; i < all.length; i++) if (String(all[i].id) === String(id)) { found = all[i]; break; }
+      if (!found) return;
+      list = [Object.assign({}, found, { _when: noteWhen(found) })];
+      idx = 0;
+    }
+    DW.list = list; DW.idx = idx; DW.open = true;
+    drawDrawer();
+    var host = $("v21DHost");
+    if (host) { host.classList.add("is-open"); host.setAttribute("aria-hidden", "false"); }
+    document.body.classList.add("v21-lock");
+    var x = $("v21DwClose");
+    if (x) setTimeout(function () { try { x.focus({ preventScroll: true }); } catch (e) {} }, 70);
+  };
+
+  V21.noteClose = function () {
+    DW.open = false;
+    var host = $("v21DHost");
+    if (host) { host.classList.remove("is-open"); host.setAttribute("aria-hidden", "true"); }
+    document.body.classList.remove("v21-lock");
+    if (DW.dirty) {
+      DW.dirty = false;
+      try { renderNotes21(); } catch (e) {}
+    }
+  };
+
+  V21.noteStep = function (dir) {
+    var i = DW.idx + dir;
+    if (i < 0 || i >= DW.list.length) return;
+    DW.idx = i;
+    drawDrawer();
+    var b = $("v21Drawer");
+    var sc = b && b.querySelector(".v21-dw-body");
+    if (sc) sc.scrollTop = 0;
+  };
+
+  V21.notePin = function () {
+    var n = DW.list[DW.idx];
+    if (!n) return;
+    var on = pinToggle(n.id);
+    DW.dirty = true;
+    var b = $("v21DwPin");
+    if (b) {
+      b.classList.toggle("is-on", on);
+      b.setAttribute("aria-pressed", String(on));
+      b.innerHTML = '<svg viewBox="0 0 24 24" width="12" height="12" fill="' + (on ? "currentColor" : "none") + '" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.6l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9-5.3-2.9-5.3 2.9 1.1-5.9L3.5 9.8l5.9-.8z"/></svg>' + (on ? "고정됨" : "고정");
+    }
+  };
+
+  V21.jumpNotes = function () {
+    var segs = document.querySelectorAll(".seg-btn");
+    var btn = null;
+    for (var i = 0; i < segs.length; i++) if (segs[i].textContent.indexOf("메모") >= 0) btn = segs[i];
+    if (typeof setGroup === "function" && btn) setGroup("ops", btn);
+    setTimeout(function () {
+      var inp = $("noteSearch");
+      if (inp) { try { inp.focus({ preventScroll: true }); } catch (e) { inp.focus(); } }
+    }, 260);
+  };
+
+  /* ══════════════════════════════════════════════════════════════
+     훅 — 기존 렌더 뒤에 v21 화면을 덧붙인다
+     ══════════════════════════════════════════════════════════════ */
+  function safe(label, fn) {
+    try { fn(); } catch (e) { console.warn("v21 " + label + " 실패:", e); }
+  }
+
+  V21.lotteryExtras = function () {
+    safe("모의투자 보드", V21.simRender);
+    safe("30번호 레이더", V21.radarRender);
+    safe("연금 분산 카드", function () {
+      var pen = $("v21Pen"), ref = $("v17Pen");
+      if (pen && ref && ref.parentElement && pen.previousElementSibling !== ref) {
+        ref.parentElement.insertBefore(pen, ref.nextSibling);
+      }
+      V21.penRender();
+    });
+    safe("인터랙티브 랩 노출", function () {
+      var hub = $("v18LotLab");
+      if (hub) hub.classList.add("is-in");
+    });
+  };
+
+  if (typeof renderLottery === "function") {
+    var baseLot = renderLottery;
+    window.renderLottery = function () {
+      var r = baseLot.apply(this, arguments);
+      safe("복권 확장", V21.lotteryExtras);
+      return r;
+    };
+  }
+  window.renderNotes = renderNotes21;
+  if (typeof renderSeo === "function") {
+    var baseSeo = renderSeo;
+    window.renderSeo = function () {
+      var r = baseSeo.apply(this, arguments);
+      safe("SEO 요약", V21.seoTopRender);
+      return r;
+    };
+  }
+  if (typeof smxRender === "function") window.smxRender = V21.smxRender;
+  if (typeof renderTickets === "function") window.renderTickets = V21.renderTickets;
+  if (typeof lotTaxRender === "function") {
+    var baseTax = lotTaxRender;
+    window.lotTaxRender = function () {
+      if (typeof LOT_TAX !== "undefined" && LOT_TAX && LOT_TAX.mode !== "pension") {
+        try { V21.taxLotto(); return; } catch (e) { console.warn("v21 세후 계산기 실패:", e); }
+      }
+      var n0 = $("lotTaxNote");
+      if (n0) n0.style.display = "";
+      return baseTax.apply(this, arguments);
+    };
+  }
+  if (typeof noteJump === "function") window.noteJump = function (id) { V21.noteOpen(id); };
+
+  /* ⌘K · ESC · 좌우 이동 */
+  document.addEventListener("keydown", function (e) {
+    if ((e.metaKey || e.ctrlKey) && (e.key === "k" || e.key === "K")) {
+      e.preventDefault();
+      V21.jumpNotes();
+      return;
+    }
+    if (!DW.open) return;
+    if (e.key === "Escape") { e.preventDefault(); V21.noteClose(); return; }
+    var tag = ((e.target && e.target.tagName) || "").toLowerCase();
+    if (tag === "input" || tag === "textarea" || tag === "select") return;
+    if (e.key === "ArrowLeft") { e.preventDefault(); V21.noteStep(-1); }
+    if (e.key === "ArrowRight") { e.preventDefault(); V21.noteStep(1); }
+  });
+
+  function boot() {
+    safe("복권 확장", V21.lotteryExtras);
+    safe("SEO 요약", V21.seoTopRender);
+    safe("메모 필터 훅", wrapNoteFilters);
+    safe("메모 목록", function () {
+      if (typeof notesData !== "undefined" && notesData && $("notesList") && $("notesView") && $("notesView").style.display !== "none") {
+        renderNotes21();
+      }
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 900); });
+  else setTimeout(boot, 900);
+})();
+
+  </script>
+  <!-- v21 premium end -->
 </body>
 </html>
