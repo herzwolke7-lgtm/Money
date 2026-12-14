@@ -7288,7 +7288,7 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
         <span class="wl-hub-meta" id="wlHubMeta">-</span>
       </div>
       <div class="wl-hub-prog" id="wlHubProg">
-        <span class="wl-hub-prog-k">오늘 루틴 진행</span>
+        <span class="wl-hub-prog-k" title="예약된 루틴 시각·제목 키워드와 맞는 기록만 셉니다. 오늘 작업 완료율은 위 카드에 있습니다.">예약 루틴 체크</span>
         <span class="wl-hub-prog-bar" role="img" aria-label="오늘 예약 루틴 진행률"><i id="wlHubProgFill"></i></span>
         <span class="wl-hub-prog-v" id="wlHubProgVal">-</span>
       </div>
@@ -21976,6 +21976,7 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
           p.style.top = PLAN_LANE + "%";
           p.setAttribute("aria-label", "예약 " + wlHHMM(m.min) + " " + nm);
           const ptip = function () {
+            if (window.V20 && V20.tipPlan) { V20.tipPlan(p, m.min, nm, past); return; }
             const r = p.getBoundingClientRect();
             v14TipShow('<span class="tt-k">예약 · ' + wlHHMM(m.min) + (past ? " (지남)" : " 예정") + "</span>" + escHtml(nm), r.left + r.width / 2, r.top - 2);
           };
@@ -21996,6 +21997,7 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
           d.textContent = String(list.length);
           d.setAttribute("aria-label", list.length + "건 · " + list[0].time + "~" + list[list.length - 1].time);
           const ctip = function () {
+            if (window.V20 && V20.tipCluster) { V20.tipCluster(d, list); return; }
             const r = d.getBoundingClientRect();
             v14TipShow('<span class="tt-k">' + list.length + "건 · " + escHtml(list[0].time) + "~" + escHtml(list[list.length - 1].time) + "</span>"
               + list.map(function (x) { return escHtml(x.title); }).join(" · "), r.left + r.width / 2, r.top - 2);
@@ -22016,6 +22018,7 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
         d.style.top = LANES[pos.lane] + "%";
         d.setAttribute("aria-label", e.time + " " + e.title);
         const tip = function () {
+          if (window.V20 && V20.tipOne) { V20.tipOne(d, e); return; }
           const r = d.getBoundingClientRect();
           const cat = e.cat === "publish" ? "신규 발행" : e.cat === "seo" ? "SEO·점검" : "수정·개선";
           v14TipShow('<span class="tt-k">' + escHtml(e.time) + " · " + cat + "</span>" + escHtml(e.title), r.left + r.width / 2, r.top - 2);
@@ -22065,6 +22068,11 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
         let hit = null;
         if (!hold && isToday) hit = done.find(function (e) {
           return e.min != null && e.min >= min - 60 && e.min <= min + 180 && keys.some(function (k) { return e.text.indexOf(k) !== -1; });
+        });
+        // 시각 창을 놓친 루틴은 제목 키워드로도 확인한다(뮤즈가 계획과 다른 순서로 일해도 기록이 있으면 체크).
+        if (!hit && !hold && isToday && keys.length) hit = done.find(function (e) {
+          var t = String(e.title || "");
+          return keys.some(function (k) { return t.indexOf(k) !== -1; });
         });
         if (!hold) dailyTotal++;
         if (hit) {
@@ -25097,6 +25105,967 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(boot, 0));
   else setTimeout(boot, 0);
+})();
+
+  </script>
+
+  <!-- v20 control tower -->
+  <style>
+/* ══════════════════════════════════════════════════════════════════
+   v20 (2026-12-14) — 방글이 작업일지 · 컨트롤 타워
+   · 최상단 히어로: LIVE 상태 펄스 · 다음 루틴 1초 카운트다운 · KPI 4열
+   · 24시간 리본: 새벽/아침/오후/저녁 존 배경 · 지금 펄스 · 플로팅 프리뷰
+   · 날짜별 상세: 세로 타임라인 스레드 + 카테고리 필 + 자세히 토글
+   · 활동 잔디(날짜 × 시간대)
+   뮤즈 AI 가 쓰는 .wl-entry 원문 DOM 은 건드리지 않는다 — 읽어서 감싸기만 한다.
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ── ① 히어로 ─────────────────────────────────────────────── */
+#wlTower {
+  --tw-ok: #2A7253;
+  --tw-ok-soft: rgba(46, 125, 91, 0.09);
+  padding: 19px 22px 17px;
+}
+[data-theme="dark"] #wlTower { --tw-ok: #58c193; --tw-ok-soft: rgba(88, 193, 147, 0.13); }
+
+.tw-head { display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; min-width: 0; }
+.tw-live {
+  display: inline-flex; align-items: center; gap: 7px; padding: 3px 10px 3px 9px;
+  border-radius: 999px; background: var(--tw-ok-soft); color: var(--tw-ok);
+  font-size: 11.5px; font-weight: 700; letter-spacing: 0.005em; white-space: nowrap;
+}
+.tw-pulse { position: relative; width: 7px; height: 7px; border-radius: 50%; background: var(--tw-ok); flex: 0 0 auto; }
+.tw-pulse::after {
+  content: ""; position: absolute; inset: -3px; border-radius: 50%;
+  border: 1.5px solid var(--tw-ok); opacity: 0; animation: twPulse 2.6s ease-out infinite;
+}
+@keyframes twPulse { 0% { opacity: 0.55; transform: scale(0.7); } 70%, 100% { opacity: 0; transform: scale(1.7); } }
+html.no-motion .tw-pulse::after { animation: none; opacity: 0; }
+.tw-sub { font-size: 11.5px; font-weight: 500; color: var(--ink-4); white-space: nowrap; letter-spacing: 0.01em; }
+.tw-meta {
+  margin-left: auto; font-size: 11.5px; font-weight: 550; color: var(--ink-3);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.tw-meta b { color: var(--ink); font-weight: 700; }
+
+/* 카운트다운 */
+.tw-clock {
+  display: flex; align-items: flex-end; gap: 8px 20px; flex-wrap: wrap;
+  margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line);
+}
+.tw-clock-l { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.tw-k {
+  font-size: 10.5px; font-weight: 650; letter-spacing: 0.07em; color: var(--ink-4);
+  text-transform: uppercase; white-space: nowrap;
+}
+.tw-cd {
+  font-size: 31px; font-weight: 650; letter-spacing: -0.02em; line-height: 1.05; color: var(--ink);
+  font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; white-space: nowrap;
+}
+.tw-cd.is-soon { color: var(--accent); }
+.tw-next { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding-bottom: 3px; }
+.tw-next-t {
+  font-size: 13.5px; font-weight: 650; color: var(--ink); line-height: 1.4;
+  word-break: keep-all; overflow-wrap: anywhere;
+}
+.tw-next-t .wl-num, .tw-next-t b { font-weight: 650; }
+.tw-next-time { font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; margin-right: 6px; }
+.tw-next-s { font-size: 11.5px; color: var(--ink-3); word-break: keep-all; }
+/* 이어지는 루틴 — 오른쪽 정렬 보조 열 */
+.tw-up {
+  margin-left: auto; display: flex; align-items: baseline; justify-content: flex-end; gap: 6px;
+  min-width: 0; align-self: flex-end; padding-bottom: 4px; text-align: right;
+  font-size: 11px; color: var(--ink-3); white-space: nowrap; overflow: hidden;
+}
+.tw-up-k { flex: 0 0 auto; font-size: 9.5px; font-weight: 650; letter-spacing: 0.07em; color: var(--ink-4); margin-right: 2px; }
+.tw-up-i { display: inline-flex; align-items: baseline; gap: 5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.tw-up-i b { color: var(--ink-2); font-weight: 650; font-variant-numeric: tabular-nums; }
+.tw-up-i + .tw-up-i::before { content: "·"; margin-right: 3px; color: var(--ink-4); }
+
+/* KPI 4열 */
+.tw-kpis {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 15px; border: 1px solid var(--line); border-radius: var(--r-inner); overflow: hidden;
+  background: var(--sunken);
+}
+.tw-kpi { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 11px 13px 10px; }
+.tw-kpi + .tw-kpi { border-left: 1px solid var(--line); }
+.tw-kpi-k { font-size: 10.5px; font-weight: 650; letter-spacing: 0.03em; color: var(--ink-4); white-space: nowrap; }
+.tw-kpi-v {
+  display: flex; align-items: baseline; gap: 3px; font-size: 19px; font-weight: 650;
+  letter-spacing: -0.02em; line-height: 1.25; color: var(--ink); font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tw-kpi-v small { font-size: 11.5px; font-weight: 600; color: var(--ink-3); letter-spacing: 0; }
+.tw-kpi-s { font-size: 11px; color: var(--ink-3); line-height: 1.45; word-break: keep-all; }
+.tw-kpi-s b { color: var(--ink-2); font-weight: 650; }
+.tw-spark { display: block; width: 100%; height: 24px; margin-top: 3px; color: var(--accent); opacity: 0.92; }
+@media (max-width: 640px) { .tw-spark { display: none; } }
+.tw-meter { position: relative; height: 3px; margin-top: 5px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 8%, transparent); overflow: hidden; }
+.tw-meter i { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--accent); transition: width 620ms var(--ease-out); }
+.tw-meter.is-ok i { background: var(--tw-ok); }
+.tw-meter.is-off i { background: var(--ink-4); }
+
+/* ── ② 24시간 리본 — 존 · 지금 펄스 ───────────────────────── */
+.tw-zlbl {
+  display: flex; margin: 12px 2px 0; font-size: 9.5px; font-weight: 600;
+  letter-spacing: 0.06em; color: var(--ink-4); user-select: none;
+}
+.tw-zlbl span { flex: 1 1 0; text-align: center; white-space: nowrap; }
+.wl-rail { margin-top: 20px; }
+.tw-zones { position: absolute; inset: 0; display: flex; pointer-events: none; z-index: 0; }
+.tw-zone { flex: 1 1 0; min-width: 0; border-left: 1px solid color-mix(in srgb, var(--ink) 6%, transparent); }
+.tw-zone:first-child { border-left: 0; }
+.tw-zone:nth-child(1) { background: color-mix(in srgb, var(--ink) 4%, transparent); }
+.tw-zone:nth-child(2) { background: transparent; }
+.tw-zone:nth-child(3) { background: color-mix(in srgb, var(--ink) 2.6%, transparent); }
+.tw-zone:nth-child(4) { background: color-mix(in srgb, var(--ink) 4%, transparent); }
+.wl-rail-track { z-index: 1; }
+.wl-dot, .wl-plan { z-index: 3; }
+.wl-rail-now { z-index: 4; }
+.wl-rail-now::before {
+  content: ""; position: absolute; left: 50%; top: 46%; width: 26px; height: 26px;
+  margin: -13px 0 0 -13px; border-radius: 50%; background: var(--accent); opacity: 0.13;
+  animation: twNowGlow 3.2s ease-out infinite;
+}
+html.no-motion .wl-rail-now::before { animation: none; opacity: 0.1; }
+@keyframes twNowGlow { 0% { transform: scale(0.55); opacity: 0.22; } 75%, 100% { transform: scale(1.5); opacity: 0; } }
+.wl-rail-now::after { top: -15px; font-weight: 700; }
+
+/* 플로팅 프리뷰 카드 */
+.tw-prev {
+  position: fixed; z-index: 140; width: 258px; max-width: calc(100vw - 24px);
+  padding: 11px 13px 10px; border: 1px solid var(--line-2); border-radius: 12px;
+  background: var(--surface); box-shadow: 0 14px 36px -14px rgba(23, 24, 26, 0.34), 0 2px 6px rgba(23, 24, 26, 0.06);
+  opacity: 0; transform: translateY(5px) scale(0.985); pointer-events: none;
+  transition: opacity 130ms ease, transform 160ms var(--ease-out);
+  word-break: keep-all;
+}
+.tw-prev.on { opacity: 1; transform: none; }
+.tw-prev-head { display: flex; align-items: center; gap: 7px; margin-bottom: 5px; }
+.tw-prev-t { font-size: 11px; font-weight: 700; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.tw-prev-b { margin-left: auto; font-size: 10px; font-weight: 650; color: var(--ink-4); letter-spacing: 0.02em; }
+.tw-prev-tt {
+  font-size: 12.5px; font-weight: 650; color: var(--ink); line-height: 1.45;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.tw-prev-s {
+  margin-top: 4px; font-size: 11px; color: var(--ink-3); line-height: 1.5;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.tw-prev-h {
+  margin-top: 8px; padding-top: 7px; border-top: 1px solid var(--line);
+  font-size: 10px; font-weight: 600; color: var(--ink-4); letter-spacing: 0.01em;
+}
+.tw-pill {
+  display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px; border-radius: 999px;
+  border: 1px solid transparent; font-size: 10px; font-weight: 700; letter-spacing: 0.01em; white-space: nowrap;
+}
+.tw-pill.is-pub { color: var(--live); background: color-mix(in srgb, var(--live) 10%, transparent); border-color: color-mix(in srgb, var(--live) 26%, transparent); }
+.tw-pill.is-imp { color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); border-color: color-mix(in srgb, var(--accent) 22%, transparent); }
+.tw-pill.is-seo { color: var(--warn); background: color-mix(in srgb, var(--warn) 9%, transparent); border-color: color-mix(in srgb, var(--warn) 24%, transparent); }
+
+/* ── ③ 날짜별 상세 — 세로 타임라인 스레드 ─────────────────── */
+#worklogView .wl-entry[data-tw] {
+  display: grid; grid-template-columns: 50px 20px minmax(0, 1fr);
+  padding: 15px 0; border-top: 1px solid var(--line); border-radius: 0;
+  transition: none;
+}
+#worklogView .wl-entry[data-tw]::before { display: none; }
+#worklogView .wl-entry[data-tw]:hover { background: transparent; box-shadow: none; }
+#worklogView .wl-entry[data-tw]:first-of-type { padding-top: 4px; }
+#worklogView .wl-entry[data-tw]:last-of-type { padding-bottom: 2px; }
+.tw-rail { display: flex; justify-content: flex-end; align-items: flex-start; padding-right: 8px; min-width: 0; }
+.tw-rail .wl-time {
+  margin: 0; padding: 1px 6px; border: 1px solid var(--line); border-radius: 5px;
+  background: var(--sunken); font-size: 11px; font-weight: 700; color: var(--ink-2);
+  line-height: 1.6; letter-spacing: 0.01em;
+}
+.tw-spine { position: relative; display: block; }
+.tw-spine::before {
+  content: ""; position: absolute; left: 8px; top: -30px; bottom: -30px; width: 2px;
+  border-radius: 2px; background: var(--line-2);
+}
+#worklogView .wl-entry:first-of-type .tw-spine::before { top: 12px; }
+#worklogView .wl-entry:last-of-type .tw-spine::before { bottom: auto; height: 14px; }
+.tw-dot {
+  position: absolute; left: 4px; top: 9px; width: 9px; height: 9px;
+  border-radius: 50%; background: var(--surface); box-shadow: 0 0 0 2.5px var(--surface);
+  z-index: 1;
+}
+.tw-dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--ink-4); }
+#worklogView .wl-entry[data-cat="publish"] .tw-dot::after { background: var(--live); }
+#worklogView .wl-entry[data-cat="improve"] .tw-dot::after { background: var(--accent); }
+#worklogView .wl-entry[data-cat="seo"] .tw-dot::after { background: var(--warn); }
+.tw-body { min-width: 0; }
+
+#worklogView .wl-head { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; row-gap: 6px; }
+#worklogView .wl-seq, #worklogView .wl-head .note-dot { display: none; }
+#worklogView .wl-title {
+  flex: 1 1 100%; font-size: 14.5px; font-weight: 650; line-height: 1.5; letter-spacing: -0.014em;
+}
+#worklogView .wl-head .badge {
+  margin: 0; order: 3; font-size: 10.5px; font-weight: 600; padding: 0 6px; line-height: 1.75;
+}
+#worklogView .wl-meta:empty { display: none; }
+#worklogView .wl-sum { margin-top: 5px; max-width: 900px; padding-left: 0; font-size: 13px; line-height: 1.68; }
+#worklogView .wl-ul { margin: 7px 0 0; max-width: 900px; padding-left: 0; list-style: none; font-size: 12.5px; line-height: 1.62; }
+#worklogView .wl-ul li { position: relative; margin-top: 5px; padding-left: 13px; }
+#worklogView .wl-ul li::before {
+  content: ""; position: absolute; left: 2px; top: 8px; width: 3px; height: 3px; border-radius: 50%;
+  background: var(--ink-4); opacity: 0.5;
+}
+#worklogView .wl-ul li > b.tw-li-k { font-weight: 650; color: var(--ink); }
+#worklogView .wl-ul a, #worklogView .wl-sum a { display: inline; min-height: 0; padding: 0; margin: 0; }
+#worklogView .wl-ul.is-fold li:nth-child(n + 3) { display: none; }
+
+.tw-more {
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 9px; min-height: 30px; padding: 3px 11px 3px 10px;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--sunken);
+  color: var(--ink-2); font-family: inherit; font-size: 11.5px; font-weight: 600; letter-spacing: -0.005em;
+  cursor: pointer; transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+}
+.tw-more:hover { border-color: var(--line-2); color: var(--ink); background: var(--surface); }
+.tw-more em { font-style: normal; color: var(--ink-4); font-weight: 600; font-variant-numeric: tabular-nums; }
+.tw-more i {
+  width: 6px; height: 6px; border-right: 1.5px solid var(--ink-3); border-bottom: 1.5px solid var(--ink-3);
+  transform: rotate(45deg) translate(-1px, -1px); transition: transform 200ms var(--ease-out);
+}
+.tw-more[aria-expanded="true"] i { transform: rotate(-135deg) translate(-1px, -1px); }
+
+#worklogView .wl-link {
+  display: inline-flex; align-items: center; gap: 5px; margin: 11px 0 0; min-height: 32px; padding: 0 11px;
+  border: 1px solid var(--line-2); border-radius: 7px; background: var(--surface);
+  box-shadow: var(--sh-ctrl); color: var(--ink); font-size: 11.5px; font-weight: 600; white-space: nowrap;
+}
+#worklogView .wl-link:hover { border-color: var(--ink-4); }
+#worklogView .wl-note { margin: 8px 0 0; font-size: 12.5px; }
+#worklogView .wl-chips, #worklogView .wl-map-wrap, #worklogView .wl-sub, #worklogView .wl-sublist { margin-left: 0; }
+#worklogView .wl-entry .sec-head { margin-bottom: 6px; }
+
+/* 접기/펼치기 보조 버튼 */
+.tw-foldall {
+  display: inline-flex; align-items: center; height: 30px; padding: 0 11px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink-2);
+  font-family: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+.tw-foldall:hover { border-color: var(--line-2); color: var(--ink); }
+
+/* ── ④ 활동 잔디 ──────────────────────────────────────────── */
+#wlRhythm {
+  margin-top: 14px; padding: 13px 14px 12px; border: 1px solid var(--line);
+  border-radius: var(--r-inner); background: var(--sunken);
+}
+.tw-rh-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.tw-rh-t { font-size: 12px; font-weight: 650; color: var(--ink); letter-spacing: -0.005em; }
+.tw-rh-meta { font-size: 11px; color: var(--ink-3); }
+.tw-rh-meta b { color: var(--ink-2); font-weight: 650; }
+.tw-rh-leg { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 10px; color: var(--ink-4); white-space: nowrap; }
+.tw-rh-leg i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+.tw-grass {
+  display: grid; grid-template-columns: 40px repeat(6, minmax(0, 1fr)) 34px;
+  gap: 3px; margin-top: 9px; max-width: 520px; align-items: center;
+}
+.tw-grass .gh { font-size: 9.5px; font-weight: 600; color: var(--ink-4); text-align: center; letter-spacing: 0.03em; }
+.tw-grass .gh:first-child, .tw-grass .gh.is-tot { text-align: left; }
+.tw-grass .gh.is-tot { text-align: right; }
+.tw-gd { font-size: 10.5px; font-weight: 600; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tw-gd.is-today { color: var(--ink); font-weight: 700; }
+.tw-cell {
+  height: 19px; border-radius: 4px; border: 1px solid var(--line);
+  background: var(--surface); transition: transform 120ms var(--ease-out);
+}
+.tw-cell[data-lv="1"] { background: color-mix(in srgb, var(--accent) 16%, var(--surface)); border-color: transparent; }
+.tw-cell[data-lv="2"] { background: color-mix(in srgb, var(--accent) 34%, var(--surface)); border-color: transparent; }
+.tw-cell[data-lv="3"] { background: color-mix(in srgb, var(--accent) 56%, var(--surface)); border-color: transparent; }
+.tw-cell[data-lv="4"] { background: color-mix(in srgb, var(--accent) 78%, var(--surface)); border-color: transparent; }
+.tw-cell.is-zero { background: transparent; border-color: color-mix(in srgb, var(--ink) 8%, transparent); }
+.tw-cell:hover { transform: scale(1.08); }
+.tw-tot { font-size: 10.5px; font-weight: 700; color: var(--ink-2); text-align: right; font-variant-numeric: tabular-nums; }
+.tw-rh-note { margin-top: 8px; font-size: 11px; color: var(--ink-3); line-height: 1.5; word-break: keep-all; }
+.tw-rh-note b { color: var(--ink-2); font-weight: 650; }
+
+/* ── ⑤ 반응형 ─────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .tw-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tw-kpi:nth-child(3) { border-left: 0; border-top: 1px solid var(--line); }
+  .tw-kpi:nth-child(4) { border-top: 1px solid var(--line); }
+}
+@media (max-width: 640px) {
+  #wlTower { padding: 16px 15px 14px; }
+  .tw-sub { display: none; }
+  .tw-meta { margin-left: auto; flex: 0 1 auto; font-size: 10.5px; }
+  .tw-clock { margin-top: 12px; padding-top: 12px; gap: 2px 12px; align-items: flex-start; flex-wrap: wrap; }
+  .tw-clock-l { flex: 0 0 auto; }
+  .tw-next { flex: 1 1 128px; padding-bottom: 0; }
+  .tw-cd { font-size: 27px; }
+  .tw-next-t { font-size: 13px; }
+  .tw-kpi { padding: 9px 11px 9px; }
+  .tw-kpi-v { font-size: 17px; }
+  .tw-kpi-s { font-size: 10.5px; }
+  #worklogView .wl-entry[data-tw] { grid-template-columns: 42px 16px minmax(0, 1fr); padding: 13px 0; }
+  .tw-rail { padding-right: 6px; }
+  .tw-rail .wl-time { padding: 0 5px; font-size: 10.5px; }
+  #worklogView .wl-title { font-size: 14px; }
+  #worklogView .wl-sum { font-size: 12.5px; line-height: 1.65; }
+  #worklogView .wl-ul { font-size: 12px; }
+  #worklogView .wl-ul li { padding-left: 11px; }
+  #worklogView .wl-ul li::before { left: 1px; top: 7px; }
+  .tw-up { margin-left: 0; justify-content: flex-start; width: 100%; text-align: left; padding-bottom: 0; margin-top: 2px; }
+  .tw-grass { grid-template-columns: 34px repeat(6, minmax(0, 1fr)) 26px; gap: 2.5px; }
+  .tw-cell { height: 16px; }
+  .tw-rh-leg { display: none; }
+  .tw-prev { width: 240px; }
+  #wlRhythm { padding: 12px 12px 11px; }
+}
+@media (max-width: 380px) {
+  .tw-cd { font-size: 24px; }
+  .tw-kpi-k { font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tw-cell, .tw-meter i, .tw-prev { transition: none; }
+}
+
+/* ── ⑥ 카테고리 색 통일 ──────────────────────────────────────
+   같은 작업 종류가 화면마다 다른 색(피드=빨강/초록/남색, 리본=파랑/인디고/앰버)이면
+   읽는 사람이 매번 다시 배워야 한다. 작업일지 전체를 리본 기준 한 세트로 맞춘다. */
+#v17Muse .v17-muse-i, #v17Muse .v18-legend i { background: var(--accent); }
+#v17Muse .v17-muse-i.pub, #v17Muse .v18-legend i.pub { background: var(--live); }
+#v17Muse .v17-muse-i.seo, #v17Muse .v18-legend i.seo { background: var(--warn); }
+[data-theme="dark"] #v17Muse .v17-muse-i, [data-theme="dark"] #v17Muse .v18-legend i { background: var(--accent); }
+[data-theme="dark"] #v17Muse .v17-muse-i.pub, [data-theme="dark"] #v17Muse .v18-legend i.pub { background: var(--live); }
+[data-theme="dark"] #v17Muse .v17-muse-i.seo, [data-theme="dark"] #v17Muse .v18-legend i.seo { background: var(--warn); }
+@media (max-width: 640px) {
+  /* 좁은 화면에서는 범례 설명 문장을 접어 한 줄로 — 색 이름 3개만 */
+  #v17Muse .v18-legend span[style] { display: none; }
+  #v17Muse .v17-muse-b span { -webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
+}
+
+  </style>
+  <script>
+/* ══════════════════════════════════════════════════════════════════
+   v20 (2026-12-14) — 방글이 작업일지 · 컨트롤 타워
+   ① 히어로: LIVE 펄스 · 다음 루틴 1초 카운트다운 · KPI 4열
+   ② 24시간 리본: 존 배경 · 지금 펄스 · 플로팅 프리뷰 카드
+   ③ 날짜별 상세: 세로 타임라인 스레드 + 카테고리 필 + 자세히 토글
+   ④ 활동 잔디(날짜 × 시간대)
+
+   원칙: 뮤즈 AI 가 쓰는 .wl-entry 원문은 읽기만 한다.
+        노드를 옮겨 감쌀 뿐 텍스트·링크·개수를 바꾸지 않는다(값은 그대로).
+   ══════════════════════════════════════════════════════════════════ */
+(function () {
+  "use strict";
+  var V20 = window.V20 = window.V20 || {};
+  var doc = document;
+
+  /* ── 도구 ─────────────────────────────────────────────────── */
+  function $(id) { return doc.getElementById(id); }
+  function all(sel, root) { return Array.prototype.slice.call((root || doc).querySelectorAll(sel)); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function nfmt(v) { return (Number(v) || 0).toLocaleString("ko-KR"); }
+  function pad2(n) { return String(n).padStart(2, "0"); }
+  function hhmm(min) { min = ((min % 1440) + 1440) % 1440; return pad2(Math.floor(min / 60)) + ":" + pad2(min % 60); }
+  function nowKst() { return typeof kstNow === "function" ? kstNow() : new Date(); }
+  function todayStr() { var d = nowKst(); return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+  function motion() {
+    return !doc.documentElement.classList.contains("no-motion")
+      && !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+  var CATLAB = { publish: "신규 발행", improve: "수정·개선", seo: "SEO·점검" };
+  var CATCLS = { publish: "is-pub", improve: "is-imp", seo: "is-seo" };
+
+  /* ══════════════════════════════════════════════════════════
+     ① 히어로 — 컨트롤 타워
+     ══════════════════════════════════════════════════════════ */
+  var TOWER = { built: false, seo: null, seoAsked: false, cdTimer: null };
+
+  function towerBuild() {
+    var view = $("worklogView");
+    if (!view || TOWER.built || $("wlTower")) return;
+    var sec = doc.createElement("section");
+    sec.className = "panel";
+    sec.id = "wlTower";
+    sec.setAttribute("aria-label", "방글이 컨트롤 타워");
+    sec.innerHTML =
+      '<div class="tw-head">' +
+        '<span class="tw-live"><i class="tw-pulse" aria-hidden="true"></i>뮤즈 AI 가동 중</span>' +
+        '<span class="tw-sub">스테이앤플랜 · SEO 자동화</span>' +
+        '<span class="tw-meta" id="twMeta">—</span>' +
+      '</div>' +
+      '<div class="tw-clock">' +
+        '<div class="tw-clock-l">' +
+          '<span class="tw-k">다음 루틴까지</span>' +
+          '<b class="tw-cd" id="twCd">--:--:--</b>' +
+        '</div>' +
+        '<div class="tw-next">' +
+          '<span class="tw-next-t" id="twNextT">—</span>' +
+          '<span class="tw-next-s" id="twNextS">예약 루틴을 읽는 중</span>' +
+        '</div>' +
+        '<div class="tw-up" id="twUp" aria-label="이어지는 루틴"></div>' +
+      '</div>' +
+      '<div class="tw-kpis" id="twKpis"></div>';
+    sec.classList.add("is-in");   // js-reveal 은 로드 시점의 .panel 만 관찰한다 — 새 카드는 바로 보이게
+    view.insertBefore(sec, view.firstChild);
+    TOWER.built = true;
+    kpiPaint();
+    towerTick();
+    if (!TOWER.cdTimer) {
+      TOWER.cdTimer = setInterval(function () {
+        if (doc.hidden) return;
+        towerTick();
+      }, 1000);
+    }
+  }
+
+  // 미니 스파크라인 — 값이 평평해도 min/max 로 늘려 '방향'만 보여준다(수치 사칭 없음, 툴팁에 출처).
+  function sparkSvg(vals, label) {
+    var v = vals.filter(function (x) { return x != null && !isNaN(x); });
+    if (v.length < 3) return "";
+    var W = 300, H = 26, min = Math.min.apply(null, v), max = Math.max.apply(null, v), rng = (max - min) || 1;
+    var pts = v.map(function (x, i) {
+      return [(i / (v.length - 1)) * (W - 4) + 2, H - 3 - ((x - min) / rng) * (H - 6)];
+    });
+    var d = pts.map(function (p, i) { return (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join(" ");
+    var last = pts[pts.length - 1];
+    return '<svg class="tw-spark" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" role="img" aria-label="' + esc(label) + '">' +
+      '<title>' + esc(label) + "</title>" +
+      '<path d="' + d + '" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/>' +
+      '<circle cx="' + last[0].toFixed(1) + '" cy="' + last[1].toFixed(1) + '" r="2.2" fill="currentColor"/></svg>';
+  }
+
+  function kpiPaint() {
+    var host = $("twKpis");
+    if (!host) return;
+    var done = dayStats();
+    var d = TOWER.seo;
+    var cell = function (k, v, small, s, meter, cls, spark) {
+      return '<div class="tw-kpi">' +
+        '<span class="tw-kpi-k">' + esc(k) + '</span>' +
+        '<span class="tw-kpi-v">' + v + (small ? '<small>' + esc(small) + '</small>' : '') + '</span>' +
+        (spark || '') +
+        '<span class="tw-kpi-s">' + s + '</span>' +
+        (meter == null ? '' : '<span class="tw-meter ' + (cls || '') + '"><i style="width:' + Math.max(0, Math.min(100, meter)) + '%"></i></span>') +
+        '</div>';
+    };
+
+    var c1, c2, c3, c4 = cell(
+      "오늘 작업 완료율",
+      done.total ? done.done + "/" + done.total : "—",
+      done.total ? Math.round((done.done / done.total) * 100) + "%" : "",
+      done.total
+        ? (done.done === done.total ? "기록 " + done.total + "건 전부 완료" : "기록 " + done.total + "건 중 " + done.done + "건 완료") +
+          (done.last ? " · 마지막 " + done.last : "")
+        : "오늘 기록 없음",
+      done.total ? (done.done / done.total) * 100 : 0,
+      done.total && done.done === done.total ? "is-ok" : ""
+    );
+
+    if (!d) {
+      var why = TOWER.fail ? "seo.json 읽기 실패 · 잠시 후 다시 시도" : "SEO 데이터 확인 중";
+      c1 = cell("애드센스 일 목표", "$—", "", why, null);
+      c2 = cell("누적 발행 글", "—", "건", why, null);
+      c3 = cell("3포털 색인율", "—", "%", why, null);
+    } else {
+      var goal = (d.goal || {}).daily_adsense_usd || 100;
+      var pvGoal = (d.goal || {}).target_daily_pv || 0;
+      var g = (d.portals || {}).google || {}, n = (d.portals || {}).naver || {};
+      var nClicks = Number(n.clicks) || 0;
+      var pvDay = pvGoal ? Math.round((Number(n.impressions) || 0) / 30) : 0;
+      var hist = (d.history || []).slice(-14);
+      var clicks = hist.map(function (h) { return Number(h.n_clicks) || 0; });
+      c1 = cell(
+        "애드센스 일 목표",
+        "$0",
+        "/ $" + nfmt(goal),
+        "심사 대기 · 30일 클릭 <b>" + nfmt(nClicks) + "</b>" + (pvDay ? " · 일 PV <b>" + nfmt(pvDay) + "</b>" : ""),
+        null, "",
+        sparkSvg(clicks, "네이버 30일 클릭(롤링) 추이 · seo.json 최근 " + hist.length + "일 기록")
+      );
+
+      var posts = Number(d.total_posts) || 0;
+      var h = (d.history || []).slice().sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); });
+      var prev = h.length > 1 ? Number(h[h.length - 2].posts) || posts : null;
+      var w7 = h.length > 7 ? Number(h[h.length - 8].posts) || posts : null;
+      var bits = [];
+      if (prev != null) bits.push("어제 " + (posts - prev >= 0 ? "+" : "−") + nfmt(Math.abs(posts - prev)) + "건");
+      if (w7 != null) bits.push("최근 7일 +" + nfmt(posts - w7) + "건");
+      var postSeries = hist.map(function (h) { return Number(h.posts) || 0; });
+      c2 = cell("누적 발행 글", nfmt(posts), "건",
+        bits.length ? bits.join(" · ") : "색인 대기 " + nfmt(Number(d.total_pages) || 0) + "p", null, "",
+        sparkSvg(postSeries, "발행 글 수 추이 · seo.json 최근 " + hist.length + "일 기록"));
+
+      var rows = d.portal_index_table || [];
+      var rate = function (name) {
+        var r = rows.filter(function (x) { return String(x.portal || "").toLowerCase().indexOf(name) === 0; })[0];
+        if (!r) return null;
+        var v = parseFloat(String(r.rate).replace(/[^\d.]/g, ""));
+        return isNaN(v) ? null : v;
+      };
+      var rg = rate("goog"), rn = rate("naver"), rd = rate("daum");
+      var vals = [rg, rn, rd].filter(function (v) { return v != null; });
+      var avg = vals.length ? vals.reduce(function (a, b) { return a + b; }, 0) / vals.length : null;
+      c3 = cell(
+        "3포털 색인율",
+        avg == null ? "—" : avg.toFixed(1),
+        "%",
+        "구글 <b>" + (rg == null ? "—" : Math.round(rg)) + "</b> · 네이버 <b>" + (rn == null ? "—" : Math.round(rn)) +
+          "</b> · 다음 <b>" + (rd == null ? "—" : Math.round(rd)) + "</b>",
+        avg, "is-ok"
+      );
+    }
+    host.innerHTML = c1 + c2 + c3 + c4;
+  }
+
+  // seo.json 은 570KB — 한 번만, 실패하면 60초를 두고 다시 시도한다(옵저버가 도는 동안 요청 폭주 금지).
+  function loadSeo20() {
+    if (TOWER.seo) return Promise.resolve(TOWER.seo);
+    if (TOWER.busy) return Promise.resolve(null);
+    if (TOWER.lastTry && Date.now() - TOWER.lastTry < 60000) return Promise.resolve(null);
+    TOWER.busy = true;
+    TOWER.lastTry = Date.now();
+    return fetch("./seo.json?t=" + TOWER.lastTry)
+      .then(function (r) { return r.json(); })
+      .then(function (d) { TOWER.seo = d; TOWER.fail = false; TOWER.busy = false; kpiPaint(); return d; },
+            function () { TOWER.fail = true; TOWER.busy = false; kpiPaint(); return null; });
+  }
+
+  function dayStats() {
+    var t = todayStr();
+    var sec = doc.querySelector('#worklogView [data-wl-date="' + t + '"]');
+    if (!sec) return { total: 0, done: 0, last: "" };
+    var ens = all(".wl-entry", sec);
+    var done = ens.filter(function (en) {
+      var b = en.querySelector(".badge");
+      return b && /완료/.test(b.textContent || "");
+    }).length;
+    var mins = ens.map(function (en) {
+      var m = ((en.querySelector(".wl-time") || {}).textContent || "").match(/(\d{1,2}):(\d{2})/);
+      return m ? (+m[1]) * 60 + (+m[2]) : null;
+    }).filter(function (v) { return v != null; });
+    return {
+      total: ens.length,
+      done: done,
+      last: mins.length ? hhmm(Math.max.apply(null, mins)) : ""
+    };
+  }
+
+  function routines() {
+    return all('#wlRt li[data-tl-min]')
+      .filter(function (li) { return li.getAttribute("data-tl-hold") !== "1"; })
+      .map(function (li) {
+        return {
+          min: +li.getAttribute("data-tl-min"),
+          name: ((li.querySelector(".wl-tl-name") || {}).textContent || "").replace(/\s+/g, " ").trim(),
+          done: li.classList.contains("is-done"),
+          el: li
+        };
+      })
+      .sort(function (a, b) { return a.min - b.min; });
+  }
+
+  function relText(sec) {
+    var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60);
+    if (h >= 1) return h + "시간 " + m + "분 후";
+    if (m >= 1) return m + "분 후";
+    return "곧 시작";
+  }
+
+  function towerVisible() {
+    var v = $("worklogView");
+    return !!v && v.style.display !== "none";
+  }
+
+  // 이어지는 루틴 2건 — 히어로 오른쪽 빈 자리를 '다음에 무엇이 오는지'로 채운다.
+  function paintUpcoming(list, nx, sec) {
+    var box = $("twUp");
+    if (!box) return;
+    var rest = list.filter(function (r) { return r.min * 60 > sec && r.min !== (nx.min % 1440); }).slice(0, 2);
+    if (!rest.length) { box.innerHTML = ""; return; }
+    box.innerHTML = '<span class="tw-up-k">이어서</span><span class="tw-up-i">' + rest.map(function (r) {
+      return '<span class="tw-up-i"><b>' + hhmm(r.min) + "</b>" + esc(r.name) + "</span>";
+    }).join("") + "</span>";
+  }
+
+  function towerTick() {
+    var cd = $("twCd");
+    if (!cd) return;
+    if (!towerVisible()) return;
+    var d = nowKst();
+    var sec = d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds();
+    var list = routines();
+    var nx = null, tomorrow = false;
+    for (var i = 0; i < list.length; i++) { if (list[i].min * 60 > sec) { nx = list[i]; break; } }
+    if (!nx && list.length) { nx = { min: list[0].min + 1440, name: list[0].name, done: false }; tomorrow = true; }
+    if (nx) {
+      var left = Math.max(0, nx.min * 60 - sec);
+      cd.textContent = pad2(Math.floor(left / 3600)) + ":" + pad2(Math.floor((left % 3600) / 60)) + ":" + pad2(left % 60);
+      cd.classList.toggle("is-soon", left <= 600);
+      var t = $("twNextT");
+      if (t) t.innerHTML = '<span class="tw-next-time">' + (tomorrow ? "내일 " : "") + hhmm(nx.min) + "</span>" + esc(nx.name);
+      var s = $("twNextS");
+      if (s) {
+        var dn = list.filter(function (r) { return r.done; }).length;
+        s.textContent = relText(left) + " · 예약 루틴 " + list.length + "건 중 " + dn + "건 체크";
+      }
+      paintUpcoming(list, nx, sec);
+    }
+    var meta = $("twMeta");
+    if (meta) {
+      var st = dayStats();
+      meta.innerHTML = "오늘 <b>" + st.total + "건</b> · 완료 <b>" + st.done + "</b>" +
+        (st.last ? " · 마지막 <b>" + st.last + "</b>" : "");
+    }
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     ② 리본 — 존 · 프리뷰 카드
+     ══════════════════════════════════════════════════════════ */
+  function zonesBuild() {
+    var rail = $("wlRail");
+    if (!rail) return;
+    if (!rail.querySelector(".tw-zones")) {
+      var z = doc.createElement("div");
+      z.className = "tw-zones";
+      z.setAttribute("aria-hidden", "true");
+      z.innerHTML = '<span class="tw-zone"></span><span class="tw-zone"></span><span class="tw-zone"></span><span class="tw-zone"></span>';
+      rail.insertBefore(z, rail.firstChild);
+    }
+    if (!rail.previousElementSibling || !rail.previousElementSibling.classList.contains("tw-zlbl")) {
+      var lbl = doc.createElement("div");
+      lbl.className = "tw-zlbl";
+      lbl.setAttribute("aria-hidden", "true");
+      lbl.innerHTML = "<span>새벽</span><span>아침</span><span>오후</span><span>저녁</span>";
+      rail.parentNode.insertBefore(lbl, rail);
+    }
+  }
+
+  var PREV = null;
+  function prevBox() {
+    if (!PREV) {
+      PREV = doc.createElement("div");
+      PREV.className = "tw-prev";
+      PREV.setAttribute("role", "tooltip");
+      doc.body.appendChild(PREV);
+    }
+    return PREV;
+  }
+  function prevShow(html, el) {
+    if (!el) return;
+    var box = prevBox();
+    box.innerHTML = html;
+    box.classList.add("on");
+    var r = el.getBoundingClientRect();
+    var w = box.offsetWidth, h = box.offsetHeight;
+    var left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), window.innerWidth - w - 8);
+    var top = r.top - h - 10;
+    if (top < 8) top = r.bottom + 12;
+    box.style.left = Math.round(left) + "px";
+    box.style.top = Math.round(top) + "px";
+  }
+  function prevHide() { if (PREV) PREV.classList.remove("on"); }
+
+  function pillOf(cat) {
+    return '<span class="tw-pill ' + (CATCLS[cat] || CATCLS.improve) + '">' + esc(CATLAB[cat] || CATLAB.improve) + "</span>";
+  }
+
+  V20.tipOne = function (el, e) {
+    prevShow(
+      '<div class="tw-prev-head">' + pillOf(e.cat) + '<span class="tw-prev-t">' + esc(e.time) + "</span>" +
+      '<span class="tw-prev-b">기록</span></div>' +
+      '<div class="tw-prev-tt">' + esc(e.title) + "</div>" +
+      '<div class="tw-prev-h">눌러서 이 기록으로 이동</div>', el);
+  };
+  V20.tipCluster = function (el, list) {
+    var first = list[0], last = list[list.length - 1];
+    prevShow(
+      '<div class="tw-prev-head"><span class="tw-prev-t">' + esc(first.time) + "~" + esc(last.time) + "</span>" +
+      '<span class="tw-prev-b">' + list.length + "건</span></div>" +
+      '<div class="tw-prev-tt">' + esc(list.map(function (x) { return x.title; }).join(" · ")) + "</div>" +
+      '<div class="tw-prev-h">눌러서 마지막 기록으로 이동</div>', el);
+  };
+  V20.tipPlan = function (el, min, name, past) {
+    prevShow(
+      '<div class="tw-prev-head"><span class="tw-pill is-imp">예약</span><span class="tw-prev-t">' + hhmm(min) + "</span>" +
+      '<span class="tw-prev-b">' + (past ? "지남" : "예정") + "</span></div>" +
+      '<div class="tw-prev-tt">' + esc(name) + "</div>" +
+      '<div class="tw-prev-h">' + (past ? "예약 시각이 지났지만 기록이 없습니다" : "아직 오지 않은 루틴입니다") + "</div>", el);
+  };
+  V20.tipHide = prevHide;
+
+  // 기존 툴팁 숨김(포인터 이탈·blur)도 같이 처리한다.
+  if (typeof window.v14TipHide === "function") {
+    var baseHide = window.v14TipHide;
+    window.v14TipHide = function () { prevHide(); return baseHide.apply(this, arguments); };
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     ③ 날짜별 상세 — 세로 타임라인 스레드
+     ══════════════════════════════════════════════════════════ */
+  function labelLi(li) {
+    if (li.getAttribute("data-tw-k")) return;
+    var f = li.firstChild;
+    if (!f || f.nodeType !== 3) return;
+    var m = f.nodeValue.match(/^([^\s—][^—]{0,14})\s+—\s+/);
+    if (!m) return;
+    li.setAttribute("data-tw-k", "1");
+    var label = m[1].trim();
+    var rest = f.nodeValue.slice(m[0].length);
+    var b = doc.createElement("b");
+    b.className = "tw-li-k";
+    b.textContent = label;
+    li.insertBefore(b, f);
+    f.nodeValue = " — " + rest;
+  }
+
+  function prepUl(ul, en) {
+    var lis = Array.prototype.slice.call(ul.children).filter(function (x) { return x.tagName === "LI"; });
+    lis.forEach(labelLi);
+    if (lis.length <= 2 || ul.getAttribute("data-tw-fold")) return;
+    ul.setAttribute("data-tw-fold", "1");
+    ul.classList.add("is-fold");
+    var btn = doc.createElement("button");
+    btn.type = "button";
+    btn.className = "tw-more";
+    btn.setAttribute("aria-expanded", "false");
+    btn.innerHTML = "<span>자세히</span><em>" + lis.length + "개 항목</em><i aria-hidden=\"true\"></i>";
+    btn.addEventListener("click", function () {
+      var open = !ul.classList.toggle("is-fold");
+      btn.setAttribute("aria-expanded", String(open));
+      btn.querySelector("span").textContent = open ? "접기" : "자세히";
+      btn.querySelector("em").textContent = open ? "" : lis.length + "개 항목";
+      btn.classList.toggle("is-open", open);
+    });
+    ul.parentNode.insertBefore(btn, ul.nextSibling);
+  }
+
+  function twOne(en) {
+    if (en.getAttribute("data-tw") === "1") return;
+    var title = en.querySelector(".wl-title");
+    var sum = en.querySelector(".wl-sum");
+    var metaEl = en.querySelector(".wl-meta");
+    var timeEl = en.querySelector(".wl-time");
+    var head = en.querySelector(".wl-head");
+    var ul = en.querySelector(".wl-ul");   // 본문을 옮기기 전에 잡아 둔다
+    var cat = "improve";
+    try {
+      if (typeof wlClassify === "function") cat = wlClassify(title ? title.textContent : "", sum ? sum.textContent : "");
+    } catch (e) {}
+
+    var rail = doc.createElement("div");
+    rail.className = "tw-rail";
+    if (timeEl) {
+      rail.appendChild(timeEl);
+      if (metaEl && !metaEl.children.length) metaEl.remove();
+    } else {
+      rail.innerHTML = '<span class="wl-time">—</span>';
+    }
+
+    var spine = doc.createElement("span");
+    spine.className = "tw-spine";
+    var dot = doc.createElement("i");
+    dot.className = "tw-dot";
+    dot.setAttribute("aria-hidden", "true");
+    spine.appendChild(dot);
+
+    var body = doc.createElement("div");
+    body.className = "tw-body";
+    Array.prototype.slice.call(en.children).forEach(function (ch) {
+      if (ch !== rail && ch !== spine) body.appendChild(ch);
+    });
+
+    if (head && !head.querySelector(".tw-pill")) {
+      var pill = doc.createElement("span");
+      pill.className = "tw-pill " + (CATCLS[cat] || CATCLS.improve);
+      pill.textContent = CATLAB[cat] || CATLAB.improve;
+      head.appendChild(pill);
+    }
+    if (ul) prepUl(ul, en);
+
+    en.setAttribute("data-tw", "1");
+    en.setAttribute("data-cat", cat);
+    en.appendChild(rail);
+    en.appendChild(spine);
+    en.appendChild(body);
+  }
+
+  function threadify() {
+    var view = $("worklogView");
+    if (!view) return;
+    all(".wl-entry", view).forEach(function (en) {
+      // 뮤즈가 원문을 통째로 다시 쓴 경우 — 감싼 틀이 사라졌으면 표시를 지우고 다시 감싼다.
+      if (en.getAttribute("data-tw") === "1" && !en.querySelector(".tw-body")) en.removeAttribute("data-tw");
+      twOne(en);
+    });
+    foldAllBtn();
+  }
+
+  function foldAllBtn() {
+    var row = doc.querySelector("#wlTools .wl-tool-row");
+    if (!row || $("twFoldAll")) return;
+    var b = doc.createElement("button");
+    b.type = "button";
+    b.id = "twFoldAll";
+    b.className = "tw-foldall";
+    b.textContent = "모두 펼치기";
+    b.addEventListener("click", function () {
+      var opened = b.getAttribute("data-open") === "1";
+      all("#worklogView .wl-ul[data-tw-fold]").forEach(function (ul) {
+        ul.classList.toggle("is-fold", opened);
+        var btn = ul.nextElementSibling;
+        if (btn && btn.classList.contains("tw-more")) {
+          btn.setAttribute("aria-expanded", String(!opened));
+          btn.querySelector("span").textContent = opened ? "자세히" : "접기";
+          btn.querySelector("em").textContent = opened ? (ul.children.length) + "개 항목" : "";
+        }
+      });
+      b.setAttribute("data-open", opened ? "0" : "1");
+      b.textContent = opened ? "모두 펼치기" : "모두 접기";
+    });
+    row.appendChild(b);
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     ④ 활동 잔디 — 날짜 × 시간대
+     ══════════════════════════════════════════════════════════ */
+  var BANDS = [
+    { k: "새벽", a: 0, b: 6 }, { k: "아침", a: 6, b: 10 }, { k: "오전", a: 10, b: 13 },
+    { k: "오후", a: 13, b: 18 }, { k: "저녁", a: 18, b: 22 }, { k: "밤", a: 22, b: 24 }
+  ];
+  var RHY = { sig: "" };
+
+  function rhythmHost() {
+    var host = $("wlRhythm");
+    if (host) return host;
+    var tools = $("wlTools");
+    var anchor = tools || doc.querySelector("#wlPanel .wl-date-row");
+    if (!anchor || !anchor.parentNode) return null;
+    host = doc.createElement("div");
+    host.id = "wlRhythm";
+    anchor.parentNode.insertBefore(host, anchor.nextSibling);
+    return host;
+  }
+
+  function level(n) { return n <= 0 ? 0 : n === 1 ? 1 : n <= 3 ? 2 : n <= 5 ? 3 : 4; }
+
+  function rhythm() {
+    var view = $("worklogView");
+    if (!view) return;
+    var secs = all("[data-wl-date]", view).filter(function (s) { return s.classList.contains("panel") && s.querySelector(".wl-entry"); });
+    if (!secs.length) return;
+    var rows = secs.map(function (s) {
+      var date = s.getAttribute("data-wl-date");
+      var cells = BANDS.map(function () { return 0; });
+      var n = 0;
+      all(".wl-entry .wl-time", s).forEach(function (t) {
+        var m = (t.textContent || "").match(/(\d{1,2}):(\d{2})/);
+        if (!m) return;
+        var min = (+m[1]) * 60 + (+m[2]);
+        n++;
+        for (var i = 0; i < BANDS.length; i++) {
+          if (min >= BANDS[i].a * 60 && min < BANDS[i].b * 60) { cells[i]++; break; }
+        }
+      });
+      return { date: date, cells: cells, n: n };
+    }).sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); }).slice(0, 5).reverse();
+
+    var sig = rows.map(function (r) { return r.date + ":" + r.cells.join(","); }).join("|");
+    if (sig === RHY.sig) return;
+    RHY.sig = sig;
+
+    var host = rhythmHost();
+    if (!host) return;
+    var total = rows.reduce(function (a, r) { return a + r.n; }, 0);
+    var bandTot = BANDS.map(function (_, i) { return rows.reduce(function (a, r) { return a + r.cells[i]; }, 0); });
+    var peak = 0;
+    bandTot.forEach(function (v, i) { if (v > bandTot[peak]) peak = i; });
+    var today = todayStr();
+
+    var html = '<div class="tw-rh-head">' +
+      '<span class="tw-rh-t">활동 잔디</span>' +
+      '<span class="tw-rh-meta">최근 ' + rows.length + '일 <b>' + total + "건</b></span>" +
+      '<span class="tw-rh-leg">적음 <i style="background:var(--surface);border:1px solid var(--line)"></i>' +
+        '<i style="background:color-mix(in srgb,var(--accent) 16%,var(--surface))"></i>' +
+        '<i style="background:color-mix(in srgb,var(--accent) 40%,var(--surface))"></i>' +
+        '<i style="background:color-mix(in srgb,var(--accent) 64%,var(--surface))"></i>' +
+        '<i style="background:color-mix(in srgb,var(--accent) 82%,var(--surface))"></i> 많음</span>' +
+      "</div><div class=\"tw-grass\">" +
+      '<span class="gh"></span>' + BANDS.map(function (b) { return '<span class="gh">' + b.k + "</span>"; }).join("") +
+      '<span class="gh is-tot">합계</span>';
+    rows.forEach(function (r) {
+      html += '<span class="tw-gd' + (r.date === today ? " is-today" : "") + '">' + r.date.slice(5) + "</span>";
+      r.cells.forEach(function (c, i) {
+        var lv = level(c);
+        html += '<span class="tw-cell' + (c ? "" : " is-zero") + '" data-lv="' + lv + '" title="' +
+          esc(r.date + " " + BANDS[i].k + " · " + c + "건") + '" aria-label="' + esc(r.date + " " + BANDS[i].k + " " + c + "건") + '"></span>';
+      });
+      html += '<span class="tw-tot">' + r.n + "</span>";
+    });
+    html += "</div>";
+    html += '<div class="tw-rh-note">가장 활발한 시간대 <b>' + BANDS[peak].k + " " + BANDS[peak].a + "~" + BANDS[peak].b + "시 · " + bandTot[peak] +
+      "건</b> · 기록 시각 기준(분 단위), 최근 5일 합계 " + total + "건.</div>";
+    host.innerHTML = html;
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     부팅 · 갱신
+     ══════════════════════════════════════════════════════════ */
+  var pending = null;
+  function refreshAll() {
+    towerBuild();
+    zonesBuild();
+    threadify();
+    rhythm();
+    towerTick();
+    // seo.json(570KB)은 작업일지 탭을 실제로 열었을 때만 읽는다 — 첫 화면 로딩을 무겁게 하지 않는다.
+    if (towerVisible()) loadSeo20();
+  }
+  function scheduleRefresh() {
+    if (pending) return;
+    pending = setTimeout(function () { pending = null; refreshAll(); }, 260);
+  }
+
+  function boot() {
+    refreshAll();
+    // 탭을 열 때마다(값이 바뀌었을 수 있으므로) 다시 맞춘다.
+    var baseSetMode = window.setMode;
+    if (typeof baseSetMode === "function" && !baseSetMode.__v20) {
+      window.setMode = function (mode) {
+        var r = baseSetMode.apply(this, arguments);
+        if (mode === "worklog") setTimeout(refreshAll, 30);
+        return r;
+      };
+      window.setMode.__v20 = true;
+    }
+    var view = $("worklogView");
+    if (view && window.MutationObserver && !view.__v20mo) {
+      // 내가 그린 노드(히어로 카운트다운·잔디)의 초 단위 갱신으로 다시 전체를 훑지 않는다.
+      view.__v20mo = new MutationObserver(function (muts) {
+        var outer = muts.some(function (m) {
+          if (m.type !== "childList") return false;
+          var t = m.target;
+          return !(t.closest && (t.closest("#wlTower") || t.closest("#wlRhythm")));
+        });
+        if (outer) scheduleRefresh();
+      });
+      view.__v20mo.observe(view, { childList: true, subtree: true });
+    }
+    var sel = $("wlDateSel");
+    if (sel && !sel.__v20) {
+      sel.__v20 = true;
+      sel.addEventListener("change", function () { setTimeout(refreshAll, 40); });
+    }
+    // 리본의 점·예약 링은 60초마다 다시 그려지므로 존이 지워지지 않았는지 확인한다.
+    setInterval(function () { if (!$("wlRail") || !doc.querySelector("#wlRail .tw-zones")) zonesBuild(); }, 30000);
+  }
+
+  V20.refresh = refreshAll;
+  V20.towerTick = towerTick;
+  if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 60); });
+  else setTimeout(boot, 60);
 })();
 
   </script>
