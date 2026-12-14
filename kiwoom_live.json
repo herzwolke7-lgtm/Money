@@ -1,5 +1,5 @@
 {
-    "updated_at":  "2026-12-14 09:08",
+    "updated_at":  "2026-12-14 09:09",
     "kw_transfers_isa":  [
                              {
                                  "source":  "키움ISA",
@@ -1045,18 +1045,18 @@
                          }
                      ],
     "kiwoom_isa":  {
-                       "tot_prft_rt":  -1.1,
+                       "tot_prft_rt":  -1.13,
                        "ord_alow_krw":  0,
-                       "total_est_krw":  99340,
+                       "total_est_krw":  99315,
                        "stocks":  [
                                       {
-                                          "pl":  20,
+                                          "pl":  0,
                                           "name":  "PLUS 글로벌휴머노이드로봇액티브",
                                           "qty":  1,
                                           "avg":  17150,
-                                          "evlt":  17170,
-                                          "cur":  17170,
-                                          "rt":  0.12
+                                          "evlt":  17150,
+                                          "cur":  17150,
+                                          "rt":  0
                                       },
                                       {
                                           "pl":  -235,
@@ -1068,13 +1068,13 @@
                                           "rt":  -1
                                       },
                                       {
-                                          "pl":  -330,
+                                          "pl":  -335,
                                           "name":  "KODEX 미국나스닥100",
                                           "qty":  1,
                                           "avg":  23480,
-                                          "evlt":  23150,
-                                          "cur":  23150,
-                                          "rt":  -1.41
+                                          "evlt":  23145,
+                                          "cur":  23145,
+                                          "rt":  -1.43
                                       },
                                       {
                                           "pl":  -235,
@@ -1098,10 +1098,10 @@
                        "cash_krw":  140,
                        "d2_deposit_krw":  140,
                        "tot_pur_krw":  100310,
-                       "tot_evlt_krw":  99205,
+                       "tot_evlt_krw":  99180,
                        "account":  "6689-0572",
                        "deposit_krw":  140,
-                       "tot_pl_krw":  -1105
+                       "tot_pl_krw":  -1130
                    },
     "kw_isa_total_realized_pl":  -141737,
     "kiwoom_isa_error":  null,
@@ -5717,27 +5717,27 @@
                    ],
     "kw_total_realized_pl":  -465511,
     "kiwoom":  {
-                   "tot_prft_rt":  0.06,
+                   "tot_prft_rt":  -0.06,
                    "ord_alow_krw":  0,
-                   "total_est_krw":  6254370,
+                   "total_est_krw":  6253671,
                    "stocks":  [
                                   {
-                                      "pl":  348,
+                                      "pl":  -351,
                                       "name":  "삼현",
                                       "qty":  7,
                                       "avg":  81364,
-                                      "evlt":  571200,
-                                      "cur":  81600,
-                                      "rt":  0.06
+                                      "evlt":  570500,
+                                      "cur":  81500,
+                                      "rt":  -0.06
                                   }
                               ],
                    "cash_krw":  3698713,
                    "d2_deposit_krw":  5684392,
                    "tot_pur_krw":  569550,
-                   "tot_evlt_krw":  571200,
+                   "tot_evlt_krw":  570500,
                    "account":  "5280-4774",
                    "deposit_krw":  3698713,
-                   "tot_pl_krw":  348
+                   "tot_pl_krw":  -351
                },
     "trades":  [
                    {
