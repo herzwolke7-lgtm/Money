@@ -1112,7 +1112,6 @@
       #perfCard { order: 9; }
       #divCard { order: 10; }
       #genportSection { order: 11; }
-      #riskCard { order: 12; }
       #periodPnlTableCard { order: 13; }
       #transferSummaryCard { order: 14; }
     }
@@ -1322,7 +1321,6 @@
     .yoy-note { margin-top: 10px; font-size: 11.5px; color: var(--ink-3); line-height: 1.6; word-break: keep-all; }
 
     /* ── 토스 연금: 윤종's 목표 배분 · 추가 입금 계산기 ───────── */
-    .rb-card { display: none; }
     /* PC는 2×2 — 위: 비중·목표표 | 매수 계산기, 아래: 물타기 | 배당 변화.
        전에는 계산기 아래 두 블록이 오른쪽 한 줄로만 쌓여 왼쪽 아래가 통째로 비었다(2026-12-11). */
     .rb-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 4px; align-items: stretch; }
@@ -3330,30 +3328,6 @@
     .alloc-track > i { transition: width 620ms cubic-bezier(0.22, 0.61, 0.36, 1); }
     .cs-wrap { animation: fadeSlideIn 220ms var(--ease-out) both; }
 
-    /* 성과 지표 — 기간별 손익 아래 한 줄 푸터로 */
-    #riskCard.risk-compact {
-      margin: 14px 0 0; padding: 12px 0 0; border: 0; border-top: 1px solid var(--line);
-      border-radius: 0; background: transparent; box-shadow: none;
-    }
-    #riskCard.risk-compact .sec-head { margin-bottom: 8px; }
-    #riskCard.risk-compact .stat-grid-3 {
-      display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px;
-      margin: 0; padding: 0; border: 0; background: transparent;
-    }
-    #riskCard.risk-compact .stat-item {
-      display: flex; align-items: baseline; gap: 6px; min-width: 0;
-      padding: 0; border: 0; background: transparent;
-    }
-    @media (max-width: 640px) {
-      #riskCard.risk-compact .stat-grid-3 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 14px; }
-      #riskCard.risk-compact .stat-item { justify-content: space-between; }
-    }
-    #riskCard.risk-compact .stat-k { font-size: 11px; color: var(--ink-4); }
-    #riskCard.risk-compact .stat-k .k-x { display: none; }
-    #riskCard.risk-compact .stat-v { font-size: 13.5px; font-weight: 600; letter-spacing: -0.015em; }
-    #riskCard.risk-compact .stat-s { display: none; }
-    #riskCard.risk-compact .sec-link { margin-top: 10px; }
-
     /* 빈 계좌 — 큰 카드 대신 한 줄 요약 */
     .acct.is-compact { padding: 7px 0; align-items: center; gap: 10px; border-bottom: 1px dashed var(--line); }
     .acct.is-compact:last-child { border-bottom: none; padding-bottom: 2px; }
@@ -4970,15 +4944,12 @@
     }
 
     /* 4 · 카운트업 — 숫자 폭이 흔들리지 않게 tabular */
-    .v17-count { font-variant-numeric: tabular-nums; }
 
     /* 5 — 보유 종목 스파크라인 업그레이드 */
     .h-trace { position: relative; padding-top: 2px; }
     .h-spark { height: 30px; }
     .h-spark-wrap { position: relative; display: block; width: 100%; }
     .h-spark-wrap .h-ping { top: 50%; }
-    .v17-spark-empty { display: block; height: 30px; border-radius: 6px;
-      background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ink) 4%, transparent), transparent); }
 
     /* 6 — 스켈레톤 셰이머 */
     @keyframes v17Shimmer { 0% { background-position: 180% 0; } 100% { background-position: -80% 0; } }
@@ -5016,7 +4987,6 @@
 
     /* 10 — 스마트 툴팁 */
     .v14-tip { max-width: min(300px, 78vw); white-space: normal; }
-    .v17-tip-arrow { display: none; }
 
     /* 12 — PC 카드 호버 엘리베이션 */
     @media (hover: hover) and (min-width: 900px) {
@@ -5049,13 +5019,10 @@
 
     /* 16 — 프라이버시: 개별 터치 임시 해제 */
     .v17-peek { outline: 1px dashed color-mix(in srgb, var(--accent) 42%, transparent); outline-offset: 3px; border-radius: 4px; }
-    .v17-priv-hint { font-size: 10.5px; color: var(--ink-4); margin-top: 2px; }
 
     /* 20 — 1440px+ 와이드 밸런스 */
     @media (min-width: 1440px) {
       body { max-width: 1420px; }
-      .v17-g2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
-      .v17-g2 > .panel { margin-bottom: 0; }
       /* 와이드에서는 시뮬레이터가 넓고 목록이 좁은 1.12 : 0.88 로 균형을 잡는다 */
       .v17-grid2 { grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr); }
     }
@@ -5116,7 +5083,6 @@
     }
 
     /* ── 공용 카드 · 칩 · 그리드 ───────────────────────────────── */
-    .v17-pad { padding: 0; }
     .v17-body { display: flex; flex-direction: column; gap: 14px; }
     .v17-grid2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
     @media (min-width: 720px) { .v17-grid2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -5225,19 +5191,6 @@
     }
 
     /* ── 29 — 인터랙티브 면적 차트 ─────────────────────────────── */
-    .v17-area { position: relative; width: 100%; }
-    .v17-area svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
-    .v17-area-hud {
-      position: absolute; top: 4px; left: 0; pointer-events: none; z-index: 2;
-      padding: 6px 9px; border-radius: 9px; background: color-mix(in srgb, var(--surface) 94%, transparent);
-      border: 1px solid var(--line-2); box-shadow: 0 8px 22px -14px rgba(0, 0, 0, .5);
-      font-size: 10.5px; color: var(--ink-2); line-height: 1.45; white-space: nowrap;
-      transform: translateX(-50%); opacity: 0; transition: opacity 120ms ease;
-    }
-    .v17-area-hud.on { opacity: 1; }
-    .v17-area-hud b { font-size: 12px; color: var(--ink); font-weight: 650; }
-    .v17-area-hud .r { display: block; color: var(--ink-3); }
-    .v17-area-x { display: flex; justify-content: space-between; font-size: 10px; color: var(--ink-4); margin-top: 3px; padding: 0 2px; }
 
     /* ── 30 — 타일/리스트 뷰 ──────────────────────────────────── */
     .hold-grid.v17-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 12px; }
@@ -5305,11 +5258,6 @@
     @media (max-width: 480px) { .v17-cal-d { min-height: 30px; font-size: 10.5px; border-radius: 7px; } }
 
     /* ── 35 — 재투자 복리 시뮬레이터 ──────────────────────────── */
-    .v17-curve { width: 100%; }
-    .v17-curve svg { display: block; width: 100%; height: auto; }
-    .v17-simgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 8px; }
-    .v17-simgrid .v17-kpi { padding: 10px 11px; }
-    .v17-simgrid .v17-kpi .v { font-size: 15px; white-space: nowrap; }
     .v17-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0 4px; }
     .v17-fields label, .v17-field { display: flex; flex-direction: column; gap: 4px; font-size: 10.5px; font-weight: 600; color: var(--ink-3); }
     .v17-fields .v17-in, .v17-field .v17-in { height: 32px; font-size: 12.5px; }
@@ -5326,11 +5274,6 @@
     .v17-score.lo { color: var(--ink-3); }
 
     /* ── 37 — 절세 비교 ───────────────────────────────────────── */
-    .v17-tax { display: grid; grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); gap: 10px; }
-    .v17-tax > div { border: 1px solid var(--line); border-radius: 11px; padding: 11px 12px; background: var(--sunken); min-width: 0; }
-    .v17-tax .t { display: block; font-size: 10.5px; font-weight: 650; color: var(--ink-3); line-height: 1.4; }
-    .v17-tax .v { display: block; font-size: 15.5px; font-weight: 650; color: var(--ink); margin-top: 4px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .v17-tax .s { display: block; font-size: 10px; color: var(--ink-3); margin-top: 3px; line-height: 1.45; word-break: keep-all; }
 
     /* ── 38 — 로또 번호 체커 ──────────────────────────────────── */
     .v17-lpicks { display: grid; grid-template-columns: repeat(auto-fit, minmax(34px, 1fr)); gap: 6px; max-width: 340px; }
@@ -5341,7 +5284,6 @@
     }
     .v17-pick.is-on { background: var(--ink); color: var(--surface); border-color: var(--ink); }
     [data-theme="dark"] .v17-pick.is-on { background: var(--accent); color: #12141a; border-color: var(--accent); }
-    .v17-lballs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .v17-ball {
       width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
       font-size: 12px; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums;
@@ -5375,7 +5317,6 @@
     .v17-star.on { color: var(--warn); }
     .v17-star svg { width: 14px; height: 14px; }
     .note-row .note-top { position: relative; }
-    .v17-note-acts { display: flex; align-items: center; gap: 4px; margin-left: auto; }
 
     /* ── 44 · 45 — SEO 검색 · AI 브리핑 보드 ───────────────────── */
     .v17-seo-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
@@ -5391,9 +5332,12 @@
     .v17-muse-row { display: grid; grid-template-columns: 44px 16px minmax(0, 1fr) auto; gap: 8px; align-items: start; padding: 9px 0; border-bottom: 1px solid var(--line); }
     .v17-muse-row:last-child { border-bottom: 0; }
     .v17-muse-t { font-size: 10.5px; font-weight: 650; color: var(--ink-4); font-variant-numeric: tabular-nums; padding-top: 2px; }
-    .v17-muse-i { width: 7px; height: 7px; border-radius: 50%; margin-top: 6px; background: var(--live); }
+    /* v18 — 점 색은 뜻을 가진 전용 색을 쓴다(밝은 화면에서도 초록·파랑이 갈리게) */
+    .v17-muse-i { width: 7px; height: 7px; border-radius: 50%; margin-top: 6px; background: #2F7D5B; }
+    [data-theme="dark"] .v17-muse-i { background: #58C193; }
     .v17-muse-i.pub { background: var(--up); }
-    .v17-muse-i.seo { background: var(--accent); }
+    .v17-muse-i.seo { background: #2F3B8F; }
+    [data-theme="dark"] .v17-muse-i.seo { background: #A9B4FF; }
     .v17-muse-b { min-width: 0; }
     .v17-muse-b b { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink); line-height: 1.4; }
     .v17-muse-b span { font-size: 11px; color: var(--ink-3); line-height: 1.45; display: block; margin-top: 1px; }
@@ -5465,7 +5409,6 @@
 
     /* 좁은 화면 보정 */
     @media (max-width: 480px) {
-      .v17-v { font-size: 18px; }
       .v17-kpi .v { font-size: 15.5px; }
       .v17-feed-row { grid-template-columns: 40px 8px minmax(0, 1fr) auto; gap: 7px; }
       .v17-muse-row { grid-template-columns: 38px 12px minmax(0, 1fr); }
@@ -5478,6 +5421,209 @@
     }
   </style>
 
+  <style id="v18css">
+/* ══════════════════════════════════════════════════════════════════
+   v18 (2026-12-14) — 심층 UX/UI · 중복 통합 · 줄칸맞춤
+     원칙: 새 마크업은 v18 로 시작하고, 기존 컴포넌트의 토큰을 그대로 쓴다.
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ── 1. 4대 펀더멘털 스코어보드 (히어로 안) ─────────────────────── */
+.sc { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.sc[hidden] { display: none; }
+.sc-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 9px; min-width: 0; }
+.sc-title { font-size: 12px; font-weight: 650; color: var(--ink-2); letter-spacing: -0.01em; white-space: nowrap; }
+.sc-meta { font-size: 11px; color: var(--ink-4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sc-grid {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px;
+  background: var(--line); border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+}
+.sc-cell {
+  appearance: none; -webkit-appearance: none; border: 0; background: var(--surface);
+  padding: 11px 13px 12px; text-align: left; font-family: inherit; color: inherit;
+  display: flex; flex-direction: column; gap: 2px; min-width: 0; cursor: pointer;
+  transition: background-color 140ms ease;
+}
+.sc-cell:hover { background: var(--sunken); }
+.sc-cell.is-on { background: var(--sunken); box-shadow: inset 0 -2px 0 var(--ink); }
+.sc-k { font-size: 10.5px; font-weight: 650; color: var(--ink-4); letter-spacing: 0.02em; display: flex; align-items: baseline; gap: 4px; white-space: nowrap; }
+.sc-k em { font-style: normal; font-weight: 500; font-size: 10px; }
+.sc-v { font-size: 19px; font-weight: 650; letter-spacing: -0.02em; line-height: 1.25; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sc-s { font-size: 10.5px; color: var(--ink-3); line-height: 1.45; word-break: keep-all; }
+.sc-s span { white-space: nowrap; }
+.sc-badge {
+  align-self: flex-start; margin-top: 3px; font-size: 10px; font-weight: 650;
+  padding: 1px 6px; border-radius: 999px; border: 1px solid var(--line-2); color: var(--ink-3); background: var(--sunken);
+}
+.sc-badge[data-g="good"] { color: var(--live); border-color: color-mix(in srgb, var(--live) 34%, transparent); background: color-mix(in srgb, var(--live) 9%, transparent); }
+.sc-badge[data-g="ok"] { color: var(--ink-2); border-color: var(--line-2); background: var(--sunken); }
+.sc-badge[data-g="warn"] { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 34%, transparent); background: color-mix(in srgb, var(--warn) 9%, transparent); }
+.sc-badge[data-g="bad"] { color: var(--up); border-color: color-mix(in srgb, var(--up) 32%, transparent); background: color-mix(in srgb, var(--up) 8%, transparent); }
+.sc-pop { margin-top: 10px; padding: 12px 14px; background: var(--sunken); border: 1px solid var(--line); border-radius: 10px; }
+.sc-pop[hidden] { display: none; }
+.sc-pop-t { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 12.5px; font-weight: 650; color: var(--ink); }
+.sc-pop-t b { font-variant-numeric: tabular-nums; }
+.sc-pop p { margin-top: 5px; font-size: 12px; line-height: 1.6; color: var(--ink-2); word-break: keep-all; }
+.sc-pop .sc-f { font-variant-numeric: tabular-nums; color: var(--ink-3); }
+.sc-pop .sc-n { font-size: 11px; color: var(--ink-4); }
+.sc-pop .sec-link { margin-top: 8px; }
+@media (max-width: 640px) {
+  .sc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sc-v { font-size: 17px; }
+  .sc-pop-t { flex-wrap: wrap; gap: 2px; }
+}
+
+/* 매매일지 상단 — 같은 지표를 5칸으로 */
+.sc-grid--5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 900px) { .sc-grid--5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .sc-grid--5 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.jr-sc { margin-top: 12px; }
+.jr-sc .sc-cell { cursor: default; }
+.jr-sc .sc-cell:hover { background: var(--surface); }
+
+/* ── 2. 통합 허브(세그먼트) — 한 카드 안에서 보기 전환 ───────────── */
+.v18-seg {
+  display: flex; gap: 4px; padding: 3px; margin: 0 0 14px;
+  background: var(--sunken); border: 1px solid var(--line); border-radius: 10px;
+  overflow-x: auto; scrollbar-width: none;
+}
+.v18-seg::-webkit-scrollbar { display: none; }
+.v18-seg-btn {
+  flex: 0 0 auto; height: 30px; padding: 0 13px; border: 1px solid transparent; border-radius: 8px;
+  background: transparent; color: var(--ink-3); font-family: inherit; font-size: 12.5px; font-weight: 550;
+  letter-spacing: -0.01em; cursor: pointer; white-space: nowrap;
+  transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+.v18-seg-btn:hover { color: var(--ink-2); }
+.v18-seg-btn.is-on { background: var(--surface); border-color: var(--line-2); color: var(--ink); font-weight: 650; box-shadow: var(--sh-ctrl); }
+.v18-seg-btn:active { transform: scale(0.98); }
+.v18-pane { min-width: 0; }
+.v18-pane[hidden] { display: none; }
+/* 허브 안으로 들어간 옛 카드는 카드 껍데기를 벗는다(카드 안 카드 방지) */
+.v18-pane.panel { border: 0; box-shadow: none; padding: 0; margin: 0; background: transparent; border-radius: 0; }
+.v18-pane .v17-body { padding: 0; }
+.v18-hub--rebal[hidden] { display: none; }
+.v18-hub--rebal .v18-pane > .sec-head { display: none; }
+
+/* ── 3. 연결 상태 팝오버 (상단 라이브 ↔ 헬스 통합) ─────────────── */
+.v18-health-pop {
+  position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(420px, calc(100vw - 32px)); z-index: 120;
+  background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--r-card);
+  box-shadow: 0 24px 64px -24px rgba(0, 0, 0, 0.45); padding: 18px 20px 16px;
+}
+.v18-health-pop[hidden] { display: none; }
+.v18-health-pop h3 { font-size: 14px; font-weight: 650; letter-spacing: -0.01em; }
+.v18-health-pop .v18-hp-sub { font-size: 11.5px; color: var(--ink-4); margin: 2px 0 12px; line-height: 1.5; }
+.v18-hp-veil { position: fixed; inset: 0; background: rgba(12, 12, 12, 0.34); z-index: 119; }
+.v18-hp-veil[hidden] { display: none; }
+.v18-hp-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+.v18-hp-close { position: absolute; top: 10px; right: 10px; }
+.ls-health { cursor: pointer; }
+.ls-health:hover { background: var(--sunken); }
+.ls-health .ls-chev { margin-left: auto; color: var(--ink-4); font-size: 12px; }
+
+/* ── 4. 자산 추이 — 토스식 면적 그라디언트 강화(차트는 하나만) ──── */
+#perfCard .chart-stage svg polygon { transition: opacity 200ms ease; }
+
+/* ── 5. 카드 리듬 · 정렬 · 접근성 ───────────────────────────────── */
+:where(button, a, input, select, textarea, [role="button"], [tabindex]):focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--ink) 55%, transparent);
+  outline-offset: 2px; border-radius: 6px;
+}
+html[data-theme="dark"] :where(button, a, input, select, textarea, [role="button"], [tabindex]):focus-visible {
+  outline-color: color-mix(in srgb, var(--accent) 70%, transparent);
+}
+/* 표 숫자 열 — 오른쪽 정렬 + 고정폭 숫자 */
+.v18-num, .v17-rb-cell b, .v17-rb-cell em, .pnl-comp-v, .h-val, .stat-v { font-variant-numeric: tabular-nums; }
+.v17-rb-cell { text-align: right; }
+.v17-rb-row > .v17-rb-nm { min-width: 0; }
+.v17-rb-row > .v17-rb-nm b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+.v17-rb-cell em { white-space: nowrap; }
+/* 세그먼트·칩 라벨이 두 줄로 깨지지 않게 */
+.dv-seg-btn, .hv-btn, .p-btn, .pill-btn, .v17-chip, .v17-btn { white-space: nowrap; }
+/* 읽기 진행 바 */
+#v18Prog { position: fixed; left: 0; top: 0; height: 2px; width: 0; z-index: 60; background: var(--ink); opacity: 0.28; transition: width 90ms linear; pointer-events: none; }
+html.v17-head-hide #v18Prog, html.v17-clean #v18Prog { display: none; }
+/* 리더에서 짚은 메모를 목록에서도 표시 */
+#notesList .note-row.v18-cur { background: color-mix(in srgb, var(--ink) 5%, transparent); border-radius: 10px; }
+#notesList .note-row.v18-cur::before { content: ""; position: absolute; }
+/* 계좌 카드 하단의 작은 이동 링크 */
+.v18-link-row { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; }
+.v18-link-row .sec-link { white-space: nowrap; }
+/* 체결 피드 — 3건 + 더 보기 */
+.v17-feed .v18-more { font-size: 12px; color: var(--ink-4); padding: 6px 0 0; }
+/* 매매일지 체결 필터 칩 */
+#jFillsHead { display: flex; align-items: center; gap: 8px; }
+#fillsTodayBtn.is-on { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+html[data-theme="dark"] #fillsTodayBtn.is-on { background: var(--accent); color: #12141a; border-color: var(--accent); }
+/* 모바일 상단바 — 중복 탭 제거(하단 독이 같은 역할) */
+@media (max-width: 767px) {
+  .topbar .seg-nav { display: none; }
+  .topbar { height: auto; min-height: 52px; padding-top: 9px; padding-bottom: 9px; flex-wrap: nowrap; gap: 8px; }
+  .topbar .brand { flex: 1 1 auto; min-width: 0; }
+  .topbar .brand-sub, .topbar .brand-clock { display: none; }
+  .topbar-right { gap: 4px; }
+  #asOf { display: none; }
+  #installBtn, #alertBtn { display: none; }
+  .nav-row { padding-top: 12px; gap: 16px; }
+  /* 라이브 스트립 — 접힌 상태에서는 시장 타임라인도 한 줄만 */
+  .live-strip.is-collapsible:not(.is-open) .mk-tl .mk-i:not(:first-child) { display: none; }
+  .live-strip.is-collapsible:not(.is-open) .mk-tl { grid-column: 1 / -1; }
+}
+/* 다크 모드 카드 경계 — 종이 대비가 약해 테두리로 면을 만든다 */
+html[data-theme="dark"] .panel { border-color: rgba(255, 255, 255, 0.09); }
+html[data-theme="dark"] .sc-grid { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.1); }
+html[data-theme="dark"] .v18-seg { background: var(--sunken); }
+/* 인쇄·캡처 뷰에서 스코어보드가 잘리지 않게 */
+@media print {
+  .sc-pop { display: none !important; }
+  #v18Prog { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #v18Prog { transition: none; }
+}
+
+/* ── 6. 틱(1초·5초·30초) 갱신 숫자의 폭·줄바꿈 고정 — 높이 출렁임 방지 ── */
+.ls-v, .ls-px, .ls-delta, .mk-cd, .mk-ph, .dday-num, .dday-round, .h-val, .h-pnl,
+.stat-v, .pnl-comp-v, .sc-v, .v17-v, .v17-kpi .v, .chart-val, #hoverVal b, .tk-i {
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.ls-s, .mk-h b, .h-sub, .sec-meta { min-width: 0; }
+.ls-cell .ls-s { overflow: hidden; text-overflow: ellipsis; }
+.holding-row { contain: layout style; }
+/* 1초 카운트다운이 두 줄로 접히지 않게 */
+.mk-h { flex-wrap: nowrap; }
+.mk-cd { flex: 0 0 auto; }
+
+/* ── 7. 모바일 카드 순서 — v17 패널이 order:0 으로 맨 위에 튀어나오지 않게 ── */
+@media (max-width: 1079px) {
+  #portfolioView section.panel.v17 { order: 15; }
+  #portfolioView #v17TradeFeed { order: 5; }
+  #portfolioView #v17Diag { order: 6; }
+  #portfolioView #v17Rebal5 { order: 2; }
+}
+
+/* ── 8. 배당 5개 보기 — 5열 고정, 좁은 화면은 가로 스크롤(줄바꿈 금지) ── */
+#dvSeg { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (min-width: 940px) { #dvSeg { max-width: 780px; } }
+@media (max-width: 640px) {
+  #dvSeg { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 2px; }
+  #dvSeg::-webkit-scrollbar { display: none; }
+  #dvSeg .dv-seg-btn { flex: 1 0 auto; padding: 0 12px; height: 36px; }
+}
+
+/* ── 9. 뮤즈 AI 타임라인 — 점 색의 뜻을 바로 알 수 있게 ────────── */
+.v18-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 0 0 10px; font-size: 11px; color: var(--ink-3); }
+.v18-legend span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.v18-legend i { width: 7px; height: 7px; border-radius: 50%; background: #2F7D5B; flex: 0 0 auto; }
+.v18-legend i.pub { background: var(--up); }
+.v18-legend i.seo { background: #2F3B8F; }
+html[data-theme="dark"] .v18-legend i { background: #58C193; }
+html[data-theme="dark"] .v18-legend i.pub { background: var(--up); }
+html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
+.v18-legend b { font-weight: 600; color: var(--ink-2); }
+
+  </style>
 </head>
 <body>
   <!-- 목표가·38일선 알림 토스트 — 켜져 있을 때만 뜬다(상단 종 아이콘) -->
@@ -5595,8 +5741,11 @@
       </div>
     </div>
     <div class="ls-row">
-      <div class="ls-cell ls-extra">
-        <span class="ls-k"><i class="ls-dot" id="lsDot"></i>LIVE</span>
+      <div class="ls-cell ls-extra ls-health" id="lsHealthCell" role="button" tabindex="0"
+           title="연결 상태 자세히 — Worker · OKX · GitHub 응답속도"
+           onclick="V18.healthOpen()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();V18.healthOpen();}"
+           aria-haspopup="dialog" aria-expanded="false">
+        <span class="ls-k"><i class="ls-dot" id="lsDot"></i>LIVE<span class="ls-chev" aria-hidden="true">›</span></span>
         <span class="ls-v" id="lsState">연결 중</span>
         <span class="ls-s" id="lsSource">OKX WebSocket</span>
       </div>
@@ -5788,6 +5937,16 @@
             </span>
           </div>
           <div class="basis-line" id="periodBasis">기준 불러오는 중</div>
+
+          <!-- v18 — 투자 4대 펀더멘털: CAGR · MDD · 매도 승률 · 손익비를 히어로 안에서 바로 본다 -->
+          <div class="sc" id="scBox">
+            <div class="sc-top">
+              <span class="sc-title">투자 4대 펀더멘털</span>
+              <span class="sc-meta" id="scMeta">전체 기간 · 입출금 제외</span>
+            </div>
+            <div class="sc-grid" id="scGrid" role="group" aria-label="CAGR · MDD · 매도 승률 · 손익비"></div>
+            <div class="sc-pop" id="scPop" hidden></div>
+          </div>
 
           <div class="alloc-block" id="allocBlock">
             <div class="alloc-head">
@@ -6430,15 +6589,6 @@
           </div>
           <div id="periodCompRows"></div>
 
-          <!-- 성과 · 리스크 — 위 표와 같은 카드 안의 한 줄 푸터(같은 숫자를 두 카드에 반복하지 않는다) -->
-          <section id="riskCard" class="risk-compact">
-            <div class="sec-head">
-              <span class="sec-title">성과<span class="sec-title-k"> 입출금 제외</span></span>
-              <span class="sec-meta" id="riskPeriodMeta">-</span>
-            </div>
-            <div class="stat-grid-3" id="riskGrid"></div>
-            <button class="sec-link" onclick="openJournalRanking()">역대 손익 랭킹 보기 ›</button>
-          </section>
         </section>
 
         <!-- 누적 입출금 -->
@@ -6521,6 +6671,8 @@
         <button class="btn-ghost" onclick="exportCsv()">CSV 저장</button>
       </div>
       <div class="stat-grid stat-grid--wide" id="journalKpi" style="margin-top:0;padding-top:0;border-top:none;"></div>
+      <!-- v18 — 매매일지에서도 CAGR · MDD · 승률 · 손익비 · 평균 보유일을 바로 본다 -->
+      <div class="jr-sc" id="journalSc"></div>
       <div class="meta-time" id="journalNote" style="margin-top:10px;"></div>
     </section>
 
@@ -8537,7 +8689,7 @@
       const mddPct = peakAsset ? (mddAmt / peakAsset) * 100 : 0;
 
       // CAGR은 짧은 기간을 연환산하면 수치가 터무니없이 커지므로 전체(또는 직접 고른 기간)로 계산한다.
-      let cagrStr = "-", cagrSub = "입출금 제외";
+      let cagrStr = "-", cagrSub = "입출금 제외", cagrPct = null;
       const cRows = (customStartDate || customEndDate) ? rows : (payload.history || []);
       if (cRows.length >= 2) {
         const startRow = cRows[0], endRow = cRows[cRows.length - 1];
@@ -8556,10 +8708,12 @@
         if (days < 30) {
           // 30일 미만은 연환산이 의미가 없어 큰 숫자에 일수를 쓰지 않고, 실제 누적 수익률을 보여준다.
           cagrStr = fmtPct(totalRet * 100);
+          cagrPct = totalRet * 100;
           cagrSub = `${days}일차 누적 · 30일부터 연환산`;
         } else {
           const cagr = (1 + totalRet) > 0 ? (Math.pow(1 + totalRet, 365 / days) - 1) * 100 : -100;
           cagrStr = fmtPct(cagr);
+          cagrPct = cagr;
           cagrSub = `${days}일 연환산 · 수익 <span style="white-space:nowrap">${fmtPct(totalRet * 100)}</span>`;
         }
       }
@@ -8594,10 +8748,13 @@
       return {
         cagrStr,
         cagrSub,
+        cagrPct,
         mddStr: `${mddPct.toFixed(2)}%`,
         mddSub: `고점 대비 <span style="white-space:nowrap">${fmtKrw(mddAmt)}</span>`,
+        mddPct: -Math.abs(mddPct),
         pfStr: pfTxt,
         pfSub,
+        pfNum: (pf === "-" || pf === "∞") ? null : Number(pf),
       };
     }
 
@@ -8665,41 +8822,78 @@
       return { rate: Math.round((wins / settled.length) * 100), wins, n: settled.length };
     }
 
-    function renderRiskGrid(m) {
+    // v18 — 4대 펀더멘털 스코어보드. 값은 computeMetrics(전체 기간) 하나만 쓴다.
+    const SC_GRADE = {
+      cagr: v => v == null ? ["none", "기록 부족"] : v >= 15 ? ["good", "우수"] : v >= 5 ? ["ok", "보통"] : v >= 0 ? ["warn", "주의"] : ["bad", "손실"],
+      mdd: v => v == null ? ["none", "기록 부족"] : v >= -10 ? ["good", "안정"] : v >= -20 ? ["warn", "주의"] : ["bad", "위험"],
+      win: v => v == null ? ["none", "기록 없음"] : v >= 60 ? ["good", "우수"] : v >= 45 ? ["ok", "보통"] : ["warn", "주의"],
+      pf: v => v == null ? ["none", "기록 없음"] : v >= 1.5 ? ["good", "우수"] : v >= 1 ? ["ok", "보통"] : ["warn", "주의"],
+    };
+    // 산식·기간을 그대로 적는다 — 숫자가 어디서 나왔는지 화면에서 확인할 수 있어야 한다.
+    const SC_WHY = {
+      cagr: ["CAGR · 연환산 수익률",
+        "입출금을 뺀 순수 투자수익을 보유 일수로 연환산한 값입니다. 30일 미만 구간은 연환산이 커지므로 누적 수익률로 보여 줍니다.",
+        "(1 + 누적수익률) ^ (365 ÷ 보유일수) − 1"],
+      mdd: ["MDD · 최대 낙폭",
+        "순수 투자수익이 고점에서 가장 많이 빠진 폭을, 그 고점 시점의 자산으로 나눈 비율입니다. 작을수록 방어가 잘 된 것입니다.",
+        "최대 하락액 ÷ 고점 시점 총자산"],
+      win: ["매도 승률",
+        "매도가 있었고 실현손익이 0이 아닌 종목 중에서 이익으로 끝난 종목의 비율입니다. 매매일지 승률과 같은 산식입니다.",
+        "이익 종목 수 ÷ (이익 + 손실 종목 수)"],
+      pf: ["손익비 · Profit Factor",
+        "번 돈의 합을 잃은 돈의 합으로 나눈 값입니다. 1.0이면 본전, 1.5면 1원 잃을 때 1.5원을 번 셈입니다.",
+        "이익 합 ÷ |손실 합|"],
+    };
+    function scCell(k, label, note, value, cls, sub, grade, open) {
+      return `<button class="sc-cell${open === k ? " is-on" : ""}" type="button" data-sc="${k}" aria-expanded="${open === k}" aria-controls="scPop">`
+        + `<span class="sc-k">${label}<em>${note}</em></span>`
+        + `<span class="sc-v ${cls}">${value}</span>`
+        + `<span class="sc-s">${sub}</span>`
+        + `<span class="sc-badge" data-g="${grade[0]}">${grade[1]}</span></button>`;
+    }
+    let scOpen = "";
+    function renderScoreboard(m) {
+      const grid = document.getElementById("scGrid");
+      if (!grid) return;
       const w = winRateOf(currentAcct);
-      document.getElementById("riskGrid").innerHTML = `
-        <div class="stat-item" title="전체 기간 연환산 수익률 · 입출금 제외">
-          <div class="stat-k">CAGR<span class="k-x"> (연환산)</span></div>
-          <div class="stat-v ${m.cagrStr.startsWith('+') ? 'c-up' : m.cagrStr.startsWith('-') ? 'c-down' : ''}">${m.cagrStr}</div>
-          <div class="stat-s">${m.cagrSub}</div>
-        </div>
-        <div class="stat-item" title="고점 대비 최대 낙폭">
-          <div class="stat-k">MDD<span class="k-x"> (최대낙폭)</span></div>
-          <div class="stat-v c-down">${m.mddStr}</div>
-          <div class="stat-s">${m.mddSub}</div>
-        </div>
-        <div class="stat-item" title="손익비 = 이익 합 ÷ 손실 합">
-          <div class="stat-k">손익비<span class="k-x"> (PF)</span></div>
-          <div class="stat-v">${m.pfStr}</div>
-          <div class="stat-s">${m.pfSub}</div>
-        </div>
-        <div class="stat-item" title="매도한 종목 중 이익이 난 비율 · 매매일지와 같은 산식">
-          <div class="stat-k">승률</div>
-          <div class="stat-v">${w ? w.rate + "%" : "—"}</div>
-          <div class="stat-s">${w ? w.wins + "/" + w.n + "종목" : "기록 없음"}</div>
-        </div>
-      `;
-    }
-
-    function renderRiskCard() {
-      // 세 지표(CAGR·MDD·PF)를 모두 전체 기간으로 계산해 매매일지 KPI와 같은 숫자를 보여 준다.
-      // (기간 버튼에 따라 MDD만 '오늘'로 바뀌면 같은 이름의 숫자가 화면마다 달라진다)
-      renderRiskGrid(computeMetrics(currentAcct, null, null, "all"));
-      // 평균 보유일은 매매일지에 따로 있던 지표 — 여기 성과 머리에 한 줄로 붙여 같은 카드에 모은다.
+      const g = { cagr: SC_GRADE.cagr(m.cagrPct), mdd: SC_GRADE.mdd(m.mddPct), win: SC_GRADE.win(w ? w.rate : null), pf: SC_GRADE.pf(m.pfNum) };
       const hold = avgHoldDays(currentAcct);
-      const holdTxt = hold.days == null ? "" : " · 평균 보유 " + (hold.days < 10 ? (Math.round(hold.days * 10) / 10).toFixed(1) : Math.round(hold.days).toLocaleString()) + "일";
-      setText("riskPeriodMeta", "전체 기간 · 입출금 제외" + holdTxt);
+      const holdTxt = hold.days == null ? "" : ` · 평균 보유 ${hold.days < 10 ? (Math.round(hold.days * 10) / 10).toFixed(1) : Math.round(hold.days)}일`;
+      grid.innerHTML = scCell("cagr", "CAGR", "연환산", m.cagrStr, m.cagrStr.startsWith("-") ? "c-down" : m.cagrStr.startsWith("+") ? "c-up" : "", m.cagrSub, g.cagr, scOpen)
+        + scCell("mdd", "MDD", "최대낙폭", m.mddStr, "c-down", m.mddSub, g.mdd, scOpen)
+        + scCell("win", "매도 승률", "", w ? w.rate + "%" : "—", w && w.rate >= 50 ? "c-up" : "", (w ? w.wins + "/" + w.n + "종목" : "기록 없음") + holdTxt, g.win, scOpen)
+        + scCell("pf", "손익비", "PF", m.pfStr, m.pfNum != null && m.pfNum < 1 ? "c-down" : "", m.pfSub, g.pf, scOpen);
+      setText("scMeta", `${currentAcct === "all" ? "" : acctNameOf(currentAcct) + " · "}전체 기간 · 입출금 제외`);
+      const pop = document.getElementById("scPop");
+      if (pop) {
+        if (!scOpen) { pop.hidden = true; pop.innerHTML = ""; }
+        else {
+          const why = SC_WHY[scOpen];
+          const now = { cagr: m.cagrStr, mdd: m.mddStr, win: w ? w.rate + "%" : "—", pf: m.pfStr }[scOpen];
+          pop.innerHTML = `<div class="sc-pop-t">${why[0]}<b>${now}</b></div><p>${why[1]}</p>`
+            + `<p class="sc-f">산식 · ${why[2]}</p>`
+            + `<p class="sc-n">등급(우수·보통·주의)은 절대 기준이 아니라 이 화면이 쓰는 참고 구간입니다. 기간은 전체 · 입출금 제외.</p>`
+            + `<button class="sec-link" type="button" onclick="openJournalRanking()">종목별 역대 손익 랭킹 보기 ›</button>`;
+          pop.hidden = false;
+        }
+      }
     }
+    function renderRiskCard() { renderScoreboard(computeMetrics(currentAcct, null, null, "all")); }
+    // 지표를 누르면 산식이 열리고, 같은 지표를 다시 누르거나 Esc·바깥을 누르면 닫힌다.
+    document.addEventListener("click", function (e) {
+      const cell = e.target.closest && e.target.closest("#scGrid .sc-cell");
+      if (cell) {
+        const k = cell.getAttribute("data-sc");
+        scOpen = scOpen === k ? "" : k;
+        renderRiskCard();
+        if (window.V17 && V17.haptic) V17.haptic(6);
+        return;
+      }
+      if (scOpen && !(e.target.closest && e.target.closest("#scPop"))) { scOpen = ""; renderRiskCard(); }
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && scOpen) { scOpen = ""; renderRiskCard(); }
+    });
 
     let currentGroup = "invest";
     function setGroup(grp, btn) {
@@ -12327,8 +12521,6 @@
     function padStatGrids() {
       document.querySelectorAll(".stat-grid, .stat-grid-3, .stat-grid--lot").forEach(el => {
         el.querySelectorAll(":scope > .stat-item.is-pad").forEach(n => n.remove());
-        // 성과 푸터(#riskCard)는 grid 가 아니라 flex 한 줄이라 빈 칸 채우기가 필요 없다.
-        if (el.closest && el.closest("#riskCard.risk-compact")) return;
         const cols = (getComputedStyle(el).gridTemplateColumns || "").split(" ").filter(Boolean).length;
         if (!cols || !el.clientWidth) return;
         const cells = [...el.querySelectorAll(":scope > .stat-item")];
@@ -13780,11 +13972,9 @@
     }
 
     function renderRebalance() {
+      // v18 — 이 카드는 '토스 연금' 탭의 리밸런싱 허브 안에서만 보인다(카드가 스스로 숨기지 않는다).
       const card = document.getElementById("rebalCard");
-      if (!card) return;
-      const show = currentAcct === "toss";
-      card.style.display = show ? "block" : "none";
-      if (!show) return;
+      if (!card || card.hidden) return;
       const barsEl = document.getElementById("rbBars");
       const tableEl = document.getElementById("rbTable");
       const calcEl = document.getElementById("rbCalc");
@@ -14595,10 +14785,10 @@
       // 미래에셋 탭 — 잔고가 0원인 동안은 이 계좌에 아직 사실이 없는 카드(배당·성과·누적 입출금)를 숨긴다.
       // 0%·0원짜리 카드를 늘어놓으면 '고장난 화면'으로 보인다. (배당 카드는 renderDividends 도 같이 본다)
       const hideForMirae = currentAcct === "mirae";
-      ["riskCard", "transferSummaryCard"].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.style.display = hideForMirae ? "none" : "";
-      });
+      const transferCard = document.getElementById("transferSummaryCard");
+      if (transferCard) transferCard.style.display = hideForMirae ? "none" : "";
+      const scBox = document.getElementById("scBox");
+      if (scBox) scBox.hidden = hideForMirae;
       renderTodayTrades();
       renderOkxPositions();
       renderOkxLiveNote();
@@ -15944,6 +16134,8 @@
       jCalOpenSymbol(b.dataset.sym, b.dataset.cur, b).catch(() => {});
     });
 
+    // v18 — 투자 탭의 '오늘 체결' 피드와 같은 날짜 기준으로 전체 체결을 좁혀 본다.
+    let fillsTodayOnly = false;
     function renderJournal() {
       if (!payload) return;
       const summaries = payload.symbol_summaries || [];
@@ -16011,7 +16203,7 @@
         noteEl.textContent = "OKX API 제공 전체 체결분(2025-11 ~ 현재) 기준이며, 이후 내역도 계속 누적됩니다";
       }
 
-      // CAGR·MDD·PF·평균 보유일은 '자산 현황 > 성과' 카드가 맡는다 — 여기서 같은 숫자를 또 쓰지 않는다.
+      // CAGR·MDD·PF·평균 보유일은 위 펀더멘털 다섯 칸(#journalSc)과 자산 현황 히어로가 같은 산식으로 그린다.
 
       const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
       const filteredSyms = scopedSyms.filter(s => {
@@ -16110,6 +16302,7 @@
       const filteredTrades = trades.filter(t => {
         if (jSource !== "all" && t.source !== jSource) return false;
         if (q && !t.symbol.toLowerCase().includes(q)) return false;
+        if (fillsTodayOnly && String(t.date) !== (window.V18 ? V18.today() : t.date)) return false;
         return true;
       });
       document.getElementById("tradeRows").innerHTML = filteredTrades.slice(0, showAllFills ? filteredTrades.length : 120).map(t => {
@@ -16835,7 +17028,7 @@
       }));
 
       const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
-      defs.innerHTML = `<linearGradient id="assetG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${strokeCol}" stop-opacity="0.055"/><stop offset="100%" stop-color="${strokeCol}" stop-opacity="0.004"/></linearGradient>`;
+      defs.innerHTML = `<linearGradient id="assetG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${strokeCol}" stop-opacity="0.20"/><stop offset="70%" stop-color="${strokeCol}" stop-opacity="0.05"/><stop offset="100%" stop-color="${strokeCol}" stop-opacity="0.01"/></linearGradient>`;
       svg.appendChild(defs);
       const linePts = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
       const areaPts = `${coords[0].x.toFixed(1)},${h - padBot} ${linePts} ${coords[coords.length - 1].x.toFixed(1)},${h - padBot}`;
@@ -16872,6 +17065,7 @@
       const activeDot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
       activeDot.setAttribute("r", "3.4"); activeDot.setAttribute("fill", strokeCol);
       activeDot.setAttribute("stroke", "#fff"); activeDot.setAttribute("stroke-width", "1.5");
+      activeDot.setAttribute("data-dot", "on");   // v18 — 재생 마커 추적용 표식
       activeDot.setAttribute("cx", coords[coords.length - 1].x); activeDot.setAttribute("cy", coords[coords.length - 1].y);
       svg.appendChild(activeDot);
 
@@ -16935,11 +17129,31 @@
         line.style.strokeDasharray = String(len);
         line.style.strokeDashoffset = String(len);
         polyArea.style.opacity = "0";
-        const x0 = coords[0].x, y0 = coords[0].y;
-        const x1 = coords[coords.length - 1].x, y1 = coords[coords.length - 1].y;
-        const a0 = getVal(first), a1 = getVal(last);
-        const i0 = invShown(first), i1 = invShown(last);
-        const d0 = dayChangeOf(first), d1 = dayChangeOf(last);
+        // v18 — 재생 마커는 시작→끝 '직선'이 아니라 그려진 곡선을 따라간다.
+        //   누적 길이로 각 점 사이를 보간하고, 점 좌표는 SVG 경로에서 직접 받아 선 위에 붙인다.
+        const segLen = [];
+        let totalLen = 0;
+        for (let i = 1; i < coords.length; i++) {
+          const d = Math.hypot(coords[i].x - coords[i - 1].x, coords[i].y - coords[i - 1].y);
+          segLen.push(d); totalLen += d;
+        }
+        const along = (e) => {
+          if (!segLen.length || !(totalLen > 0)) return { p0: coords[0], p1: coords[0], k: 0 };
+          const want = totalLen * e;
+          let acc = 0, i = 1;
+          for (; i < segLen.length; i++) { if (acc + segLen[i - 1] >= want) break; acc += segLen[i - 1]; }
+          const seg = segLen[i - 1] || 1;
+          const k = Math.max(0, Math.min(1, (want - acc) / seg));
+          return { p0: coords[Math.max(0, i - 1)], p1: coords[Math.min(coords.length - 1, i)], k };
+        };
+        const ptOnLine = (e) => {
+          try {
+            const pt = line.getPointAtLength(len * e);
+            if (pt && Number.isFinite(pt.x) && Number.isFinite(pt.y)) return pt;
+          } catch (err) {}
+          const q = along(e);
+          return { x: q.p0.x + (q.p1.x - q.p0.x) * q.k, y: q.p0.y + (q.p1.y - q.p0.y) * q.k };
+        };
         const t0 = performance.now();
         document.getElementById("hoverDate").textContent = label;
         const step = (t) => {
@@ -16947,12 +17161,18 @@
           const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;   // easeInOutQuad
           line.style.strokeDashoffset = (len * (1 - e)).toFixed(1);
           polyArea.style.opacity = (e * 0.95).toFixed(3);
-          activeDot.setAttribute("cx", (x0 + (x1 - x0) * e).toFixed(1));
-          activeDot.setAttribute("cy", (y0 + (y1 - y0) * e).toFixed(1));
-          setHoverNumbers(
-            a0 + (a1 - a0) * e, i0 + (i1 - i0) * e,
-            (d0 == null && d1 == null) ? null : (Number(d0) || 0) * (1 - e) + (Number(d1) || 0) * e
-          );
+          const dot = ptOnLine(e);
+          activeDot.setAttribute("cx", dot.x.toFixed(1));
+          activeDot.setAttribute("cy", dot.y.toFixed(1));
+          const q = along(e);
+          const pA = q.p0.point, pB = q.p1.point;
+          const mix = (va, vb) => (va == null && vb == null) ? null : (Number(va) || 0) * (1 - q.k) + (Number(vb) || 0) * q.k;
+          const dc = mix(dayChangeOf(pA), dayChangeOf(pB));
+          const near = q.k < 0.5 ? pA : pB;
+          document.getElementById("hoverDate").textContent = isIntraday
+            ? (multiDayAxis ? (near.ts ? near.ts.slice(0, 16).replace("T", " ") : near.date) : (near.ts ? near.ts.slice(11, 16) : near.label))
+            : near.date;
+          setHoverNumbers(mix(getVal(pA), getVal(pB)), mix(invShown(pA), invShown(pB)), dc);
           if (k < 1) { requestAnimationFrame(step); return; }
           line.style.strokeDasharray = "";
           line.style.strokeDashoffset = "";
@@ -22244,7 +22464,6 @@
           try { if (V17.diagRefresh) V17.diagRefresh(); } catch (e) {}
           try { if (V17.tradeFeedRender) V17.tradeFeedRender(); } catch (e) {}
           try { if (V17.rebalRender) V17.rebalRender(); } catch (e) {}
-          try { if (V17.areaRender) V17.areaRender(); } catch (e) {}
           try { if (V17.newsBadges) V17.newsBadges(); } catch (e) {}
           try { if (V17.genportCopy) V17.genportCopy(); } catch (e) {}
           try { if (V17.dividendPanels) V17.dividendPanels(); } catch (e) {}
@@ -22339,6 +22558,8 @@
         V.after(grid, sec);
         sec.addEventListener("click", e => {
           if (e.target.closest("[data-feed-more]")) {
+            // v18 — 오늘 체결만 걸러서 매매일지 '전체 체결'로 넘긴다(같은 데이터를 두 곳에서 다르게 보이지 않게).
+            if (window.V18 && V18.feedMore) { V18.feedMore(); return; }
             const b = document.querySelectorAll("#investSubNav .pill-btn")[1];
             if (b) setMode("journal", b);
           }
@@ -22374,7 +22595,7 @@
           return;
         }
         const list = rows.slice().sort((a, b) => String(b.time || "").localeCompare(String(a.time || "")));
-        const shown = list.slice(0, 8);
+        const shown = list.slice(0, 3);
         box.innerHTML = shown.map(t => {
           const isKrw = String(t.currency || "KRW") === "KRW";
           const buy = String(t.side || "").indexOf("매수") >= 0;
@@ -22399,8 +22620,8 @@
         const note = document.getElementById("v17FeedNote");
         if (note) {
           const netKrw = sum(buys) - sum(sells);
-          note.textContent = rows.length > 8
-            ? `최근 8건 표시 · 나머지 ${rows.length - 8}건은 매매일지에서 · 원화 순매수 ${netKrw >= 0 ? "+" : ""}${netKrw.toLocaleString()}원`
+          note.textContent = rows.length > 3
+            ? `최근 3건만 · 나머지 ${rows.length - 3}건은 매매일지 '오늘만'에서 · 원화 순매수 ${netKrw >= 0 ? "+" : ""}${netKrw.toLocaleString()}원`
             : `원화 기준 매수 ${sum(buys).toLocaleString()}원 · 매도 ${sum(sells).toLocaleString()}원`;
         }
       };
@@ -22607,103 +22828,6 @@
             + (sellList.length ? ` · 파는 순서: ${sellList.map(r => `${esc(r.it.short || r.it.name)} ${Math.abs(r.shares)}주`).join(", ")}` : "")
             + ` · 기준 ${esc(tossTarget.basis || "현재가")} · 목표 파일 ${esc(tossTarget.updated_at || "")}`;
         }
-      };
-
-      /* ── 29 · 11 — 인터랙티브 면적 차트 + 크로스헤어 HUD ───── */
-      const AREA = { range: Number(V.store.get("money.v17.area", 30)) || 30, pts: [] };
-      function buildArea() {
-        if (document.getElementById("v17Area")) return;
-        const ref = document.getElementById("perfCard");
-        if (!ref) return;
-        const sec = V.section("v17Area", "자산 면적 차트", "드래그 · 자석 스냅", "—");
-        sec.innerHTML += `<div class="v17-body">
-          <div class="v17-chips" role="group" aria-label="면적 차트 기간">
-            <button class="v17-chip" type="button" data-ar="7">7일</button>
-            <button class="v17-chip is-on" type="button" data-ar="30">30일</button>
-            <button class="v17-chip" type="button" data-ar="90">90일</button>
-          </div>
-          <div class="v17-area" id="v17AreaBox">
-            <div class="v17-area-hud" id="v17AreaHud"></div>
-            <svg id="v17AreaSvg" viewBox="0 0 640 200" preserveAspectRatio="none" role="img" aria-label="자산 면적 차트"></svg>
-            <div class="v17-area-x" id="v17AreaX"></div>
-          </div>
-          <div class="v17-note" id="v17AreaNote"></div>
-        </div>`;
-        V.after(ref, sec);
-        sec.addEventListener("click", e => {
-          const b = e.target.closest("[data-ar]");
-          if (!b) return;
-          AREA.range = Number(b.getAttribute("data-ar")) || 30;
-          V.store.set("money.v17.area", AREA.range);
-          sec.querySelectorAll("[data-ar]").forEach(x => x.classList.toggle("is-on", x === b));
-          V.areaRender();
-        });
-        AREA.sec = sec;
-      }
-      V.areaRender = function () {
-        if (typeof payload === "undefined" || !payload) return;
-        buildArea();
-        const svg = document.getElementById("v17AreaSvg");
-        const box = document.getElementById("v17AreaBox");
-        if (!svg || !box) return;
-        // 날짜별 마지막 스냅샷만 — 하루에 여러 번 저장된 행은 마지막 값을 쓴다.
-        const byDate = new Map();
-        (payload.history || []).forEach(r => { if (r && r.date) byDate.set(r.date, r); });
-        let pts = [...byDate.values()].sort((a, b) => String(a.date).localeCompare(String(b.date)));
-        pts = pts.slice(-AREA.range);
-        const vals = pts.map(r => (typeof assetVal === "function" ? assetVal(r, currentAcct) : Number(r.total_krw) || 0));
-        AREA.pts = pts.map((r, i) => ({ date: r.date, ts: r.ts, v: vals[i] }));
-        const meta = document.getElementById("v17AreaMeta");
-        if (meta) meta.textContent = `${pts.length}일 · ${chartMode === "inv" ? "순수 투자수익" : "총자산"}`;
-        const note = document.getElementById("v17AreaNote");
-        if (pts.length < 2) {
-          svg.innerHTML = "";
-          if (note) note.textContent = "이 기간의 기록이 아직 2일 미만입니다 — 자산 스냅샷이 쌓이면 선이 그려집니다.";
-          return;
-        }
-        const W = 640, H = 200, padT = 16, padB = 14, padR = 8, padL = 8;
-        const lo = Math.min(...vals), hi = Math.max(...vals), span = (hi - lo) || 1;
-        const X = i => padL + (i / (pts.length - 1)) * (W - padL - padR);
-        const Y = v => H - padB - ((v - lo) / span) * (H - padT - padB);
-        const coords = vals.map((v, i) => [X(i), Y(v)]);
-        const line = coords.map((c, i) => (i ? "L" : "M") + c[0].toFixed(1) + " " + c[1].toFixed(1)).join(" ");
-        const area = `${line} L${X(vals.length - 1).toFixed(1)} ${H - padB} L${X(0).toFixed(1)} ${H - padB} Z`;
-        const up = vals[vals.length - 1] >= vals[0];
-        const col = up ? "#bf3b2f" : "#205a9e";
-        svg.innerHTML = `<defs><linearGradient id="v17AreaG" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="${col}" stop-opacity="0.20"/><stop offset="100%" stop-color="${col}" stop-opacity="0.02"/></linearGradient></defs>
-          <path d="${area}" fill="url(#v17AreaG)"/>
-          <path d="${line}" fill="none" stroke="${col}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
-          <line id="v17AreaXh" x1="0" y1="${padT}" x2="0" y2="${H - padB}" stroke="var(--line-2)" stroke-width="1" vector-effect="non-scaling-stroke" style="display:none"/>
-          <circle id="v17AreaDot" cx="${X(vals.length - 1)}" cy="${Y(vals[vals.length - 1])}" r="3.4" fill="${col}" stroke="var(--surface)" stroke-width="1.6"/>`;
-        const xEl = document.getElementById("v17AreaX");
-        if (xEl) xEl.innerHTML = `<span>${pts[0].date.slice(5).replace("-", ".")}</span><span>${pts[Math.floor((pts.length - 1) / 2)].date.slice(5).replace("-", ".")}</span><span>${pts[pts.length - 1].date.slice(5).replace("-", ".")}</span>`;
-        if (note) {
-          const d = vals[vals.length - 1] - vals[0];
-          note.innerHTML = `${pts.length}일 기록 · ${pts[0].date.slice(5).replace("-", "/")} <b>${V.wonShort(vals[0])}원</b> → 지금 <b>${V.wonShort(vals[vals.length - 1])}원</b> · 차이 <b class="${V.cls(d)}">${d >= 0 ? "+" : ""}${Math.round(d).toLocaleString()}원</b> (${((d / (vals[0] || 1)) * 100).toFixed(2)}%)`;
-        }
-        // 크로스헤어 + 자석 스냅
-        const hud = document.getElementById("v17AreaHud"), xh = document.getElementById("v17AreaXh"), dot = document.getElementById("v17AreaDot");
-        const hit = e => {
-          const rect = svg.getBoundingClientRect();
-          const cx = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
-          const sx = (cx / rect.width) * W;
-          let best = 0, bd = Infinity;
-          coords.forEach((c, i) => { const d = Math.abs(c[0] - sx); if (d < bd) { bd = d; best = i; } });
-          const p = AREA.pts[best], c = coords[best];
-          xh.style.display = "";
-          xh.setAttribute("x1", c[0]); xh.setAttribute("x2", c[0]);
-          dot.setAttribute("cx", c[0]); dot.setAttribute("cy", c[1]);
-          const prev = best > 0 ? AREA.pts[best - 1].v : null;
-          const dl = prev == null ? null : p.v - prev;
-          hud.classList.add("on");
-          hud.innerHTML = `<b>${V.won(p.v)}</b><span class="r">${p.date.slice(5).replace("-", "/")}${dl == null ? "" : ` · 전일 ${dl >= 0 ? "+" : ""}${Math.round(dl).toLocaleString()}원 (${prev ? ((dl / prev) * 100).toFixed(2) : "0.00"}%)`}`;
-          const px = (c[0] / W) * rect.width;
-          hud.style.left = Math.max(64, Math.min(rect.width - 64, px)) + "px";
-        };
-        svg.onpointermove = hit;
-        svg.onpointerdown = e => { hit(e); try { svg.setPointerCapture(e.pointerId); } catch (err) {} };
-        svg.onpointerleave = () => { hud.classList.remove("on"); xh.style.display = "none"; dot.setAttribute("cx", X(vals.length - 1)); dot.setAttribute("cy", Y(vals[vals.length - 1])); };
       };
 
       /* ── 30 — 보유 종목 타일/리스트 ────────────────────────── */
@@ -22933,64 +23057,11 @@
         });
         return ev;
       }
+      // v18 — 배당 D-Day 달력은 '배당' 카드의 다섯 번째 보기로 들어간다(별도 카드였던 것을 통합).
+      //   재투자 시뮬레이터·절세 계산기는 카드 안의 '시뮬·목표'·'종목 구성'과 같은 계산이라 없앴다.
       function buildDivPanels() {
-        if (document.getElementById("v17DivPlan")) return;
-        const ref = document.getElementById("divCard");
-        if (!ref) return;
-        const cal = V.section("v17DivCal", "배당 D-Day 캘린더", "배당락 · 지급일", "—");
-        cal.innerHTML += `<div class="v17-body">
-          <div class="v17-row" style="justify-content:space-between;">
-            <div class="v17-row" style="gap:6px;">
-              <button class="v17-btn" type="button" data-dv-nav="-1" aria-label="이전 달">‹</button>
-              <b id="v17DvMonth" style="font-size:13px;min-width:88px;text-align:center;font-variant-numeric:tabular-nums;">—</b>
-              <button class="v17-btn" type="button" data-dv-nav="1" aria-label="다음 달">›</button>
-            </div>
-            <span class="v17-note" id="v17DvSum"></span>
-          </div>
-          <div class="v17-cal" id="v17DvGrid" role="grid" aria-label="배당 일정 달력"></div>
-          <div id="v17DvDay" class="v17-note"></div>
-        </div>`;
-        V.after(ref, cal);
-        const plan = V.section("v17DivPlan", "배당 성장 플래너", "재투자 복리 · 건전성 · 절세", "—");
-        plan.innerHTML += `<div class="v17-body">
-          <div class="v17-grid2">
-            <div>
-              <div class="v17-k">배당 재투자 복리 시뮬레이터</div>
-              <div class="v17-fields">
-                <label for="v17DvAdd">월 적립 (원)<input class="v17-in" id="v17DvAdd" type="number" min="0" step="10000" value="100000" inputmode="numeric"></label>
-                <label for="v17DvYield">배당수익률 (%)<input class="v17-in" id="v17DvYield" type="number" min="0" max="20" step="0.1" inputmode="decimal"></label>
-                <label for="v17DvGrow">주가 상승 (%/년)<input class="v17-in" id="v17DvGrow" type="number" min="-10" max="20" step="0.5" value="0" inputmode="decimal"></label>
-                <label for="v17DvYears">기간<select class="v17-in" id="v17DvYears">
-                  ${[1, 3, 5, 7, 10].map(n => `<option value="${n}"${n === 10 ? " selected" : ""}>${n}년</option>`).join("")}
-                </select></label>
-              </div>
-              <div class="v17-curve" id="v17DvCurve"></div>
-              <div class="v17-simgrid" id="v17DvKpi"></div>
-              <div class="v17-note" id="v17DvSimNote" style="margin-top:6px;"></div>
-            </div>
-            <div>
-              <div class="v17-k">종목별 배당 건전성</div>
-              <div id="v17DvHealth" style="margin-top:8px;"></div>
-              <div class="v17-k" style="margin-top:14px;">절세 비교 계산기</div>
-              <label class="v17-field" for="v17TaxBase" style="margin:8px 0 6px;">연 배당·이자 소득 (원)
-                <input class="v17-in" id="v17TaxBase" type="number" min="0" step="10000" inputmode="numeric"></label>
-              <div class="v17-tax" id="v17TaxOut"></div>
-            </div>
-          </div>
-        </div>`;
-        V.after(cal, plan);
-        cal.addEventListener("click", e => {
-          const n = e.target.closest("[data-dv-nav]");
-          if (n) { dvMonthShift(Number(n.getAttribute("data-dv-nav"))); return; }
-          const d = e.target.closest("[data-dv-day]");
-          if (d) dvDayClick(d.getAttribute("data-dv-day"));
-        });
-        plan.addEventListener("input", e => {
-          if (e.target.id === "v17DvAdd" || e.target.id === "v17DvYield" || e.target.id === "v17DvGrow") dvSimRender();
-          if (e.target.id === "v17TaxBase") dvTaxRender();
-        });
-        plan.addEventListener("change", e => { if (e.target.id === "v17DvYears") dvSimRender(); });
-        DVC.month = V.today().slice(0, 7);
+        DVC.month = DVC.month || V.today().slice(0, 7);   // v18 — 화면이 먼저 만들어져도 달력이 그려지게
+        if (document.getElementById("dvPaneDcal")) return;
       }
       function dvMonthShift(d) {
         const [y, m] = DVC.month.split("-").map(Number);
@@ -23050,59 +23121,6 @@
         if (v >= 10000) return Math.round(v / 10000) + "만";
         return v.toLocaleString() + "원";
       }
-      function dvSimParams() {
-        const g = id => document.getElementById(id);
-        const add = Math.max(0, Number(g("v17DvAdd") && g("v17DvAdd").value) || 0);
-        const yEl = g("v17DvYield");
-        const rows = dvHoldRows();
-        const totAmt = rows.reduce((a, r) => a + r.amt, 0);
-        const divAmt = rows.reduce((a, r) => a + (Number(r.dv.dps_ttm) || 0) * r.qty, 0);
-        const autoYield = totAmt > 0 ? (divAmt / totAmt) * 100 : 3;
-        const y = Math.max(0, Number(yEl && yEl.value) || autoYield);
-        const grow = Number((g("v17DvGrow") || {}).value) || 0;
-        const years = Number((g("v17DvYears") || {}).value) || 10;
-        return { add, y, grow, years, start: totAmt, autoYield };
-      }
-      function dvSimRender() {
-        const box = document.getElementById("v17DvKpi");
-        if (!box) return;
-        const p = dvSimParams();
-        const yEl = document.getElementById("v17DvYield");
-        if (yEl) yEl.placeholder = p.autoYield.toFixed(2);
-        const months = p.years * 12;
-        let val = p.start, cumDiv = 0, paid = p.start;
-        const series = [];
-        for (let m = 1; m <= months; m++) {
-          val *= (1 + p.grow / 100 / 12);
-          const div = val * (p.y / 100 / 12);
-          val += div + p.add;
-          cumDiv += div;
-          paid += p.add;
-          if (m % 12 === 0) series.push({ y: m / 12, div, val });
-        }
-        const last = series[series.length - 1] || { div: 0, val };
-        const grid = document.getElementById("v17DvSimNote");
-        box.innerHTML = `<div class="v17-kpi"><span class="k">${p.years}년 뒤 월 배당</span><span class="v17-count v" data-sim="m" data-ck="dv-m">${Math.round(last.div).toLocaleString()}<small>원</small></span><span class="s">지금 ${Math.round(p.start * p.y / 100 / 12).toLocaleString()}원 →</span></div>
-          <div class="v17-kpi"><span class="k">연 배당</span><span class="v v17-count" data-sim="y" data-ck="dv-y">${Math.round(last.div * 12).toLocaleString()}<small>원</small></span><span class="s">배당 100% 재투자</span></div>
-          <div class="v17-kpi"><span class="k">총 납입</span><span class="v">${Math.round(paid).toLocaleString()}<small>원</small></span><span class="s">초기 ${Math.round(p.start).toLocaleString()}원 포함</span></div>
-          <div class="v17-kpi"><span class="k">평가액</span><span class="v">${Math.round(last.val).toLocaleString()}<small>원</small></span><span class="s">재투자 배당 누적 ${Math.round(cumDiv).toLocaleString()}원</span></div>`;
-        if (grid) grid.innerHTML = `연 ${p.y.toFixed(2)}% 배당 · 연 ${p.grow}% 주가 · 월 ${p.add.toLocaleString()}원 적립 가정 (현재 배당 보유 ${Math.round(p.start).toLocaleString()}원 기준). 세금·수수료·배당 변동은 빼고 계산한 단순 복리입니다.`;
-        const curve = document.getElementById("v17DvCurve");
-        if (curve) {
-          const W = 420, H = 120, pad = 10;
-          const maxD = Math.max(...series.map(s => s.div)) || 1;
-          const X = i => pad + (i / Math.max(1, series.length - 1)) * (W - pad * 2);
-          const Y = d => H - pad - (d / maxD) * (H - pad * 2);
-          const line = series.map((s, i) => `${i ? "L" : "M"}${X(i).toFixed(1)} ${Y(s.div).toFixed(1)}`).join(" ");
-          curve.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="연도별 월 배당 성장 곡선">
-            <defs><linearGradient id="v17DvG2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2f7d5b" stop-opacity="0.24"/><stop offset="100%" stop-color="#2f7d5b" stop-opacity="0"/></linearGradient></defs>
-            <path d="${line} L${X(series.length - 1).toFixed(1)} ${H - pad} L${X(0).toFixed(1)} ${H - pad} Z" fill="url(#v17DvG2)"/>
-            <path d="${line}" fill="none" stroke="#2f7d5b" stroke-width="1.8" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
-            ${series.map((s, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(s.div).toFixed(1)}" r="2.2" fill="#2f7d5b"/>`).join("")}
-            ${series.map((s, i) => (i === 0 || i === series.length - 1) ? `<text x="${X(i).toFixed(1)}" y="${H - 1}" font-size="9" fill="var(--ink-4)" text-anchor="${i ? "end" : "start"}">${s.y}년</text>` : "").join("")}
-          </svg>`;
-        }
-      }
       function dvHealthScore(dv) {
         const hist = Array.isArray(dv.hist) ? dv.hist : [];
         const years = new Set(hist.map(h => String(h[0]).slice(0, 4))).size;
@@ -23137,36 +23155,13 @@
             <span class="v17-score ${h.cls}" title="배당 빈도·수익률·이력·일관성 100점 환산">${h.score} ${h.label}</span></div>`;
         }).join("");
       }
-      function dvTaxRender() {
-        const out = document.getElementById("v17TaxOut");
-        if (!out) return;
-        const inp = document.getElementById("v17TaxBase");
-        const rows = dvHoldRows();
-        const auto = Math.round(rows.reduce((a, r) => a + (Number(r.dv.dps_ttm) || 0) * r.qty, 0));
-        const base = Math.max(0, Number(inp && inp.value) || auto || 0);
-        if (inp) inp.placeholder = auto ? auto.toLocaleString() : "";
-        const norm = base * 0.154;
-        const isa = Math.max(0, base - 2000000) * 0.099;
-        const pen = base * 0.055;
-        out.innerHTML = `<div><span class="t">일반 계좌 (15.4%)</span><span class="v">${Math.round(norm).toLocaleString()}원</span><span class="s">배당소득세 14% + 지방소득세 1.4%</span></div>
-          <div><span class="t">ISA (200만 비과세 · 9.9%)</span><span class="v">${Math.round(isa).toLocaleString()}원</span><span class="s">200만 원 초과분 9.9% 분리과세</span></div>
-          <div><span class="t">연금저축 (수령 시 5.5%)</span><span class="v">${Math.round(pen).toLocaleString()}원</span><span class="s">과세이연 · 55세 이후 연금소득세 5.5% 가정</span></div>
-          <div><span class="t">절세 효과 (ISA)</span><span class="v c-up">${Math.round(norm - isa).toLocaleString()}원</span><span class="s">일반 계좌 대비 · 연 ${base.toLocaleString()}원 소득 기준</span></div>`;
-      }
       V.dividendPanels = function () {
         if (typeof payload === "undefined" || !payload) return;
         buildDivPanels();
         const card = document.getElementById("divCard");
-        const hide = card && card.style.display === "none";
-        ["v17DivCal", "v17DivPlan"].forEach(id => {
-          const el = document.getElementById(id);
-          if (el) el.style.display = hide ? "none" : "";
-        });
-        if (hide) return;
+        if (card && card.style.display === "none") return;
         dvCalRender();
-        dvSimRender();
         dvHealthRender();
-        dvTaxRender();
       };
 
       /* ── 초기 연결 ─────────────────────────────────────────── */
@@ -23176,12 +23171,6 @@
         tileToggle();
         buildTradeFeed();
         if (typeof payload !== "undefined" && payload) V.afterRender();
-        // 화면 폭이 바뀌면 면적 차트는 다시 그린다
-        let rt = null;
-        window.addEventListener("resize", () => {
-          clearTimeout(rt);
-          rt = setTimeout(() => { if (V.areaRender) V.areaRender(); }, 220);
-        });
       }
       if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
       else boot();
@@ -23642,7 +23631,14 @@
         const view = document.getElementById("worklogView");
         if (!view || document.getElementById("v17Muse")) return;
         const sec = V.section("v17Muse", "뮤즈 AI 활동 타임라인", "방글이 작업일지 실시간", "—");
-        sec.innerHTML += `<div class="v17-body"><div class="v17-muse" id="v17MuseList"></div>
+        sec.innerHTML += `<div class="v17-body">
+          <div class="v18-legend" id="v17MuseLegend" aria-label="타임라인 점 색 안내">
+            <span><i class="pub"></i><b>신규 발행</b></span>
+            <span><i></i><b>수정·개선</b></span>
+            <span><i class="seo"></i><b>SEO·점검</b></span>
+            <span style="color:var(--ink-4);">점 색 = 작업 종류</span>
+          </div>
+          <div class="v17-muse" id="v17MuseList"></div>
           <div class="v17-note" id="v17MuseNote"></div></div>`;
         view.insertBefore(sec, view.firstChild);
         V.reveal(sec);
@@ -23669,7 +23665,7 @@
           const kindLab = cls === "publish" ? "발행" : cls === "seo" ? "SEO" : "개선";
           return `<div class="v17-muse-row">
             <span class="v17-muse-t">${esc(t || "—")}</span>
-            <span class="v17-muse-i ${kind}"></span>
+            <span class="v17-muse-i ${kind}" title="${kindLab}" aria-label="${kindLab}"></span>
             <div class="v17-muse-b"><b class="v17-ellip" title="${esc(title)}">${esc(title)}</b><span>${esc(sum.slice(0, 78))}${sum.length > 78 ? "…" : ""}</span></div>
             <span class="v17-tag ${badge === "완료" ? "live" : "warn"}">${esc(kindLab)} · ${esc(badge || "기록")}</span>
           </div>`;
@@ -23959,14 +23955,11 @@
       function buildSystem() {
         if (document.getElementById("v17System")) return;
         const ref = document.getElementById("genportSection") || document.getElementById("acctCard");
-        const sec = V.section("v17System", "시스템 · 데이터", "연결 헬스 · 백업", "—");
+        const sec = V.section("v17System", "데이터 · 백업", "JSON · CSV", "브라우저가 읽은 실제 파일");
         sec.innerHTML += `<div class="v17-body">
-          <div class="v17-health" id="v17Health"></div>
-          <div class="v17-sep"></div>
           <div class="v17-backup">
             <button class="v17-btn" type="button" data-bk="json">JSON 전체 백업</button>
             <button class="v17-btn" type="button" data-bk="csv">거래내역 CSV</button>
-            <button class="v17-btn" type="button" data-bk="health">헬스체크 다시</button>
           </div>
           <div class="v17-note" id="v17BkNote">백업은 이 브라우저가 지금 읽은 실제 파일을 그대로 묶습니다(수정·업로드 없음).</div>
         </div>`;
@@ -24101,6 +24094,7 @@
       }
       function healthBind() {
         buildSystem();
+        window.__v18Health = healthRun;   // v18 연결 상태 팝오버의 '다시 측정'이 같은 측정기를 쓴다
         if (!HEALTH.at || Date.now() - HEALTH.at > 60000) healthRun();
         document.addEventListener("v17:sync", () => {
           const stamp = (typeof payload !== "undefined" && payload && payload.updated_at) || "";
@@ -24170,6 +24164,535 @@
       if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
       else boot();
     })();
+
+  </script>
+  <script>
+/* ══════════════════════════════════════════════════════════════════
+   v18 (2026-12-14) — 심층 UX/UI · 중복 통합
+     · 이미 있는 v17 패널을 없애지 않고 '한 카드의 보기'로 모은다.
+     · 새로 만드는 화면은 스코어보드·연결 상태 팝오버·진행 바뿐이다.
+   ══════════════════════════════════════════════════════════════════ */
+(function () {
+  "use strict";
+  const V = window.V17;
+  if (!V) return;
+  const V18 = window.V18 = window.V18 || {};
+  const $ = (id) => document.getElementById(id);
+  const esc = V.esc;
+  const today = () => {
+    const d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  };
+  V18.today = today;
+
+  /* ── 공용: 한 카드의 세그먼트 보기 ─────────────────────────────
+     items = [[키, 라벨, pane 엘리먼트], ...] — pane 은 카드 안으로 옮겨진다. */
+  function seg(host, items, initial) {
+    const bar = document.createElement("div");
+    bar.className = "v18-seg";
+    bar.setAttribute("role", "tablist");
+    bar.innerHTML = items.map(([k, label]) =>
+      `<button class="v18-seg-btn${k === initial ? " is-on" : ""}" type="button" role="tab" data-k="${esc(k)}" aria-selected="${k === initial}">${label}</button>`).join("");
+    const head = host.querySelector(":scope > .sec-head");
+    if (head) head.insertAdjacentElement("afterend", bar); else host.prepend(bar);
+    items.forEach(([k, , el]) => {
+      el.classList.add("v18-pane");
+      el.setAttribute("role", "tabpanel");
+      el.hidden = k !== initial;
+      if (el.parentElement !== host) host.appendChild(el);
+    });
+    const go = (k) => {
+      if (host.dataset.hub === k) return;
+      host.dataset.hub = k;
+      bar.querySelectorAll("[data-k]").forEach(b => {
+        const on = b.getAttribute("data-k") === k;
+        b.classList.toggle("is-on", on);
+        b.setAttribute("aria-selected", String(on));
+      });
+      items.forEach(([kk, , el]) => { el.hidden = kk !== k; });
+      try { if (host.classList.contains("v18-hub--rebal") && k === "toss") renderRebalance(); } catch (e) {}
+      host.dispatchEvent(new CustomEvent("v18:seg", { detail: k }));
+    };
+    bar.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-k]");
+      if (!b) return;
+      if (V.haptic) V.haptic(6);
+      go(b.getAttribute("data-k"));
+    });
+    bar.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      const btns = [...bar.querySelectorAll("[data-k]")];
+      const i = btns.indexOf(document.activeElement);
+      if (i < 0) return;
+      e.preventDefault();
+      const n = btns[(i + (e.key === "ArrowRight" ? 1 : btns.length - 1)) % btns.length];
+      n.focus();
+      go(n.getAttribute("data-k"));
+    });
+    host.dataset.hub = initial;
+    host.__go = go;
+    return go;
+  }
+
+  /* ── 1) 리밸런싱 — '전체' 탭의 큰 카드를 없애고 토스 연금 탭 한 카드로 ── */
+  function rebalHub() {
+    const host = $("v17Rebal5");
+    const rb = $("rebalCard");
+    if (!host || !rb || host.dataset.hubready) return;
+    const body = host.querySelector(".v17-body");
+    if (!body) return;
+    host.dataset.hubready = "1";
+    host.classList.add("v18-hub", "v18-hub--rebal");
+    const t = host.querySelector(".sec-title");
+    if (t) t.innerHTML = `스마트 자산배분 · 리밸런싱<span class="sec-title-k"> 5계좌 통합 · 토스 연금</span>`;
+    const h = rb.querySelector(".sec-head");
+    if (h) h.remove();                       // 제목은 세그먼트가 대신한다
+    rb.classList.remove("panel", "rb-card"); // 카드 안 카드 방지
+    const go = seg(host, [["all", "5계좌 통합", body], ["toss", "토스 연금 목표", rb]], "toss");
+    const sync = () => {
+      const toss = typeof currentAcct !== "undefined" && currentAcct === "toss";
+      host.hidden = !toss;
+      if (toss) { go("toss"); try { renderRebalance(); } catch (e) {} }
+    };
+    sync();
+    host.__sync = sync;
+    // 계좌 카드 하단의 작은 입구 — 전체 탭에서는 이 한 줄만 남는다.
+    const acct = $("acctCard");
+    if (acct && !acct.querySelector(".v18-link-row")) {
+      const row = document.createElement("div");
+      row.className = "v18-link-row";
+      row.innerHTML = `<button class="sec-link" type="button" onclick="V18.toToss()">토스 연금 목표 배분 · 리밸런싱 계산기 ›</button>`;
+      acct.appendChild(row);
+    }
+  }
+  V18.toToss = function () {
+    const btn = [...document.querySelectorAll("#acctTabs .pill-btn")].find(b => b.textContent.trim() === "토스 연금");
+    if (btn) setAcct("toss", btn);
+    const host = $("v17Rebal5");
+    if (host) setTimeout(() => host.scrollIntoView({ behavior: V.motion() ? "smooth" : "auto", block: "start" }), 80);
+  };
+  function syncRebal() {
+    const host = $("v17Rebal5");
+    if (host && host.__sync) host.__sync();
+  }
+
+  /* ── 2) 복권 — 볼 머신 · 히트맵 · 번호 분석 · 당첨 체커를 한 카드로 ── */
+  function lotHub() {
+    if ($("v18LotLab")) return;
+    const heat = $("lotHeatPanel"), lab = $("lotLabPanel"), ana = $("lotAnaPanel"), chk = $("v17MyNum");
+    if (!heat || !lab || !ana || !chk) return;
+    const host = document.createElement("section");
+    host.className = "panel v18-hub";
+    host.id = "v18LotLab";
+    host.innerHTML = `<div class="sec-head"><span class="sec-title">로또 인터랙티브 랩<span class="sec-title-k"> 번호 · 볼 머신 · 히트맵 · 체커</span></span><span class="sec-meta">보기를 바꿔 가며</span></div>`;
+    heat.insertAdjacentElement("beforebegin", host);
+    [heat, lab, ana, chk].forEach(el => el.classList.remove("panel"));
+    seg(host, [["lab", "볼 머신", lab], ["heat", "히트맵", heat], ["ana", "번호 분석", ana], ["chk", "당첨 체커", chk]], "lab");
+  }
+
+  /* ── 3) 오늘 체결 피드 → 매매일지 '오늘만' 필터로 연결 ───────── */
+  V18.fillsToday = false;
+  V18.feedMore = function () {
+    V18.fillsToday = true;
+    try { fillsTodayOnly = true; } catch (e) {}
+    const b = document.querySelectorAll("#investSubNav .pill-btn")[1];
+    if (b) setMode("journal", b);
+    const fb = $("tabFillsBtn");
+    if (fb) setJTab("fills", fb);
+    const chip = $("fillsTodayBtn");
+    if (chip) { chip.classList.add("is-on"); chip.setAttribute("aria-pressed", "true"); }
+    renderJournal();
+    setTimeout(() => { const p = $("jFillsPane"); if (p) p.scrollIntoView({ behavior: V.motion() ? "smooth" : "auto", block: "start" }); }, 80);
+  };
+  function fillsChip() {
+    const pane = $("jFillsPane");
+    if (!pane || $("fillsTodayBtn")) return;
+    const head = pane.querySelector(".sec-head");
+    if (!head) return;
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.id = "fillsTodayBtn"; btn.className = "pill-btn";
+    btn.textContent = "오늘만"; btn.setAttribute("aria-pressed", "false");
+    btn.title = "오늘 체결만 보기 · 투자 탭의 오늘 체결 피드와 같은 데이터";
+    btn.addEventListener("click", () => {
+      V18.fillsToday = !V18.fillsToday;
+      try { fillsTodayOnly = V18.fillsToday; } catch (e) {}
+      btn.classList.toggle("is-on", V18.fillsToday);
+      btn.setAttribute("aria-pressed", String(V18.fillsToday));
+      renderJournal();
+    });
+    head.appendChild(btn);
+  }
+
+  /* ── 4) 매매일지 상단 — 5개 펀더멘털 ───────────────────────── */
+  function jScore() {
+    const box = $("journalSc");
+    if (!box || typeof payload === "undefined" || !payload) return;
+    const map = { all: "all", "키움": "kiwoom", "키움ISA": "isa", "OKX": "okx" };
+    const acct = map[typeof jSource !== "undefined" ? jSource : "all"] || "all";
+    const m = computeMetrics(acct, null, null, "all");
+    const w = winRateOf(acct);
+    const hold = avgHoldDays(acct);
+    const g = (k, v) => k === "cagr" ? (v == null ? ["none", "—"] : v >= 15 ? ["good", "우수"] : v >= 5 ? ["ok", "보통"] : v >= 0 ? ["warn", "주의"] : ["bad", "손실"])
+      : k === "mdd" ? (v >= -10 ? ["good", "안정"] : v >= -20 ? ["warn", "주의"] : ["bad", "위험"])
+        : k === "win" ? (v == null ? ["none", "—"] : v >= 60 ? ["good", "우수"] : v >= 45 ? ["ok", "보통"] : ["warn", "주의"])
+          : (v == null ? ["none", "—"] : v >= 1.5 ? ["good", "우수"] : v >= 1 ? ["ok", "보통"] : ["warn", "주의"]);
+    const cell = (k, label, note, val, cls, sub, grade) =>
+      `<div class="sc-cell"><span class="sc-k">${label}<em>${note}</em></span><span class="sc-v ${cls}">${val}</span>`
+      + `<span class="sc-s">${sub}</span><span class="sc-badge" data-g="${grade[0]}">${grade[1]}</span></div>`;
+    box.innerHTML = `<div class="sc-grid sc-grid--5">
+      ${cell("cagr", "CAGR", "연환산", m.cagrStr, m.cagrStr.startsWith("-") ? "c-down" : m.cagrStr.startsWith("+") ? "c-up" : "", m.cagrSub, g("cagr", m.cagrPct))}
+      ${cell("mdd", "MDD", "최대낙폭", m.mddStr, "c-down", m.mddSub, g("mdd", m.mddPct))}
+      ${cell("win", "매도 승률", "", w ? w.rate + "%" : "—", w && w.rate >= 50 ? "c-up" : "", w ? w.wins + "/" + w.n + "종목" : "기록 없음", g("win", w ? w.rate : null))}
+      ${cell("pf", "손익비", "PF", m.pfStr, m.pfNum != null && m.pfNum < 1 ? "c-down" : "", m.pfSub, g("pf", m.pfNum))}
+      ${cell("hold", "평균 보유일", "", hold.days == null ? "—" : (hold.days < 10 ? (Math.round(hold.days * 10) / 10).toFixed(1) : Math.round(hold.days)) + "일",
+        "", hold.sold ? `매도 ${hold.sold}건 FIFO 기준` : "매도 기록 없음", ["none", "참고"])}
+    </div>`;
+  }
+
+  /* ── 5) 연결 상태 — 상단 라이브에서 열고, 하단 중복 표는 없앤다 ── */
+  function healthBuild() {
+    if ($("v18HealthPop")) return;
+    const veil = document.createElement("div");
+    veil.className = "v18-hp-veil"; veil.id = "v18HpVeil"; veil.hidden = true;
+    veil.addEventListener("click", V18.healthClose);
+    const pop = document.createElement("div");
+    pop.className = "v18-health-pop"; pop.id = "v18HealthPop"; pop.hidden = true;
+    pop.setAttribute("role", "dialog"); pop.setAttribute("aria-modal", "true"); pop.setAttribute("aria-labelledby", "v18HpTitle");
+    pop.innerHTML = `<button class="icon-btn v18-hp-close" type="button" aria-label="닫기" onclick="V18.healthClose()">✕</button>
+      <h3 id="v18HpTitle">연결 상태</h3>
+      <div class="v18-hp-sub">상단 라이브 표시와 같은 값을 한 곳에서 자세히 봅니다 — 시세 중계 Worker · OKX · GitHub Pages 응답속도까지.</div>
+      <div class="v17-health" id="v17Health"></div>
+      <div class="v18-hp-foot"><span class="v17-note" id="v18HpNote">1분마다 다시 잽니다</span>
+        <button class="v17-btn" type="button" onclick="V18.healthRun()">다시 측정</button></div>`;
+    document.body.append(veil, pop);
+  }
+  V18.healthOpen = function () {
+    healthBuild();
+    const veil = $("v18HpVeil"), pop = $("v18HealthPop");
+    const rows = $("v17Health");
+    if (!rows || !rows.children.length) V18.healthRun();
+    veil.hidden = false; pop.hidden = false;
+    pop.focus && pop.focus();
+  };
+  V18.healthClose = function () {
+    const veil = $("v18HpVeil"), pop = $("v18HealthPop");
+    if (veil) veil.hidden = true;
+    if (pop) pop.hidden = true;
+  };
+  V18.healthRun = function () {
+    if (window.__v18Health) window.__v18Health();
+    else {
+      const note = $("v18HpNote");
+      if (note) note.textContent = "측정기를 아직 불러오지 못했습니다 — 잠시 뒤 다시 눌러 주세요";
+    }
+  };
+  // v17 의 헬스 패널에서 측정기(healthRun)를 꺼내 온다.
+  function healthBind() {
+    healthBuild();
+    const panel = $("v17System");
+    const old = $("v17Health");
+    const slot = $("v18HealthPop");
+    if (old && slot && !slot.contains(old)) {
+      slot.querySelector(".v18-hp-sub").insertAdjacentElement("afterend", old);
+      const sep = panel && panel.querySelector(".v17-sep");
+      if (sep) sep.remove();
+      const hb = panel && panel.querySelector('[data-bk="health"]');
+      if (hb) hb.remove();
+      const t = panel && panel.querySelector(".sec-title");
+      if (t) t.innerHTML = `데이터 · 백업<span class="sec-title-k"> JSON · CSV</span>`;
+      const meta = panel && panel.querySelector(".sec-meta");
+      if (meta) meta.textContent = "브라우저가 읽은 실제 파일";
+    }
+  }
+
+  /* ── 6) 배당 D-Day 달력 — 배당 카드의 다섯 번째 보기로 ────────── */
+  function divCalSegment() {
+    const card = $("divCard");
+    if (!card || $("dvPaneDcal")) return;
+    const segBar = $("dvSeg");
+    const calPane = $("dvPaneCal");
+    if (!segBar || !calPane) return;
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.id = "dvTabDcal"; btn.className = "dv-seg-btn";
+    btn.setAttribute("role", "tab"); btn.setAttribute("aria-controls", "dvPaneDcal"); btn.setAttribute("data-tab", "dcal");
+    btn.textContent = "일정 달력";
+    const first = segBar.querySelector('[data-tab="cal"]');
+    if (first) first.insertAdjacentElement("afterend", btn); else segBar.appendChild(btn);
+    const pane = document.createElement("div");
+    pane.className = "dv-pane"; pane.id = "dvPaneDcal"; pane.hidden = true;
+    pane.setAttribute("role", "tabpanel"); pane.setAttribute("aria-labelledby", "dvTabDcal");
+    pane.innerHTML = `<div class="v17-row" style="justify-content:space-between;">
+        <div class="v17-row" style="gap:6px;">
+          <button class="v17-btn" type="button" data-dv-nav="-1" aria-label="이전 달">‹</button>
+          <b id="v17DvMonth" style="font-size:13px;min-width:88px;text-align:center;font-variant-numeric:tabular-nums;">—</b>
+          <button class="v17-btn" type="button" data-dv-nav="1" aria-label="다음 달">›</button>
+        </div>
+        <span class="v17-note" id="v17DvSum"></span>
+      </div>
+      <div class="v17-cal" id="v17DvGrid" role="grid" aria-label="배당 일정 달력"></div>
+      <div id="v17DvDay" class="v17-note">배당락·지급일을 날짜별로 봅니다. 날짜를 누르면 그날 일정이 아래에 펼쳐집니다.</div>`;
+    calPane.insertAdjacentElement("afterend", pane);
+    if (typeof DIV_PANES !== "undefined" && !DIV_PANES.some(x => x[0] === "dcal")) DIV_PANES.push(["dcal", "dvPaneDcal"]);
+    btn.addEventListener("click", () => setDivTab("dcal"));
+    pane.addEventListener("click", (e) => {
+      const n = e.target.closest("[data-dv-nav]");
+      if (n) { dvMonthShift(Number(n.getAttribute("data-dv-nav"))); return; }
+      const d = e.target.closest("[data-dv-day]");
+      if (d) dvDayClick(d.getAttribute("data-dv-day"));
+    });
+    // 종목별 배당 건전성은 '종목 구성' 보기 끝으로 붙인다(별도 카드 제거).
+    const hold = $("dvPaneHold");
+    if (hold && !$("v17DvHealth")) {
+      const head = document.createElement("div");
+      head.className = "dv-sub-head";
+      head.innerHTML = `<span class="dv-sub-title">종목별 배당 건전성</span><span class="dv-tag fact">빈도 · 수익률 · 이력</span>`;
+      const box = document.createElement("div");
+      box.id = "v17DvHealth";
+      const anchor = $("divRows") || hold.firstElementChild;
+      if (anchor) anchor.insertAdjacentElement("afterend", head);
+      head.insertAdjacentElement("afterend", box);
+      try { V.dividendPanels && V.dividendPanels(); } catch (e) {}
+    }
+    const plan = $("v17DivPlan");
+    if (plan) plan.remove();
+  }
+
+  /* ── 7) 메모 — 태그 칩과 라이브 리더를 양방향으로 ─────────────── */
+  function memoLink() {
+    if (typeof V.noteFilters !== "function" || V.noteFilters.__v18) return;
+    const base = V.noteFilters;
+    const activeTag = () => {
+      const on = document.querySelector("#v17TagBar .v17-chip.is-on[data-ntag]");
+      return on ? on.getAttribute("data-ntag") : "";
+    };
+    V18.memoTag = activeTag;
+    if (typeof nrdList === "function" && !nrdList.__v18) {
+      const baseList = nrdList;
+      const fn = function () {
+        const list = baseList.apply(this, arguments);
+        const tag = activeTag();
+        if (!tag) return list;
+        return list.filter(n => [n.title, n.summary, n.full_text].join(" ").indexOf(tag) >= 0);
+      };
+      fn.__v18 = true;
+      nrdList = fn;
+    }
+    const paintWrap = function () {
+      const r = base.apply(this, arguments);
+      try {
+        const open = typeof V14 !== "undefined" && V14.nrd && V14.nrd.open;
+        if (open) {
+          const list = nrdList();
+          if (!list.length) noteReaderClose();
+          else { V14.nrd.i = Math.min(V14.nrd.i, list.length - 1); nrdPaint(0); }
+        }
+        markReaderRow();
+      } catch (e) {}
+      return r;
+    };
+    paintWrap.__v18 = true;
+    V.noteFilters = paintWrap;
+  }
+  function markReaderRow() {
+    const rows = document.querySelectorAll("#notesList .note-row[data-nid]");
+    if (!rows.length) return;
+    rows.forEach(r => r.classList.remove("v18-cur"));
+    if (typeof V14 === "undefined" || !V14.nrd || !V14.nrd.open || typeof nrdList !== "function") return;
+    const n = nrdList()[V14.nrd.i];
+    if (!n) return;
+    const row = document.querySelector(`#notesList .note-row[data-nid="${n.id}"]`);
+    if (!row || row.style.display === "none") return;
+    row.classList.add("v18-cur");
+    const r = row.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > innerHeight) row.scrollIntoView({ block: "nearest", behavior: V.motion() ? "smooth" : "auto" });
+  }
+  function memoBind() {
+    // nrdPaint 는 리더를 그릴 때마다 불린다 — 그 끝에서 목록의 현재 줄을 표시한다.
+    if (typeof nrdPaint === "function" && !nrdPaint.__v18) {
+      const base = nrdPaint;
+      const fn = function () { const r = base.apply(this, arguments); try { markReaderRow(); } catch (e) {} return r; };
+      fn.__v18 = true;
+      nrdPaint = fn;
+    }
+  }
+
+  /* ── 8) 탭별 스크롤 위치 기억 · 읽기 진행 바 ─────────────────── */
+  const SCROLL_MEM = {};
+  const navKey = () => (typeof currentGroup !== "undefined" ? currentGroup : "") + ":" + (typeof currentMode !== "undefined" ? currentMode : "");
+  function navMemory() {
+    if (typeof setMode === "function" && !setMode.__v18) {
+      const base = setMode;
+      const fn = function () {
+        const before = navKey();
+        SCROLL_MEM[before] = window.scrollY;
+        const r = base.apply(this, arguments);
+        const after = navKey();
+        if (after !== before) {
+          const y = SCROLL_MEM[after];
+          setTimeout(() => window.scrollTo({ top: y == null ? 0 : y, behavior: "auto" }), 30);
+        }
+        return r;
+      };
+      fn.__v18 = true; setMode = fn;
+    }
+    if (typeof setGroup === "function" && !setGroup.__v18) {
+      const base = setGroup;
+      const fn = function () {
+        const before = navKey();
+        SCROLL_MEM[before] = window.scrollY;
+        const r = base.apply(this, arguments);
+        const after = navKey();
+        setTimeout(() => window.scrollTo({ top: SCROLL_MEM[after] == null ? 0 : SCROLL_MEM[after], behavior: "auto" }), 30);
+        return r;
+      };
+      fn.__v18 = true; setGroup = fn;
+    }
+    if (typeof setAcct === "function" && !setAcct.__v18) {
+      const base = setAcct;
+      const fn = function () {
+        const r = base.apply(this, arguments);
+        try { syncRebal(); } catch (e) {}
+        try { renderRiskCard(); } catch (e) {}
+        return r;
+      };
+      fn.__v18 = true; setAcct = fn;
+    }
+  }
+  function progressBar() {
+    if ($("v18Prog")) return;
+    const bar = document.createElement("div");
+    bar.id = "v18Prog";
+    bar.setAttribute("aria-hidden", "true");
+    document.body.appendChild(bar);
+    let raf = 0;
+    const paint = () => {
+      raf = 0;
+      const h = document.documentElement.scrollHeight - innerHeight;
+      bar.style.width = h > 40 ? Math.min(100, (scrollY / h) * 100).toFixed(2) + "%" : "0";
+    };
+    addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(paint); }, { passive: true });
+    paint();
+  }
+
+  /* ── 9) 차트는 하나만 — 기존 자산 추이의 면을 토스식으로 짙게 ───── */
+  function oneChart() {
+    const old = $("v17Area");
+    if (old) old.remove();
+    // 기존 차트가 그리는 그라디언트(0.055)를 토스식 면으로 올린다.
+    const svg = $("chartSvg");
+    if (!svg) return;
+    const g = svg.querySelector("#assetG");
+    if (g && !g.dataset.v18) {
+      g.dataset.v18 = "1";
+      g.innerHTML = `<stop offset="0%" stop-color="#2F3B8F" stop-opacity="0.20"/>`
+        + `<stop offset="70%" stop-color="#2F3B8F" stop-opacity="0.05"/>`
+        + `<stop offset="100%" stop-color="#2F3B8F" stop-opacity="0.01"/>`;
+    }
+  }
+
+  /* ── 정리 실행 — 패널은 데이터가 온 뒤에 생기므로 붙는 즉시 잡는다 ── */
+  let busy = false;
+  function consolidate() {
+    if (busy) return;
+    busy = true;
+    const step = (fn) => { try { fn(); } catch (e) { console.warn("v18:", e && e.message); } };
+    step(rebalHub);
+    step(lotHub);
+    step(divCalSegment);
+    step(healthBind);
+    step(fillsChip);
+    step(memoLink);
+    step(memoBind);
+    step(oneChart);
+    step(() => {
+      const box = $("journalSc");
+      if (box && !box.dataset.done && typeof payload !== "undefined" && payload) { box.dataset.done = "1"; jScore(); }
+    });
+    busy = false;
+  }
+
+  // 화면 위쪽 기준 요소를 붙잡아 두고, 재렌더 뒤 같은 자리에 오도록 스크롤을 되돌린다.
+  //   (30초 동기화·시세 갱신이 DOM을 다시 그릴 때 본문이 위아래로 꿀렁이는 것을 막는다)
+  function anchorNow() {
+    const el = document.elementFromPoint(Math.round(innerWidth / 2), Math.round(innerHeight * 0.35));
+    if (!el) return null;
+    const n = el.closest("[id]");
+    return n && n.id ? { id: n.id, top: n.getBoundingClientRect().top } : null;
+  }
+  function keepScroll() {
+    if (typeof renderAll !== "function" || renderAll.__v18) return;
+    const base = renderAll;
+    const fn = function () {
+      const a = anchorNow(), y = window.scrollY;
+      const r = base.apply(this, arguments);
+      try {
+        const n = a && document.getElementById(a.id);
+        if (n) {
+          const dy = n.getBoundingClientRect().top - a.top;
+          if (Math.abs(dy) >= 1) window.scrollTo(0, Math.max(0, y + dy));
+        } else if (Math.abs(window.scrollY - y) > 1) {
+          window.scrollTo(0, y);
+        }
+      } catch (e) {}
+      return r;
+    };
+    fn.__v18 = true;
+    renderAll = fn;
+  }
+  function hookRenders() {
+    keepScroll();
+    if (typeof renderJournal === "function" && !renderJournal.__v18) {
+      const base = renderJournal;
+      const fn = function () {
+        const r = base.apply(this, arguments);
+        try { jScore(); } catch (e) {}
+        return r;
+      };
+      fn.__v18 = true;
+      renderJournal = fn;
+    }
+    if (V.tradeFeedRender && !V.tradeFeedRender.__v18) {
+      const base = V.tradeFeedRender;
+      const fn = function () {
+        const r = base.apply(this, arguments);
+        try {
+          const box = $("v17FeedList");
+          const rows = box ? [...box.querySelectorAll(".v17-feed-row")] : [];
+          rows.slice(3).forEach((el) => el.remove());
+          if (rows.length > 3 && box && !box.querySelector(".v18-more")) {
+            const more = document.createElement("div");
+            more.className = "v18-more";
+            more.textContent = `나머지 ${rows.length - 3}건은 매매일지 '오늘만'에서 이어서 봅니다`;
+            box.appendChild(more);
+          }
+        } catch (e) {}
+        return r;
+      };
+      fn.__v18 = true;
+      V.tradeFeedRender = fn;
+    }
+  }
+
+  function boot() {
+    healthBuild();
+    progressBar();
+    navMemory();
+    hookRenders();
+    consolidate();
+    const mo = new MutationObserver(() => consolidate());
+    mo.observe(document.body, { childList: true, subtree: true });
+    setTimeout(consolidate, 400);
+    setTimeout(() => { consolidate(); hookRenders(); }, 1500);
+    setTimeout(() => { consolidate(); oneChart(); try { jScore(); } catch (e) {} }, 4000);
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      const pop = $("v18HealthPop");
+      if (pop && !pop.hidden) V18.healthClose();
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(boot, 0));
+  else setTimeout(boot, 0);
+})();
 
   </script>
 </body>
