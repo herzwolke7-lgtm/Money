@@ -21838,6 +21838,15 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
     }
     function wlJump(en) {
       if (!en) return;
+      if (en.style.display === "none") {
+        // 카테고리 필터·검색으로 숨겨진 기록 — 필터를 풀고 그 카드로 간다.
+        try {
+          const all = document.querySelector("#wlTools .wl-tool-row .pill-btn");
+          if (typeof wlSetFilter === "function" && all) wlSetFilter("all", all);
+          const q = document.getElementById("wlSearch");
+          if (q && q.value) { q.value = ""; if (typeof wlApplyFilters === "function") wlApplyFilters(); }
+        } catch (e) {}
+      }
       en.scrollIntoView({ behavior: v14Motion() ? "smooth" : "auto", block: "center" });
       en.classList.remove("is-flash2");
       void en.offsetWidth;
@@ -21879,9 +21888,10 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
       const today = ymd(now);
       const isToday = dv === "all" || dv === today;
       const nowMin = now.getHours() * 60 + now.getMinutes();
-      const shownAll = wlOpsEntries().filter(function (e) { return !e.off; });
-      // 허브는 '오늘'의 24시간 — 전체 보기에서도 리본은 오늘 기록만 그린다(전체 날짜를 한 축에 겹치면 거짓말이 된다).
-      const shown = dv === "all" ? shownAll.filter(function (e) { return e.date === today; }) : shownAll;
+      // 허브·리본은 '그날의 24시간' 전체를 그린다 — 아래 카테고리 필터/검색은 목록만 거르고,
+      // 리본의 점·진행률·구성은 필터와 무관하게 그날 전체를 유지한다(숫자가 필터에 따라 흔들리면 오해를 부른다).
+      const allEntries = wlOpsEntries();
+      const shown = dv === "all" ? allEntries.filter(function (e) { return e.date === today; }) : allEntries;
       const timed = shown.filter(function (e) { return e.min != null; }).sort(function (a, b) { return a.min - b.min; });
 
       // 허브 머리 — 오늘(또는 선택일) 기록 건수
