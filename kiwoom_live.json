@@ -1,5 +1,5 @@
 {
-    "updated_at":  "2026-12-14 13:55",
+    "updated_at":  "2026-12-14 13:56",
     "kw_transfers_isa":  [
                              {
                                  "source":  "키움ISA",
@@ -1047,7 +1047,7 @@
     "kiwoom_isa":  {
                        "tot_prft_rt":  -1.6,
                        "ord_alow_krw":  0,
-                       "total_est_krw":  98850,
+                       "total_est_krw":  98845,
                        "stocks":  [
                                       {
                                           "pl":  -150,
@@ -1068,13 +1068,13 @@
                                           "rt":  -1.08
                                       },
                                       {
-                                          "pl":  -360,
+                                          "pl":  -365,
                                           "name":  "KODEX 미국나스닥100",
                                           "qty":  1,
                                           "avg":  23480,
-                                          "evlt":  23120,
-                                          "cur":  23120,
-                                          "rt":  -1.53
+                                          "evlt":  23115,
+                                          "cur":  23115,
+                                          "rt":  -1.55
                                       },
                                       {
                                           "pl":  -490,
@@ -1098,10 +1098,10 @@
                        "cash_krw":  140,
                        "d2_deposit_krw":  140,
                        "tot_pur_krw":  100310,
-                       "tot_evlt_krw":  98710,
+                       "tot_evlt_krw":  98705,
                        "account":  "6689-0572",
                        "deposit_krw":  140,
-                       "tot_pl_krw":  -1600
+                       "tot_pl_krw":  -1605
                    },
     "kw_isa_total_realized_pl":  -141737,
     "kiwoom_isa_error":  null,
@@ -5717,27 +5717,27 @@
                    ],
     "kw_total_realized_pl":  -465511,
     "kiwoom":  {
-                   "tot_prft_rt":  0.19,
+                   "tot_prft_rt":  0.06,
                    "ord_alow_krw":  0,
-                   "total_est_krw":  6160658,
+                   "total_est_krw":  6160359,
                    "stocks":  [
                                   {
-                                      "pl":  457,
+                                      "pl":  158,
                                       "name":  "삼현",
                                       "qty":  3,
                                       "avg":  81364,
-                                      "evlt":  245100,
-                                      "cur":  81700,
-                                      "rt":  0.19
+                                      "evlt":  244800,
+                                      "cur":  81600,
+                                      "rt":  0.06
                                   }
                               ],
                    "cash_krw":  3598713,
                    "d2_deposit_krw":  5916078,
                    "tot_pur_krw":  244093,
-                   "tot_evlt_krw":  245100,
+                   "tot_evlt_krw":  244800,
                    "account":  "5280-4774",
                    "deposit_krw":  3598713,
-                   "tot_pl_krw":  457
+                   "tot_pl_krw":  158
                },
     "trades":  [
                    {
