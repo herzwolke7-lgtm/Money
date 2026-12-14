@@ -14760,6 +14760,31 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
       }
     }
 
+    // 보유 행 컨테이너는 '지금 DOM과 같은 HTML'이면 다시 그리지 않는다.
+    // 5초 틱마다 innerHTML="" 로 비웠다 채우면 잠깐 높이가 0 이 되고(미래에셋 빈 카드가 대표),
+    // 결국 4열 카드 높이가 흔들려 화면이 들썩인다(CLS).
+    // 종목 뉴스 배지 — 렌더 시점에 캐시(FD.news)를 읽어 마크업에 함께 넣는다.
+    // 예전에는 렌더가 끝난 뒤(V17.newsBadges)에 붙여서, 5초 틱마다 행이 배지 없는 상태로
+    // 다시 그려졌다가 0.25초 뒤 배지가 붙으며 행 높이가 9px씩 늘었다 줄었다 했다(화면 들썩임).
+    function newsBadgeHtml(code) {
+      if (!code) return "";
+      if (typeof FD === "undefined" || !FD || !FD.news) return "";
+      const n = FD.news[code];
+      if (!n || !n.at) return "";
+      const cnt = (n.news || []).length + (n.disc || []).length + (n.kr || []).length;
+      if (!cnt) return "";
+      return '<button class="v17-news-badge" type="button" data-news-code="' + escHtml(String(code)) + '"'
+        + ' title="오늘 이 종목의 뉴스·공시 보기">뉴스 ' + cnt + "</button>";
+    }
+
+    function setRowsHtml(id, html) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (el.childElementCount && el.__rowsHtml === html) return;
+      el.__rowsHtml = html;
+      el.innerHTML = html;
+    }
+
     function renderAll() {
       if (!payload) return;
       // 전체 탭에서만 다열 보유 카드, 개별 계좌 탭에서는 카드 하나가 폭을 꽉 채운다.
@@ -15042,7 +15067,7 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
           <div class="holding-row is-stock" data-k="${escHtml(acct + ":" + s.name)}" role="button" tabindex="0" aria-label="${escHtml(s.name)} 상세">
             <div class="h-top">
               <div class="h-left">
-                <div class="h-name">${s.name}${sellMap[qtNorm(s.name)] ? `<em class="h-sell" title="오늘 젠포트 매도 신호">매도</em>` : ""}${isUS ? `<em class="h-mkt">${escHtml(String(s.code || code || "US").toUpperCase())}</em>` : ""}</div>
+                <div class="h-name">${s.name}${sellMap[qtNorm(s.name)] ? `<em class="h-sell" title="오늘 젠포트 매도 신호">매도</em>` : ""}${isUS ? `<em class="h-mkt">${escHtml(String(s.code || code || "US").toUpperCase())}</em>` : ""}${newsBadgeHtml(code)}</div>
                 <div class="h-px${isUS ? " is-us" : ""}">${pxLine}</div>
                 <div class="h-sub">${subLine}</div>${isUS ? "" : hSupHtml(s.name)}${dvLine}
               </div>
@@ -15057,7 +15082,7 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
           </div>`;
       }).join("");
       };
-      const emptyRows = txt => `<div class="empty-note">${txt}</div>`;
+      const emptyRows = txt => `<div class="empty-note v17-notecard">${txt}</div>`;
       // 매도신호 필터로 모두 걸러진 경우 — 고장이 아니라 필터 상태임을 알린다.
       const sellFilterNote = HOLD.sort === "sell" ? "오늘 젠포트 매도 신호 종목이 없습니다 · ‘매도신호’를 다시 누르면 전체가 보입니다" : "";
 
@@ -15065,8 +15090,8 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
       kwSub.textContent = fmtKrw(kw.tot_pl_krw) + " (" + fmtPct(kw.tot_prft_rt) + ")";
       kwSub.className = "sec-meta " + (kw.tot_pl_krw > 0 ? "up" : kw.tot_pl_krw < 0 ? "down" : "flat");
       const kwHtmlOut = stockRowsHtml(kw.stocks || [], kw.tot_evlt_krw || 0, "kiwoom");
-      document.getElementById("kwRows").innerHTML = kwHtmlOut
-        || emptyRows((kw.stocks || []).length ? sellFilterNote : "보유 종목 없음 (전량 현금)");
+      setRowsHtml("kwRows", kwHtmlOut
+        || emptyRows((kw.stocks || []).length ? sellFilterNote : "보유 종목 없음 (전량 현금)"));
 
       const isaCardSubEl = document.getElementById("isaCardSub");
       const isaStatusEl = document.getElementById("isaStatusLine");
@@ -15098,12 +15123,12 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
         }
       }
       const isaHtmlOut = stockRowsHtml(isaStocks, isa.tot_evlt_krw || 0, "isa");
-      document.getElementById("isaRows").innerHTML = isaHtmlOut
+      setRowsHtml("isaRows", isaHtmlOut
         || emptyRows((isaStocks || []).length ? sellFilterNote : (Number(isa.total_est_krw || 0) > 0
           ? "보유 종목 없음 (전액 현금)"
           : (isaSt.kind === "error"
             ? "ISA 잔고를 읽지 못했습니다 · 마지막 성공값도 없어 숫자를 표시하지 않습니다"
-            : (isaSt.kind === "stale" ? "마지막 성공값입니다 · 이후 조회가 갱신되지 않았습니다" : "자동매매 PC 동기화 후 ISA 보유 종목이 표시됩니다"))));
+            : (isaSt.kind === "stale" ? "마지막 성공값입니다 · 이후 조회가 갱신되지 않았습니다" : "자동매매 PC 동기화 후 ISA 보유 종목이 표시됩니다")))));
 
       const tossSubEl = document.getElementById("tossCardSub");
       if (tossSubEl) {
@@ -15112,8 +15137,8 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
         tossSubEl.className = "sec-meta " + (tp > 0 ? "up" : tp < 0 ? "down" : "flat");
       }
       const tossHtmlOut = stockRowsHtml(tossStocks, toss.tot_evlt_krw || 0, "toss");
-      document.getElementById("tossRows").innerHTML = tossHtmlOut
-        || emptyRows((tossStocks || []).length ? sellFilterNote : (Number(toss.total_est_krw || 0) > 0 ? "보유 종목 없음 (전액 현금)" : "토스 연금저축 데이터 없음"));
+      setRowsHtml("tossRows", tossHtmlOut
+        || emptyRows((tossStocks || []).length ? sellFilterNote : (Number(toss.total_est_krw || 0) > 0 ? "보유 종목 없음 (전액 현금)" : "토스 연금저축 데이터 없음")));
 
       // 미래에셋 웰스테크 — 잔고가 0원이어도 비어 보이지 않게 상태와 다음 동작을 적어 준다.
       const miraeStocks = mirae.stocks || [];
@@ -15128,27 +15153,30 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
         const mfx = Number(mirae.fx_rate || 0) || qtFxRate();
         if (mfx) {
           miraeFxEl.style.display = "flex";
-          miraeFxEl.innerHTML = `<span>원/달러 <b>${mfx.toFixed(2)}원</b></span>`
+          const fxHtml = `<span>원/달러 <b>${mfx.toFixed(2)}원</b></span>`
             + `<span class="mp">미국장 <b>${usSessionNow().label}</b></span>`
             + `<span class="mp">${mirae.fx_source ? escHtml(String(mirae.fx_source)) : "USD/KRW"}</span>`
             + (miraeStocks.length ? `<span class="mp">5초 시세 × 실시간 환율로 원화 평가</span>` : "");
+          if (miraeFxEl.__fxHtml !== fxHtml) { miraeFxEl.__fxHtml = fxHtml; miraeFxEl.innerHTML = fxHtml; }
         } else {
           miraeFxEl.style.display = "none";
         }
       }
       const miraeHtmlOut = stockRowsHtml(miraeStocks, mirae.tot_evlt_krw || 0, "mirae");
-      document.getElementById("miraeRows").innerHTML = miraeHtmlOut
-        || ((miraeStocks || []).length ? emptyRows(sellFilterNote) : `<div class="mr-empty">`
-            + `<div class="mr-empty-k">0원 · 캡처 연동 대기 중</div>`
-            + `<div class="mr-empty-s">미래에셋증권 미국주식 잔고 캡처를 보내주시면 여기에 종목·수량·평단이 들어가고, 달러 현재가 × 실시간 환율로 원화 평가금액과 손익이 자동 계산됩니다.</div>`
-            + `<div class="mr-empty-s">지금 국내 상장 0.0% · 해외 직구 0.0% — 미국주식이 들어와도 ETF·국장은 국내, 직구는 해외로 나뉩니다.</div>`
-          + `</div>`);
+      // 빈 상태 마크업은 한 가지로 고정한다 — 렌더 뒤 다른 코드가 다시 그리면 높이가 흔들린다.
+      const miraeEmpty = (typeof V17 !== "undefined" && V17.empty)
+        ? V17.empty("미래에셋 웰스테크 · 잔고 0원",
+            "아직 미국주식 모으기 계좌에 잔고가 없습니다. 자동매매 PC가 첫 캡처를 올리면 이 화면이 채워집니다.")
+        : `<div class="mr-empty"><div class="mr-empty-k">0원 · 캡처 연동 대기 중</div>`
+          + `<div class="mr-empty-s">미래에셋증권 미국주식 잔고 캡처를 보내주시면 여기에 종목·수량·평단이 들어옵니다.</div></div>`;
+      setRowsHtml("miraeRows", miraeHtmlOut
+        || ((miraeStocks || []).length ? emptyRows(sellFilterNote) : miraeEmpty));
 
       const okxSub = document.getElementById("okxCardSub");
       okxSub.textContent = fmtUsd(okx.pnl_usd) + " (" + fmtPct(okx.pnl_pct) + ")";
       okxSub.className = "sec-meta " + (okx.pnl_usd > 0 ? "up" : okx.pnl_usd < 0 ? "down" : "flat");
 
-      document.getElementById("okxRows").innerHTML = okx.holdings.map(h => `
+      setRowsHtml("okxRows", okx.holdings.map(h => `
         <div class="holding-row" data-k="okx:${escHtml(h.name)}">
           <div class="h-left">
             <div class="h-name">${escHtml(h.name)}</div>
@@ -15158,7 +15186,7 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
             <div class="h-val" data-v="${h.usd}">$${h.usd.toFixed(2)}</div>
             <div class="h-pnl c-flat">${h.krw.toLocaleString()}원</div>
           </div>
-        </div>`).join("");
+        </div>`).join(""));
 
       applyPeriod(currentPeriod);
       renderTransferPanels();
@@ -22795,14 +22823,10 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
 
       /* ── 14 — 빈 화면 가이드 ──────────────────────────────── */
       function emptyUpgrade() {
-        const mirae = document.getElementById("miraeRows");
-        if (mirae && !mirae.querySelector(".v17-empty") && !mirae.querySelector(".holding-row.is-stock")
-            && /0원|대기|없음/.test(mirae.textContent || "")) {
-          mirae.innerHTML = V17.empty("미래에셋 웰스테크 · 잔고 0원",
-            "아직 미국주식 모으기 계좌에 잔고가 없습니다. 자동매매 PC가 첫 캡처를 올리면 이 화면이 채워집니다.");
-        }
+        // 미래에셋 빈 카드는 renderAll 이 최종 모양(v17-empty)으로 직접 그린다.
+        // 여기서 한 번 더 갈아 끼우면 5초 틱마다 카드 높이가 62px 씩 바뀌어 화면이 들썩인다.
         document.querySelectorAll(".empty-note").forEach(el => {
-          if (el.__v17e || el.textContent.trim().length < 4) return;
+          if (el.__v17e || el.classList.contains("v17-notecard") || el.textContent.trim().length < 4) return;
           el.__v17e = true;
           el.classList.add("v17-notecard");
         });
