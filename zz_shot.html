@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><meta charset="utf-8"><title>shot harness</title>
+<style>html,body{margin:0;padding:0;background:#000}iframe{border:0;display:block}
+#diag{position:fixed;right:0;bottom:0;font:11px monospace;color:#0f0;background:#000;z-index:9;padding:2px}</style>
+</head>
+<body>
+<iframe id="fr"></iframe>
+<div id="diag">wait</div>
+<script>
+(function(){
+  var q = new URLSearchParams(location.search);
+  var p = q.get("p") || "proto_toss.html";
+  var w = +(q.get("w") || 1440), h = +(q.get("h") || 900);
+  var fr = document.getElementById("fr");
+  fr.width = w; fr.height = h; fr.src = p + "?shot=1&t=" + Date.now();
+  window.__ready = false;
+  function tick(){
+    try{
+      var d = fr.contentWindow.__diag;
+      if (d && d.ready) {
+        window.__ready = true;
+        var doc = fr.contentWindow.document;
+        var r = {
+          file:p, w:w, h:h,
+          inner:[fr.contentWindow.innerWidth, fr.contentWindow.innerHeight],
+          scroll:[doc.documentElement.scrollWidth, doc.documentElement.scrollHeight],
+          body:[doc.body.scrollWidth, doc.body.scrollHeight],
+          fit: d.fit, ticks: d.ticks, errors: d.errors
+        };
+        document.getElementById("diag").textContent = JSON.stringify(r);
+        window.__diagOut = r;
+      }
+    }catch(e){ document.getElementById("diag").textContent = "ERR " + e.message; }
+  }
+  setInterval(tick, 500);
+})();
+</script>
+</body>
+</html>
