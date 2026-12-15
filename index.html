@@ -1098,6 +1098,33 @@
       font-size: 10.5px; line-height: 1.6; color: var(--ink-4); word-break: keep-all; }
     .gp-foot b { font-weight: 500; color: var(--ink-3); }
 
+    /* ── 🔮 내일 매매 예상 — 조건식으로 계산한 다음 거래일 판정(카드 맨 위) ────
+       높이는 카드가 처음 그려질 때부터 고정이다. 5초마다 문구가 바뀌어도 줄이 접히지 않게
+       판정 줄은 한 줄, 근거 줄은 두 줄로 자르고 최소 높이를 미리 잡아 둔다(CLS 0 유지). */
+    .gpf { margin-top: 12px; padding: 12px 13px 11px; border-radius: var(--r-inner);
+      background: var(--sunken); border: 1px solid var(--line-2); }
+    .gpf-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+    .gpf-t { font-size: 12px; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); }
+    .gpf-asof { flex: 0 0 auto; font-size: 10.5px; color: var(--ink-4); white-space: nowrap;
+      font-variant-numeric: tabular-nums; }
+    .gpf-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 10px; }
+    @media (min-width: 820px) { .gpf-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; } }
+    .gpf-col { min-width: 0; }
+    .gpf-k { font-size: 11px; font-weight: 600; letter-spacing: 0.01em; color: var(--ink-3);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .gpf-v { display: flex; align-items: center; gap: 7px; margin-top: 5px; min-height: 22px; }
+    .gpf-v b { font-size: 14px; font-weight: 650; letter-spacing: -0.02em; color: var(--ink); white-space: nowrap; }
+    .gpf-v.is-off b { color: var(--ink-3); font-weight: 600; }
+    .gpf-tag { flex: 0 0 auto; width: 32px; padding: 2px 0 1px; border-radius: 5px;
+      font-size: 10px; font-style: normal; font-weight: 600; letter-spacing: 0.02em; }
+    /* '없음' 칩은 바탕과 같은 색이라 테두리로만 존재를 드러낸다 */
+    .gpf-tag.is-zero { background: transparent; box-shadow: inset 0 0 0 1px var(--line-2); color: var(--ink-3); }
+    .gpf-why { margin-top: 6px; font-size: 11px; line-height: 1.5; color: var(--ink-3); white-space: pre-line;
+      display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+      min-height: 3em; word-break: keep-all; font-variant-numeric: tabular-nums; }
+    .gpf-cap { display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+      margin-top: 16px; font-size: 10.5px; color: var(--ink-4); letter-spacing: 0.01em; }
+
     /* 오늘 체결 */
     .fills { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line-2); }
     .fills-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
@@ -6826,6 +6853,37 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
             <span class="card-title">젠포트 · 코인젠포트 매매 예상</span>
             <span class="card-meta" id="gpCardMeta">3계좌 · 30초 갱신</span>
           </div>
+
+          <!-- 🔮 내일 매매 예상 — 조건식으로 계산한 다음 거래일 판정. 이 카드의 맨 위에 둔다.
+               판정 줄·근거 줄을 처음부터 자리로 잡아 두고 글자만 바꾼다(높이 고정 = CLS 0). -->
+          <div class="gpf" id="gpForecast">
+            <div class="gpf-top">
+              <span class="gpf-t" id="gpfTitle">🔮 내일 매매 예상</span>
+              <span class="gpf-asof" id="gpfAsOf">이력 불러오는 중</span>
+            </div>
+            <div class="gpf-cols">
+              <div class="gpf-col">
+                <div class="gpf-k" id="gpfNameStock">키움 일반 · 1. 돈터치 v2.9 no etf</div>
+                <div class="gpf-v" id="gpfStockBuyV" data-side="buy"><i class="tag gpf-tag">매수</i><b>계산 중</b></div>
+                <div class="gpf-v" id="gpfStockSellV" data-side="sell"><i class="tag sell gpf-tag">매도</i><b>계산 중</b></div>
+                <div class="gpf-why" id="gpfStockWhy">코스닥 3·5·10일선 게이트를 계산하는 중입니다</div>
+              </div>
+              <div class="gpf-col">
+                <div class="gpf-k" id="gpfNameIsa">키움 ISA · 3. 자산배분 isa V0.5</div>
+                <div class="gpf-v" id="gpfIsaBuyV" data-side="buy"><i class="tag gpf-tag">매수</i><b>계산 중</b></div>
+                <div class="gpf-v" id="gpfIsaSellV" data-side="sell"><i class="tag sell gpf-tag">매도</i><b>계산 중</b></div>
+                <div class="gpf-why" id="gpfIsaWhy">발표된 추천·매도 대상과 보유 만기를 보는 중입니다</div>
+              </div>
+              <div class="gpf-col">
+                <div class="gpf-k" id="gpfNameCoin">OKX 코인 · 터틀오리_초기버전#3</div>
+                <div class="gpf-v" id="gpfCoinBuyV" data-side="buy"><i class="tag gpf-tag">매수</i><b>계산 중</b></div>
+                <div class="gpf-v" id="gpfCoinSellV" data-side="sell"><i class="tag sell gpf-tag">매도</i><b>계산 중</b></div>
+                <div class="gpf-why" id="gpfCoinWhy">BTC 15·28·38봉 이평을 계산하는 중입니다</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="gpf-cap"><span>오늘 09:00 젠포트 발표분</span><span>실시간 타점 도달률</span></div>
           <div id="gpSummary"></div>
 
           <!-- v22 — 넓은 화면은 두 계좌를 나란히. 폰은 한 줄로 쌓인다. -->
@@ -6898,8 +6956,8 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
           </div>
 
           <div class="gp-foot">
-            젠포트 종목 선정식은 공개되지 않는 서버 계산이라 <b>발표 전(06:20 임시 · 07:40 확정) 예상은 낼 수 없습니다.</b>
-            대신 발표된 <b>매수·매도 예정 종목의 실시간 타점 도달률</b>, <b>보유 종목의 목표·손절 도달률</b>, <b>코인젠포트 15·28·38봉 실시간 예상</b>을 보여줍니다.
+            맨 위 <b>내일 매매 예상</b>은 공개된 조건식에 신호일 종가를 넣어 계산한 값입니다 — 1번은 <b>코스닥 3·5·10일선 게이트</b>가 열리면 매수, <b>시장 MT·손실·만기</b>면 매도, 코인은 <b>BTC 15·28·38봉</b> 위·아래로 갈립니다.
+            다만 <b>어떤 종목이 뽑힐지</b>는 젠포트 서버 계산이라 06:20·07:40 발표 전에는 알 수 없어, 아래에는 발표된 매수·매도 종목의 실시간 타점 도달률과 보유 목표·손절 도달률을 둡니다.
           </div>
         </section>
 
@@ -7612,7 +7670,7 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
       <div class="wl-date-row">
         <label for="wlDateSel">날짜 선택</label>
         <select id="wlDateSel" class="mini-select wl-date-sel" onchange="wlPickDate()">
-          <option value="2026-12-15" data-info="선택한 날짜: 2026-12-15 화요일 · 작업 9건 (완료&nbsp;9건)" selected>2026-12-15 화요일 · 작업 9건</option>
+          <option value="2026-12-15" data-info="선택한 날짜: 2026-12-15 화요일 · 작업 7건 (완료&nbsp;7건)" selected>2026-12-15 화요일 · 작업 7건</option>
           <option value="2026-12-14" data-info="선택한 날짜: 2026-12-14 월요일 · 작업 21건 (완료&nbsp;21건)">2026-12-14 월요일 · 작업 21건</option>
           <option value="2026-12-13" data-info="선택한 날짜: 2026-12-13 일요일 · 작업 8건 (완료&nbsp;8건)">2026-12-13 일요일 · 작업 8건</option>
           <option value="2026-12-12" data-info="선택한 날짜: 2026-12-12 토요일 · 작업 9건 (완료&nbsp;9건)">2026-12-12 토요일 · 작업 9건</option>
@@ -7620,7 +7678,7 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
           <option value="2026-12-10" data-info="선택한 날짜: 2026-12-10 목요일 · 작업 12건 (완료&nbsp;12건)">2026-12-10 목요일 · 작업 12건</option>
           <option value="all" data-info="모든 날짜의 기록을 보여줍니다.">전체 보기</option>
         </select>
-        <span class="wl-date-info" id="wlDateInfo">선택한 날짜: 2026-12-15 화요일 · 작업 9건 <span class="wl-num">(완료&nbsp;9건)</span></span>
+        <span class="wl-date-info" id="wlDateInfo">선택한 날짜: 2026-12-15 화요일 · 작업 7건 <span class="wl-num">(완료&nbsp;7건)</span></span>
       </div>
           </section>
 
@@ -7628,9 +7686,9 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
     <section class="panel" data-wl-date="2026-12-15">
       <div class="sec-head">
         <span class="sec-title">2026-12-15 <span class="sec-title-k">화요일</span></span>
-        <span class="meta-time">오늘 작업 9건 · 완료 9건</span>
+        <span class="meta-time">오늘 작업 7건 · 완료 7건</span>
       </div>
-      <p class="wl-day-sum"><b>화요일</b> · 오늘 작업 <b>9건</b> 중 완료&nbsp;<b>9건</b> · 첫 완료 <span class="wl-num">08:46</span> · 마지막 완료 <span class="wl-num">17:48</span></p>
+      <p class="wl-day-sum"><b>화요일</b> · 오늘 작업 <b>7건</b> 중 완료&nbsp;<b>7건</b> · 첫 완료 <span class="wl-num">08:46</span> · 마지막 완료 <span class="wl-num">14:44</span></p>
 
       <article class="wl-entry">
         <div class="wl-head"><span class="wl-seq">1</span><span class="note-dot"></span><div class="wl-title">노인용 침대 선택 글 신규 발행 (아침 발행 루틴)</div><span class="badge wl-done">완료</span></div>
@@ -7738,40 +7796,6 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
           <li>애드센스 수익 <span class="wl-num">$0</span> (심사 대기 중)</li>
         </ul>
         <a class="wl-link" href="https://herzwolke.tistory.com/432" target="_blank" rel="noopener">글 보기 →</a>
-      </article>
-
-      <article class="wl-entry">
-        <div class="wl-head"><span class="wl-seq">8</span><span class="note-dot"></span><div class="wl-title">오후 개선 7건 — 연차수당·변기 제목 변경, 육아휴직 내부링크, 네이버 수집 6건 등 (오후 개선 루틴)</div><span class="badge wl-done">완료</span></div>
-        <div class="wl-meta"><span class="wl-time">16:55</span></div>
-        <p class="wl-sum">오후 개선 루틴으로 7건을 처리했습니다. 제목 변경 2건, 내부링크 3개, 네이버 수집 요청 6건, FAQPage 스키마 확인, 스트라이킹 스프린트 대상 확정, V51 주간 실행 확인, '직접 계산' CTA 실측까지 마쳤고, 공개 URL에서 변경을 직접 검증했습니다. 미완료 1건은 편집기 충돌로 내일로 넘겼습니다.</p>
-        <ul class="wl-ul">
-          <li>제목 변경 — <a href="https://staynplan.com/%EC%97%B0%EC%B0%A8%EC%88%98%EB%8B%B9-%EA%B3%84%EC%82%B0%EA%B8%B0/" target="_blank" rel="noopener">연차수당 계산기</a> H1 '못 쓴 연차 하루 값은 11만 4,833원입니다' → '연차수당 계산기, 못 쓴 연차 하루 값은 11만 4,833원입니다'; <a href="https://staynplan.com/%ED%99%94%EC%9E%A5%EC%8B%A4-%EB%B3%80%EA%B8%B0-%EA%B5%90%EC%B2%B4/" target="_blank" rel="noopener">화장실 변기 교체</a> H1 '변기 교체, 6리터와 305mm부터 맞춥니다' → '화장실 변기 교체, 변기 교체, 6리터와 305mm부터 맞춥니다'. Rank Math SEO 제목은 그대로 유지</li>
-          <li>내부링크 — <a href="https://staynplan.com/%EC%9C%A1%EC%95%84%ED%9C%B4%EC%A7%81-%EA%B8%89%EC%97%AC/" target="_blank" rel="noopener">육아휴직 급여</a> 글에 내부링크 <span class="wl-num">3개</span> 추가(연봉 실수령액 계산기·실업급여계산기·사대보험계산기)</li>
-          <li>네이버 수집 요청 — <span class="wl-num">6건</span> 등록(<span class="wl-num">16:30~16:32</span>): 노인용 침대 선택·정리수납자격증·세탁기 동파방지·가습기 구연산 세척·장기요양등급 신청 서류·남대문 꽃시장 토요일</li>
-          <li>FAQPage 스키마 — 에너지바우처 글 공개 HTML에 FAQPage <span class="wl-num">3문항</span> 이미 존재 확인, 별도 적용 불필요</li>
-          <li>스트라이킹 스프린트 — 대상 <span class="wl-num">10개</span> 확정(남대문·지역가입자 건보료·퇴직연금 중도인출·건강보험득실확인서·침대 매트리스 교체 시기·요양보호사 월급·홈·침대 난간·낙상방지 침대가드·스텐 연마제), 성과 측정 트래커 <span class="wl-num">10건</span> 등록</li>
-          <li>V51 주간 실행 — 완료 확인(<span class="wl-num">02:28:50</span>, 채점 <span class="wl-num">4,237</span>·지금쓰기 <span class="wl-num">223</span>·게이트 통과 <span class="wl-num">86</span>)</li>
-          <li>'직접 계산' CTA 실측 — 발행 <span class="wl-num">190편</span> 중 <span class="wl-num">19편</span>만 포함(보고서 주장 64글과 다름)</li>
-          <li>미완료 <span class="wl-num">1건</span> — <a href="https://staynplan.com/%EA%B1%B4%EA%B0%95%EB%B3%B4%ED%97%98%EB%93%9D%EC%8B%A4%ED%99%95%EC%9D%B8%EC%84%9C/" target="_blank" rel="noopener">건강보험득실확인서</a> 글 내부링크 <span class="wl-num">2개</span>+이미지 <span class="wl-num">1장</span>은 편집기 저장소 충돌(Divi 레이아웃 오래된 초안 vs 본문 <span class="wl-num">12개</span> H2)로 차단, 라이브 온전 유지, 내일 이관(Code Snippets 직접 삽입 검토). 변경 없음</li>
-          <li>검증 — <span class="wl-num">7건</span> 모두 공개 URL <span class="wl-num">200</span> 확인, 변경 내용이 공개 페이지에 반영됨</li>
-          <li>애드센스 수익 <span class="wl-num">$0</span> (심사 대기 중)</li>
-        </ul>
-        <a class="wl-link" href="https://staynplan.com/%EC%97%B0%EC%B0%A8%EC%88%98%EB%8B%B9-%EA%B3%84%EC%82%B0%EA%B8%B0/" target="_blank" rel="noopener">글 보기 →</a>
-      </article>
-
-      <article class="wl-entry">
-        <div class="wl-head"><span class="wl-seq">9</span><span class="note-dot"></span><div class="wl-title">저녁 배포 3건 — 정리수납자격증 티스토리 발행 + 네이버 초안 3건 저장, 티스토리 2건 캡차 소진으로 이관 (배포·백링크)</div><span class="badge wl-done">완료</span></div>
-        <div class="wl-meta"><span class="wl-time">17:48</span></div>
-        <p class="wl-sum">대기 목록 3건을 배포했습니다. 정리수납자격증은 티스토리 공개 발행까지 마쳤고, 3건 모두 네이버 블로그 초안으로 저장했습니다. 다만 세션 캡차 3회 한도를 꽉 채워 티스토리 2건은 다음 루틴으로 넘겼습니다.</p>
-        <ul class="wl-ul">
-          <li><a href="https://staynplan.com/%ec%a0%95%eb%a6%ac%ec%88%98%eb%82%a9%ec%9e%90%ea%b2%a9%ec%a6%9d/" target="_blank" rel="noopener">정리수납자격증</a> — 티스토리 <a href="https://herzwolke.tistory.com/434" target="_blank" rel="noopener">정리수납자격증, 돈 내기 전에 발급비부터 따져봤습니다</a> (<span class="wl-num">17:29</span> 공개 발행, 백링크 앵커 '스테이앤플랜 정리수납자격증 원문' 확인) + 네이버 블로그 초안 저장('정리수납자격증 2급부터 시작하는 게 맞는 이유', 발행 안 함)</li>
-          <li><a href="https://staynplan.com/%eb%85%b8%ec%9d%b8%ec%9a%a9-%ec%b9%a8%eb%8c%80-%ec%84%a0%ed%83%9d/" target="_blank" rel="noopener">노인용 침대 선택</a> — 네이버 블로그 초안 저장 완료('노인용 침대 높이, 무릎 90도가 되는 45~60cm가 기준입니다', 발행 안 함). 티스토리 미발행: 캡차 <span class="wl-num">3회째</span> 통과 후 '공개 발행'이 '저장중'에서 <span class="wl-num">4분</span> 이상 멈춤, 글 관리 목록(<span class="wl-num">328건</span>)에 없음. 에디터 탭은 '저장중' 상태 그대로 초안 보존 중 — 다음 세션에서 캡차 초기화 후 에디터에서 재발행 시도</li>
-          <li><a href="https://staynplan.com/%ec%84%b8%ed%83%81%ea%b8%b0-%eb%8f%99%ed%8c%8c%eb%b0%a9%ec%a7%80/" target="_blank" rel="noopener">세탁기 동파방지</a> — 네이버 블로그 초안 저장 완료('세탁기 동파, 얼기 전에 물 빼는 세 곳만 기억하세요', 발행 안 함). 티스토리 미시도: 세션 캡차 <span class="wl-num">3회</span> 소진으로 중단 규칙에 따라 시도 안 함 — 다음 루틴에서 발행</li>
-          <li>캡차 총 <span class="wl-num">3회</span>(한도 꽉 참: 카카오 로그인 <span class="wl-num">1회</span>+티스토리 발행 <span class="wl-num">2회</span>). 네이버 작업은 캡차 없음, 초안 <span class="wl-num">3건</span> 저장 완료(임시저장 총 <span class="wl-num">11개</span>)</li>
-          <li>검증 — 티스토리 공개 URL <span class="wl-num">1건</span> 직접 확인, 백링크 포함 확인, 네이버 초안 <span class="wl-num">3건</span> 임시저장 목록에서 제목·시각 확인</li>
-          <li>애드센스 수익 <span class="wl-num">$0</span> (심사 대기 중)</li>
-        </ul>
-        <a class="wl-link" href="https://herzwolke.tistory.com/434" target="_blank" rel="noopener">글 보기 →</a>
       </article>
     </section>
 
@@ -8781,7 +8805,7 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
         <div class="wl-bar"><div class="wl-bar-fill" style="width:0%"></div></div>
         <p class="wl-note">심사 대기 중이라 아직 수익이 없습니다.</p>
       </div>
-      <p class="wl-note">기준 <span class="wl-num">2026-12-15 08:46</span> 아침 발행 완료 · 내부링크 강화 <span class="wl-num">11:56</span>(2글·6개) · SEO 점검 <span class="wl-num">12:18</span>(구글 재개 검증·구 슬러그 301·색인 요청 3건) · 월간 백링크 새로고침 <span class="wl-num">12:33</span>(외부 링크 14개·배포 2건·새로고침 10건·아웃리치 0/8건) · 두 번째 발행 <span class="wl-num">13:45</span>(정리수납자격증, Rank Math 81/100) · 추가 배포 <span class="wl-num">13:56</span>(티스토리 2건·네이버 초안 2건) · 추가 개선 <span class="wl-num">14:44</span>(4건: 남대문 비교표·침대가드 25종 정정·돌봄서비스 제목·퇴직연금 도입) · 오후 개선 <span class="wl-num">16:55</span>(7건: 연차수당·변기 제목 변경·육아휴직 내부링크 3개·네이버 수집 6건·FAQPage 확인·스트라이킹 10건 확정·V51 완료 확인·'직접 계산' CTA 실측 19/190편, 미완료 1건 건강보험득실확인서 편집기 충돌로 내일 이관) · 저녁 배포 <span class="wl-num">17:48</span>(티스토리 <span class="wl-num">1건</span>·네이버 초안 <span class="wl-num">3건</span>, 티스토리 <span class="wl-num">2건</span>은 캡차 소진으로 다음 루틴 이관) · 트래픽 수치는 12-14 확인값(구글 7일 클릭 8·노출 597, 네이버 7일 -12.6%). 애드센스 준비 중(수익 <span class="wl-num">$0</span>).</p>
+      <p class="wl-note">기준 <span class="wl-num">2026-12-15 08:46</span> 아침 발행 완료 · 내부링크 강화 <span class="wl-num">11:56</span>(2글·6개) · SEO 점검 <span class="wl-num">12:18</span>(구글 재개 검증·구 슬러그 301·색인 요청 3건) · 월간 백링크 새로고침 <span class="wl-num">12:33</span>(외부 링크 14개·배포 2건·새로고침 10건·아웃리치 0/8건) · 두 번째 발행 <span class="wl-num">13:45</span>(정리수납자격증, Rank Math 81/100) · 추가 배포 <span class="wl-num">13:56</span>(티스토리 2건·네이버 초안 2건) · 추가 개선 <span class="wl-num">14:44</span>(4건: 남대문 비교표·침대가드 25종 정정·돌봄서비스 제목·퇴직연금 도입) · 트래픽 수치는 12-14 확인값(구글 7일 클릭 8·노출 597, 네이버 7일 -12.6%). 애드센스 준비 중(수익 <span class="wl-num">$0</span>).</p>
       </div>
 <div class="wl-growth" data-wl-date="2026-12-14" style="display:none">
       <div class="sec-head">
@@ -10930,24 +10954,297 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
       // 복사 버튼을 같은 렌더 안에서 붙인다. 예전에는 렌더 90ms 뒤에 붙였는데,
       // 그 사이 행이 버튼 없는 상태로 페인트되면서 카드가 230px 줄었다 늘어 5초마다 화면이 들썩였다(CLS).
       try { if (window.V17 && V17.genportCopy) V17.genportCopy(); } catch (e) {}
-      gpJumpLine(a, b, c);
+      gpJumpLine();
     }
 
-    // 인사이트 스트립의 '매매 예상' 한 줄 — 카드를 찾아 내려가지 않아도 오늘 예정을 먼저 읽게 한다.
-    function gpJumpLine(a, b, c) {
+    // ── 🔮 내일(다음 거래일) 매매 예상 — 조건식 판정 엔진 ─────────────────
+    // 1.돈터치 v2.9 no etf  매수: 코스닥이 3·5·10일선을 0.3/0.2/0.2p 넘으면 게이트 열림(A/B/C),
+    //                        또는 코스피 -5% 급락(S). 게이트가 닫힌 날은 매수 없음.
+    //                       매도: (수익률≤-1% & 보유일>4) or (코스피·코스닥 MT_and 합≤1) or 월말.
+    //                        여기에 최대보유 3일·목표 +7%·분할매도(+1/+2/+3%)가 겹친다.
+    // 3.자산배분 isa V0.5   매수: 추천 종목이 있을 때만. 매도: 만기(최대보유일) 전에는 없음.
+    // 코인젠포트 #3          매수: BTC가 15·28·38봉 이평 위. 보유 중 3선 이탈이 청산 기준.
+    // 지수 일봉은 genport_forecast.json(하루 1회)에 지금 지수(5초)를 오늘 봉으로 덮어써 계산한다.
+    const GPF_HOL = ["2026-12-25", "2026-12-31", "2027-01-01"];   // KRX 휴장일 — JSON 이 있으면 그 값을 쓴다
+    const GPF = { seed: null, busy: false, triedAt: 0, out: null, store: null, key: "gpf.hist.v1" };
+    window.__gpf = GPF;   // 검증용 — 하네스가 실제 계산값을 읽는다
+
+    function gpfKstNow() {
+      const p = {};
+      try {
+        new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })
+          .formatToParts(new Date()).forEach(x => { p[x.type] = x.value; });
+        return { ymd: p.year + "-" + p.month + "-" + p.day, mins: (Number(p.hour) % 24) * 60 + (Number(p.minute) || 0) };
+      } catch (e) {
+        const d = new Date(Date.now() + 9 * 3600000);
+        return { ymd: d.toISOString().slice(0, 10), mins: d.getUTCHours() * 60 + d.getUTCMinutes() };
+      }
+    }
+    const gpfDay = ymd => new Date(ymd + "T00:00:00Z");
+    const gpfShift = (ymd, n) => { const d = gpfDay(ymd); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+    function gpfIsTd(ymd, hol) { const w = gpfDay(ymd).getUTCDay(); return w > 0 && w < 6 && (hol || []).indexOf(ymd) < 0; }
+    function gpfNextTd(ymd, hol, n) {
+      let d = ymd, left = n || 1;
+      for (let i = 0; i < 45 && left > 0; i++) { d = gpfShift(d, 1); if (gpfIsTd(d, hol)) left--; }
+      return d;
+    }
+    function gpfTdGap(from, to, hol) {          // from(제외) ~ to(제외) 사이 거래일 수
+      let n = 0, d = from;
+      for (let i = 0; i < 90; i++) { d = gpfShift(d, 1); if (d >= to) break; if (gpfIsTd(d, hol)) n++; }
+      return n;
+    }
+    function gpfMonthEnd(ymd, hol) {            // ymd 가 속한 달의 마지막 거래일
+      const d0 = gpfDay(ymd);
+      let d = new Date(Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth() + 1, 0)).toISOString().slice(0, 10);
+      for (let i = 0; i < 10 && !gpfIsTd(d, hol); i++) d = gpfShift(d, -1);
+      return d;
+    }
+    function gpfSmaLast(bars, n) {
+      if (!bars || bars.length < n) return null;
+      let s = 0;
+      for (let i = bars.length - n; i < bars.length; i++) s += bars[i].c;
+      return s / n;
+    }
+    const gpfP1 = v => (Number(v) > 0 ? "+" : "") + Number(v).toFixed(1);
+    const gpfMd = ymd => String(ymd || "").slice(5).replace("-", "/");
+
+    function gpfHistStore() {
+      if (!GPF.store) {
+        try { GPF.store = JSON.parse(localStorage.getItem(GPF.key) || "{}") || {}; } catch (e) { GPF.store = {}; }
+      }
+      return GPF.store;
+    }
+    // 마감된 종가만 남긴다 — 장중 값은 종가가 아니므로 덮어쓰지 않는다.
+    function gpfHistKeep(key, rows) {
+      const st = gpfHistStore();
+      st[key] = st[key] || {};
+      let dirty = false;
+      rows.forEach(r => { if (st[key][r.d] !== r.c) { st[key][r.d] = r.c; dirty = true; } });
+      if (dirty) { try { localStorage.setItem(GPF.key, JSON.stringify(st)); } catch (e) {} }
+    }
+
+    // 신호일 종가 이력 = 시드(JSON) + 이 브라우저에 남긴 종가 + 지금 지수(오늘 봉).
+    function gpfBars(key, now) {
+      const hol = (GPF.seed && Array.isArray(GPF.seed.holidays) && GPF.seed.holidays.length) ? GPF.seed.holidays.slice() : GPF_HOL;
+      const seedRows = (GPF.seed && Array.isArray(GPF.seed[key])) ? GPF.seed[key] : [];
+      const map = {};
+      seedRows.forEach(r => { const d = String((r && r[0]) || ""), c = Number(r && r[1]); if (d && c > 0) map[d] = c; });
+      const keep = gpfHistStore()[key] || {};
+      Object.keys(keep).forEach(d => { const c = Number(keep[d]); if (c > 0) map[d] = c; });
+      const bars = Object.keys(map).sort().map(d => ({ d, c: map[d] }));
+      if (!bars.length) return { bars, hol, live: false, stale: false };
+      const seedLast = seedRows.length ? String(seedRows[seedRows.length - 1][0]) : "";
+      const q = (QT.indices || {})[key === "kospi" ? "KOSPI" : "KOSDAQ"] || {};
+      const px = Number(q.price), prev = px - Number(q.diff);
+      const stt = String(q.marketStatus || "").toUpperCase();
+      // 08:00 이전·동시호가에는 오늘 봉이 없다 — 어제 종가가 오늘 값처럼 보이기 때문에.
+      const liveOk = gpfIsTd(now.ymd, hol) && px > 0 && now.mins >= 540 && (now.mins >= 930 || stt === "OPEN");
+      const last = bars[bars.length - 1].d;
+      let stale = false, live = false, final = false;
+      if (liveOk) {
+        if (last === now.ymd) { bars[bars.length - 1].c = +px.toFixed(2); live = now.mins < 930; final = now.mins >= 930; }
+        else if (now.ymd > last) {
+          const gap = gpfTdGap(last, now.ymd, hol);
+          if (gap > 1) stale = true;                       // 며칠 비면 메울 수 없다 — 이력 갱신 필요
+          else {
+            if (gap === 1 && prev > 0) bars.push({ d: gpfNextTd(last, hol, 1), c: +prev.toFixed(2) });
+            bars.push({ d: now.ymd, c: +px.toFixed(2) });
+            live = now.mins < 930; final = now.mins >= 930;
+          }
+        }
+      }
+      // 마감된 봉은 이 브라우저에 남긴다 — JSON 이 낡아도 다음 날 이력이 이어진다.
+      gpfHistKeep(key, bars.filter(b => b.d > seedLast && (b.d !== now.ymd || now.mins >= 930)));
+      return { bars, hol, live, final, stale };
+    }
+
+    function gpfJudge() {
+      const now = gpfKstNow();
+      const qs = gpfBars("kosdaq", now), ps = gpfBars("kospi", now);
+      const bq = qs.bars, bp = ps.bars;
+      if (bq.length < 12 || bp.length < 12) return null;
+      const c = bq[bq.length - 1].c;
+      const kc = bp[bp.length - 1].c, kc1 = bp[bp.length - 2].c;
+      const qMa2 = gpfSmaLast(bq, 2), qMa3 = gpfSmaLast(bq, 3), qMa5 = gpfSmaLast(bq, 5), qMa10 = gpfSmaLast(bq, 10);
+      const pMa3 = gpfSmaLast(bp, 3), pMa5 = gpfSmaLast(bp, 5), pMa10 = gpfSmaLast(bp, 10);
+      if (qMa3 == null || qMa5 == null || qMa10 == null || pMa10 == null) return null;
+      const A = c - qMa5 > 0.2, B = c - qMa10 > 0.2, C = c - qMa3 > 0.3, J = c - qMa2 > 0.1;
+      const kPct = kc1 > 0 ? (kc / kc1 - 1) * 100 : 0;
+      const S = kPct <= -5;
+      const pAnd = (kc - pMa3 > 0.3) && (kc - pMa5 > 0.2) && (kc - pMa10 > 0.2);
+      const qAnd = A && B && C;
+      const mt = (pAnd ? 1 : 0) + (qAnd ? 1 : 0);
+      const sig = bq[bq.length - 1].d;
+      const next = gpfNextTd(sig, qs.hol, 1);
+      const monthEnd = gpfMonthEnd(next, qs.hol) === next;
+
+      // ── 키움 일반: 보유 종목별 매도 판정 ──
+      const port = genportLive && genportLive.genport ? genportLive.genport : null;
+      const tgt = (port && port.target_date) ? String(port.target_date).replace(/\./g, "-") : "";
+      const bdMap = {};
+      (port ? gpRows(port, "holdings") : []).forEach(r => { if (r.buyDate) bdMap[r.name] = String(r.buyDate).replace(/\./g, "-"); });
+      (port ? gpRows(port, "buy_targets") : []).forEach(r => { if (tgt && !bdMap[r.name]) bdMap[r.name] = tgt; });
+      const sess = {};
+      bq.forEach((b, i) => { sess[b.d] = i; });
+      const items = [];
+      const ks = ((payload || {}).latest || {}).kiwoom;
+      ((ks && ks.stocks) || []).forEach(s => {
+        const qty = Number(s.qty) || 0;
+        if (!(qty > 0)) return;
+        const px = Number(s.cur) || qtPxCodeOf(s.name) || 0;
+        const avg = Number(s.avg) || 0;
+        const rt = (px > 0 && avg > 0) ? (px / avg - 1) * 100 : null;
+        const bd = bdMap[s.name] || "";
+        const held = sess[bd] == null ? null : bq.length - sess[bd];   // 매수일을 1일로 센다
+        const rs = [];
+        if (mt <= 1) rs.push("매도 B(MT " + (pAnd ? 1 : 0) + "+" + (qAnd ? 1 : 0) + "=" + mt + ")");
+        if (rt != null && rt <= -1 && held != null && held > 4) rs.push("손실 " + rt.toFixed(1) + "%·보유 " + held + "일");
+        if (held != null && held + 1 > 3) rs.push("최대보유 3일(내일 " + (held + 1) + "일)");
+        if (rt != null && rt >= 7) rs.push("목표 +" + rt.toFixed(1) + "%");
+        if (monthEnd) rs.push("월말");
+        items.push({ name: s.name, qty, avg, px, rt, held, why: rs });
+      });
+      const sells = items.filter(x => x.why.length);
+      const gateTxt = [];
+      if (C) gateTxt.push("MA3 " + gpfP1(c - qMa3));
+      if (A) gateTxt.push("MA5 " + gpfP1(c - qMa5));
+      if (B) gateTxt.push("MA10 " + gpfP1(c - qMa10));
+      if (S) gateTxt.push("코스피 " + gpfP1(kPct) + "% 급락");
+      const stockBuy = A || B || C || S;
+      const stockBuyWhy = stockBuy
+        ? "게이트 열림 · " + gateTxt.join(" · ")
+        : "게이트 닫힘 · 코스닥 " + gpfP1(c - qMa3) + "/" + gpfP1(c - qMa5) + "/" + gpfP1(c - qMa10) + " · 코스피 " + gpfP1(kPct) + "%";
+      const sellNames = sells.slice().sort((a, b) => (a.rt == null ? 1e9 : a.rt) - (b.rt == null ? 1e9 : b.rt))
+        .map(x => x.name + (x.rt == null ? "" : " " + gpfP1(x.rt) + "%"));
+      const stockSellWhy = sells.length
+        ? sells[0].why[0] + " · " + sellNames.join(" · ")
+        : "매도 조건 없음 · 보유 " + items.length + "종목";
+
+      // ── 키움 ISA: 추천 종목과 만기만 본다 ──
+      const isa = genportLive && genportLive.genport_isa ? genportLive.genport_isa : null;
+      const isaBuys = isa ? gpRows(isa, "buy_targets") : [];
+      const isaSells = isa ? gpRows(isa, "sell_targets") : [];
+      const isaHolds = isa ? gpRows(isa, "holdings") : [];
+      const isaMax = isaHolds.map(r => String(r.maxHold || "").replace(/\./g, "-")).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort()[0] || "";
+      const isaExp = !!isaMax && isaMax <= next;
+      const isaBuy = isaBuys.length > 0;
+      const isaSell = isaSells.length > 0 || isaExp;
+      const isaWhy = !isa ? "젠포트 자료 대기"
+        : (isaBuy ? "추천 " + isaBuys.length + "종목" : "추천 종목 0") + " · 보유 " + isaHolds.length + "종목"
+          + (isaMax ? " · 만기 " + isaMax.replace(/-/g, ".") : "") + (isaExp ? " (내일 만기)" : " 유지")
+          + (isa.target_date ? " · " + gpfMd(String(isa.target_date).replace(/\./g, "-")) + " 발표" : "");
+
+      // ── OKX 코인: BTC가 15·28·38봉 이평 어디에 있는지 ──
+      const ma = MKT.ma, bx = Number(MKT.last) || 0;
+      const cMa = [Number(ma && ma.ma15), Number(ma && ma.ma28), Number(ma && ma.ma38)];
+      const above = cMa.filter(v => v > 0 && bx >= v).length;
+      const coinHold = Number(CN_HOLD) || 0;
+      const coinBuy = !!(ma && bx > 0 && above === 3);
+      const coinSell = !!(ma && bx > 0 && coinHold > 0 && above < 3);
+      const usd = v => "$" + Math.round(v).toLocaleString("en-US");
+      const coinWhy = (ma && bx > 0)
+        ? (coinBuy ? "BTC " + usd(bx) + " 3선 위(15·28·38봉)"
+          : "BTC " + usd(bx) + " < 38봉 " + usd(cMa[2]) + " (" + gpfP1((bx / cMa[2] - 1) * 100) + "%)")
+          + " · " + above + "/3선 위 · 보유 " + coinHold + "종목"
+        : "BTC 일봉 계산 중";
+
+      return {
+        sig, next, live: qs.live || ps.live, final: qs.final || ps.final, stale: qs.stale || ps.stale,
+        kosdaq: { c, ma2: qMa2, ma3: qMa3, ma5: qMa5, ma10: qMa10, diff: { ma3: c - qMa3, ma5: c - qMa5, ma10: c - qMa10 } },
+        kospi: { c: kc, pct: kPct, ma3: pMa3, ma5: pMa5, ma10: pMa10 },
+        flags: { A, B, C, J, S }, gate: stockBuy, mt: { kospi: pAnd, kosdaq: qAnd, sum: mt, sell: mt <= 1 },
+        stock: { buy: stockBuy, why: stockBuyWhy, sell: sells.length > 0, sellWhy: stockSellWhy,
+          items: items.map(x => ({ name: x.name, rt: x.rt == null ? null : +x.rt.toFixed(1), held: x.held, why: x.why })) },
+        isa: { buy: isaBuy, sell: isaSell, why: isaWhy, n: isaHolds.length, maxHold: isaMax },
+        coin: { buy: coinBuy, sell: coinSell, why: coinWhy, px: bx, ma15: cMa[0], ma28: cMa[1], ma38: cMa[2], above, hold: coinHold },
+      };
+    }
+    // 같은 날 여러 종목이 걸리면 사유는 첫 종목 것만 짧게 — 뒤 종목 사유는 이름 옆 %로 읽힌다.
+    async function gpfLoad() {
+      if (GPF.busy) return;
+      GPF.busy = true;
+      GPF.triedAt = Date.now();
+      try {
+        const r = await fetch("./genport_forecast.json", { cache: "no-store" });
+        if (!r.ok) throw new Error("http " + r.status);
+        const j = await r.json();
+        if (!j || !Array.isArray(j.kosdaq) || j.kosdaq.length < 12) throw new Error("payload");
+        GPF.seed = j;
+      } catch (e) {
+        GPF.seed = null;
+      } finally {
+        GPF.busy = false;
+      }
+    }
+
+    function gpfChip(el, on) {
+      const i = el ? el.querySelector("i") : null;
+      if (!i) return;
+      const side = el.getAttribute("data-side") === "sell" ? "매도" : "매수";
+      const txt = on ? side : "없음";
+      if (i.textContent !== txt) i.textContent = txt;
+      const cls = "tag" + (on ? (side === "매도" ? " sell" : "") : " is-zero") + " gpf-tag";
+      if (i.className !== cls) i.className = cls;
+    }
+    function gpfVerdict(id, on, yes, no) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const b = el.querySelector("b");
+      const txt = on ? yes : no;
+      if (b && b.textContent !== txt) b.textContent = txt;
+      if (el.classList.contains("is-off") === on) el.classList.toggle("is-off", !on);
+      gpfChip(el, on);
+    }
+    function gpfWhy(id, txt, title) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (el.textContent !== txt) el.textContent = txt;
+      if (title && el.title !== title) el.title = title;
+    }
+    function gpfPaint(out) {
+      const tEl = document.getElementById("gpfTitle"), aEl = document.getElementById("gpfAsOf");
+      if (!out) {
+        if (aEl && aEl.textContent === "이력 불러오는 중") aEl.textContent = "계산 대기 · 장 시작 09:00";
+        return;
+      }
+      if (tEl) {
+        const t = "🔮 내일(" + gpfMd(out.next) + " " + "일월화수목금토".charAt(gpfDay(out.next).getUTCDay()) + ") 매매 예상";
+        if (tEl.textContent !== t) tEl.textContent = t;
+      }
+      if (aEl) {
+        const t = "기준 " + gpfMd(out.sig) + (out.live ? " 장중" : " 종가") + (out.stale ? " · 이력 갱신 필요" : "");
+        if (aEl.textContent !== t) aEl.textContent = t;
+      }
+      gpfVerdict("gpfStockBuyV", out.stock.buy, "내일 매수할 것이다", "매수 없을 것이다");
+      gpfVerdict("gpfStockSellV", out.stock.sell, "내일 매도할 것이다", "매도가 없을 것이다");
+      gpfWhy("gpfStockWhy", out.stock.why + "\n" + out.stock.sellWhy, out.stock.items.map(x => x.name + ": " + (x.why.length ? (x.held == null ? "" : "보유 " + x.held + "일 ") + x.why.join(" · ") : "매도 조건 없음")).join("\n"));
+      gpfVerdict("gpfIsaBuyV", out.isa.buy, "내일 매수할 것이다", "매수 없을 것이다");
+      gpfVerdict("gpfIsaSellV", out.isa.sell, "내일 매도할 것이다", "매도가 없을 것이다");
+      gpfWhy("gpfIsaWhy", out.isa.why);
+      gpfVerdict("gpfCoinBuyV", out.coin.buy, "내일 매수할 것이다", "매수 없을 것이다");
+      gpfVerdict("gpfCoinSellV", out.coin.sell, "내일 매도할 것이다", "매도가 없을 것이다");
+      gpfWhy("gpfCoinWhy", out.coin.why);
+    }
+
+    // 카드가 그려질 때·지수/BTC가 움직일 때마다 같은 식을 다시 돌린다. 글자가 같으면 DOM은 건드리지 않는다.
+    function gpfTick() {
+      if (!GPF.seed && !GPF.busy && Date.now() - GPF.triedAt > 120000) gpfLoad();
+      let out = null;
+      try { out = gpfJudge(); } catch (e) { out = null; }
+      GPF.out = out;
+      gpfPaint(out);
+    }
+
+    // 인사이트 스트립의 '매매 예상' 한 줄 — 내일 판정을 먼저 읽게 한다.
+    function gpJumpLine() {
       const el = document.getElementById("insGpJumpSum");
       if (!el) return;
-      const parts = [];
-      if (genportLive && genportLive.genport) {
-        parts.push(`1번 매수 ${a.buy}` + (a.sell ? `·매도 ${a.sell}` : ""));
-        if (genportLive.genport_isa) parts.push(`3번 매수 ${b.buy}` + (b.sell ? `·매도 ${b.sell}` : ""));
-      } else {
-        parts.push("PC 동기화 대기");
+      let txt = "젠포트 · 코인젠포트 불러오는 중";
+      const f = GPF.out;
+      if (f) {
+        const t = x => (x.buy && x.sell) ? "매수·매도" : x.buy ? "매수" : x.sell ? "매도" : "없음";
+        txt = "내일 1번 " + t(f.stock) + " · 3번 " + t(f.isa) + " · 코인 " + t(f.coin);
       }
-      const gate = document.getElementById("cnGateState");
-      const g = gate ? String(gate.textContent || "").trim() : "";
-      if (g) parts.push("코인 " + (/매수/.test(g) ? "매수 허용" : (/청산/.test(g) ? "청산" : "관망")));
-      const txt = parts.join(" · ");
       if (el.textContent !== txt) el.textContent = txt;
     }
 
@@ -11087,6 +11384,7 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
       // 보유 중에 세 선을 다 잃으면 전략의 청산 기준에 닿은 것이다(관망으로 적지 않는다).
       st.textContent = (CN_HOLD > 0 && n === 0) ? "청산 기준 · 3선 아래"
         : n === 3 ? "매수 신호 · 3선 위" : n === 0 ? "관망 · 3선 아래" : `관망 · ${n}선 위`;
+      try { gpfTick(); } catch (e) {}   // 같은 틱(0.8초)에 내일 판정도 다시 계산한다
     }
 
     // ── LIVE 마켓 스트립 · OKX WebSocket ───────────────────────────────
