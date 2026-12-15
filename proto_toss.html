@@ -270,7 +270,7 @@
     .ch-title .nm{font-size:12.5px}
     .ch-title .sub{font-size:8.5px}
     .ch-val b{font-size:14px}
-    .ch-val span{font-size:9px}
+    .ch-val span{display:none}
     .ch-tabs{order:3;width:100%;justify-content:flex-end;margin:0;gap:2px}
     .ch-tabs button{padding:3px 7px;font-size:10px}
     .ch-tabs .sp,.ch-tabs button[data-rng="1w"]{display:none}
@@ -288,7 +288,7 @@
     .bh{padding:6px 12px 4px;font-size:10px}
     .gplist{display:flex;gap:10px;padding:0 12px 3px;overflow:hidden}
     .gpr{border-top:0;padding:0;flex:1 1 0;min-width:0;overflow:hidden}
-    .gpr:nth-child(n+3){display:none}
+    .gpr:nth-child(n+2){display:none}
     .gpr .t{font-size:9.5px;gap:3px;white-space:nowrap;overflow:hidden}
     .gpr .t span{overflow:hidden;text-overflow:ellipsis}
     .gpr .t s{display:none}
@@ -824,8 +824,10 @@
 
   function priceTag(svg, x, y, txt, kind) {
     var col = kind === "up" ? "#F04452" : kind === "dn" ? "#3182F6" : "#4A4A56";
-    svg.appendChild(el("rect", { x: x - 50, y: y - 8, width: 48, height: 16, rx: 2, fill: col }));
-    var t = el("text", { x: x - 26, y: y + 3.5, fill: "#fff", "font-size": 9, "font-weight": 700, "text-anchor": "middle",
+    if (x < 480 && /^[\d,]+$/.test(txt)) txt = Math.round(n0(txt.replace(/,/g, "")) / 10000) + "만";
+    var w = Math.max(40, txt.length * 5.6 + 8);
+    svg.appendChild(el("rect", { x: x - w, y: y - 8, width: w, height: 16, rx: 2, fill: col }));
+    var t = el("text", { x: x - w / 2, y: y + 3.5, fill: "#fff", "font-size": 9, "font-weight": 700, "text-anchor": "middle",
       "font-family": "var(--mono)" });
     t.textContent = txt;
     svg.appendChild(t);
