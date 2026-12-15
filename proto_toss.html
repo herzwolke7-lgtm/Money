@@ -117,7 +117,7 @@
   .ch-val span{display:block;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:1px}
   .ch-tabs{display:flex;gap:1px;align-self:center;margin-left:2px}
   .ch-tabs button{padding:4px 8px;border-radius:3px;font-size:11px;font-weight:600;color:var(--tx3)}
-  .ch-tabs button.on{background:var(--panel3);color:var(--tx)}
+  .ch-tabs button.on{background:#2C2C36;color:var(--tx)}
   .ch-tabs button[disabled]{opacity:.32;cursor:default}
   .ch-tabs .sp{width:7px}
   .chart-wrap{position:relative;flex:1 1 auto;min-height:0;padding:6px 6px 0 0}
@@ -375,7 +375,7 @@
       <svg class="chart" id="chart" preserveAspectRatio="none"></svg>
       <div class="tip" id="tip" hidden></div>
     </div>
-    <div class="th"><span>보유 종목</span><span>현재가</span><span>오늘</span><span>수익률</span><span>평가금</span><span>비중</span></div>
+    <div class="th"><span id="thName">보유 종목</span><span>현재가</span><span>오늘</span><span>수익률</span><span>평가금</span><span>비중</span></div>
     <div class="rows" id="rows"></div>
   </section>
 
@@ -435,7 +435,7 @@
   var S = {
     payload: null, KW: null, GP: null, TP: null, SEO: null, NOTES: null, LOT: null,
     hold: [], byAcct: {}, base: {}, quotes: {}, idx: {}, fx: null, okx: { px: 0, bars: null },
-    mode: "asset", rng: "1m", sel: null, candleCache: {}, tot: 0, totBase: 0, totLive: 0,
+    mode: "asset", rng: "1m", sel: null, filter: "all", candleCache: {}, tot: 0, totBase: 0, totLive: 0,
     prevPx: {}, feedTimer: null, rz: null
   };
 
@@ -630,9 +630,18 @@
   function fxRate() { return n0((S.fx || {}).price) || 1338.5; }
 
   /* 보유 표 */
+  function visibleHold() {
+    if (S.filter === "all") return S.hold;
+    return S.hold.filter(function (h) { return h.acct === S.filter; });
+  }
   function paintRows() {
     var tot = S.hold.reduce(function (a, h) { return a + h.evlt; }, 0), html = "";
-    S.hold.forEach(function (h, i) {
+    var list = visibleHold();
+    if (!list.length) {
+      html = '<div class="row more" style="display:flex;height:40px"><span>이 계좌에 보유 종목이 없습니다 · OKX 잔고 $'
+        + (n0(S.byAcct.okx) / fxRate()).toFixed(2) + "</span><span></span></div>";
+    }
+    list.forEach(function (h, i) {
       var w = tot ? h.evlt / tot * 100 : 0;
       html += '<div class="row' + (i > 4 ? " extra" : "") + (S.sel === h.code ? " on" : "") + '" data-code="' + esc(h.code) + '">'
         + '<div class="dbar" style="width:' + w.toFixed(1) + '%"></div><div class="swp"></div>'
@@ -644,8 +653,11 @@
         + '<div class="c wt num">' + w.toFixed(1) + "%</div>"
         + "</div>";
     });
-    html += '<div class="row more"><span>전체 11종목 · ' + f0(tot) + "원</span><span>탭하여 전환</span></div>";
+    if (list.length) html += '<div class="row more"><span>' + (S.filter === "all" ? "전체 " + S.hold.length + "종목" : "탭한 계좌 " + list.length + "종목")
+      + " · " + f0(tot) + "원</span><span>탭하여 전환</span></div>";
     $id("rows").innerHTML = html;
+    var th = $id("thName");
+    if (th) th.textContent = S.filter === "all" ? "보유 종목" : ACCT[S.filter].label + " 보유";
   }
   function updateRowNums() {
     var tot = S.hold.reduce(function (a, h) { return a + h.evlt; }, 0);
@@ -1213,6 +1225,8 @@
       if (!b) return;
       var btns = $id("acctTabs").querySelectorAll("button");
       for (var i = 0; i < btns.length; i++) btns[i].classList.toggle("on", btns[i] === b);
+      S.filter = b.dataset.acc || "all";
+      paintRows();
     });
     window.addEventListener("resize", function () { clearTimeout(S.rz); S.rz = setTimeout(drawChart, 120); });
     window.addEventListener("visibilitychange", function () { if (!document.hidden) poll(); });
