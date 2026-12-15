@@ -55,13 +55,13 @@
   .ldot.is-open { animation: pulse 2.4s ease-in-out infinite; }
   @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .38; } }
   .mkt { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--ink-3); white-space: nowrap; }
-  .mkt b { font-weight: 600; color: var(--ink-2); }
-  .tick { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; color: var(--ink-3); padding: 2px 7px; border: 1px solid var(--line-2); border-radius: 999px; white-space: nowrap; }
+  .mkt b { font-weight: 600; color: var(--ink-2); display: inline-block; min-width: 3.4ch; }
+  .tick { display: inline-flex; align-items: center; justify-content: center; min-width: 78px; gap: 5px; font-size: 11px; font-weight: 600; color: var(--ink-3); padding: 2px 7px; border: 1px solid var(--line-2); border-radius: 999px; white-space: nowrap; }
   .tick i { width: 5px; height: 5px; border-radius: 50%; background: var(--live); }
   .tick.is-off i { background: var(--ink-4); }
   .tick.is-err { color: var(--warn); } .tick.is-err i { background: var(--warn); }
   .top-r { display: flex; align-items: center; gap: 10px; min-width: 0; }
-  .asof { font-size: 11.5px; color: var(--ink-3); white-space: nowrap; }
+  .asof { font-size: 11.5px; color: var(--ink-3); white-space: nowrap; min-width: 82px; text-align: right; }
   .asof b { font-weight: 600; color: var(--ink-2); }
   .ibtn { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 8px; color: var(--ink-3); border: 1px solid transparent; }
   .ibtn:hover { background: var(--sunken); color: var(--ink); }
@@ -98,7 +98,7 @@
   .hero-sub { margin-top: 5px; display: flex; gap: 12px; flex-wrap: wrap; font-size: 11px; color: var(--ink-3); }
   .hero-sub b { font-weight: 600; color: var(--ink-2); }
   .hr { height: 1px; background: var(--line); margin: 9px 0 8px; flex: 0 0 auto; }
-  .kpis { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 7px; }
+  .kpis { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); grid-template-rows: 1fr 1fr; gap: 7px; }
   .kpi { display: flex; flex-direction: column; justify-content: center; gap: 1px; padding: 6px 9px; border: 1px solid var(--line); border-radius: var(--r-in); background: var(--sunken); min-height: 0; overflow: hidden; }
   .kpi .k { font-size: 10.5px; font-weight: 600; color: var(--ink-4); letter-spacing: .02em; }
   .kpi .v { font-size: 15px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
@@ -214,7 +214,7 @@
     .hero-pnl .v { font-size: 14px; } .hero-pnl .k { font-size: 11px; } .hero-pnl .p { font-size: 11px; }
     .hero-sub { font-size: 11px; gap: 8px; margin-top: 3px; }
     .hr { margin: 6px 0 5px; }
-    .kpis { grid-template-columns: repeat(4, 1fr); grid-template-rows: 1fr; gap: 4px; }
+    .kpis { grid-template-columns: repeat(4, minmax(0,1fr)); grid-template-rows: 1fr; gap: 4px; }
     .kpi { padding: 4px 5px; border-radius: 8px; }
     .kpi .k { font-size: 11px; letter-spacing: 0; } .kpi .v { font-size: 12px; } .kpi .s { display: none; }
     .p2 { flex: 0 0 auto; }
@@ -287,11 +287,11 @@
   <div class="brand">
     <span class="ldot" id="ldot"></span>
     <b>Money</b><span class="bsub">한눈에</span>
-    <span class="mkt">한국장 <b id="mktState">—</b></span>
-    <span class="tick is-off" id="tick"><i></i><span id="tickTxt">시세 대기</span></span>
+    <span class="mkt">한국장 <b id="mktState">장중</b></span>
+    <span class="tick is-off" id="tick"><i></i><span id="tickTxt">00 시세</span></span>
   </div>
   <div class="top-r">
-    <span class="asof" id="asof">기준 <b>—</b></span>
+    <span class="asof" id="asof">기준 <b>00:00</b></span>
     <button class="ibtn" id="themeBtn" type="button" aria-label="다크 모드 전환" title="다크 모드 전환">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
     </button>
@@ -306,22 +306,22 @@
     <div class="ph"><h2 id="h1">통합 총자산</h2><span class="note" id="n1">입출금 제외 순수 투자수익</span></div>
     <div class="hero-w">
       <div class="hero-lab">5계좌 합계 · 5초 실시간</div>
-      <div class="hero-val"><b id="totAsset">—</b><span>원</span></div>
+      <div class="hero-val"><b id="totAsset">0,000,000</b><span>원</span></div>
       <div class="hero-pnl">
-        <span class="v" id="dayInv">—</span><span class="p" id="dayPct">—</span>
+        <span class="v" id="dayInv">−000,000원</span><span class="p" id="dayPct">−0.00%</span>
         <span class="k">오늘 순수수익</span>
       </div>
       <div class="hero-sub">
-        <span>어제 마감 대비 <b id="dayChg">—</b></span>
-        <span>순입금 <b id="netFlow">—</b></span>
+        <span>어제 마감 대비 <b id="dayChg">−000,000원</b></span>
+        <span>순입금 <b id="netFlow">0원</b></span>
       </div>
     </div>
     <div class="hr"></div>
     <div class="kpis" role="group" aria-label="CAGR · MDD · 매도 승률 · 손익비">
-      <div class="kpi"><span class="k">CAGR</span><span class="v" id="kCagr">—</span><span class="s" id="kCagrS">—</span></div>
-      <div class="kpi"><span class="k">MDD</span><span class="v down" id="kMdd">—</span><span class="s" id="kMddS">—</span></div>
-      <div class="kpi"><span class="k">매도 승률</span><span class="v" id="kWin">—</span><span class="s" id="kWinS">—</span></div>
-      <div class="kpi"><span class="k">손익비</span><span class="v" id="kPf">—</span><span class="s" id="kPfS">—</span></div>
+      <div class="kpi"><span class="k">CAGR</span><span class="v" id="kCagr">0.00%</span><span class="s" id="kCagrS">기록 확인 중</span></div>
+      <div class="kpi"><span class="k">MDD</span><span class="v down" id="kMdd">−00.00%</span><span class="s" id="kMddS">고점 대비 0원</span></div>
+      <div class="kpi"><span class="k">매도 승률</span><span class="v" id="kWin">00%</span><span class="s" id="kWinS">0/0종목</span></div>
+      <div class="kpi"><span class="k">손익비</span><span class="v" id="kPf">0.00배</span><span class="s" id="kPfS">매도·청산 0건</span></div>
     </div>
   </section>
 
@@ -1087,7 +1087,7 @@
       var base = payload && payload.updated_at ? String(payload.updated_at).slice(11, 16) : "—";
       var liveT = payload && payload.__liveAt ? String(payload.__liveAt).slice(11, 16) : "";
       asof.innerHTML = "기준 <b>" + esc(liveT || base) + "</b>";
-      asof.title = "data.json " + (payload.updated_at || "") + (liveT ? " · kiwoom_live " + payload.__liveAt : "");
+      asof.title = payload ? ("data.json " + (payload.updated_at || "") + (liveT ? " · kiwoom_live " + payload.__liveAt : "")) : "";
     }
   }
 
@@ -1140,6 +1140,7 @@
   }
   function poll() {
     if (document.hidden) { schedule(15000); return; }
+    if (!payload) { schedule(1500); return; }
     if (!QT.codes.length) buildCodeMap();
     if (!QT.codes.length) { paintHeader(); schedule(30000); return; }
     var url = WORKER + "/?codes=" + QT.codes.join(",") + "&indices=1";
