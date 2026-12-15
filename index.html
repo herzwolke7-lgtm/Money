@@ -6077,9 +6077,9 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
       <div class="ins-grid" id="insGrid"></div>
       <!-- v22 — 젠포트·코인젠포트 매매 예상 바로가기. 카드가 위로 올라갔어도 어디인지 헤매지 않게 한 줄로 알린다. -->
       <button class="ins-jump" id="insGpJump" type="button" onclick="gpJump()" aria-controls="genportSection">
-        <span class="k">매매 예상</span>
+        <span class="k">젠포트·코인 매매 예상</span>
         <span class="v" id="insGpJumpSum">젠포트 · 코인젠포트 불러오는 중</span>
-        <span class="go">젠포트 카드 <b>↓</b></span>
+        <span class="go">바로 보기 <b>↓</b></span>
       </button>
     </section>
 
@@ -10824,7 +10824,7 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
       const when = gpWhenLabel(genportLive && genportLive.updated_at);
       const isToday = !!when && String(genportLive.updated_at).slice(0, 10) === localYmdStr(Date.now());
       metaEl.className = "gp-sync" + (isToday ? "" : " is-stale");
-      metaEl.innerHTML = `<i></i>${when ? escHtml(when) + " 동기화" : "동기화 전"}`;
+      gpSetHtml(metaEl, `<i></i>${when ? escHtml(when) + " 동기화" : "동기화 전"}`);
       if (!genportLive) {
         portEl.textContent = fallbackName;
         gpSetHtml(rowsEl, gpStateHtml("PC 동기화 대기", "자동매매 PC가 genport_live.json을 올리면 오늘 예정 종목이 표시됩니다"));
@@ -10884,7 +10884,7 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
       const sumEl = document.getElementById("gpSummary");
       if (sumEl) {
         const anyData = genportLive && genportLive.genport;
-        sumEl.innerHTML = anyData ? gpSumHtml(a.buy + b.buy + c.buy, a.sell + b.sell + c.sell) : "";
+        gpSetHtml(sumEl, anyData ? gpSumHtml(a.buy + b.buy + c.buy, a.sell + b.sell + c.sell) : "");
       }
       const meta = document.getElementById("gpCardMeta");
       if (meta) {
@@ -10942,7 +10942,7 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
       const isToday = !!when && String(genportLive.updated_at).slice(0, 10) === localYmdStr(Date.now());
       if (metaEl) {
         metaEl.className = "gp-sync" + (isToday ? "" : " is-stale");
-        metaEl.innerHTML = `<i></i>${when ? escHtml(when) + " 동기화" : "동기화 전"}`;
+        gpSetHtml(metaEl, `<i></i>${when ? escHtml(when) + " 동기화" : "동기화 전"}`);
       }
       const port = genportLive && genportLive.coingenport ? genportLive.coingenport : null;
       CN_HOLD = 0;
@@ -13410,10 +13410,13 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
       // 오늘 날짜는 기록이 아니라 실제 오늘 — 장 시작 전·휴장일에도 '오늘 체결'이 정확히다.
       const rows = qtTodayTrades();
       const cntEl = document.getElementById("fillsCount");
-      if (cntEl) cntEl.textContent = `오늘 체결 ${rows.length}건`;
+      if (cntEl) {
+        const cntTxt = `오늘 체결 ${rows.length}건`;
+        if (cntEl.textContent !== cntTxt) cntEl.textContent = cntTxt;
+      }
       const moreEl = document.getElementById("fillsMore");
       if (!rows.length) {
-        el.innerHTML = `<div class="tl-empty">오늘 체결 없음 · 장중 체결이 여기에 시간순으로 쌓입니다</div>`;
+        gpSetHtml(el, `<div class="tl-empty">오늘 체결 없음 · 장중 체결이 여기에 시간순으로 쌓입니다</div>`);
         if (moreEl) moreEl.style.display = "none";
         return;
       }
@@ -13427,7 +13430,7 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
         ? `$${Number(t.amount || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}`
         : `${Number(t.amount || 0).toLocaleString()}원`;
       const max = window.innerWidth <= 640 ? 4 : 6;
-      el.innerHTML = rows.slice(0, max).map(t => {
+      gpSetHtml(el, rows.slice(0, max).map(t => {
         const act = t.source === "OKX" && Number(t.pnl || 0) !== 0 ? "청산" : String(t.side || "");
         const buy = act.indexOf("매수") >= 0;
         const sideCls = buy ? "is-buy" : (act === "청산" ? "" : "is-sell");
@@ -13441,7 +13444,7 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
           </div>
           <span class="tl-amt">${amtOf(t)}</span>
         </div>`;
-      }).join("");
+      }).join(""));
       if (moreEl) {
         if (rows.length > max) {
           moreEl.style.display = "flex";
