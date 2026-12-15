@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Money 한눈에 — 통합 대시보드</title>
-<meta name="description" content="키움 일반·ISA·토스 연금·미래에셋·OKX를 한 화면에서. 총자산·오늘 순수 투자수익·CAGR·MDD·승률·손익비·보유종목·자산추이·젠포트·복권·SEO를 스크롤 없이 봅니다.">
+<meta name="description" content="키움 일반·ISA·토스 연금·미래에셋·OKX를 한 화면에서. 총자산·오늘 순수 투자수익·CAGR·MDD·승률·손익비·보유종목·자산추이에 더해 젠포트 1·3번 매수·매도 예정과 코인젠포트 BTC 15·28·38봉, 스테이앤플랜 SEO·방글이, 복권 요약까지 스크롤 없이 봅니다.">
 <meta name="theme-color" content="#F7F6F3">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -89,12 +89,12 @@
   .go { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line-2); color: var(--accent); font-size: 11.5px; font-weight: 600; white-space: nowrap; }
   .go:hover { background: var(--accent-soft); }
 
-  /* ── 6패널 그리드 (PC) ───────────────────────────────────── */
+  /* ── 6패널 그리드 (PC) — 1행 투자 3칸, 2행 투자2·SEO1, 바닥 복권 슬림 스트립 */
   .grid {
     flex: 1 1 auto; min-height: 0; display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-rows: 1fr 1.15fr;
-    gap: 12px; padding: 12px 16px 14px;
+    grid-template-rows: 1fr 1.3fr auto;
+    gap: 11px; padding: 12px 16px 12px;
   }
   .panel {
     position: relative; min-width: 0; min-height: 0; display: flex; flex-direction: column;
@@ -105,7 +105,7 @@
   }
   /* 총자산 히어로 — 미묘한 인디고 글로우 */
   .p1 { background-image: radial-gradient(125% 96% at 2% -18%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 62%), linear-gradient(180deg, var(--surf-top), transparent 44%); }
-  .p5, .p6 { justify-content: space-between; }
+  .p5, .p6 { align-items: stretch; }
   .ph { flex: 0 0 auto; display: flex; align-items: baseline; gap: 8px; margin-bottom: 7px; }
   .ph h2 { font-size: 11px; font-weight: 700; letter-spacing: .04em; color: var(--ink-3); text-transform: uppercase; flex: 0 0 auto; }
   /* note 는 남은 폭을 차지해 박스 크기가 본문 교체로 변하지 않는다(CLS 0 유지) */
@@ -301,6 +301,116 @@
   .mb i { display: block; height: 100%; width: 0; border-radius: 2px; background: var(--accent); transition: width .8s cubic-bezier(.22,.8,.28,1); }
   .mb.mb-g i { background: color-mix(in srgb, var(--live) 88%, var(--accent)); }
 
+  /* ── ⑤ 투자 실행 신호 — 젠포트 · 코인젠포트 (비중 1순위) ────── */
+  .inbody { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+  .in-sec { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column;
+    border: 1px solid var(--line); border-radius: var(--r-in); background: var(--sunken); padding: 5px 9px 6px; }
+  /* 코인 칸은 내용 높이만큼만, 남는 높이는 젠포트 칸이 가져간다(넘치지 않게) */
+  .in-sec.gp { flex: 1 1 0; }
+  .in-sec.cn { flex: 0 0 auto; }
+  /* 팝오버 안에서는 내용 높이만큼만 차지한다(남는 높이를 나누지 않는다) */
+  .pop-b .inbody { gap: 10px; }
+  .pop-b .in-sec { flex: 0 0 auto; }
+  .in-h { flex: 0 0 auto; display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+    font-size: 10.5px; font-weight: 700; color: var(--ink-3); letter-spacing: .02em; }
+  .in-h em { font-style: normal; font-weight: 600; color: var(--ink-4); font-size: 10px; }
+  .in-tag { font-style: normal; font-size: 9px; font-weight: 700; color: var(--ink-4); border: 1px solid var(--line-2); border-radius: 4px; padding: 0 4px; margin-left: 4px; vertical-align: 1px; }
+  .in-empty, .gp-none { font-size: 11px; color: var(--ink-3); padding: 2px 0; }
+  /* 매수 대상이 많아도 카드가 넘치지 않게 내부에서만 스크롤한다(높이가 남으면 행 간격으로 나눈다) */
+  .in-sec.gp > div:last-child { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; overflow-y: auto; scrollbar-width: thin; }
+  .in-sec.cn > div:last-child { flex: 0 0 auto; }
+  /* 젠포트 — 포트 헤더 + 종목 행(기준가 · 현재가 · 괴리 배지) */
+  .pf-head { display: flex; align-items: baseline; gap: 6px; padding: 2px 0 1px; }
+  .pf-pill { flex: 0 0 auto; font-size: 9.5px; font-weight: 700; color: var(--accent); background: var(--accent-soft); border-radius: 4px; padding: 1px 5px; }
+  .pf-nm { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; font-weight: 600; color: var(--ink-2); }
+  .pf-rt { flex: 0 0 auto; font-family: var(--mono); font-size: 11px; font-weight: 700; }
+  .gp-row { display: grid; grid-template-columns: 24px minmax(0,1fr) 56px 56px 46px; align-items: center; column-gap: 5px;
+    padding: 2.5px 0; border-top: var(--hair); font-size: 11.5px; }
+  .gp-th { display: grid; grid-template-columns: 24px minmax(0,1fr) 56px 56px 46px; column-gap: 5px;
+    padding: 2px 0 1px; font-size: 9px; font-weight: 700; color: var(--ink-4); letter-spacing: .02em; }
+  .gp-th span:nth-child(n+3) { text-align: right; }
+  .gp-tag { display: inline-flex; align-items: center; justify-content: center; height: 14px; border-radius: 4px; font-size: 9px; font-weight: 700; }
+  .gp-tag.buy { background: color-mix(in srgb, var(--up) 12%, transparent); color: var(--up); }
+  .gp-tag.sell { background: color-mix(in srgb, var(--down) 12%, transparent); color: var(--down); }
+  .gp-nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+  .gp-nm i { font-style: normal; font-weight: 500; font-size: 10px; color: var(--ink-4); margin-left: 4px; }
+  .gp-ref, .gp-cur { text-align: right; font-family: var(--mono); font-size: 11px; letter-spacing: -.03em; white-space: nowrap; }
+  .gp-ref { color: var(--ink-3); }
+  .gp-cur { font-weight: 600; }
+  .gp-dev { text-align: right; font-family: var(--mono); font-size: 10.5px; font-weight: 700; border-radius: 5px; padding: 1px 3px; white-space: nowrap; }
+  .gp-dev.up { background: color-mix(in srgb, var(--up) 11%, transparent); }
+  .gp-dev.down { background: color-mix(in srgb, var(--down) 11%, transparent); }
+  .gp-dev.flat { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+  /* 코인젠포트 — BTC 현재가 + 15·28·38봉 이평/돌파 게이지 */
+  .cn-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 3px 0 2px; }
+  .cn-btc { display: inline-flex; align-items: baseline; gap: 5px; white-space: nowrap; }
+  .cn-btc b { font-family: var(--mono); font-size: 15px; font-weight: 700; letter-spacing: -.02em; }
+  .cn-btc i { font-style: normal; font-family: var(--mono); font-size: 10.5px; font-weight: 700; }
+  .cn-state { flex: 0 0 auto; display: inline-block; text-align: center; min-width: 88px; line-height: 1.3;
+    font-size: 9.5px; font-weight: 700; border-radius: 4px; padding: 1px 5px;
+    background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink-3); white-space: nowrap; }
+  .cn-state.is-on { background: color-mix(in srgb, var(--up) 13%, transparent); color: var(--up); }
+  .cn-state.is-warn { background: color-mix(in srgb, var(--down) 12%, transparent); color: var(--down); }
+  .cn-row { display: grid; grid-template-columns: 36px 62px 62px 46px minmax(0,1fr); align-items: center; column-gap: 5px;
+    padding: 2.5px 0; border-top: var(--hair); }
+  .cn-k { font-size: 10.5px; font-weight: 700; color: var(--ink-2); white-space: nowrap; }
+  .cn-k em { display: block; font-style: normal; font-size: 8.5px; font-weight: 600; color: var(--ink-4); }
+  .cn-v { display: block; text-align: right; white-space: nowrap; }
+  .cn-v b { font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: -.03em; }
+  .cn-v em { display: block; font-style: normal; font-size: 8.5px; color: var(--ink-4); font-weight: 600; }
+  .cn-dev { text-align: right; font-family: var(--mono); font-size: 10.5px; font-weight: 700; border-radius: 5px; padding: 1px 3px; white-space: nowrap; }
+  .cn-dev.up { background: color-mix(in srgb, var(--up) 11%, transparent); }
+  .cn-dev.down { background: color-mix(in srgb, var(--down) 11%, transparent); }
+  .cn-dev.flat { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+  .cn-bar { position: relative; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--ink) 8%, transparent); }
+  .cn-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; background: var(--accent); transition: width .5s cubic-bezier(.22,.8,.28,1); }
+  .cn-bar u { position: absolute; top: -2px; bottom: -2px; width: 1.5px; border-radius: 1px; background: var(--ink-3); transition: left .5s cubic-bezier(.22,.8,.28,1); }
+  .cn-foot { margin-top: 3px; font-size: 10px; color: var(--ink-4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* ── ⑥ 스테이앤플랜 SEO · 방글이 (비중 2순위) ──────────────── */
+  .p6body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 7px; }
+  .ix-wrap { flex: 0 0 auto; display: flex; flex-direction: column; gap: 4px; }
+  .ix-row { display: flex; align-items: baseline; gap: 7px; font-size: 11.5px; }
+  .ix-k { font-weight: 700; color: var(--ink-2); min-width: 34px; }
+  .ix-v { font-family: var(--mono); font-size: 14px; font-weight: 700; letter-spacing: -.02em; }
+  .ix-n { margin-left: auto; font-size: 10px; color: var(--ink-4); font-family: var(--mono); }
+  .ix-bar { height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 7%, transparent); overflow: hidden; }
+  .ix-bar i { display: block; height: 100%; width: 0; border-radius: 3px;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 78%, transparent), var(--accent));
+    transition: width .9s cubic-bezier(.22,.8,.28,1); }
+  .k2row { flex: 0 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .k2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 4px; padding: 6px 10px 7px; border: 1px solid var(--line);
+    border-radius: var(--r-in); background: var(--sunken); min-width: 0; }
+  .k2-k { flex: 1 1 100%; font-size: 10px; font-weight: 700; color: var(--ink-4); letter-spacing: .02em; }
+  .k2-v { font-family: var(--mono); font-size: 19px; font-weight: 700; letter-spacing: -.03em; line-height: 1.1; }
+  .k2-u { font-size: 10.5px; font-weight: 600; color: var(--ink-3); }
+  .k2-s { flex: 1 1 100%; font-size: 10px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ix-link { flex: 0 0 auto; display: flex; align-items: baseline; gap: 6px; font-size: 11px; color: var(--ink-3); }
+  .ix-link b { font-family: var(--mono); font-size: 12px; color: var(--ink); }
+  .ix-link span:last-child { margin-left: auto; font-weight: 700; color: var(--ink-2); }
+  .p6-feed { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; }
+  .p6-feed-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 10px; font-weight: 700;
+    color: var(--ink-3); letter-spacing: .02em; padding-bottom: 2px; border-bottom: 1px solid var(--line); }
+  .p6-feed .lrow { padding: 2px 0; }
+  .p6-feed-h em { font-style: normal; font-weight: 600; color: var(--ink-4); }
+  .p6-none { font-size: 11px; color: var(--ink-3); padding: 8px 0; }
+
+  /* ── 복권 초슬림 스트립 (비중 3순위 · 탭하면 5게임 팝오버) ──── */
+  .lotstrip { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; height: 26px; padding: 0 12px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink-3);
+    font-size: 11px; text-align: left; overflow: hidden; white-space: nowrap; }
+  .lotstrip:hover { border-color: var(--line-2); color: var(--ink-2); }
+  .lotstrip .ls-tag { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; color: var(--ink-2); }
+  .lotstrip .ls-tag i { width: 6px; height: 6px; border-radius: 50%; background: var(--warn); }
+  .lotstrip .ls-i { display: inline-flex; align-items: baseline; gap: 4px; }
+  .lotstrip .ls-i b { font-family: var(--mono); font-weight: 700; color: var(--ink-2); display: inline-block; min-width: 5.9ch; }
+  .lotstrip .ls-i .cd { font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); display: inline-block; min-width: 9ch; }
+  .lotstrip .ls-last { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; }
+  .lotstrip .ls-last b { font-family: var(--mono); color: var(--ink-2); display: inline-block; min-width: 5.9ch; }
+  .lotstrip .balls { display: inline-flex; gap: 2px; width: 104px; overflow: hidden; }
+  .lotstrip .ball { width: 13px; height: 13px; font-size: 8px; }
+  .lotstrip .ls-more { font-weight: 700; color: var(--accent); }
+
   /* 모바일 타일 (PC 숨김) */
   .tiles { display: none; }
 
@@ -393,15 +503,33 @@
     .srow .c, .srow .p, .srow .m { display: none; }
     .sb { min-width: 32px; height: 16px; font-size: 10.5px; padding: 0 4px; }
     .p5, .p6 { display: none; }
-    .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; flex: 0 0 auto; }
-    .tile { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; gap: 0; padding: 5px 8px 3px; border: 1px solid var(--line); border-radius: 10px; background-color: var(--surface); background-image: linear-gradient(180deg, var(--surf-top), transparent 70%); box-shadow: inset 0 1px 0 var(--hl); text-align: left; min-width: 0; }
+    /* 하단 — 투자·스테이앤플랜 2대 메인 타일 + 초슬림 복권 칩 */
+    .tiles { display: grid; grid-template-columns: 1.16fr 1fr; gap: 5px; flex: 0 0 auto; }
+    .tile { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; padding: 4px 8px 4px; border: 1px solid var(--line); border-radius: 10px; background-color: var(--surface); background-image: linear-gradient(180deg, var(--surf-top), transparent 70%); box-shadow: inset 0 1px 0 var(--hl); text-align: left; min-width: 0; }
     .tile::before { content: ""; position: absolute; inset: 0 0 auto; height: 2px; background: var(--acc, var(--accent)); }
-    .tile[data-pop="genport"] { --acc: var(--acc-kw); }
-    .tile[data-pop="lottery"] { --acc: var(--acc-mirae); }
+    .tile[data-pop="invest"] { --acc: var(--acc-kw); }
     .tile[data-pop="seo"] { --acc: var(--acc-isa); }
-    .tile .tk { font-size: 10.5px; font-weight: 700; color: var(--ink-4); letter-spacing: 0; line-height: 1.35; }
-    .tile .tv { font-size: 12px; font-weight: 700; letter-spacing: -.02em; line-height: 1.35; }
-    .tile .ts { font-size: 10.5px; color: var(--ink-3); line-height: 1.35; }
+    .tile .tk { font-size: 10px; font-weight: 700; color: var(--ink-4); letter-spacing: 0; line-height: 1.3; }
+    .tile .tv { font-size: 12.5px; font-weight: 700; letter-spacing: -.02em; line-height: 1.3; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tile .ts { font-size: 10px; color: var(--ink-3); line-height: 1.3; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lotstrip { flex: 0 0 21px; height: 21px; padding: 0 9px; gap: 7px; border-radius: 8px; }
+    .lotstrip .ls-last, .lotstrip .ls-more, .lotstrip .ls-tag i { display: none; }
+    .lotstrip .ls-i { font-size: 10px; gap: 3px; }
+    .lotstrip .ls-i b { font-size: 10.5px; }
+    .lotstrip .ls-i .cd { font-size: 10px; }
+    .lotstrip .ls-tag { font-size: 10px; }
+    /* 모바일 팝오버 — 투자·SEO 상세를 꽉 차게 */
+    .pop-b .inbody, .pop-b .p6body { gap: 10px; }
+    .pop-b .in-sec { flex: 0 0 auto; }
+    .pop-b .cn-foot { white-space: normal; line-height: 1.45; }
+    .pop-b .cn-row, .pop-b .gp-row { padding: 6px 0; font-size: 12px; }
+    .pop-b .gp-row { grid-template-columns: 26px minmax(0,1fr) 62px 62px 50px; }
+    .pop-b .cn-row { grid-template-columns: 40px 68px 68px 50px minmax(0,1fr); }
+    .pop-b .cn-v b, .pop-b .cn-k, .pop-b .gp-ref, .pop-b .gp-cur, .pop-b .cn-dev, .pop-b .gp-dev { font-size: 11.5px; }
+    .pop-b .pf-head { padding: 8px 0 4px; } .pop-b .pf-nm { font-size: 12px; }
+    .pop-b .ix-v, .pop-b .k2-v { font-size: 17px; }
+    .pop-b .ix-bar { height: 8px; }
+    .pop-b .p6-feed .lrow { padding: 5px 0; }
     .lrow { font-size: 11px; } .lrow .lt { font-size: 11px; width: 40px; } .line { font-size: 11px; }
     .ball { font-size: 10px; width: 18px; height: 18px; }
     .pills .pill, .pill { font-size: 11px; }
@@ -430,6 +558,18 @@
     .blk-h { font-size: 11.5px; } .blk-h em { font-size: 10.5px; }
     .ball { width: 18px; height: 18px; font-size: 10px; }
     .chart-foot { font-size: 10.5px; }
+    /* 투자 · SEO 칸도 같은 비율로 키운다 */
+    .in-h, .p6-feed-h { font-size: 11.5px; } .in-h em { font-size: 11px; }
+    .gp-th { font-size: 10px; }
+    .gp-row { font-size: 12.5px; padding: 3.5px 0; }
+    .gp-ref, .gp-cur, .gp-dev { font-size: 12px; }
+    .pf-nm, .pf-rt { font-size: 12px; }
+    .cn-btc b { font-size: 17px; } .cn-v b, .cn-dev { font-size: 12.5px; }
+    .cn-k { font-size: 11.5px; } .cn-row { padding: 3.5px 0; } .cn-foot { font-size: 11px; }
+    .ix-row { font-size: 12.5px; } .ix-v { font-size: 16px; } .ix-n { font-size: 11px; }
+    .k2-v { font-size: 21px; } .k2-k, .k2-s { font-size: 11px; }
+    .ix-link { font-size: 12px; } .p6-feed .lrow { font-size: 11.5px; padding: 3px 0; }
+    .lotstrip { height: 28px; font-size: 12px; }
   }
   @media (min-width: 860px) { .pop { align-items: center; } .pop-box { border-radius: 16px; } .mkt { min-width: 88px; } }
   @media (prefers-reduced-motion: reduce) {
@@ -517,25 +657,40 @@
     </div>
   </section>
 
-  <!-- ⑤ 젠포트 & 복권 -->
+  <!-- ⑤ 투자 실행 신호 — 젠포트 1·3번 매수·매도 예정 + 코인젠포트 15·28·38봉 -->
   <section class="panel p5" aria-labelledby="h5">
-    <div class="ph"><h2 id="h5">젠포트 · 복권</h2><span class="note" id="n5">—</span></div>
-    <div id="gpBlk"></div>
-    <div id="lotBlk"></div>
+    <div class="ph"><h2 id="h5">투자 실행 신호</h2><span class="note" id="n5">—</span></div>
+    <div class="inbody">
+      <div class="in-sec gp">
+        <div class="in-h"><span>젠포트 매수 · 매도 예정</span><em>5초 시세</em></div>
+        <div id="gpBody"></div>
+      </div>
+      <div class="in-sec cn">
+        <div class="in-h"><span>코인젠포트 터틀오리#3<i class="in-tag">BTC 1D UTC</i></span><em>이평 대비 괴리</em></div>
+        <div id="cnBody"><div class="cn-top"><span class="cn-btc"><b>—</b><i class="flat">—</i></span><span class="cn-state">일봉 계산 중</span></div><div class="cn-row" data-n="15"><span class="cn-k">15봉<em>단기</em></span><span class="cn-v"><b>—</b><em>이평</em></span><span class="cn-v"><b>—</b><em>돌파</em></span><span class="cn-dev flat">—</span><span class="cn-bar"><i></i><u></u></span></div><div class="cn-row" data-n="28"><span class="cn-k">28봉<em>중기</em></span><span class="cn-v"><b>—</b><em>이평</em></span><span class="cn-v"><b>—</b><em>돌파</em></span><span class="cn-dev flat">—</span><span class="cn-bar"><i></i><u></u></span></div><div class="cn-row" data-n="38"><span class="cn-k">38봉<em>게이트</em></span><span class="cn-v"><b>—</b><em>이평</em></span><span class="cn-v"><b>—</b><em>돌파</em></span><span class="cn-dev flat">—</span><span class="cn-bar"><i></i><u></u></span></div><div class="cn-foot">—</div></div>
+      </div>
+    </div>
   </section>
 
-  <!-- ⑥ SEO & 방글이 -->
+  <!-- ⑥ staynplan SEO · 방글이 — 비중 2순위 -->
   <section class="panel p6" aria-labelledby="h6">
     <div class="ph"><h2 id="h6">staynplan SEO · 방글이</h2><span class="note" id="n6">—</span></div>
-    <div id="seoBlk"></div>
-    <div id="noteBlk"></div>
+    <div class="p6body" id="seoBody"></div>
   </section>
 
-  <!-- 모바일 하단 3분할 타일 -->
+  <!-- 복권 — 초슬림 요약 스트립(누르면 5게임 팝오버) -->
+  <button class="lotstrip" id="lotStrip" type="button" aria-label="복권 모의투자 5게임 보기">
+    <span class="ls-tag"><i></i>모의투자 중</span>
+    <span class="ls-i">로또 <b id="lsLot">—</b> <em class="cd" data-cd="lot" data-short="1">—</em></span>
+    <span class="ls-i">연금 <b id="lsPen">—</b> <em class="cd" data-cd="pen" data-short="1">—</em></span>
+    <span class="ls-last">최근 <b id="lsLast">—</b> <span class="balls" id="lsBalls"></span></span>
+    <span class="ls-more">5게임 보기 ↗</span>
+  </button>
+
+  <!-- 모바일 하단 — 투자 · 스테이앤플랜 2대 메인 타일 -->
   <div class="tiles" role="group" aria-label="상세 요약">
-    <button class="tile" type="button" data-pop="genport"><span class="tk">젠포트 신호</span><span class="tv" id="tileGp">—</span><span class="ts" id="tileGpS">—</span></button>
-    <button class="tile" type="button" data-pop="lottery"><span class="tk">복권 1255 · 346</span><span class="tv" id="tileLot">—</span><span class="ts" id="tileLotS">—</span></button>
-    <button class="tile" type="button" data-pop="seo"><span class="tk">SEO · 방글이</span><span class="tv" id="tileSeo">—</span><span class="ts" id="tileSeoS">—</span></button>
+    <button class="tile" type="button" data-pop="invest"><span class="tk">투자 실행 신호</span><span class="tv" id="tileInv">—</span><span class="ts" id="tileInvS">—</span></button>
+    <button class="tile" type="button" data-pop="seo"><span class="tk">스테이앤플랜 SEO</span><span class="tv" id="tileSeo">—</span><span class="ts" id="tileSeoS">—</span></button>
   </div>
 </main>
 
@@ -725,6 +880,16 @@
       });
     });
     QT.codes = codes;
+    // 젠포트 매수·매도 예정 종목도 5초 시세를 받아 기준가 대비 괴리율을 칠한다
+    GP_PORTS.forEach(function (r) {
+      var p = (GP || {})[r.k]; if (!p) return;
+      ["buy_targets", "sell_targets"].forEach(function (k2) {
+        (Array.isArray(p[k2]) ? p[k2] : []).forEach(function (x) {
+          var c = cleanCode(x["종목코드"]);
+          if (c && codes.indexOf(c) < 0) codes.push(c);
+        });
+      });
+    });
   }
   function codeOf(name) { return QT.nameCode[normName(name)] || ""; }
 
@@ -1310,34 +1475,155 @@
     }
   }
 
-  /* ── 렌더 ⑤: 젠포트 & 복권 ───────────────────────────────── */
-  function genportBlockHtml() {
-    if (!GP) return '<div class="line"><span class="l">젠포트 데이터 없음</span></div>';
-    var rows = [
-      { k: "genport", name: "1번 돈터치" },
-      { k: "genport_isa", name: "3번 ISA" },
-      { k: "coingenport", name: "코인젠포트" }
-    ];
-    var meta = [];
-    var targetDates = [];
-    var html = rows.map(function (r) {
+  /* ── 렌더 ⑤: 투자 실행 신호 — 젠포트 · 코인젠포트 ─────────── */
+  // 젠포트가 발표한 매수·매도 기준가와 5초 시세의 괴리율, BTC 15·28·38봉 이평/돌파 게이지를
+  // 한 패널에 모은다. 기준가·봉 값은 하루 한 번 바뀌고, 현재가만 5초마다 다시 칠한다.
+  var OK = { px: 0, open24h: 0, bars: null, err: "", busy: false };
+  var GP_PORTS = [{ k: "genport", name: "1번 돈터치" }, { k: "genport_isa", name: "3번 ISA" }];
+  function kwnum(v) { return num(String(v == null ? "" : v).replace(/[,\s원%]/g, "")); }
+
+  function gpRowHtml(x, side) {
+    var code = cleanCode(x["종목코드"]);
+    var ref = kwnum(x[side === "sell" ? "매도가격(원)" : "매수가격(원)"]);
+    var px = num((QT.quotes[code] || {}).price);
+    var dev = (px && ref) ? (px / ref - 1) * 100 : null;
+    var goal = kwnum(x["목표가(원)"]);
+    var tip = side === "sell" ? String(x["사유"] || "") : (goal ? "목표가 " + fmtN(goal) + "원" : "");
+    return '<div class="gp-row" data-code="' + esc(code) + '" data-ref="' + ref + '" title="' + esc(tip) + '">'
+      + '<span class="gp-tag ' + side + '">' + (side === "sell" ? "매도" : "매수") + '</span>'
+      + '<span class="gp-nm">' + esc(x["종목명"]) + '<i>' + fmtN(kwnum(x["수량(주)"])) + '주</i></span>'
+      + '<span class="gp-ref">' + (ref ? fmtN(ref) : "—") + '</span>'
+      + '<span class="gp-cur">' + (px ? fmtN(px) : "—") + '</span>'
+      + '<span class="gp-dev ' + (dev == null ? "flat" : clsOf(dev)) + '">' + (dev == null ? "—" : fmtPct(dev, 1)) + '</span>'
+      + '</div>';
+  }
+
+  function gpSignalHtml() {
+    if (!GP) return '<div class="in-empty">젠포트 데이터 없음</div>';
+    return '<div class="gp-th"><span></span><span>종목</span><span>기준가</span><span>현재가</span><span>괴리</span></div>'
+      + GP_PORTS.map(function (r) {
       var p = GP[r.k] || {};
-      var buy = (p.buy_targets || []).length, sell = (p.sell_targets || []).length;
-      var hold = (p.holdings || []).length;
+      var buys = Array.isArray(p.buy_targets) ? p.buy_targets : [];
+      var sells = Array.isArray(p.sell_targets) ? p.sell_targets : [];
+      var holds = Array.isArray(p.holdings) ? p.holdings.length : 0;
       var cum = num(p.cum_return_pct);
-      if (p.target_date) { var td = String(p.target_date).slice(5).replace("-", "/"); if (targetDates.indexOf(td) < 0) targetDates.push(td); }
-      meta.push(r.name + " 보유 " + hold);
-      var buys = (p.buy_targets || []).map(function (x) { return x["종목명"]; });
-      if (buys.length) meta.push("매수 " + buys.slice(0, 3).join("·") + (buys.length > 3 ? " 외 " + (buys.length - 3) : ""));
-      return '<div class="line"><span class="l"><b style="font-weight:600;color:var(--ink-2)">' + esc(r.name) + "</b> <span class=\"pill\">"
-        + esc(String(p.port_name || p.port_label || "").replace(/\s+/g, " ").slice(0, 18)) + "</span></span>"
-        + '<span class="v"><span class="pill' + (buy ? " on" : "") + '">매수 ' + buy + "</span> "
-        + '<span class="pill' + (sell ? " on" : "") + '">매도 ' + sell + "</span> "
-        + '<span class="' + clsOf(cum) + '" style="margin-left:2px">' + (cum ? fmtPct(cum) : "—") + "</span></span></div>";
+      return '<div class="pf-head"><span class="pf-pill">' + esc(r.name) + '</span>'
+        + '<b class="pf-nm" title="' + esc(p.port_name) + '">' + esc(p.port_name || "") + '</b>'
+        + '<span class="pf-rt ' + clsOf(cum) + '">' + (p.cum_return_pct == null ? "—" : fmtPct(cum)) + '</span></div>'
+        + buys.map(function (x) { return gpRowHtml(x, "buy"); }).join("")
+        + sells.map(function (x) { return gpRowHtml(x, "sell"); }).join("")
+        + (!buys.length && !sells.length ? '<div class="gp-none">매수·매도 예정 없음' + (holds ? " · 보유 " + holds + "종목" : "") + '</div>' : "");
     }).join("");
-    return '<div class="blk"><div class="blk-h"><span>젠포트 매매 예정</span><em>다음 거래일 기준</em></div>' + html
-      + '<div class="line" style="border-top:0;color:var(--ink-4);font-size:10px;display:block;line-height:1.5">'
-      + esc((targetDates.length ? "기준일 " + targetDates.join("/") + " · " : "") + meta.join(" · ")) + "</div></div>";
+  }
+  function paintGpSignals() {
+    Array.prototype.forEach.call(document.querySelectorAll(".gp-row"), function (row) {
+      var code = row.getAttribute("data-code"), ref = num(row.getAttribute("data-ref"));
+      var px = num((QT.quotes[code] || {}).price);
+      var dev = (px && ref) ? (px / ref - 1) * 100 : null;
+      roll(row.querySelector(".gp-cur"), px ? fmtN(px) : "—");
+      var devEl = row.querySelector(".gp-dev");
+      if (devEl) {
+        roll(devEl, dev == null ? "—" : fmtPct(dev, 1));
+        devEl.classList.remove("up", "down", "flat");
+        devEl.classList.add(dev == null ? "flat" : clsOf(dev));
+      }
+    });
+  }
+
+  // BTC 15·28·38봉 — 1Dutc 확정 봉의 이평가와 n봉 최고가(터틀 돌파가). 막대는 최근 n봉 저가~고가 구간이고
+  // 채움 끝이 현재가, 가는 눈금이 이평이다. 값 자리만 다시 칠하므로 레이아웃은 움직이지 않는다.
+  function coinHtml() {
+    var rows = [[15, "단기"], [28, "중기"], [38, "게이트"]].map(function (a) {
+      return '<div class="cn-row" data-n="' + a[0] + '">'
+        + '<span class="cn-k">' + a[0] + '봉<em>' + a[1] + '</em></span>'
+        + '<span class="cn-v"><b>—</b><em>이평</em></span>'
+        + '<span class="cn-v"><b>—</b><em>돌파</em></span>'
+        + '<span class="cn-dev flat">—</span>'
+        + '<span class="cn-bar"><i></i><u></u></span></div>';
+    }).join("");
+    return '<div class="cn-top"><span class="cn-btc"><b>—</b><i class="flat">—</i></span><span class="cn-state">일봉 계산 중</span></div>'
+      + rows + '<div class="cn-foot">—</div>';
+  }
+
+  function paintCoin() {
+    var b = OK.bars, px = OK.px;
+    var d = (px && OK.open24h) ? (px / OK.open24h - 1) * 100 : null;
+    Array.prototype.forEach.call(document.querySelectorAll(".cn-btc b"), function (el) {
+      roll(el, px ? "$" + Math.round(px).toLocaleString("en-US") : "—");
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".cn-btc i"), function (el) {
+      roll(el, d == null ? "—" : fmtPct(d));
+      el.classList.remove("up", "down", "flat");
+      el.classList.add(d == null ? "flat" : clsOf(d));
+    });
+    // 15·28·38봉을 한 번씩만 계산해 그 봉의 행(패널·팝오버) 전부에 같은 값을 칠한다
+    var above = 0, foot = [];
+    [15, 28, 38].forEach(function (n) {
+      var ma = b ? num(b["ma" + n]) : 0, hi = b ? num(b["hi" + n]) : 0, lo = b ? num(b["lo" + n]) : 0;
+      var dev = (ma && px) ? (px / ma - 1) * 100 : null;
+      if (dev != null && px >= ma) above += 1;
+      if (hi > 0 && px) foot.push(n + "봉 " + (px >= hi ? "돌파 완료" : "\u2212" + ((1 - px / hi) * 100).toFixed(1) + "%"));
+      var at = function (v) { return Math.max(2, Math.min(98, ((v - lo) / (hi - lo)) * 100)); };
+      var pos = (hi > lo && lo > 0 && px) ? at(px) : null;
+      Array.prototype.forEach.call(document.querySelectorAll('.cn-row[data-n="' + n + '"]'), function (row) {
+        var vals = row.querySelectorAll(".cn-v b");
+        var devEl = row.querySelector(".cn-dev");
+        var fill = row.querySelector(".cn-bar i"), tick = row.querySelector(".cn-bar u");
+        roll(vals[0], ma ? "$" + fmtN(ma) : "\u2014");
+        roll(vals[1], hi ? "$" + fmtN(hi) : "\u2014");
+        roll(devEl, dev == null ? "\u2014" : fmtPct(dev, 1));
+        devEl.className = "cn-dev " + (dev == null ? "flat" : clsOf(dev));
+        fill.style.width = pos == null ? "0%" : pos.toFixed(1) + "%";
+        tick.style.left = (pos == null || !ma) ? "0%" : at(ma).toFixed(1) + "%";
+      });
+    });
+    var ready = !!(b && px);
+    var st = !ready ? (OK.err ? "\uc77c\ubd09 \uc7ac\uc870\ud68c" : "\uc77c\ubd09 \uacc4\uc0b0 \uc911")
+      : above === 3 ? "\ub9e4\uc218 \uc2e0\ud638 \u00b7 3\uc120 \uc704" : !above ? "\uad00\ub9dd \u00b7 3\uc120 \uc544\ub798" : "\uad00\ub9dd \u00b7 " + above + "\uc120 \uc704";
+    var cls = !ready ? "" : above === 3 ? " is-on" : !above ? " is-warn" : "";
+    Array.prototype.forEach.call(document.querySelectorAll(".cn-state"), function (el) {
+      roll(el, st); el.className = "cn-state" + cls;
+    });
+    var footTxt = foot.length ? "돌파까지 " + foot.join(" · ")
+      : (b && b.asOf ? "일봉 " + b.asOf.slice(5).replace("-", "/") + " 확정(UTC) · 현재가 대기" : "—");
+    Array.prototype.forEach.call(document.querySelectorAll(".cn-foot"), function (el) { roll(el, footTxt); });
+  }
+
+  function loadOkxBars() {
+    if (OK.busy) return;
+    OK.busy = true;
+    fetch("https://www.okx.com/api/v5/market/candles?instId=BTC-USDT&bar=1Dutc&limit=40", { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("candles " + r.status); return r.json(); })
+      .then(function (j) {
+        // confirm=1(확정 종가)만 쓴다 — 오늘 만들어지는 중인 봉은 이평을 흔든다.
+        var rows = (j.data || []).filter(function (x) { return Array.isArray(x) && String(x[8]) === "1"; });
+        if (rows.length < 38) throw new Error("confirmed " + rows.length);
+        var closes = rows.map(function (x) { return num(x[4]); }).filter(function (v) { return v > 0; });
+        if (closes.length < 38) throw new Error("closes " + closes.length);
+        var ma = function (n) { return closes.slice(0, n).reduce(function (a, c) { return a + c; }, 0) / n; };
+        var hi = function (n) { return Math.max.apply(null, rows.slice(0, n).map(function (x) { return num(x[2]); })); };
+        var lo = function (n) { return Math.min.apply(null, rows.slice(0, n).map(function (x) { return num(x[3]); })); };
+        OK.bars = {
+          ma15: ma(15), ma28: ma(28), ma38: ma(38), hi15: hi(15), hi28: hi(28), hi38: hi(38),
+          lo15: lo(15), lo28: lo(28), lo38: lo(38), asOf: new Date(num(rows[0][0])).toISOString().slice(0, 10)
+        };
+        OK.err = ""; OK.busy = false;
+        paintCoin();
+      })
+      .catch(function (e) { OK.err = String(e); OK.busy = false; paintCoin(); });
+  }
+
+  function pollBtc() {
+    if (document.hidden) return;
+    fetch("https://www.okx.com/api/v5/market/ticker?instId=BTC-USDT", { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("ticker " + r.status); return r.json(); })
+      .then(function (j) {
+        var d = (j.data || [])[0];
+        if (!d) return;
+        OK.px = num(d.last); OK.open24h = num(d.open24h);
+        paintCoin(); paintTiles();
+      })
+      .catch(function () { });
   }
 
   /* ── 복권: 동행복권 공식 색 구슬 + 실시간 D-day 카운트다운 ── */
@@ -1362,7 +1648,24 @@
     var els = document.querySelectorAll(".cd");
     for (var i = 0; i < els.length; i++) {
       var pen = els[i].getAttribute("data-cd") === "pen";
-      els[i].textContent = pen ? cdText(4, 19, 5) : cdText(6, 20, 45);
+      var s = pen ? cdText(4, 19, 5) : cdText(6, 20, 45);
+      els[i].textContent = els[i].getAttribute("data-short") ? s.replace(/:\d{2}$/, "") : s;
+    }
+  }
+
+  // 복권 — 바닥 초슬림 스트립(회차 · D-day · 최근 당첨번호). 5게임은 누를 때만 팝오버로 편다.
+  function paintLotStrip() {
+    var rec = (LOT || {}).recommended || {};
+    var ll = rec.lotto || [], pp = rec.pension || [];
+    txt("lsLot", ll.length ? ll[0].round + "회" : "—");
+    txt("lsPen", pp.length ? pp[0].round + "회" : "—");
+    var d = ((LOT || {}).lotto || {}).draws || [];
+    if (!d.length) return;
+    txt("lsLast", d[0].round + "회");
+    var el = document.getElementById("lsBalls");
+    if (el && !el.childNodes.length) {
+      el.innerHTML = (d[0].nums || []).map(function (n) { return ballHtml(n); }).join("")
+        + '<span class="ball bn-x" style="font-size:8px">+' + String(d[0].bonus || "") + "</span>";
     }
   }
 
@@ -1396,54 +1699,52 @@
       + '<span style="margin-left:auto;font-size:10px;color:var(--ink-4)">1등 ' + (num(d.first_cnt) || 0) + "명</span></div>";
   }
 
-  /* ── 렌더 ⑥: SEO & 방글이 ───────────────────────────────── */
-  function seoBlockHtml() {
+  /* ── 렌더 ⑥: 스테이앤플랜 SEO · 방글이 (비중 2순위) ────────── */
+  // 색인율은 큰 가로 바, 30일·GA4는 숫자 카드, 최근 작업은 방글이·뮤즈 피드 6건.
+  // 복권은 이 패널에서 빠져 바닥 스트립으로 내려갔다.
+  function seoCoreHtml() {
     if (!SEO) return '<div class="line"><span class="l">SEO 데이터 없음</span></div>';
     var pt = SEO.portals || {};
-    var nv = pt.naver || {}, dm = pt.daum || {}, gg = pt.google || {};
-    var rateOf = function (x, total) { return total ? (num(x) / total * 100) : 0; };
+    var nv = pt.naver || {}, dm = pt.daum || {};
     var posts = num(SEO.total_posts);
     var gRate = 99.5;
     try {
       var tbl = (SEO.portal_index_table || []).filter(function (r) { return /google/i.test(r.portal); })[0];
       if (tbl && tbl.rate) gRate = parseFloat(String(tbl.rate));
     } catch (e) { }
-    var line = function (k, v, sub, b) {
-      return '<div class="line"><span class="l">' + k + '</span><span class="v">' + v
-        + (b == null ? "" : '<span class="mb' + (b >= 99.4 ? " mb-g" : "") + '"><i data-w="' + Math.max(0, Math.min(100, num(b))).toFixed(1) + '"></i></span>')
-        + (sub ? ' <span style="color:var(--ink-4);font-weight:500">' + sub + "</span>" : "") + "</span></div>";
+    var nvR = posts ? num(nv.indexed) / posts * 100 : 0;
+    var dmR = posts ? num(dm.indexed) / posts * 100 : 0;
+    var ix = function (k, pct, sub) {
+      return '<div class="ix-row"><span class="ix-k">' + k + '</span><b class="ix-v">' + num(pct).toFixed(1) + '%</b>'
+        + '<span class="ix-n">' + sub + '</span></div>'
+        + '<div class="ix-bar"><i data-w="' + Math.max(0, Math.min(100, num(pct))).toFixed(1) + '"></i></div>';
     };
-    var nvR = rateOf(num(nv.indexed), posts), dmR = rateOf(num(dm.indexed), posts);
-    return '<div class="blk"><div class="blk-h"><span>staynplan 발행 ' + fmtN(posts) + "글</span><em>색인율 3포털</em></div>"
-      + line("네이버 색인", nvR.toFixed(1) + "%", fmtN(num(nv.indexed)) + "/" + fmtN(posts), nvR)
-      + line("다음 색인", dmR.toFixed(1) + "%", fmtN(num(dm.indexed)) + "/" + fmtN(posts), dmR)
-      + line("구글 색인", num(gRate).toFixed(1) + "%", "제출 기준", num(gRate))
-      + line("네이버 30일", fmtN(num(nv.clicks)) + "클릭", fmtN(num(nv.impressions)) + "노출 · CTR " + num(nv.ctr).toFixed(1) + "%")
-      + gaLine()
-      + "</div>";
+    var g = SEO.ga4 || {}, il = SEO.internal_links || {};
+    var tot = num(g.total_sessions), org = num(g.organic_sessions);
+    var k2 = function (k, v, u, s) {
+      return '<div class="k2"><span class="k2-k">' + k + '</span><span class="k2-v">' + v + '</span><span class="k2-u">' + u + '</span>'
+        + '<span class="k2-s">' + s + '</span></div>';
+    };
+    return '<div class="ix-wrap"><div class="in-h"><span>색인율 3포털</span><em>발행 ' + fmtN(posts) + '글</em></div>'
+      + ix("네이버", nvR, fmtN(num(nv.indexed)) + "/" + fmtN(posts))
+      + ix("다음", dmR, fmtN(num(dm.indexed)) + "/" + fmtN(posts))
+      + ix("구글", gRate, "제출 기준") + '</div>'
+      + '<div class="k2row">'
+      + k2("네이버 30일", fmtN(num(nv.clicks)), "클릭", fmtN(num(nv.impressions)) + "노출 · CTR " + num(nv.ctr).toFixed(1) + "%")
+      + k2("GA4 7일", fmtN(num(g.active_users_kr)), "명", "세션 " + fmtN(tot) + " · 유기 " + (tot ? Math.round(org / tot * 100) : 0) + "%")
+      + '</div>'
+      + '<div class="ix-link"><span>계산기 연결</span><b>' + fmtN(num(il.calc_connected_posts)) + " / " + fmtN(num(il.total_posts || posts)) + '</b>'
+      + '<span>' + num(il.calc_connected_pct).toFixed(0) + '%</span></div>';
   }
+  function seoBlockHtml() { return seoCoreHtml() + noteFeedHtml(6); }
   function animBars() {
     requestAnimationFrame(function () {
-      Array.prototype.forEach.call(document.querySelectorAll(".mb i"), function (el) {
+      Array.prototype.forEach.call(document.querySelectorAll(".ix-bar i, .mb i"), function (el) {
         el.style.width = (el.getAttribute("data-w") || 0) + "%";
       });
     });
   }
-  function gaLine() {
-    var g = (SEO || {}).ga4 || {};
-    var il = (SEO || {}).internal_links || {};
-    var out = "";
-    if (g.active_users_kr != null) {
-      var org = num(g.organic_sessions), tot = num(g.total_sessions);
-      out += '<div class="line"><span class="l">GA4 7일 활성</span><span class="v">' + fmtN(num(g.active_users_kr)) + "명"
-        + ' <span style="color:var(--ink-4);font-weight:500">세션 ' + fmtN(tot) + " · 유기 " + (tot ? (org / tot * 100).toFixed(0) : "0") + "%</span></span></div>";
-    }
-    if (il.calc_connected_pct != null) {
-      out += '<div class="line"><span class="l">계산기 연결 글</span><span class="v">' + fmtN(num(il.calc_connected_posts)) + "/" + fmtN(num(il.total_posts || num(SEO.total_posts)))
-        + ' <span style="color:var(--ink-4);font-weight:500">' + num(il.calc_connected_pct).toFixed(0) + "%</span></span></div>";
-    }
-    return out;
-  }
+
   function noteMeta(n) {
     var m = String(n.id || "").match(/note_(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})/);
     var ts = m ? m[1] + "-" + m[2] + "-" + m[3] + " " + m[4] + ":" + m[5] : "";
@@ -1451,16 +1752,27 @@
     var title = String(n.title || "").replace(/^\[뮤즈 AI\]\s*/, "");
     return { ts: ts, tag: tag, title: title };
   }
-  function noteBlockHtml() {
-    if (!NOTES) return '<div class="line"><span class="l">기록 없음</span></div>';
-    var list = (NOTES.notes || []).slice().map(function (n) { var m = noteMeta(n); m.n = n; return m; })
-      .sort(function (a, b) { return String(b.ts).localeCompare(String(a.ts)); }).slice(0, 4);
-    return '<div class="blk"><div class="blk-h"><span>방글이 · 뮤즈 최근 작업</span><em>' + esc(String(NOTES.updated_at || "").slice(5, 16)) + "</em></div>"
-      + list.map(function (m) {
-        return '<div class="lrow"><span class="lt">' + esc(m.ts.slice(11)) + '</span><span class="pill">' + esc(m.tag) + '</span>'
-          + '<span class="ltx" title="' + esc(m.title) + '">' + esc(m.title) + "</span></div>";
-      }).join("") + "</div>";
+  // 방글이·뮤즈 작업 피드 — 블로그(SEO) 영역의 기록만 고른다. 잔고·복권 브리핑은 투자 쪽 몫이라 뺀다.
+  function noteFeedList(limit) {
+    if (!NOTES) return [];
+    var blogish = /SEO|색인|스테이앤플랜|발행|백링크|방글이|애드센스|GA4|워드프레스|계산기|뮤즈/;
+    return (NOTES.notes || []).map(function (n) { return noteMeta(n); })
+      .filter(function (m) {
+        if (/키움|OKX|로또|연금복권|잔고|자산/.test(m.title)) return false;
+        return m.tag === "뮤즈" || blogish.test(m.title);
+      })
+      .sort(function (a, b) { return String(b.ts).localeCompare(String(a.ts)); })
+      .slice(0, limit || 6);
   }
+  function noteFeedHtml(limit) {
+    var list = noteFeedList(limit);
+    return '<div class="p6-feed"><div class="p6-feed-h"><span>방글이 · 뮤즈 최근 작업</span><em>' + esc(String((NOTES || {}).updated_at || "").slice(5, 16)) + '</em></div>'
+      + (list.length ? list.map(function (m) {
+        return '<div class="lrow"><span class="lt">' + esc(m.ts.slice(11)) + '</span><span class="pill">' + esc(m.tag) + '</span>'
+          + '<span class="ltx" title="' + esc(m.title) + '">' + esc(m.title) + '</span></div>';
+      }).join("") : '<div class="p6-none">기록 없음</div>') + '</div>';
+  }
+
 
   /* ── 헤더 상태 + 1초 시계 ────────────────────────────────── */
   function basisTime() {
@@ -1506,16 +1818,18 @@
     if (!pop || !b) return;
     hideSpec();
     popKind = kind; popRef = null;
-    if (kind === "genport") {
-      txt2(t, "젠포트 매매 예정");
-      b.innerHTML = genportBlockHtml() + '<div class="hr"></div>' + seoNone();
+    if (kind === "invest") {
+      txt2(t, "투자 실행 신호 · 젠포트 · 코인젠포트");
+      b.innerHTML = investDetailHtml();
+      paintGpSignals(); paintCoin();
     } else if (kind === "lottery") {
       txt2(t, "복권 모의투자");
       b.innerHTML = lotteryBlockHtml();
       paintCountdown();
     } else if (kind === "seo") {
       txt2(t, "staynplan SEO · 방글이");
-      b.innerHTML = seoBlockHtml() + '<div class="hr"></div>' + noteBlockHtml() + '<div style="margin-top:10px"><a class="go" href="index.html#seo">상세 SEO 탭 ↗</a></div>';
+      b.innerHTML = '<div class="p6body">' + seoCoreHtml() + noteFeedHtml(10) + '</div>'
+        + '<div style="margin-top:12px"><a class="go" href="index.html#seo">상세 SEO 탭 ↗</a></div>';
       animBars();
     } else {
       popKind = "stock"; popRef = { a: a, i: i };
@@ -1524,6 +1838,17 @@
     pop.hidden = false;
     b.scrollTop = 0;
     document.getElementById("popX").focus();
+  }
+
+  // 팝오버용 투자 상세 — 젠포트 매수·매도 전량(목표가·기준일까지) + 코인젠포트 3선.
+  function investDetailHtml() {
+    return '<div class="inbody">'
+      + '<div class="in-sec gp"><div class="in-h"><span>젠포트 매수 · 매도 예정</span><em>5초 시세</em></div>'
+      + gpSignalHtml() + '</div>'
+      + '<div class="in-sec cn"><div class="in-h"><span>코인젠포트 터틀오리#3<i class="in-tag">BTC 1D UTC</i></span><em>이평 대비 괴리</em></div>'
+      + coinHtml() + '</div>'
+      + '<div style="margin-top:2px"><a class="go" href="index.html#genport">상세 젠포트 탭 ↗</a></div>'
+      + '</div>';
   }
   function openStock(a, i) { openPop("stock", a, i); }
 
@@ -1595,7 +1920,6 @@
       el.classList.remove("up", "down", "flat"); el.classList.add(col);
     });
   }
-  function seoNone() { return '<div style="font-size:11px;color:var(--ink-3);margin-top:6px">기준일 ' + esc((GP || {}).updated_at || "—") + " · 상세는 index.html 젠포트 카드</div>"; }
   function txt2(el, s) { if (el) el.textContent = s; }
   function closePop() {
     var p = document.getElementById("pop"); if (p) p.hidden = true;
@@ -1604,23 +1928,24 @@
 
   /* ── 모바일 타일 ─────────────────────────────────────────── */
   function paintTiles() {
-    var gp = GP ? (GP.genport || {}) : {};
-    var buys = (gp.buy_targets || []).length, sells = (gp.sell_targets || []).length;
-    txt("tileGp", "매수 " + buys + " · 매도 " + sells);
-    txt("tileGpS", gp.target_date ? String(gp.target_date).slice(5).replace("-", "/") + " 기준" : "동기화 대기");
-    var rec = (LOT || {}).recommended || {};
-    txt("tileLot", ((rec.lotto || [])[0] || {}).round ? String(rec.lotto[0].round) + " / " + String((rec.pension || [])[0].round) : "—");
-    txt("tileLotS", "로또 " + cdText(6, 20, 45).split(" ")[0] + " · 연금 " + cdText(4, 19, 5).split(" ")[0]);
-    txt("tileSeo", SEO ? fmtN(num(SEO.total_posts)) + "글" : "—");
+    var g1 = GP ? (GP.genport || {}) : {}, g3 = GP ? (GP.genport_isa || {}) : {};
+    var buys = (g1.buy_targets || []).length + (g3.buy_targets || []).length;
+    var sells = (g1.sell_targets || []).length + (g3.sell_targets || []).length;
+    var above = 0, b = OK.bars;
+    if (b && OK.px) { [15, 28, 38].forEach(function (n) { if (OK.px >= num(b["ma" + n])) above += 1; }); }
+    txt("tileInv", "매수 " + buys + " · 매도 " + sells);
+    txt("tileInvS", (b && OK.px ? above + "/3선 위 · " : "") + (OK.px ? "BTC $" + Math.round(OK.px).toLocaleString("en-US") : "BTC 대기"));
     var nv = ((SEO || {}).portals || {}).naver || {};
-    txt("tileSeoS", "네이버 " + fmtN(num(nv.clicks)) + "클릭");
+    var posts = num((SEO || {}).total_posts);
+    txt("tileSeo", SEO ? fmtN(posts) + "글 · 네이버 " + (posts ? (num(nv.indexed) / posts * 100).toFixed(0) : 0) + "%" : "—");
+    txt("tileSeoS", SEO ? "네이버 " + fmtN(num(nv.clicks)) + "클릭 · GA4 " + fmtN(num(((SEO || {}).ga4 || {}).active_users_kr)) + "명" : "—");
   }
 
   /* ── 시세 폴링 ───────────────────────────────────────────── */
   function paintAll() {
     paintSummary(); paintAccounts(); paintStocks(); renderMetrics(); paintHeader();
     drawChart();
-    paintTiles();
+    paintTiles(); paintGpSignals(); paintCoin();
     if (popKind === "stock") renderStockPop(false);
   }
 
@@ -1670,18 +1995,18 @@
         captureBase();
         renderAccounts();
         renderStocks();
-        document.getElementById("gpBlk").innerHTML = genportBlockHtml();
-        // 구분선을 각 블록 안에 넣어 두면 첫 레이아웃에서 아무것도 밀리지 않는다(CLS 0)
-        document.getElementById("lotBlk").innerHTML = '<div class="hr" style="margin:7px 0 6px"></div>' + lotteryBlockHtml();
-        document.getElementById("seoBlk").innerHTML = seoBlockHtml();
+        document.getElementById("gpBody").innerHTML = gpSignalHtml();
+        document.getElementById("seoBody").innerHTML = seoBlockHtml();
         animBars();
-        document.getElementById("noteBlk").innerHTML = '<div class="hr" style="margin:7px 0 6px"></div>' + noteBlockHtml();
         paintCountdown();
+        paintLotStrip();
+        paintGpSignals(); paintCoin();
         txt("n5", ((GP || {}).updated_at || "").slice(5, 16) + " 동기화");
         txt("n6", "seo " + ((SEO || {}).updated_at || "").slice(5, 16));
         drawChart(true);
         paintAll();
         poll();
+        loadOkxBars(); pollBtc();
       });
   }
 
@@ -1770,6 +2095,7 @@
     Array.prototype.forEach.call(document.querySelectorAll(".tile"), function (t) {
       t.addEventListener("click", function () { openPop(t.getAttribute("data-pop")); });
     });
+    document.getElementById("lotStrip").addEventListener("click", function () { openPop("lottery"); });
     document.getElementById("popX").addEventListener("click", closePop);
     document.getElementById("pop").addEventListener("click", function (e) { if (e.target.id === "pop") closePop(); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") closePop(); });
@@ -1782,6 +2108,9 @@
     boot();
     clockTick();
     setInterval(function () { clockTick(); paintCountdown(); }, 1000);
+    // BTC 현재가는 5초, 1Dutc 봉은 10분에 한 번 다시 읽는다
+    setInterval(pollBtc, 5000);
+    setInterval(loadOkxBars, 600000);
   });
 })();
 </script>
