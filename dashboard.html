@@ -92,10 +92,12 @@
   .hero-val b { font-size: clamp(26px, 2.5vw, 34px); font-weight: 700; letter-spacing: -.03em; line-height: 1.1; }
   .hero-val span { font-size: 13px; color: var(--ink-3); font-weight: 600; }
   .hero-pnl { display: flex; align-items: baseline; gap: 7px; margin-top: 4px; flex-wrap: wrap; }
-  .hero-pnl .v { font-size: 16px; font-weight: 700; letter-spacing: -.02em; }
+  .hero-pnl .v { font-size: 16px; font-weight: 700; letter-spacing: -.02em; display: inline-block; min-width: 4.9em; text-align: right; }
   .hero-pnl .p { font-size: 12px; font-weight: 600; }
   .hero-pnl .k { font-size: 11px; color: var(--ink-4); }
   .hero-sub { margin-top: 5px; display: flex; gap: 12px; flex-wrap: wrap; font-size: 11px; color: var(--ink-3); }
+  .hero-sub span { white-space: nowrap; }
+  #dayChg { display: inline-block; min-width: 5.6em; text-align: right; }
   .hero-sub b { font-weight: 600; color: var(--ink-2); }
   .hr { height: 1px; background: var(--line); margin: 9px 0 8px; flex: 0 0 auto; }
   .kpis { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); grid-template-rows: 1fr 1fr; gap: 7px; }
