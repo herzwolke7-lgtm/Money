@@ -527,10 +527,11 @@
     return out;
   }
   function heatColor(pct) {
-    var raw = n0(pct), p = Math.max(-3, Math.min(3, raw)) / 3, a = Math.abs(p);
-    if (raw > 0) return "rgba(206,74,82," + (0.2 + a * 0.55).toFixed(2) + ")";
-    if (raw < 0) return "rgba(66,128,206," + (0.2 + a * 0.55).toFixed(2) + ")";
-    return "rgba(74,84,96,.42)";
+    var raw = n0(pct), a = Math.min(1, Math.abs(raw) / 3);
+    var lo = raw > 0 ? [26, 13, 15] : raw < 0 ? [11, 17, 27] : [22, 26, 32];
+    var hi = raw > 0 ? [124, 42, 48] : raw < 0 ? [38, 78, 140] : [22, 26, 32];
+    var c = [0, 1, 2].map(function (i) { return Math.round(lo[i] + (hi[i] - lo[i]) * a); });
+    return "rgb(" + c.join(",") + ")";
   }
   function paintTreemap() {
     var box = $id("treemap"), w = box.clientWidth - 2, h = box.clientHeight - 2;
