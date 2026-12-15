@@ -947,12 +947,31 @@
     });
   }
 
-  /* 젠포트 타점 레이더 */
+  /* 젠포트 타점 레이더 — 5초 갱신 때 목록을 다시 그리지 않고 값만 바꾼다(호버·클릭 유지) */
   function paintGp() {
     var g = (S.GP || {}).genport || {}, targets = g.buy_targets || [];
     $id("gpMeta").textContent = "1.돈터치 · " + (g.target_date ? String(g.target_date).replace(/-/g, ".").slice(5) : "12/15");
-    var html = "";
-    targets.slice(0, 4).forEach(function (t) {
+    var sig = targets.map(function (t) { return t["종목코드"]; }).join(",") + "@" + (g.target_date || "");
+    if (sig !== S.gpSig) {
+      S.gpSig = sig;
+      var html = "";
+      targets.slice(0, 4).forEach(function (t) {
+        var code = String(t["종목코드"] || "").replace(/^A/, "");
+        html += '<div class="gpr" data-code="' + esc(code) + '">'
+          + '<div class="t"><span>' + esc(t["종목명"]) + "</span><s>" + esc(code) + "</s>"
+          + '<u data-px>—</u><b data-pc>—</b></div>'
+          + '<div class="trk"><div class="rail"></div><div class="fill" data-fill></div>'
+          + '<div class="cur" data-cur></div><div class="base" data-base></div><div class="goal" data-goal></div></div>'
+          + '<div class="meta"><span>기준 <b>' + f0(n0(String(t["매수가격(원)"] || "0").replace(/,/g, "")))
+          + "</b> · 목표 <b>" + f0(n0(String(t["목표가(원)"] || "0").replace(/,/g, ""))) + "</b></span>"
+          + "<span data-gap>—</span></div>"
+          + "</div>";
+      });
+      $id("gpList").innerHTML = html || '<div class="gpr"><div class="t">매수 예정 없음</div></div>';
+    }
+    var rows = $id("gpList").querySelectorAll(".gpr[data-code]");
+    for (var i = 0; i < rows.length && i < targets.length; i++) {
+      var t = targets[i], row = rows[i];
       var code = String(t["종목코드"] || "").replace(/^A/, "");
       var base = n0(String(t["매수가격(원)"] || "0").replace(/,/g, ""));
       var goal = n0(String(t["목표가(원)"] || "0").replace(/,/g, ""));
@@ -960,28 +979,24 @@
       var lo = Math.min(base, px) * 0.998, hi = Math.max(goal, px) * 1.002;
       var at = function (v) { return Math.max(0, Math.min(100, (v - lo) / ((hi - lo) || 1) * 100)); };
       var pPx = at(px), pBase = at(base), pGoal = at(goal);
-      var toGoal = px ? (goal / px - 1) * 100 : 0;
-      html += '<div class="gpr" data-code="' + esc(code) + '">'
-        + '<div class="t"><span>' + esc(t["종목명"]) + "</span><s>" + esc(code) + "</s>"
-        + "<u>" + f0(px) + "</u><b class=\"" + cls(pct) + "\">" + fp(pct, 2) + "</b></div>"
-        + '<div class="trk"><div class="rail"></div>'
-        + '<div class="fill" style="left:' + Math.min(pBase, pPx).toFixed(1) + '%;width:' + Math.abs(pPx - pBase).toFixed(1) + '%"></div>'
-        + '<div class="cur" style="left:' + pPx.toFixed(1) + '%"></div>'
-        + '<div class="base" style="left:' + pBase.toFixed(1) + '%"></div>'
-        + '<div class="goal" style="left:' + pGoal.toFixed(1) + '%"></div></div>'
-        + '<div class="meta"><span>기준 <b>' + f0(base) + "</b> · 목표 <b>" + f0(goal) + "</b></span>"
-        + "<span>목표까지 " + fp(toGoal, 1) + "</span></div>"
-        + "</div>";
-    });
-    $id("gpList").innerHTML = html || '<div class="gpr"><div class="t">매수 예정 없음</div></div>';
+      var u = row.querySelector("[data-px]"), b2 = row.querySelector("[data-pc]");
+      if (u) u.textContent = f0(px);
+      if (b2) { b2.textContent = fp(pct, 2); b2.className = cls(pct); }
+      row.querySelector("[data-fill]").style.left = Math.min(pBase, pPx).toFixed(1) + "%";
+      row.querySelector("[data-fill]").style.width = Math.abs(pPx - pBase).toFixed(1) + "%";
+      row.querySelector("[data-cur]").style.left = pPx.toFixed(1) + "%";
+      row.querySelector("[data-base]").style.left = pBase.toFixed(1) + "%";
+      row.querySelector("[data-goal]").style.left = pGoal.toFixed(1) + "%";
+      var gap = row.querySelector("[data-gap]");
+      if (gap) gap.textContent = "목표까지 " + fp(px ? (goal / px - 1) * 100 : 0, 1);
+    }
     var isa = (S.GP || {}).genport_isa || {};
-    var nBuy = targets.length + ((isa.buy_targets || []).length);
-    var nSell = ((g.sell_targets || []).length) + ((isa.sell_targets || []).length);
-    var b = S.okx.bars, px = n0(S.okx.px);
-    var above = b && px ? [b.ma15, b.ma28, b.ma38].filter(function (v) { return px >= v; }).length : 0;
-    $id("gpFoot").innerHTML = "<span>매수 " + nBuy + " · 매도 " + nSell + " · ISA "
-      + ((isa.buy_targets || []).length ? "예정 있음" : "예정 없음") + "</span>"
-      + '<span class="btcline">BTC $' + f0(px) + " · " + above + "/3선 위</span>"
+    var b3 = S.okx.bars, px3 = n0(S.okx.px);
+    var above = b3 && px3 ? [b3.ma15, b3.ma28, b3.ma38].filter(function (v) { return px3 >= v; }).length : 0;
+    $id("gpFoot").innerHTML = "<span>매수 " + (targets.length + ((isa.buy_targets || []).length))
+      + " · 매도 " + (((g.sell_targets || []).length) + ((isa.sell_targets || []).length))
+      + " · ISA " + ((isa.buy_targets || []).length ? "예정 있음" : "예정 없음") + "</span>"
+      + '<span class="btcline">BTC $' + f0(px3) + " · " + above + "/3선 위</span>"
       + "<span>" + String((S.GP || {}).synced_at || "").slice(5, 16) + "</span>";
   }
 
