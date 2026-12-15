@@ -11059,6 +11059,7 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
     }
 
     function gpfJudge() {
+      if (!payload) return null;          // 보유를 모르는 채 '매도 없음'이라고 쓰지 않는다
       const now = gpfKstNow();
       const qs = gpfBars("kosdaq", now), ps = gpfBars("kospi", now);
       const bq = qs.bars, bp = ps.bars;
@@ -11127,8 +11128,8 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
       const isaHolds = isa ? gpRows(isa, "holdings") : [];
       const isaMax = isaHolds.map(r => String(r.maxHold || "").replace(/\./g, "-")).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort()[0] || "";
       const isaExp = !!isaMax && isaMax <= next;
-      const isaBuy = isaBuys.length > 0;
-      const isaSell = isaSells.length > 0 || isaExp;
+      const isaBuy = isa ? isaBuys.length > 0 : null;
+      const isaSell = isa ? (isaSells.length > 0 || isaExp) : null;
       const isaWhy = !isa ? "젠포트 자료 대기"
         : (isaBuy ? "추천 " + isaBuys.length + "종목" : "추천 종목 0") + " · 보유 " + isaHolds.length + "종목"
           + (isaMax ? " · 만기 " + isaMax.replace(/-/g, ".") : "") + (isaExp ? " (내일 만기)" : " 유지")
@@ -11139,10 +11140,11 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
       const cMa = [Number(ma && ma.ma15), Number(ma && ma.ma28), Number(ma && ma.ma38)];
       const above = cMa.filter(v => v > 0 && bx >= v).length;
       const coinHold = Number(CN_HOLD) || 0;
-      const coinBuy = !!(ma && bx > 0 && above === 3);
-      const coinSell = !!(ma && bx > 0 && coinHold > 0 && above < 3);
+      const coinKnown = !!(ma && bx > 0);
+      const coinBuy = coinKnown ? above === 3 : null;
+      const coinSell = coinKnown ? (coinHold > 0 && above < 3) : null;
       const usd = v => "$" + Math.round(v).toLocaleString("en-US");
-      const coinWhy = (ma && bx > 0)
+      const coinWhy = coinKnown
         ? (coinBuy ? "BTC " + usd(bx) + " 3선 위(15·28·38봉)"
           : "BTC " + usd(bx) + " < 38봉 " + usd(cMa[2]) + " (" + gpfP1((bx / cMa[2] - 1) * 100) + "%)")
           + " · " + above + "/3선 위 · 보유 " + coinHold + "종목"
@@ -11181,18 +11183,19 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
       const i = el ? el.querySelector("i") : null;
       if (!i) return;
       const side = el.getAttribute("data-side") === "sell" ? "매도" : "매수";
-      const txt = on ? side : "없음";
+      const txt = on === null ? "대기" : on ? side : "없음";
       if (i.textContent !== txt) i.textContent = txt;
-      const cls = "tag" + (on ? (side === "매도" ? " sell" : "") : " is-zero") + " gpf-tag";
+      const cls = "tag" + (on === true ? (side === "매도" ? " sell" : "") : " is-zero") + " gpf-tag";
       if (i.className !== cls) i.className = cls;
     }
     function gpfVerdict(id, on, yes, no) {
       const el = document.getElementById(id);
       if (!el) return;
       const b = el.querySelector("b");
-      const txt = on ? yes : no;
+      const txt = on === null ? "계산 중" : on ? yes : no;
       if (b && b.textContent !== txt) b.textContent = txt;
-      if (el.classList.contains("is-off") === on) el.classList.toggle("is-off", !on);
+      const off = on === false;
+      if (el.classList.contains("is-off") !== off) el.classList.toggle("is-off", off);
       gpfChip(el, on);
     }
     function gpfWhy(id, txt, title) {
@@ -11204,7 +11207,8 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
     function gpfPaint(out) {
       const tEl = document.getElementById("gpfTitle"), aEl = document.getElementById("gpfAsOf");
       if (!out) {
-        if (aEl && aEl.textContent === "이력 불러오는 중") aEl.textContent = "계산 대기 · 장 시작 09:00";
+        const t = (!GPF.seed && GPF.triedAt) ? "지수 이력 없음" : "계산 중";
+        if (aEl && aEl.textContent !== t && !/종가|장중/.test(aEl.textContent)) aEl.textContent = t;
         return;
       }
       if (tEl) {
@@ -11242,7 +11246,7 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
       let txt = "젠포트 · 코인젠포트 불러오는 중";
       const f = GPF.out;
       if (f) {
-        const t = x => (x.buy && x.sell) ? "매수·매도" : x.buy ? "매수" : x.sell ? "매도" : "없음";
+        const t = x => x.buy === null ? "대기" : (x.buy && x.sell) ? "매수·매도" : x.buy ? "매수" : x.sell ? "매도" : "없음";
         txt = "내일 1번 " + t(f.stock) + " · 3번 " + t(f.isa) + " · 코인 " + t(f.coin);
       }
       if (el.textContent !== txt) el.textContent = txt;
