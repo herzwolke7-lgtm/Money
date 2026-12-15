@@ -7,8 +7,9 @@
  *  - 설치 시 구버전 모든 캐시를 즉시 삭제하고, 모든 네트워크 요청은 캐시 없이 통과시킨다.
  *  - v28: 한눈에 대시보드(dashboard.html)는 내비게이션만 네트워크 우선으로 명시 처리해
  *    배포 직후 항상 새 파일을 받는다(실패 시 저장분이 있으면 그것으로 대체).
+ *  - v29: 한눈에 대시보드 모바일 인앱 브라우저(390×720) 보유종목 줄 확보·5대 계좌 2+3 칼정렬·카드 디자인 상향.
  */
-const VERSION = "money-v28-nocache";
+const VERSION = "money-v29-nocache";
 
 self.addEventListener("install", (e) => {
   self.skipWaiting();
