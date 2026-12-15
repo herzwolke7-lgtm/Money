@@ -328,7 +328,7 @@
   /* ── 모바일 390×720 / 390×844 ─────────────────────────── */
   @media (max-width:900px){
     .app{grid-template-columns:1fr;
-      grid-template-rows:34px 22px 52px minmax(0,1fr) 116px 58px 22px;
+      grid-template-rows:34px 22px 52px minmax(0,1fr) 132px 58px 22px;
       grid-template-areas:"top" "tape" "total" "center" "fc" "seo" "lot";}
     .top{padding:0 10px;gap:8px}
     .brand{font-size:13px;gap:5px}
@@ -416,10 +416,11 @@
     .ball{width:15px;height:15px;font-size:11px}
   }
   @media (max-width:900px) and (min-height:800px){
-    .app{grid-template-rows:34px 22px 54px minmax(0,1fr) 120px 58px 24px}
+    .app{grid-template-rows:34px 22px 54px minmax(0,1fr) 134px 58px 24px}
     .rows{height:252px}
     .row:nth-child(-n+9){display:grid}
     .row:nth-child(n+10){display:none}
+    .row.more{display:flex}
   }
 </style>
 </head>
