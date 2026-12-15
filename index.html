@@ -1030,6 +1030,45 @@
     .gp-state-main { font-size: 12.5px; }
     .gp-state-sub { font-size: 11px; }
 
+    /* v22 — 타점 배지 · 도달률 막대 · 코인 봉 게이트. 색은 테마 변수만 쓴다(다크모드 자동) */
+    .gp-badge { display: inline-block; margin-left: 6px; padding: 2px 6px 1px; border-radius: 999px;
+      font-size: 10px; font-weight: 600; letter-spacing: 0.01em; white-space: nowrap;
+      background: var(--sunken); color: var(--ink-2); }
+    .gp-badge.is-over { background: color-mix(in srgb, var(--up) 11%, transparent); color: var(--up); }
+    .gp-badge.is-under { background: color-mix(in srgb, var(--down) 11%, transparent); color: var(--down); }
+    .gp-bar { position: relative; height: 4px; margin: 7px 0 3px; border-radius: 2px; background: var(--sunken);
+      box-shadow: inset 0 0 0 1px var(--line); }
+    .gp-bar > i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px;
+      background: color-mix(in srgb, var(--accent) 30%, transparent); transition: width 240ms var(--ease-out); }
+    .gp-bar > b { position: absolute; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%;
+      background: var(--accent); box-shadow: 0 0 0 1.5px var(--surface); transition: left 240ms var(--ease-out); }
+    /* 코인 봉 게이지 — 막대는 최근 n봉 최저~최고, 이 눈금(u)이 그 n봉 이평이다. */
+    .gp-bar > u { position: absolute; top: -3px; bottom: -3px; width: 1px; margin-left: -0.5px;
+      background: var(--ink-4); opacity: 0.45; transition: left 240ms var(--ease-out); }
+    .gp-cn-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .gp-cn-px { font-size: 13px; font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; color: var(--ink); }
+    .gp-cn-px i { margin-left: 6px; font-style: normal; font-size: 11px; font-weight: 600; }
+    .gp-cn-px i.up { color: var(--up); }
+    .gp-cn-px i.down { color: var(--down); }
+    .gp-cn-px i.flat { color: var(--ink-4); }
+    .gp-cn-state { flex: 0 0 auto; font-size: 11px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+    .gp-cn-state.is-live { color: var(--live); }
+    .gp-cn-state.is-warn { color: var(--warn); }
+    .gp-cn-row { margin-top: 10px; }
+    .gp-cn-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .gp-cn-k { font-size: 11.5px; font-weight: 600; color: var(--ink-2); letter-spacing: 0.01em; }
+    .gp-cn-k em { margin-left: 5px; font-style: normal; font-weight: 500; font-size: 10.5px; color: var(--ink-4); }
+    .gp-cn-v { flex: 0 0 auto; font-size: 12px; font-weight: 650; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+    .gp-cn-v.up { color: var(--up); }
+    .gp-cn-v.down { color: var(--down); }
+    .gp-cn-v.flat { color: var(--ink-4); }
+    .gp-cn-sub { margin-top: 3px; font-size: 11px; line-height: 1.5; color: var(--ink-4); font-variant-numeric: tabular-nums; word-break: keep-all; }
+    .gp-cn-sub b { font-weight: 500; color: var(--ink-3); }
+    #cnGateFoot { margin-top: 10px; }
+    .gp-foot { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line);
+      font-size: 10.5px; line-height: 1.6; color: var(--ink-4); word-break: keep-all; }
+    .gp-foot b { font-weight: 500; color: var(--ink-3); }
+
     /* 오늘 체결 */
     .fills { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line-2); }
     .fills-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
@@ -2842,6 +2881,8 @@
     .fill-sum .fs-k { color: var(--ink-4); margin-right: 3px; }
     .fill-sum b { font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
     .fill-sum .fs-note { flex: 1 1 100%; font-size: 11px; color: var(--ink-4); line-height: 1.5; word-break: keep-all; }
+    /* 오늘 체결 요약이 비어 있으면 테두리 상자만 남겨 두지 않는다. */
+    .fill-sum:empty { display: none; }
 
     /* 종목 상세 — 매수 여력 · 크로스헤어 */
     .sh-budget { margin-top: 12px; padding: 10px 12px; background: var(--sunken); border: 1px solid var(--line); border-radius: var(--r-inner); }    .sh-budget .k { font-size: 11px; color: var(--ink-3); }
@@ -6715,8 +6756,8 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
         <!-- 젠포트 오늘 매수·매도 예정 + 오늘 체결 -->
         <section class="panel gp-card" id="genportSection">
           <div class="card-head">
-            <span class="card-title">젠포트 매매 예정</span>
-            <span class="card-meta" id="gpCardMeta">2계좌 · 30초 갱신</span>
+            <span class="card-title">젠포트 · 코인젠포트 매매 예정</span>
+            <span class="card-meta" id="gpCardMeta">3계좌 · 30초 갱신</span>
           </div>
           <div id="gpSummary"></div>
 
@@ -6738,6 +6779,38 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
           </div>
           <div class="gp-body" id="isaGenportRows"></div>
 
+          <!-- 코인젠포트(OKX · 터틀오리_초기버전#3) — BTC 15·28·38봉 게이트를 초 단위로 다시 칠한다 -->
+          <div class="gp-acct">
+            <div class="gp-acct-main">
+              <span class="gp-acct-name">OKX · 코인젠포트 <span class="acct-no">CA214156</span></span>
+              <span class="gp-acct-port" id="cnGenportPort">터틀오리_초기버전#3</span>
+            </div>
+            <span class="gp-sync" id="cnGenportMeta"><i></i>불러오는 중</span>
+          </div>
+          <div class="gp-body" id="cnGenportRows">
+            <div class="gp-cn-head">
+              <span class="gp-cn-px"><span id="cnBtcPx">—</span><i class="flat" id="cnBtc24">—</i></span>
+              <span class="gp-cn-state" id="cnGateState">일봉 계산 중</span>
+            </div>
+            <div class="gp-cn-row">
+              <div class="gp-cn-top"><span class="gp-cn-k">15봉<em>단기</em></span><span class="gp-cn-v flat" id="cnGap15">—</span></div>
+              <div class="gp-bar" id="cnBar15" role="img"><i id="cnFill15"></i><u id="cnTick15"></u><b id="cnPin15"></b></div>
+              <div class="gp-cn-sub">이평 <b id="cnMa15">—</b> · 고가 <b id="cnHi15">—</b><span id="cnHiD15"></span></div>
+            </div>
+            <div class="gp-cn-row">
+              <div class="gp-cn-top"><span class="gp-cn-k">28봉<em>중기</em></span><span class="gp-cn-v flat" id="cnGap28">—</span></div>
+              <div class="gp-bar" id="cnBar28" role="img"><i id="cnFill28"></i><u id="cnTick28"></u><b id="cnPin28"></b></div>
+              <div class="gp-cn-sub">이평 <b id="cnMa28">—</b> · 고가 <b id="cnHi28">—</b><span id="cnHiD28"></span></div>
+            </div>
+            <div class="gp-cn-row">
+              <div class="gp-cn-top"><span class="gp-cn-k">38봉<em>게이트</em></span><span class="gp-cn-v flat" id="cnGap38">—</span></div>
+              <div class="gp-bar" id="cnBar38" role="img"><i id="cnFill38"></i><u id="cnTick38"></u><b id="cnPin38"></b></div>
+              <div class="gp-cn-sub">이평 <b id="cnMa38">—</b> · 고가 <b id="cnHi38">—</b><span id="cnHiD38"></span></div>
+            </div>
+            <div class="gp-cn-sub" id="cnGateFoot">세 선 위 = 매수 허용, 아래 = 관망 · 보유 중이면 3선 이탈이 청산 기준입니다<span id="cnBarAsOf"></span></div>
+            <div id="cnGenportList"></div>
+          </div>
+
           <div class="fills">
             <div class="fills-head">
               <span class="card-title" id="fillsCount">오늘 체결 0건</span>
@@ -6746,6 +6819,11 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
             <div class="fill-sum" id="fillsSummary"></div>
             <div class="tl" id="fillsRows"></div>
             <div class="fill-more" id="fillsMore" style="display:none;"></div>
+          </div>
+
+          <div class="gp-foot">
+            젠포트 종목 선정식은 공개되지 않는 서버 계산이라 <b>발표 전(06:20 임시 · 07:40 확정) 예상은 낼 수 없습니다.</b>
+            대신 발표된 <b>매수·매도 예정 종목의 실시간 타점 도달률</b>, <b>보유 종목의 목표·손절 도달률</b>, <b>코인젠포트 15·28·38봉 실시간 예상</b>을 보여줍니다.
           </div>
         </section>
 
@@ -10523,10 +10601,10 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
         return "";
       };
       const COL = {
-        name: ["종목명", "name"], code: ["종목코드", "code"], qty: ["수량", "qty"],
+        name: ["코인명", "종목명", "name"], code: ["종목코드", "code"], qty: ["수량", "qty"],
         avg: ["매수가격", "매수가", "avg"], target: ["목표가", "target"], stop: ["손절가", "stop"],
         weight: ["비중", "weight"], buyDate: ["매수일", "buy_date"], rate: ["수익률", "rate"],
-        reason: ["사유", "reason"],
+        reason: ["사유", "reason"], maxHold: ["최대보유일", "max_hold"],
       };
       const body = isObj ? raw : raw.slice(1);
       return body.map(row => {
@@ -10539,7 +10617,7 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
           code: String(o.code || "").replace(/^A(?=\d)/, ""),
           qty: gpNum(o.qty), avg: gpNum(o.avg), target: gpNum(o.target),
           stop: gpNum(o.stop), weight: gpNum(o.weight), buyDate: String(o.buyDate || ""), rate: gpNum(o.rate),
-          reason: String(o.reason || "").trim(),
+          reason: String(o.reason || "").trim(), maxHold: String(o.maxHold || ""),
         };
       }).filter(Boolean);
     }
@@ -10562,29 +10640,73 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
       return `<div class="gp-state"><div class="gp-state-main">${main}</div>${sub ? `<div class="gp-state-sub">${sub}</div>` : ""}</div>`;
     }
 
+    // 목표·손절(또는 기준가·목표가) 사이에서 지금 가격이 어디에 있는지 4px 막대 하나로 본다.
+    // 양 끝이 무엇인지는 바로 옆 글자가 이미 말하고 있으므로 막대에는 숫자를 넣지 않는다.
+    function gpBarHtml(lo, hi, px) {
+      if (!(lo > 0) || !(hi > lo) || !(px > 0)) return "";
+      const pos = Math.max(0, Math.min(100, ((px - lo) / (hi - lo)) * 100));
+      return `<div class="gp-bar" role="img" aria-label="구간의 ${pos.toFixed(0)}% 지점"><i style="width:${pos.toFixed(2)}%"></i><b style="left:${Math.max(1.5, Math.min(98.5, pos)).toFixed(2)}%"></b></div>`;
+    }
+
     function gpRowHtml(r, side, warn) {
       const today = localYmdStr(Date.now());
       const bd = String(r.buyDate || "").replace(/\./g, "-");
       const sub = [];
+      let badge = "";
+      let bar = "";
       // 실시간 현재가 — 주식 앱을 켜지 않아도 젠포트 타점에 얼마나 가까운지 바로 보이게.
       const q = r.code ? qtQuoteOf(r.code) : null;
       const px = q && Number(q.price) > 0 ? Number(q.price) : (r.code ? qtPxCodeOf(r.name) : 0);
       const pct = q && Number.isFinite(Number(q.pct)) ? Number(q.pct) : null;
       if (px > 0) {
         const pctTxt = pct == null ? "" : ` <i class="gp-live-pct ${pct > 0 ? "up" : pct < 0 ? "down" : "flat"}">${pct > 0 ? "+" : ""}${pct.toFixed(2)}%</i>`;
-        let seg = `현재 <b class="gp-live-px">${px.toLocaleString()}원</b>${pctTxt}`;
-        if (r.target != null && r.target > 0) {
-          const gap = ((r.target - px) / px) * 100;
-          seg += ` · 목표까지 <b class="gp-gap ${gap >= 0 ? "up" : "down"}">${gap > 0 ? "+" : ""}${gap.toFixed(2)}%</b>`;
-        }
-        sub.push(seg);
+        sub.push(`현재 <b class="gp-live-px">${px.toLocaleString()}원</b>${pctTxt}`);
+      }
+      // 매수 예정 — 지금 기준가에 붙어 있으면 체결 권역, 위로 달아났으면 더 비싸게 사는 자리다.
+      if (side === "buy" && px > 0 && r.avg != null && r.avg > 0) {
+        const gap = (px / r.avg - 1) * 100;
+        badge = Math.abs(gap) < 0.5
+          ? `<span class="gp-badge">체결 권역</span>`
+          : gap < 0 ? `<span class="gp-badge is-under">기준가 아래 ${gap.toFixed(1)}%</span>`
+            : `<span class="gp-badge is-over">기준가 상회 +${gap.toFixed(1)}%</span>`;
+        if (r.target != null && r.target > r.avg) bar = gpBarHtml(r.avg, r.target, px);
+      }
+      // 보유 — 목표·손절 사이에서 지금 어디인지, 남은 보유일이 며칠인지.
+      if (side === "hold" && px > 0) {
+        const rt = r.avg > 0 ? (px / r.avg - 1) * 100 : null;
+        if (rt != null) sub.push(`평단 대비 <b class="gp-gap ${rt >= 0 ? "up" : "down"}">${rt > 0 ? "+" : ""}${rt.toFixed(1)}%</b>`);
+        if (r.target != null && r.target > 0) bar = gpBarHtml(r.stop != null && r.stop > 0 && r.stop < r.target ? r.stop : (r.avg || 0), r.target, px);
       }
       if (/^\d{4}-\d{2}-\d{2}$/.test(bd) && bd !== today) sub.push(`${bd.slice(5, 7)}/${bd.slice(8, 10)} 매수`);
       if (r.weight != null) sub.push(`비중 <b>${r.weight}%</b>`);
       else if (r.avg != null) sub.push(`단가 <b>${r.avg.toLocaleString()}원</b>`);
-      if (r.rate != null) sub.push(`수익 <b>${r.rate > 0 ? "+" : ""}${r.rate}%</b>`);
-      if (r.target != null) sub.push(`목표 <b>${r.target.toLocaleString()}원</b>`);
-      if (r.stop != null) sub.push(`손절 <b>${r.stop.toLocaleString()}원</b>`);
+      if (side !== "hold" && r.rate != null) sub.push(`수익 <b>${r.rate > 0 ? "+" : ""}${r.rate}%</b>`);
+      else if (side === "hold" && px <= 0 && r.rate != null) sub.push(`수익 <b>${r.rate > 0 ? "+" : ""}${r.rate}%</b>`);
+      // 목표·손절까지 거리 — 도달률(%)이 이 패널에서 가장 자주 보는 숫자다.
+      const hasT = r.target != null && r.target > 0;
+      const hasS = r.stop != null && r.stop > 0;
+      const gpGapTxt = v => (px > 0 && v > 0) ? ((v - px) / px) * 100 : null;
+      if (hasT) {
+        const g = gpGapTxt(r.target);
+        sub.push(side === "hold" && g != null
+          ? `목표까지 <b class="gp-gap up">${g > 0 ? "+" : ""}${g.toFixed(1)}%</b>`
+          : `목표 <b>${r.target.toLocaleString()}원</b>${g == null ? "" : ` <i class="gp-live-pct ${g >= 0 ? "up" : "down"}">(${g > 0 ? "+" : ""}${g.toFixed(1)}%)</i>`}`);
+      }
+      if (hasS) {
+        const g = gpGapTxt(r.stop);
+        sub.push(side === "hold" && g != null
+          ? `손절까지 <b class="gp-gap down">${g.toFixed(1)}%</b>`
+          : `손절 <b>${r.stop.toLocaleString()}원</b>`);
+      }
+      // 젠포트가 목표·손절을 아예 안 준 경우(ETF 장기 보유)는 두 번 쓰지 않고 한 번만 적는다.
+      if (side === "hold" && !hasT && !hasS) sub.push(`목표·손절 <b>미설정</b>`);
+      // 최대보유일 — 0일이면 오늘이 마지막 날이다. 1년이 넘으면 년/일로 끊어 읽는다.
+      const mh = String(r.maxHold || "").replace(/\./g, "-");
+      if (side === "hold" && /^\d{4}-\d{2}-\d{2}$/.test(mh)) {
+        const days = Math.round((Date.parse(mh + "T00:00:00") - Date.parse(today + "T00:00:00")) / 86400000);
+        const rest = days >= 365 ? `${Math.floor(days / 365)}년 ${(days % 365).toLocaleString()}일` : `${days.toLocaleString()}일`;
+        if (Number.isFinite(days)) sub.push(days > 0 ? `잔여 <b>${rest}</b>` : days === 0 ? `<b class="gp-gap up">오늘 만기</b>` : `<b class="gp-gap down">${(-days).toLocaleString()}일 경과</b>`);
+      }
       const qty = r.qty != null ? `${r.qty.toLocaleString()}주` : "";
       const amt = (r.qty != null && r.avg != null) ? Math.round(r.qty * r.avg) : null;
       const label = side === "buy" ? "매수" : (side === "sell" ? "매도" : "보유");
@@ -10592,10 +10714,11 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
         <span class="tag ${side}${warn ? " is-warn" : ""}">${label}</span>
         <div class="gp-main">
           <div class="gp-row-top">
-            <span class="gp-name">${escHtml(r.name)}${r.code ? `<span class="gp-code">${escHtml(r.code)}</span>` : ""}${warn ? ` <span class="badge" style="color:var(--warn);border-color:#E7D9B8;background:#FBF4E4;">확인 필요</span>` : ""}</span>
+            <span class="gp-name">${escHtml(r.name)}${r.code ? `<span class="gp-code">${escHtml(r.code)}</span>` : ""}${badge}${warn ? ` <span class="badge" style="color:var(--warn);border-color:#E7D9B8;background:#FBF4E4;">확인 필요</span>` : ""}</span>
             ${qty ? `<span class="gp-qty">${qty}</span>` : ""}
           </div>
           ${sub.length ? `<div class="gp-row-sub">${sub.map(t => `<span class="gp-seg">${t}</span>`).join(" · ")}</div>` : ""}
+          ${bar}
         </div>
         <span class="gp-amt">${amt != null ? amt.toLocaleString() + "원" : (r.weight != null ? r.weight + "%" : "")}</span>
       </div>`;
@@ -10672,18 +10795,147 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
         document.getElementById("kwGenportMeta"), document.getElementById("kwGenportPort"), document.getElementById("kwGenportRows"));
       const b = gpPanel("genport_isa", "3. 자산배분 isa v0.5",
         document.getElementById("isaGenportMeta"), document.getElementById("isaGenportPort"), document.getElementById("isaGenportRows"));
+      const c = renderCoinGenport();
+      gpCoinPaint(true);
       const sumEl = document.getElementById("gpSummary");
       if (sumEl) {
         const anyData = genportLive && genportLive.genport;
-        sumEl.innerHTML = anyData ? gpSumHtml(a.buy + b.buy, a.sell + b.sell) : "";
+        sumEl.innerHTML = anyData ? gpSumHtml(a.buy + b.buy + c.buy, a.sell + b.sell + c.sell) : "";
       }
       const meta = document.getElementById("gpCardMeta");
       if (meta) {
         const when = gpWhenLabel(genportLive && genportLive.updated_at);
         // 폰에서는 제목과 시각이 한 줄에 눌리므로 시각을 빼고 계좌 수만 남긴다.
         const narrow = window.innerWidth <= 640;
-        meta.textContent = when ? (narrow ? "2계좌" : `2계좌 · ${when} 동기화`) : (narrow ? "2계좌" : "2계좌 · 동기화 전");
+        meta.textContent = when ? (narrow ? "3계좌" : `3계좌 · ${when} 동기화`) : (narrow ? "3계좌" : "3계좌 · 동기화 전");
       }
+    }
+
+    // ── 코인젠포트 (OKX · 터틀오리_초기버전#3) ────────────────────
+    // Ver.2 전략의 BTC 게이트는 15·28·38봉(1Dutc 확정 종가) 이평이다. 세 선 위면 매수 허용,
+    // 아래면 관망이고, 보유 코인이 있을 때는 세 선 이탈이 청산 기준이 된다.
+    // 봉 값은 OKX 40일 일봉(MKT.ma)에서 오고, 바뀌는 숫자만 다시 칠한다(카드는 그대로 둔다).
+    let CN_HOLD = 0;   // 코인젠포트가 지금 들고 있는 코인 수 — 게이트 문구를 매수/보유/청산으로 가른다
+    function renderCoinGenport() {
+      const listEl = document.getElementById("cnGenportList");
+      const portEl = document.getElementById("cnGenportPort");
+      const metaEl = document.getElementById("cnGenportMeta");
+      if (!listEl) return { buy: 0, sell: 0 };
+      const when = gpWhenLabel(genportLive && genportLive.updated_at);
+      const isToday = !!when && String(genportLive.updated_at).slice(0, 10) === localYmdStr(Date.now());
+      if (metaEl) {
+        metaEl.className = "gp-sync" + (isToday ? "" : " is-stale");
+        metaEl.innerHTML = `<i></i>${when ? escHtml(when) + " 동기화" : "동기화 전"}`;
+      }
+      const port = genportLive && genportLive.coingenport ? genportLive.coingenport : null;
+      CN_HOLD = 0;
+      if (portEl) {
+        // 수집기가 남긴 포트 라벨("CA214156 터틀오리_초기버전#3")에서 ID를 떼고 이름만 남긴다.
+        const lab = (port && port.port_id) ? String(port.port_label || "").replace(port.port_id, "").trim() : "";
+        portEl.textContent = lab || (port && port.port_name ? prettyPortName(port.port_name) + " #3" : "터틀오리_초기버전#3");
+      }
+      if (!port) {
+        listEl.innerHTML = `<div class="gp-none">코인젠포트 자료가 아직 없습니다</div>`;
+        return { buy: 0, sell: 0 };
+      }
+      const buys = gpRows(port, "buy_targets");
+      const sells = gpRows(port, "sell_targets");
+      const holds = gpRows(port, "holdings");
+      CN_HOLD = holds.length;
+      // 포트 자산·봉 기준일은 수집기가 남긴 요약문에만 숫자로 있다(파일에 별도 필드 없음).
+      const sum = String(port.summary_text || "");
+      const asset = (sum.match(/현재 총 자산\s*([\d.,]+)\s*USDT/) || [])[1] || "";
+      const bd = sum.match(/기준일\s*:\s*\d{4}-(\d{2})-(\d{2})\s*(\d{2}:\d{2})/);
+      const head = `포트 자산 <b>${asset ? asset + " USDT" : "—"}</b> · 보유 <b>${holds.length}종목</b>`
+        + (bd ? ` · 젠포트 기준 <b>${Number(bd[1])}/${bd[2]} ${bd[3]}</b>` : "");
+      const coinRow = (r, side) => {
+        const unit = r.avg != null ? `${r.avg.toLocaleString("en-US", { maximumFractionDigits: 6 })} USDT` : "";
+        return `<div class="gp-row">
+          <span class="tag ${side}">${side === "buy" ? "매수" : side === "sell" ? "매도" : "보유"}</span>
+          <div class="gp-main"><div class="gp-row-top"><span class="gp-name">${escHtml(r.name)}</span>${r.qty != null ? `<span class="gp-qty">${r.qty.toLocaleString()}개</span>` : ""}</div>
+          ${unit ? `<div class="gp-row-sub">기준가 <b>${unit}</b></div>` : ""}</div>
+          <span class="gp-amt">${r.weight != null ? r.weight + "%" : ""}</span>
+        </div>`;
+      };
+      const grp = (key, label, list) => list.length
+        ? `<div class="gp-group"><div class="gp-group-head"><span class="gp-group-k ${key}">${label}</span><span class="gp-group-n">${list.length}종목</span></div>${list.map(r => coinRow(r, key)).join("")}</div>`
+        : "";
+      listEl.innerHTML = `<div class="gp-cn-sub" style="margin-top:11px">${head}</div>`
+        + grp("buy", "코인 매수 예정", buys) + grp("sell", "코인 매도 예정", sells) + grp("hold", "보유 코인", holds)
+        + (!buys.length && !sells.length && !holds.length ? `<div class="gp-none">매수·매도 예정 없음</div>` : "");
+      return { buy: buys.length, sell: sells.length };
+    }
+
+    // BTC가 15·28·38봉 이평/고가 어디에 있는지 — 값 자리만 초 단위로 다시 칠한다.
+    // 게이지 막대는 최근 n봉 최저~최고 구간이고, 가는 눈금이 그 n봉 이평, 점이 현재가다.
+    // 막대 끝(고가)에 닿으면 돌파 완료. 일봉이 없으면 숫자 대신 '—'를 두고 상태 문구로 이유를 적는다.
+    let gpCoinAt = 0;
+    function gpCoinPaint(force) {
+      const now = Date.now();
+      if (!force && now - gpCoinAt < 800) return;   // 초 단위 틱마다 부르므로 0.8초에 한 번만 DOM을 만진다
+      gpCoinAt = now;
+      const px = Number(MKT.last) || 0;
+      const ma = MKT.ma;
+      const usd0 = v => "$" + Math.round(v).toLocaleString("en-US");
+      const pxEl = document.getElementById("cnBtcPx");
+      if (pxEl) pxEl.textContent = px > 0 ? "$" + px.toLocaleString("en-US", { maximumFractionDigits: 1 }) : "—";
+      const dEl = document.getElementById("cnBtc24");
+      if (dEl) {
+        const d = (px > 0 && MKT.open24h > 0) ? (px / MKT.open24h - 1) * 100 : null;
+        dEl.textContent = d == null ? "—" : (d > 0 ? "+" : "") + d.toFixed(2) + "%";
+        dEl.className = d == null ? "flat" : d > 0 ? "up" : d < 0 ? "down" : "flat";
+      }
+      const asOfEl = document.getElementById("cnBarAsOf");
+      if (asOfEl) asOfEl.textContent = (ma && ma.asOf) ? ` · 일봉 ${ma.asOf.slice(5, 7)}/${ma.asOf.slice(8, 10)} 확정(UTC)` : "";
+      const above = [];
+      [15, 28, 38].forEach(n => {
+        const v = ma ? Number(ma["ma" + n]) : 0;
+        const hi = ma ? Number(ma["hi" + n]) : 0;
+        const lo = ma ? Number(ma["lo" + n]) : 0;
+        const gEl = document.getElementById("cnGap" + n);
+        const mEl = document.getElementById("cnMa" + n);
+        const hEl = document.getElementById("cnHi" + n);
+        const hdEl = document.getElementById("cnHiD" + n);
+        const barEl = document.getElementById("cnBar" + n);
+        const fill = document.getElementById("cnFill" + n);
+        const tickEl = document.getElementById("cnTick" + n);
+        const pin = document.getElementById("cnPin" + n);
+        if (mEl) mEl.textContent = v > 0 ? usd0(v) : "—";
+        if (hEl) hEl.textContent = hi > 0 ? usd0(hi) : "—";
+        if (!(v > 0) || !(px > 0)) {
+          if (gEl) { gEl.textContent = "—"; gEl.className = "gp-cn-v flat"; }
+          if (hdEl) hdEl.textContent = "";
+          return;
+        }
+        // 이평 대비 괴리율 — 이 패널에서 가장 먼저 읽히는 숫자
+        const gap = (px / v - 1) * 100;
+        if (gEl) { gEl.textContent = (gap > 0 ? "+" : "") + gap.toFixed(1) + "%"; gEl.className = "gp-cn-v " + (gap > 0 ? "up" : gap < 0 ? "down" : "flat"); }
+        if (px >= v) above.push(n);
+        // 고가까지 몇 % 남았는지(돌파 예상가) + 게이지 위치
+        if (hi > 0) {
+          if (hdEl) hdEl.textContent = px >= hi ? " · 돌파 완료" : ` · 도달까지 ${(((hi - px) / px) * 100).toFixed(1)}%`;
+          if (hi > lo && lo > 0) {
+            const at = p => Math.max(1.5, Math.min(98.5, ((p - lo) / (hi - lo)) * 100));
+            const pos = at(px), posMa = at(v);
+            if (fill) fill.style.width = pos.toFixed(2) + "%";
+            if (pin) pin.style.left = pos.toFixed(2) + "%";
+            if (tickEl) tickEl.style.left = posMa.toFixed(2) + "%";
+            if (barEl) barEl.setAttribute("aria-label", `${n}봉 최저 ${usd0(lo)} ~ 최고 ${usd0(hi)} · 현재가 ${pos.toFixed(0)}% 지점 · 이평 ${posMa.toFixed(0)}%`);
+          }
+        } else if (hdEl) hdEl.textContent = "";
+      });
+      const st = document.getElementById("cnGateState");
+      if (!st) return;
+      if (!ma || !px) {
+        st.className = "gp-cn-state";
+        st.textContent = MKT.maErr ? "일봉 재조회 중" : "일봉 계산 중";
+        return;
+      }
+      const n = above.length;
+      st.className = "gp-cn-state " + (n === 3 ? "is-live" : n === 0 ? "is-warn" : "");
+      // 보유 중에 세 선을 다 잃으면 전략의 청산 기준에 닿은 것이다(관망으로 적지 않는다).
+      st.textContent = (CN_HOLD > 0 && n === 0) ? "청산 기준 · 3선 아래"
+        : n === 3 ? "매수 신호 · 3선 위" : n === 0 ? "관망 · 3선 아래" : `관망 · ${n}선 위`;
     }
 
     // ── LIVE 마켓 스트립 · OKX WebSocket ───────────────────────────────
@@ -10771,6 +11023,7 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
         subEl.title = `24h 저가 ${lsUsd(MKT.low24h, 1)} · 고가 ${lsUsd(MKT.high24h, 1)}`;
       }
       lsRenderGate();
+      try { gpCoinPaint(); } catch (e) {}   // 코인젠포트 15·28·38봉 게이지도 같은 틱에 (0.8초 스로틀)
       try { spotBtcTick(); } catch (e) {}
       try { alBtc(); } catch (e) {}
       hpSparkDraw();                              // v13.1 — BTC 1초 틱에도 끝점 좌표를 다시 맞춘다
@@ -10818,13 +11071,25 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
         const closes = rows.map(x => Number(x[4])).filter(v => Number.isFinite(v) && v > 0);
         if (closes.length < 38) throw new Error("closes " + closes.length);
         const ma = n => closes.slice(0, n).reduce((a, b) => a + b, 0) / n;
+        // n봉 최저·최고 — 터틀 돌파/이탈 기준가. 확정 봉만 쓰므로 오늘 만들어지는 봉은 빠진다.
+        const hi = n => {
+          const hs = rows.slice(0, n).map(x => Number(x[2])).filter(v => Number.isFinite(v) && v > 0);
+          return hs.length >= n ? Math.max(...hs) : 0;
+        };
+        const lo = n => {
+          const ls = rows.slice(0, n).map(x => Number(x[3])).filter(v => Number.isFinite(v) && v > 0);
+          return ls.length >= n ? Math.min(...ls) : 0;
+        };
         MKT.ma = {
           ma15: ma(15), ma28: ma(28), ma38: ma(38),
+          hi15: hi(15), hi28: hi(28), hi38: hi(38),
+          lo15: lo(15), lo28: lo(28), lo38: lo(38),
           asOf: new Date(Number(rows[0][0])).toISOString().slice(0, 10),   // 확정 봉 날짜(UTC) — 원래 epoch 앞 10자리를 그대로 쓰고 있었다
         };
         MKT.maErr = "";
         MKT.maAt = Date.now();
         lsRenderGate();
+        try { gpCoinPaint(true); } catch (e) {}
       } catch (e) {
         MKT.maErr = String(e);
         // 60초 뒤 다시 시도 (매초 재요청하지 않게)
