@@ -515,8 +515,6 @@
     .dv-legend i.past { background: #B9BACB; }
     .dv-legend i.future { background: var(--accent-soft); border: 1px solid #C9CCE6; }
 
-    .dv-mhead { display: flex; justify-content: space-between; gap: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line-2); font-size: 11px; color: var(--ink-3); letter-spacing: 0.01em; }
-    .dv-mhead b { font-weight: 600; color: var(--ink-2); }
     .dv-mrow { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px solid #F7F5F1; font-size: 11.5px; }
     .dv-mrow .m { color: var(--ink-3); letter-spacing: 0.01em; }
     .dv-mrow .v { font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
@@ -582,7 +580,6 @@
     .btn-ghost:hover { border-color: var(--line-2); color: var(--ink); }
 
     /* 매매일지 요약(4칸)과 리스크·입출금 줄을 같은 4열로 붙여 세로선을 맞춘다 */
-    #journalRiskGrid, #journalTransferGrid { margin-top: -1px; }
     @media (max-width: 899px) {
       /* 4칸이므로 마지막 칸이 한 줄을 다 쓰지 않는다 — 홀수 규칙을 끈다 */
       #journalRiskGrid > .stat-item, #journalTransferGrid > .stat-item { grid-column: auto; }
@@ -694,13 +691,11 @@
     .note-toggle-hint { font-size: 11.5px; color: var(--ink-3); padding-left: 14px; margin-top: 2px; }
     .note-full { display: none; margin-top: 10px; margin-left: 14px; padding: 16px; background: var(--sunken); border: 1px solid var(--line); border-radius: var(--r-inner); font-size: 12.5px; color: var(--ink); line-height: 1.6; }
     .note-row.open .note-full { display: block; }
-    .nf-head { font-size: 11.5px; font-weight: 500; color: var(--ink-3); padding-bottom: 9px; margin-bottom: 9px; border-bottom: 1px solid var(--line); }
     .nf-kv { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 12.5px; }
     .nf-kv:last-of-type { border-bottom: none; }
     /* 라벨이 한 글자 폭으로 찌그러져 세로로 쌓이지 않게 — 라벨은 최소 32%, 값은 남는 폭에서 줄바꿈 */
     .nf-k { color: var(--ink-2); flex: 1 1 auto; min-width: 32%; word-break: keep-all; overflow-wrap: break-word; }
     .nf-v { color: var(--ink); font-weight: 600; text-align: right; flex: 0 1 auto; min-width: 0; word-break: keep-all; }
-    .nf-sub { padding: 4px 0 4px 12px; font-size: 11.5px; color: var(--ink-2); }
     .nf-foot { margin-top: 9px; padding-top: 9px; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--ink-3); }
     .seo-sec { padding: 13px 0; border-bottom: 1px solid var(--line); }
     .seo-sec:last-child { border-bottom: none; padding-bottom: 0; }
@@ -1133,7 +1128,6 @@
     .fill-row .t { font-size: 11px; color: var(--ink-4); letter-spacing: 0.02em; }
     .fill-row .nm { font-size: 11.5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .fill-row .sd { font-size: 11px; color: var(--ink-3); text-align: right; white-space: nowrap; }
-    .fill-row .am { font-size: 11px; text-align: right; white-space: nowrap; }
     .fill-more { display: flex; justify-content: space-between; gap: 8px; padding-top: 8px; font-size: 11px; color: var(--ink-4); }
     .fill-more button { border: 0; background: none; color: var(--ink-3); font-family: inherit; font-size: 11px; cursor: pointer; }
     .fill-more button:hover { color: var(--ink); }
@@ -1238,7 +1232,6 @@
     .empty-note { border-radius: var(--r-inner); }
     .search-box { border-radius: var(--r-ctrl); }
     .btn-ghost, .date-toggle, .mini-select { border-radius: var(--r-ctrl); }
-    .fire { color: var(--up); }
 
     @media (max-width: 1080px) {
 
@@ -1518,7 +1511,6 @@
        배당 성장 — 원금 대비 배당률(YoC) · 단계 · 시뮬레이터 (2026-12-10)
        숫자는 전부 tabular-nums, 실제 기록과 시뮬레이션은 배지·바탕으로 구분
        ══════════════════════════════════════════════════════════════ */
-    #divStats { margin-top: 14px; }
 
     .dv-block { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line-2); }
     .dv-block-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
@@ -1661,7 +1653,6 @@
 
     /* 모바일 — 배당 요약은 2×2, YoC 막대는 폭을 다 쓰고 금액은 아래 줄로 */
     @media (max-width: 639px) {
-      #divStats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       #divStats > .stat-item { padding: 11px 12px; }
       #divStats > .stat-item:nth-child(odd) { padding-left: 0; }
       #divStats > .stat-item:nth-child(even) { padding-right: 0; }
@@ -2628,12 +2619,6 @@
     .sh-price .v { font-size: 26px; font-weight: 600; letter-spacing: -0.028em; font-variant-numeric: tabular-nums; }
     .sh-price .d { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
     .sh-chart { margin-top: 6px; position: relative; }
-    .sh-pin {
-      position: absolute; transform: translate(-50%, -50%); min-width: 13px; height: 13px;
-      border-radius: 999px; color: #fff; font-size: 8px; font-weight: 700; line-height: 13px;
-      text-align: center; box-shadow: 0 0 0 1.5px #fff; pointer-events: none; z-index: 1;
-      font-variant-numeric: tabular-nums; letter-spacing: 0;
-    }
     .sh-pin.is-buy { background: var(--up); }
     .sh-pin.is-sell { background: var(--down); }
     .sh-chart svg { width: 100%; height: 158px; display: block; }
@@ -2642,9 +2627,6 @@
       background: var(--sunken); border: 1px solid var(--line); border-radius: var(--r-inner);
       font-size: 12px; color: var(--ink-3); line-height: 1.6; word-break: keep-all;
     }
-    .sh-axis { display: flex; justify-content: space-between; margin-top: 4px; font-size: 11px; color: var(--ink-3); }
-    .sh-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 7px; font-size: 11px; color: var(--ink-3); }
-    .sh-legend i { display: inline-block; width: 10px; height: 0; border-top: 1px dashed var(--ink-3); vertical-align: 3px; margin-right: 5px; }
     .sh-legend i.solid { border-top-style: solid; }
     .sh-grid {
       display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2949,16 +2931,7 @@
     .sh-budget .v { margin-top: 2px; font-size: 13px; font-weight: 600; letter-spacing: -0.012em; font-variant-numeric: tabular-nums; }
     .sh-budget .v b { font-weight: 700; color: var(--accent); }
     .sh-budget .s { margin-top: 2px; font-size: 11px; color: var(--ink-4); line-height: 1.5; word-break: keep-all; }
-    .sh-xline { position: absolute; width: 1px; background: rgba(23, 21, 15, 0.26); pointer-events: none; }
-    .sh-xline[hidden], .sh-tip[hidden] { display: none; }
-    .sh-tip {
-      position: absolute; z-index: 2; pointer-events: none; transform: translateX(-50%);
-      background: rgba(23, 21, 15, 0.92); color: #fff; padding: 5px 8px; border-radius: 7px;
-      font-size: 11px; line-height: 1.45; white-space: nowrap; font-variant-numeric: tabular-nums;
-    }
-    .sh-tip b { font-weight: 600; }
     .sh-tip .p { color: rgba(255, 255, 255, 0.72); }
-    .sh-pin-note { margin-top: 8px; font-size: 11px; line-height: 1.6; color: var(--ink-3); background: var(--sunken); border-radius: 6px; padding: 6px 8px; word-break: keep-all; }
 
     /* ── 2026-12-11 수급 · 주도주 · 뉴스 ───────────────────────────── */
     .sec-link {
@@ -3015,26 +2988,16 @@
     }
 
     /* 종목 상세 — 수급 · 뉴스·공시 */
-    .sh-sup { margin-top: 14px; }
     .sh-block-head {
       display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
       font-size: 11.5px; font-weight: 600; color: var(--ink-2); letter-spacing: -0.01em; padding-bottom: 6px;
       border-bottom: 1px solid var(--line);
     }
     .sh-block-head .k { font-size: 11px; font-weight: 500; color: var(--ink-4); }
-    .sh-sup-now { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; margin-top: 8px; background: var(--line); border: 1px solid var(--line); border-radius: var(--r-inner); overflow: hidden; }
-    .sh-sup-now > div { background: var(--surface); padding: 8px 10px; min-width: 0; }
     .sh-sup-now .k { font-size: 11px; color: var(--ink-3); }
     .sh-sup-now .v { margin-top: 1px; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
     .sh-sup-now .s { margin-top: 1px; font-size: 11px; color: var(--ink-4); font-variant-numeric: tabular-nums; }
-    .sh-sup-days { margin-top: 8px; }
-    .sh-sup-day {
-      display: grid; grid-template-columns: 42px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 6px;
-      padding: 5px 0; border-bottom: 1px solid var(--line); font-size: 11.5px; font-variant-numeric: tabular-nums;
-    }
-    .sh-sup-day:last-child { border-bottom: 0; }
     .sh-sup-day .d { color: var(--ink-4); font-size: 11px; }
-    .sh-sup-day b { font-weight: 600; }
     .sh-sup-day .lab { display: block; font-size: 11px; color: var(--ink-4); font-weight: 500; }
     .sh-news { margin-top: 16px; }
     .sh-news-list { display: flex; flex-direction: column; }
@@ -3321,7 +3284,6 @@
     [data-theme="dark"] .dv-plan-track > i.is-done { background: #58c193; }
     [data-theme="dark"] .sh-x:hover { background: #262a33; }
     [data-theme="dark"] .icon-btn:hover { background: rgba(255, 255, 255, 0.07); }
-    [data-theme="dark"] .sh-pin { box-shadow: 0 0 0 1.5px var(--surface); }
     [data-theme="dark"] .sheet-veil { background: rgba(6, 8, 12, 0.55); }
     [data-theme="dark"] .tick-up { animation-name: tickUpDark; }
     [data-theme="dark"] .tick-down { animation-name: tickDownDark; }
@@ -4672,7 +4634,6 @@
 
     /* ══ 1. 복권 — Lotto Lab ════════════════════════════════════ */
     .ll-lab { position: relative; }
-    .ll-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .ll-head .ll-meta { margin-left: auto; font-size: 11.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
     .ll-slots {
       display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 52px;
@@ -4718,7 +4679,6 @@
     #lotGenRows .gen-row:hover { background: var(--sunken); }
     .ll-hint { margin-top: 10px; font-size: 11.5px; color: var(--ink-3); line-height: 1.55; word-break: keep-all; }
     .ll-hint b { font-weight: 600; color: var(--ink-2); }
-    .ll-stage-note { display: none; }
     .lot-heat-cell.is-in { box-shadow: inset 0 0 0 1.6px var(--accent); }
     .lot-heat-cell.is-in b { color: var(--accent); }
     .ll-mode { margin-top: 12px; display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 999px; background: var(--sunken); }
@@ -4888,10 +4848,6 @@
     .smx-insp .si-link:hover { text-decoration: underline; }
 
     /* ══ 4. 방글이 작업일지 — 24시간 활동 리본 ═════════════════ */
-    .wl-ops { margin-top: 12px; padding: 13px 14px 12px; border: 1px solid var(--line); border-radius: var(--r-inner); background: var(--surface); }
-    .wl-ops-h { display: flex; align-items: baseline; gap: 8px; font-size: 11.5px; color: var(--ink-3); margin-bottom: 8px; }
-    .wl-ops-h b { font-weight: 600; color: var(--ink-2); letter-spacing: 0.01em; }
-    .wl-ops-h .wl-ops-meta { margin-left: auto; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .wl-rail { position: relative; height: 60px; margin: 0 2px; }
     .wl-rail-track { position: absolute; left: 0; right: 0; top: 64%; height: 3px; border-radius: 999px; background: var(--sunken); border: 1px solid var(--line); transform: translateY(-50%); }
     .wl-rail-track i { position: absolute; inset: 0; border-radius: inherit; background: color-mix(in srgb, var(--accent) 12%, transparent); }
@@ -5775,7 +5731,6 @@ html.v17-head-hide #v18Prog, html.v17-clean #v18Prog { display: none; }
 /* 체결 피드 — 3건 + 더 보기 */
 .v17-feed .v18-more { font-size: 12px; color: var(--ink-4); padding: 6px 0 0; }
 /* 매매일지 체결 필터 칩 */
-#jFillsHead { display: flex; align-items: center; gap: 8px; }
 #fillsTodayBtn.is-on { background: var(--ink); color: var(--surface); border-color: var(--ink); }
 html[data-theme="dark"] #fillsTodayBtn.is-on { background: var(--accent); color: #12141a; border-color: var(--accent); }
 /* 모바일 상단바 — 중복 탭 제거(하단 독이 같은 역할) */
@@ -9173,6 +9128,12 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
       const sign = n > 0 ? "+" : "";
       return sign + Math.round(n).toLocaleString() + "원";
     }
+    // 수량 — 미래에셋 미국주식은 0.031952주처럼 소수점 6자리까지 온다. 정수 계좌는 그대로 정수로.
+    function fmtQty(q) {
+      const n = Number(q) || 0;
+      if (Number.isInteger(n)) return n.toLocaleString();
+      return n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 6 });
+    }
     function fmtUsd(n) {
       const sign = n > 0 ? "+" : n < 0 ? "-" : "";
       return sign + "$" + Math.abs(n).toFixed(2);
@@ -10368,15 +10329,15 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
       const el = document.getElementById("seoGa4Body");
       if (!g || !el) return;
       const ga4PeriodEl = document.getElementById("seoGa4Period");
-      ga4PeriodEl.innerHTML = `${g.period || '최근 7일'} · <span class="nw">한국 ${(g.active_users_kr || 0).toLocaleString()}명</span>`;
+      ga4PeriodEl.innerHTML = `${escHtml(g.period || '최근 7일')} · <span class="nw">한국 ${(g.active_users_kr || 0).toLocaleString()}명</span>`;
       const srcs = g.top_sources || [];
       const pages = g.top_pages_7d || g.top_pages || [];
       el.innerHTML = `
         <div class="nf-kv"><span class="nf-k">오가닉 검색 세션</span><span class="nf-v c-up">${(g.organic_sessions || 0).toLocaleString()}세션 (${g.organic_growth || '-'})</span></div>
         <div style="margin:10px 0 6px;font-size:12px;font-weight:500;color:var(--ink);">유입 소스 비중</div>
-        ${srcs.length ? srcs.map(s => `<div class="nf-kv"><span class="nf-k">${s.source}</span><span class="nf-v">${Number(s.sessions || 0).toLocaleString()}세션${s.change ? ` (${s.change})` : ""}</span></div>`).join("") : emptyState("유입 소스 데이터가 없습니다.")}
+        ${srcs.length ? srcs.map(s => `<div class="nf-kv"><span class="nf-k">${escHtml(s.source)}</span><span class="nf-v">${Number(s.sessions || 0).toLocaleString()}세션${s.change ? ` (${s.change})` : ""}</span></div>`).join("") : emptyState("유입 소스 데이터가 없습니다.")}
         <div style="margin:12px 0 6px;font-size:12px;font-weight:500;color:var(--ink);">7일 급상승 인기 글</div>
-        ${pages.length ? pages.map(p => `<div class="nf-kv"><span class="nf-k" style="flex:1;min-width:0;white-space:normal;line-height:1.4;">${p.page || p.title || "-"}</span><span class="nf-v c-up" style="flex-shrink:0;white-space:nowrap;">${Number(p.views || 0).toLocaleString()}뷰${p.change ? ` (${p.change})` : ""}</span></div>`).join("") : emptyState("7일 인기 글 데이터가 없습니다.")}
+        ${pages.length ? pages.map(p => `<div class="nf-kv"><span class="nf-k" style="flex:1;min-width:0;white-space:normal;line-height:1.4;">${escHtml(p.page || p.title || "-")}</span><span class="nf-v c-up" style="flex-shrink:0;white-space:nowrap;">${Number(p.views || 0).toLocaleString()}뷰${p.change ? ` (${p.change})` : ""}</span></div>`).join("") : emptyState("7일 인기 글 데이터가 없습니다.")}
       `;
     }
 
@@ -10487,23 +10448,23 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
       }
       const sections = r.sections || [];
       document.getElementById("seoDailyReportBody").innerHTML = `
-        <div style="font-size:15px;font-weight:500;color:var(--ink);margin-bottom:6px;line-height:1.4;">${r.headline}</div>
-        <div class="seo-sec-p" style="margin-bottom:8px;">${r.summary}</div>
+        <div style="font-size:15px;font-weight:500;color:var(--ink);margin-bottom:6px;line-height:1.4;">${escHtml(r.headline)}</div>
+        <div class="seo-sec-p" style="margin-bottom:8px;">${escHtml(r.summary)}</div>
         ${sections.map(s => `
           <div class="seo-sec">
             <div class="seo-sec-h">${escHtml(s.title)}</div>
-            ${s.body ? `<div class="seo-sec-p">${s.body}</div>` : ''}
-            ${(s.items || []).length ? `<ul class="seo-sec-ul">${s.items.map(i => `<li>${i}</li>`).join("")}</ul>` : ''}
+            ${s.body ? `<div class="seo-sec-p">${escHtml(s.body)}</div>` : ''}
+            ${(s.items || []).length ? `<ul class="seo-sec-ul">${s.items.map(i => `<li>${escHtml(i)}</li>`).join("")}</ul>` : ''}
           </div>
         `).join("")}
         ${!sections.length ? `
           <div class="seo-sec">
             <div class="seo-sec-h">실행 · 색인 관리 내역</div>
-            <ul class="seo-sec-ul">${(r.actions_taken || []).map(a => `<li>${a}</li>`).join("")}</ul>
+            <ul class="seo-sec-ul">${(r.actions_taken || []).map(a => `<li>${escHtml(a)}</li>`).join("")}</ul>
           </div>
           <div class="seo-sec">
             <div class="seo-sec-h">헤르메스 AI 운영 지침</div>
-            <div class="seo-sec-p">${r.hermes_directive || '-'}</div>
+            <div class="seo-sec-p">${escHtml(r.hermes_directive || '-')}</div>
           </div>
         ` : ''}
         ${r.hermes_prompt ? `
@@ -10546,10 +10507,10 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
         <div class="holding-row" style="flex-direction:column;align-items:stretch;gap:6px;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
             <a href="${safeHref(p.url)}" target="_blank" rel="noopener noreferrer" style="font-size:13px;font-weight: 500;color:var(--ink);text-decoration:none;">${escHtml(p.title)}</a>
-            <span class="t-num" style="font-size:11px;color:var(--ink-3);">${p.lastmod}</span>
+            <span class="t-num" style="font-size:11px;color:var(--ink-3);">${escHtml(p.lastmod)}</span>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;font-size:11px;">
-            <span class="badge" style="background:var(--surface-2);">G: ${p.google}${p.google_reason && p.google_reason !== '-' ? ' (' + p.google_reason + ')' : ''}</span>
+            <span class="badge" style="background:var(--surface-2);">G: ${p.google}${p.google_reason && p.google_reason !== '-' ? ' (' + escHtml(p.google_reason) + ')' : ''}</span>
             <span class="badge" style="background:var(--surface-2);">N: ${p.naver}</span>
             <span class="badge" style="background:var(--surface-2);">D: ${p.daum}</span>
           </div>
@@ -12272,7 +12233,8 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
 
     // 숫자를 다시 그린다 — 화면에 떠 있는 숫자끼리 어긋나지 않도록 전체 렌더를 다시 돌린다.
     function qtRepaint() {
-      if (!payload) return;
+      // 문서가 숨은 동안(다른 탭·화면 꺼짐)에는 그리지 않는다 — 돌아오면 다음 틱이 한 번 그린다.
+      if (!payload || document.hidden) return;
       if (typeof currentMode !== "undefined" && currentMode !== "portfolio") return;
       const ae = document.activeElement;
       const typing = ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);
@@ -12794,22 +12756,6 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
     // ── 종목 상세 시트 ─────────────────────────────────────────────
     let sheetKey = null;
     let sheetReturnFocus = null;
-    function moTradeMinute(t) {
-      if (!t || t.time_known === false || t.date_basis) return null;
-      const m = String(t.time || "").match(/^(\d{1,2}):(\d{2})/);
-      if (!m) return null;
-      const v = Number(m[1]) * 100 + Number(m[2]);
-      if (v < 900 || v > 1530) return null;
-      return v;
-    }
-    function moSheetTrades(acct, name) {
-      const src = ACCT_SOURCE[acct] || null;
-      const today = localYmdStr(Date.now());
-      return mergedTradeList().filter(t =>
-        String(t.date) === today && String(t.symbol) === String(name) && (!src || t.source === src));
-    }
-    // ── (구) 1분 라인 차트 — 2026-12-11 v4 부터는 상세 시트가 캔들차트(csHtml)를 쓴다.
-    //    지우지 않고 남겨 두는 이유: 되돌릴 때 참고할 원본 계산(축 범위·핀 위치)이 그대로 들어 있다.
     //  수급(외인·기관) · 오늘 시장 주도주 · 종목 뉴스/공시
     //   · /?supply=…  60초(장 마감 10분)  · /?leaders=1  25초  · /?news=…  5분
     //  같은 Worker 라서 추가 도메인·키가 없다. 실패는 조용히 넘긴다.
@@ -14063,8 +14009,9 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
       if (!hero) return;
       const card = document.getElementById("divCard");
       // 배당·분배금은 오래 들고 가는 돈만 — 키움 일반은 단기 매매라 제외한다(사용자 지시 2026-12-10).
-      // 그래서 키움 일반·OKX·미래에셋(잔고 0원) 탭에서는 카드 자체를 감춘다.
-      if (currentAcct === "okx" || currentAcct === "kiwoom" || currentAcct === "mirae") { card.style.display = "none"; return; }
+      // 그래서 키움 일반·OKX 탭에서는 카드 자체를 감춘다. 미래에셋 미국주식은 2026-12-16 배당 10종목이
+      // 합산돼 ISA·토스와 같은 축으로 센다(소수점 수량 그대로).
+      if (currentAcct === "okx" || currentAcct === "kiwoom") { card.style.display = "none"; return; }
       card.style.display = "block";
       const nextWrap = document.getElementById("divNextRows");
       const rowsEl = document.getElementById("divRows");
@@ -14072,7 +14019,7 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
       const subEl = document.getElementById("divCardSub");
       const items = dividendItems();
       const holds = [];
-      [["isa", "키움 ISA", "kiwoom_isa"], ["toss", "토스 연금", "toss"]].forEach(([acct, label, key]) => {
+      [["isa", "키움 ISA", "kiwoom_isa"], ["toss", "토스 연금", "toss"], ["mirae", "미래에셋", "mirae"]].forEach(([acct, label, key]) => {
         if (currentAcct !== "all" && currentAcct !== acct) return;
         const acctObj = ((payload.latest || {})[key]) || {};
         (acctObj.stocks || []).forEach(s => {
@@ -14130,10 +14077,10 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
         const dv = h.dv;
         const badge = `<span class="badge" style="--badge-c:var(--c-${h.acct})">${escHtml(h.acctLabel)}</span>`;
         if (!dv) {
-          return `<div class="div-row is-none"><div class="dr-left"><div class="dr-name">${escHtml(h.name)} ${badge}</div><div class="dr-sub">${h.qty.toLocaleString()}주 · 배당 정보 없음(다음 갱신에 조회)</div></div><div class="dr-right"><div class="dr-amt">-</div><div class="dr-rate"></div></div></div>`;
+          return `<div class="div-row is-none"><div class="dr-left"><div class="dr-name">${escHtml(h.name)} ${badge}</div><div class="dr-sub">${fmtQty(h.qty)}주 · 배당 정보 없음(다음 갱신에 조회)</div></div><div class="dr-right"><div class="dr-amt">-</div><div class="dr-rate"></div></div></div>`;
         }
         if (dv.pays !== true) {
-          return `<div class="div-row is-none"><div class="dr-left"><div class="dr-name">${escHtml(h.name)} ${badge}</div><div class="dr-sub">${h.qty.toLocaleString()}주 · ${escHtml(dv.note || "무배당")}</div></div><div class="dr-right"><div class="dr-amt">${dv.pays === false ? "0원 (무배당)" : "-"}</div><div class="dr-rate"></div></div></div>`;
+          return `<div class="div-row is-none"><div class="dr-left"><div class="dr-name">${escHtml(h.name)} ${badge}</div><div class="dr-sub">${fmtQty(h.qty)}주 · ${escHtml(dv.note || "무배당")}</div></div><div class="dr-right"><div class="dr-amt">${dv.pays === false ? "0원 (무배당)" : "-"}</div><div class="dr-rate"></div></div></div>`;
         }
         const amt = Number(dv.dps_ttm || 0) * h.qty;
         const yld = h.cur ? (Number(dv.dps_ttm || 0) / h.cur * 100) : Number(dv.yield_pct || 0);
@@ -14145,7 +14092,7 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
         return `<div class="div-row">
           <div class="dr-left">
             <div class="dr-name">${escHtml(h.name)} ${badge}</div>
-            <div class="dr-sub">${h.qty.toLocaleString()}주 · 평가 <b>${fmtWon(h.cur * h.qty)}</b>${h.pct != null ? ` <i class="dr-pct ${h.pct > 0 ? "up" : h.pct < 0 ? "down" : "flat"}">${h.pct > 0 ? "+" : ""}${h.pct.toFixed(2)}%</i>` : ""} · 주당 ${Number(dv.dps_ttm || 0).toLocaleString()}원 · ${escHtml(dv.freq_label || "")}<br>${whenParts.join(" · ")}${dv.next && dv.next.pay_prec === "month" ? " <span class=\"nw\">(주총 후)</span>" : ""}</div>
+            <div class="dr-sub">${fmtQty(h.qty)}주 · 평가 <b>${fmtWon(h.cur * h.qty)}</b>${h.pct != null ? ` <i class="dr-pct ${h.pct > 0 ? "up" : h.pct < 0 ? "down" : "flat"}">${h.pct > 0 ? "+" : ""}${h.pct.toFixed(2)}%</i>` : ""} · 주당 ${Number(dv.dps_ttm || 0).toLocaleString()}원 · ${escHtml(dv.freq_label || "")}<br>${whenParts.join(" · ")}${dv.next && dv.next.pay_prec === "month" ? " <span class=\"nw\">(주총 후)</span>" : ""}</div>
           </div>
           <div class="dr-right">
             <div class="dr-amt">${fmtWon(amt)}</div>
@@ -14155,7 +14102,7 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
       }).join("") + (() => {
         const others = holds.filter(h => !(h.dv && h.dv.pays === true));
         if (!others.length) return "";
-        const names = others.map(h => `${escHtml(h.name)} ${h.qty.toLocaleString()}주`).join(", ");
+        const names = others.map(h => `${escHtml(h.name)} ${fmtQty(h.qty)}주`).join(", ");
         return `<div class="dv-hold-note">배당 정보 없음 ${others.length}종목 — ${names} · 다음 갱신에 조회</div>`;
       })();
       // ── 향후 12개월 예상 · 연도별 성장 ──────────────────────────────
@@ -14188,7 +14135,7 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
         + "시뮬레이터·목표 역산은 현재 가중 배당률이 그대로 유지되고 배당을 전액 재투자한다고 가정한 단순 계산이며, 세금·수수료는 넣지 않았습니다(주가·배당률이 변하면 기간도 달라집니다). "
         + "월별 막대는 지급일이 아니라 <b>배당기준일이 속한 달</b>로 묶었습니다 — 실제 입금은 그다음 영업일입니다. "
         + "성장 기록·연도별 기록은 네 계좌를 합친 값만 있어 한 계좌 탭에서는 감춥니다. "
-        + "키움 일반(단기 매매)은 집계에서 제외하고 ISA·토스 연금저축만 셉니다. "
+        + "키움 일반(단기 매매)은 집계에서 제외하고 ISA·토스 연금저축·미래에셋(미국주식 소수점)만 셉니다. "
         + "출처: 야후 파이낸스 배당 이력 · 네이버금융 기업정보"
         + (pending.length ? ` · 확인 중: ${escHtml(pending.join(", "))}` : "");
     }
@@ -14852,7 +14799,11 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
       const mv = ((payload.dividends || {}).monthly || {})[mKey] || {};
       const fmap = {};
       (mv.forecast || []).forEach(r => { fmap[r.month] = Number(r.krw) || 0; });
-      const totals = months.map(k => (k in fmap ? fmap[k] : 0));
+      // 서버가 계좌별 월 예상(monthly.forecast)을 아직 안 넣은 계좌(미래에셋 2026-12-16 합산분)는
+      // 종목 조각 합으로 달 합계를 만든다 — 빈 차트(전부 0원)로 보이지 않게.
+      const hasFc = Object.keys(fmap).length > 0;
+      const totals = months.map((k, mi) => (k in fmap ? fmap[k]
+        : (hasFc ? 0 : Math.round(rows.reduce((a, r) => a + (r.per[k] || 0) * r.qty, 0)))));
       const stack = months.map((k, mi) => {
         const raw = rows.map(r => (r.per[k] || 0) * r.qty);
         const S = raw.reduce((a, b) => a + b, 0);
@@ -26438,10 +26389,6 @@ html.no-motion .wl-rail-now::before { animation: none; opacity: 0.1; }
   font-size: 12.5px; font-weight: 650; color: var(--ink); line-height: 1.45;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
-.tw-prev-s {
-  margin-top: 4px; font-size: 11px; color: var(--ink-3); line-height: 1.5;
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-}
 .tw-prev-h {
   margin-top: 8px; padding-top: 7px; border-top: 1px solid var(--line);
   font-size: 10px; font-weight: 600; color: var(--ink-4); letter-spacing: 0.01em;
@@ -27296,8 +27243,6 @@ html.no-motion .wl-rail-now::before { animation: none; opacity: 0.1; }
 html.js-reveal .v18-hub { opacity: 1; transform: none; }
 
 /* 공통 — 숫자 탭ular, 헤어라인 링 */
-.v21-panel { position: relative; }
-.v21-kicker { font-weight: 500; color: var(--ink-3); font-size: 12.5px; margin-left: 6px; letter-spacing: 0; }
 
 /* ── ①-1. 모의투자 모드 상태 보드 ─────────────────────────── */
 .v21-sim {
@@ -27570,7 +27515,6 @@ html.js-reveal .v18-hub { opacity: 1; transform: none; }
 .v21-pen-sum .v21-dial { width: 76px; height: 76px; }
 .v21-pen-sum .v21-dial-b b { font-size: 15px; }
 .v21-pen-sum .v21-dial-b span { font-size: 8px; }
-.v21-pen-gauge { display: flex; flex-direction: column; gap: 4px; }
 .v21-digits { display: flex; gap: 5px; flex: 1 1 auto; min-width: 0; }
 .v21-dslot {
   flex: 1 1 0; min-width: 20px; max-width: 34px;
@@ -27874,7 +27818,6 @@ html.js-reveal .v18-hub { opacity: 1; transform: none; }
 .v21-more button:hover { background: var(--sunken); border-color: var(--ink-4); }
 .v21-more span { margin-left: 6px; color: var(--ink-3); font-weight: 500; font-variant-numeric: tabular-nums; }
 
-.v21-tagbar { margin: -4px 0 16px; }
 
 /* ── ②-3. 메모 드로어 (620px) ─────────────────────────────── */
 .v21-dhost { position: fixed; inset: 0; z-index: 95; pointer-events: none; overflow: hidden; }
