@@ -962,7 +962,7 @@
       var buys = (p.buy_targets || []).map(function (x) { return x["종목명"]; });
       if (buys.length) meta.push("매수 " + buys.slice(0, 3).join("·") + (buys.length > 3 ? " 외 " + (buys.length - 3) : ""));
       return '<div class="line"><span class="l"><b style="font-weight:600;color:var(--ink-2)">' + esc(r.name) + "</b> <span class=\"pill\">"
-        + esc(String(p.port_name || p.port_label || "").slice(0, 14)) + "</span></span>"
+        + esc(String(p.port_name || p.port_label || "").replace(/\s+/g, " ").slice(0, 18)) + "</span></span>"
         + '<span class="v"><span class="pill' + (buy ? " on" : "") + '">매수 ' + buy + "</span> "
         + '<span class="pill' + (sell ? " on" : "") + '">매도 ' + sell + "</span> "
         + '<span class="' + clsOf(cum) + '" style="margin-left:2px">' + (cum ? fmtPct(cum) : "—") + "</span></span></div>";
