@@ -98,8 +98,9 @@
   .arow .depth i{display:block;height:100%}
   .alloc .bar{display:flex;height:5px;margin:10px 0 9px;overflow:hidden;gap:1px}
   .alloc .bar i{display:block;height:100%}
-  .alloc .lg{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;font-size:10.5px;color:var(--tx2)}
-  .alloc .lg span{display:flex;align-items:center;gap:5px;font-variant-numeric:tabular-nums}
+  .alloc .lg{display:grid;grid-template-columns:1fr 1fr;gap:4px 6px;font-size:10px;color:var(--tx2)}
+  .alloc .lg span{display:flex;align-items:center;gap:4px;font-variant-numeric:tabular-nums;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .alloc .lg em{width:5px;height:5px;border-radius:1px;font-style:normal;flex:0 0 auto}
   .today{padding-top:11px;display:flex;flex-direction:column;gap:7px}
   .today .r{display:flex;justify-content:space-between;font-size:11.5px;color:var(--tx2)}
@@ -609,7 +610,8 @@
     keys.forEach(function (k) {
       var v = S.byAcct[k] || 0, p = v / tot * 100;
       bar += '<i style="width:' + Math.max(0.4, p).toFixed(2) + "%;background:" + ACCT[k].color + '"></i>';
-      lg += '<span><em style="background:' + ACCT[k].color + '"></em>' + ACCT[k].label + " " + p.toFixed(1) + "%</span>";
+      var shortName = k === "kiwoom" ? "키움" : k === "isa" ? "ISA" : k === "toss" ? "토스" : "OKX";
+      lg += '<span><em style="background:' + ACCT[k].color + '"></em>' + shortName + " " + p.toFixed(1) + "%</span>";
     });
     $id("allocBar").innerHTML = bar;
     $id("allocLg").innerHTML = lg;
