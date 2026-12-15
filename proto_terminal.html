@@ -508,13 +508,16 @@
   function layoutHeat(list, w, h) {
     var bands = list.length > 6 ? [3, 4, 4] : [3, 1];
     var total = list.reduce(function (a, i) { return a + i.evlt; }, 0) || 1;
+    /* 모바일 4블록: 소형(ETF 묶음) 밴드는 18% 최소 높이로 읽히게 (면적 근사) */
+    var fixed = list.length <= 4 ? [0.82, 0.18] : null;
     var out = [], y = 0, idx = 0;
     for (var bi = 0; bi < bands.length; bi++) {
       var band = list.slice(idx, idx + bands[bi]);
       idx += bands[bi];
       if (!band.length) break;
       var sum = band.reduce(function (a, i) { return a + i.evlt; }, 0);
-      var bh = (bi === bands.length - 1 || idx >= list.length) ? (h - y) : h * sum / total;
+      var bh = (bi === bands.length - 1 || idx >= list.length) ? (h - y)
+        : (fixed ? h * fixed[bi] : h * sum / total);
       var x = 0;
       for (var i = 0; i < band.length; i++) {
         var it = band[i];
