@@ -175,7 +175,7 @@
   .gpr .t b{font-family:var(--mono);font-size:10.5px;font-weight:600;min-width:48px;text-align:right}
   .trk{position:relative;height:16px;margin-top:3px}
   .trk .rail{position:absolute;left:0;right:0;top:7px;height:3px;background:#2E2E3A}
-  .trk .fill{position:absolute;top:7px;height:3px;background:#5C6B85}
+  .trk .fill{position:absolute;top:7px;height:3px;background:#6B7C99}
   .trk .cur{position:absolute;top:3px;width:2px;height:11px;background:#E9EDF5;border-radius:1px;
     box-shadow:0 0 0 2px rgba(233,237,245,.14)}
   .trk .goal{position:absolute;top:4px;width:1px;height:9px;background:#E8B34B}
@@ -266,17 +266,18 @@
     .rail-l .total .dl em{display:none}
     .rail-l .total .src{grid-column:2;justify-self:end;margin:0 0 2px;font-size:8.5px}
     .rail-l .accts,.rail-l .alloc,.rail-l .today{display:none}
-    .ch-head{padding:7px 12px 6px;gap:8px}
+    .ch-head{padding:6px 12px 5px;gap:4px 8px;flex-wrap:wrap}
     .ch-title .nm{font-size:12.5px}
     .ch-title .sub{font-size:8.5px}
     .ch-val b{font-size:14px}
     .ch-val span{font-size:9px}
-    .ch-tabs button{padding:3px 6px;font-size:10px}
+    .ch-tabs{order:3;width:100%;justify-content:flex-end;margin:0;gap:2px}
+    .ch-tabs button{padding:3px 7px;font-size:10px}
     .ch-tabs .sp,.ch-tabs button[data-rng="1w"]{display:none}
     .chart-wrap{padding:4px 3px 0 0;flex:1 1 112px;min-height:96px}
-    .th,.row{grid-template-columns:minmax(0,1fr) 62px 68px}
+    .th,.row{grid-template-columns:minmax(0,1fr) 62px 70px}
     .th{padding:4px 12px;font-size:8.5px}
-    .th span:nth-child(n+4){display:none}
+    .th span:nth-child(3),.th span:nth-child(n+5){display:none}
     .rows{flex:0 0 auto}
     .row{height:25px;padding:0 12px}
     .row .td,.row .ev,.row .wt{display:none}
@@ -285,14 +286,18 @@
       align-items:center;background:#141419;cursor:default}
     .rail-r{grid-area:gp;display:block;border-left:0;border-top:1px solid var(--line);min-height:0;overflow:hidden}
     .bh{padding:6px 12px 4px;font-size:10px}
-    .gplist{display:flex;gap:12px;padding:0 12px 6px;overflow:hidden}
-    .gpr{border-top:0;padding:0;flex:1 1 0;min-width:0}
+    .gplist{display:flex;gap:10px;padding:0 12px 3px;overflow:hidden}
+    .gpr{border-top:0;padding:0;flex:1 1 0;min-width:0;overflow:hidden}
     .gpr:nth-child(n+3){display:none}
-    .gpr .t{font-size:10px;gap:4px}
+    .gpr .t{font-size:9.5px;gap:3px;white-space:nowrap;overflow:hidden}
+    .gpr .t span{overflow:hidden;text-overflow:ellipsis}
     .gpr .t s{display:none}
-    .gpr .t b{font-size:9.5px;min-width:0}
-    .gpr .t u{font-size:9.5px}
-    .trk,.gpr .meta,.gpfoot{display:none}
+    .gpr .t b{font-size:9px;min-width:0}
+    .gpr .t u{font-size:9px;margin-left:auto}
+    .trk,.gpr .meta{display:none}
+    .gpfoot{display:flex;padding:2px 12px 4px;border-top:0;font-size:9px}
+    .gpfoot span:first-child,.gpfoot span:last-child{display:none}
+    .gpfoot .btcline{display:inline!important;color:var(--tx2)}
     .coinblk{display:none}
     .bottom{grid-template-columns:1fr;border-top:1px solid var(--line)}
     .seo{border-right:0;padding:6px 12px;min-height:0}
@@ -707,11 +712,12 @@
     var X = function (t) { return pad.l + (t - t0) / (t1 - t0 || 1) * (W0 - pad.l - pad.r); };
     var Y = function (v) { return pad.t + (1 - (v - vmin) / (vmax - vmin || 1)) * (H0 - pad.t - pad.b); };
 
+    var lastV = pts[pts.length - 1].v, tagY = Y(lastV);
     for (var i = 0; i <= 3; i++) {
       var yy = pad.t + (H0 - pad.t - pad.b) * i / 3;
       svg.appendChild(el("line", { x1: pad.l, x2: W0 - pad.r, y1: yy, y2: yy, stroke: "#202026", "stroke-width": 1 }));
+      if (Math.abs(yy - tagY) < 11) continue;
       var tx = el("text", { x: W0 - pad.r + 6, y: yy + 3, fill: "#5E606C", "font-size": 9 });
-      tx.textContent = (vmax - (vmax - vmin) * i / 3) / 10000;
       tx.textContent = Math.round((vmax - (vmax - vmin) * i / 3) / 10000) + "만";
       svg.appendChild(tx);
     }
@@ -775,9 +781,11 @@
     var bw = (W0 - pad.l - pad.r) / rows.length;
     var X = function (i) { return pad.l + bw * (i + .5); };
     var Y = function (v) { return pad.t + (1 - (v - lo) / (hi - lo)) * priceH; };
+    var tagY2 = Y(closes[closes.length - 1]);
     for (var i = 0; i <= 3; i++) {
       var yy = pad.t + priceH * i / 3;
       svg.appendChild(el("line", { x1: pad.l, x2: W0 - pad.r, y1: yy, y2: yy, stroke: "#202026", "stroke-width": 1 }));
+      if (Math.abs(yy - tagY2) < 11) continue;
       var tx = el("text", { x: W0 - pad.r + 6, y: yy + 3, fill: "#5E606C", "font-size": 9 });
       tx.textContent = f0(hi - (hi - lo) * i / 3);
       svg.appendChild(tx);
@@ -816,8 +824,8 @@
 
   function priceTag(svg, x, y, txt, kind) {
     var col = kind === "up" ? "#F04452" : kind === "dn" ? "#3182F6" : "#4A4A56";
-    svg.appendChild(el("rect", { x: x - 44, y: y - 8, width: 42, height: 16, rx: 2, fill: col }));
-    var t = el("text", { x: x - 23, y: y + 3.5, fill: "#fff", "font-size": 9.5, "font-weight": 700, "text-anchor": "middle",
+    svg.appendChild(el("rect", { x: x - 50, y: y - 8, width: 48, height: 16, rx: 2, fill: col }));
+    var t = el("text", { x: x - 26, y: y + 3.5, fill: "#fff", "font-size": 9, "font-weight": 700, "text-anchor": "middle",
       "font-family": "var(--mono)" });
     t.textContent = txt;
     svg.appendChild(t);
@@ -952,8 +960,12 @@
     var isa = (S.GP || {}).genport_isa || {};
     var nBuy = targets.length + ((isa.buy_targets || []).length);
     var nSell = ((g.sell_targets || []).length) + ((isa.sell_targets || []).length);
-    $id("gpFoot").innerHTML = "<span>매수 " + nBuy + " · 매도 " + nSell + " · ISA 3번 " + ((isa.buy_targets || []).length ? "예정 있음" : "예정 없음")
-      + "</span><span>" + String((S.GP || {}).synced_at || "").slice(5, 16) + "</span>";
+    var b = S.okx.bars, px = n0(S.okx.px);
+    var above = b && px ? [b.ma15, b.ma28, b.ma38].filter(function (v) { return px >= v; }).length : 0;
+    $id("gpFoot").innerHTML = "<span>매수 " + nBuy + " · 매도 " + nSell + " · ISA "
+      + ((isa.buy_targets || []).length ? "예정 있음" : "예정 없음") + "</span>"
+      + '<span class="btcline">BTC $' + f0(px) + " · " + above + "/3선 위</span>"
+      + "<span>" + String((S.GP || {}).synced_at || "").slice(5, 16) + "</span>";
   }
 
   /* 코인젠포트 3선 */
@@ -1065,7 +1077,7 @@
     var kpis = [
       { k: "구글 클릭 · 3개월", v: f0(g.clicks), s: "노출 " + f0(g.impressions) + " · CTR " + n0(g.ctr).toFixed(1) + "%" },
       { k: "구글 색인율", v: idxRate.toFixed(1) + "<s>%</s>", s: f0(g.indexed) + " / " + f0(n0(g.indexed) + n0(g.not_indexed)) + " 페이지", bar: idxRate },
-      { k: "네이버 노출 · 30일", v: f0(nv.impressions), s: "클릭 " + f0(nv.clicks) + " · CTR " + n0(nv.ctr).toFixed(1) + "%" },
+      { k: "네이버 노출", v: f0(nv.impressions), s: "30일 · 클릭 " + f0(nv.clicks) + " · CTR " + n0(nv.ctr).toFixed(1) + "%" },
       { k: "GA4 사용자 · 7일", v: f0(ga.active_users_kr), s: "세션 " + f0(ga.total_sessions) + " · 체류 " + String(ga.avg_engagement_time || "—") }
     ];
     $id("seoKpis").innerHTML = kpis.map(function (k) {
