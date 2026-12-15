@@ -22,7 +22,7 @@
  *    마켓 테이프(장중 범위 마커)·계좌북·일봉 60봉 차트·🔮내일 매매 예상·BTC 3선. 5초 틱은 값만
  *    갱신하고(목록 재생성 없음) 레이아웃 이동(CLS)은 0으로 잡았다.
  */
-const VERSION = "money-v34-nocache";
+const VERSION = "money-v35-nocache";
 
 self.addEventListener("install", (e) => {
   self.skipWaiting();

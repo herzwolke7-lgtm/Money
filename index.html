@@ -17962,14 +17962,31 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
     // 부드러운 곡선 — 점들을 Catmull-Rom 으로 잇는다(금액 그래프에서 튀지 않게 장력은 0.2).
     function smoothPath(coords) {
       if (!coords.length) return "";
-      if (coords.length < 3) return coords.map((c, i) => (i ? "L" : "M") + c.x.toFixed(1) + "," + c.y.toFixed(1)).join(" ");
+      const n = coords.length;
+      if (n < 3) return coords.map((c, i) => (i ? "L" : "M") + c.x.toFixed(1) + "," + c.y.toFixed(1)).join(" ");
+      // Fritsch-Carlson 단조 큐빅 보간 — 비균등 시간 간격에서도 X 역행(뒤로 꺾임)과 Y 오버슈트가 0이다.
+      const dx = [], dy = [], m = [];
+      for (let i = 0; i < n - 1; i++) {
+        dx[i] = Math.max(0.001, coords[i + 1].x - coords[i].x);
+        dy[i] = coords[i + 1].y - coords[i].y;
+        m[i] = dy[i] / dx[i];
+      }
+      const c1 = new Array(n).fill(0);
+      c1[0] = m[0];
+      c1[n - 1] = m[n - 2];
+      for (let i = 1; i < n - 1; i++) {
+        if (m[i - 1] * m[i] <= 0) c1[i] = 0;
+        else {
+          const w1 = dx[i - 1] + 2 * dx[i], w2 = 2 * dx[i - 1] + dx[i];
+          c1[i] = (w1 + w2) / (w1 / m[i - 1] + w2 / m[i]);
+        }
+      }
       let d = `M${coords[0].x.toFixed(1)},${coords[0].y.toFixed(1)}`;
-      for (let i = 0; i < coords.length - 1; i++) {
-        const p0 = coords[i - 1] || coords[i], p1 = coords[i], p2 = coords[i + 1], p3 = coords[i + 2] || p2;
-        const t = 0.2;
-        const c1x = p1.x + (p2.x - p0.x) * t, c1y = p1.y + (p2.y - p0.y) * t;
-        const c2x = p2.x - (p3.x - p1.x) * t, c2y = p2.y - (p3.y - p1.y) * t;
-        d += ` C${c1x.toFixed(1)},${c1y.toFixed(1)} ${c2x.toFixed(1)},${c2y.toFixed(1)} ${p2.x.toFixed(1)},${p2.y.toFixed(1)}`;
+      for (let i = 0; i < n - 1; i++) {
+        const h = dx[i] / 3;
+        const c1x = coords[i].x + h, c1y = coords[i].y + c1[i] * h;
+        const c2x = coords[i + 1].x - h, c2y = coords[i + 1].y - c1[i + 1] * h;
+        d += ` C${c1x.toFixed(1)},${c1y.toFixed(1)} ${c2x.toFixed(1)},${c2y.toFixed(1)} ${coords[i + 1].x.toFixed(1)},${coords[i + 1].y.toFixed(1)}`;
       }
       return d;
     }
