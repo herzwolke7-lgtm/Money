@@ -766,16 +766,16 @@
       svg.appendChild(el("line", { x1: pad.l, x2: W0 - pad.r, y1: Y(p[1]), y2: Y(p[1]), stroke: p[2],
         "stroke-width": .9, "stroke-dasharray": p[3], opacity: .9 }));
       if (W0 > 240) {
-        var t = el("text", { x: W0 - pad.r + 4, y: Y(p[1]) + 3, fill: p[2], "font-size": 7.5 });
-        t.textContent = p[0];
+        var t = el("text", { x: pad.l + 3, y: Y(p[1]) - 2, fill: p[2], "font-size": 7.5 });
+        t.textContent = p[0] + " " + f0(p[1]);
         svg.appendChild(t);
       }
     });
     if (offHi) {
       svg.appendChild(el("line", { x1: pad.l, x2: W0 - pad.r, y1: pad.t + 1, y2: pad.t + 1, stroke: "#C95555",
         "stroke-width": 1, "stroke-dasharray": "3 3", opacity: .85 }));
-      var ht = el("text", { x: pad.l + 2, y: pad.t + 10, fill: "#C95555", "font-size": 7.5 });
-      ht.textContent = "38D HI " + f0(b.hi38) + " ↑ +" + ((b.hi38 / (S.okx.px || 1) - 1) * 100).toFixed(0) + "%";
+      var ht = el("text", { x: pad.l + 3, y: pad.t + 10, fill: "#C95555", "font-size": 7.5 });
+      ht.textContent = "38D HI " + f0(b.hi38) + " · +" + ((b.hi38 / (S.okx.px || 1) - 1) * 100).toFixed(0) + "% 위";
       svg.appendChild(ht);
       void span0;
     } else {
