@@ -13,7 +13,7 @@
   var p = q.get("p") || "proto_toss.html";
   var w = +(q.get("w") || 1440), h = +(q.get("h") || 900);
   var fr = document.getElementById("fr");
-  fr.width = w; fr.height = h; fr.src = p + "?shot=1";
+  fr.width = w; fr.height = h; fr.src = p + "?shot=1&t=" + Date.now();
   window.__ready = false;
   function tick(){
     try{
