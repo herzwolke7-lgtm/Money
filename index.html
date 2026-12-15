@@ -1175,20 +1175,20 @@
       #insightStrip { grid-column: 1 / -1; grid-row: 2; }
       /* v22 — 젠포트·코인젠포트 매매 예상은 '오늘의 인사이트' 바로 아래 전폭 한 줄.
          예전에는 맨 끝(10행 오른쪽 칸)이라 찾기 어렵다는 지적을 받아 위로 올렸다.
-         개별 계좌 탭에서는 그 계좌의 스포트라이트가 먼저 오고 젠포트가 그 다음이다. */
+         v34 — 다시 맨 아래로: 중요하지 않다는 지적으로 핵심 투자 현황(자산추이·배당·기간별 손익) 뒤에 둔다. */
       #spotBoard { grid-column: 1 / -1; grid-row: calc(2 + var(--ins)); }
-      #genportSection { grid-column: 1 / -1; grid-row: calc(2 + var(--ins) + var(--sp)); }
-      #holdViewBar { grid-column: 1 / -1; grid-row: calc(3 + var(--sp) + var(--ins)); }
-      #portfolioView .hold-grid { grid-column: 1 / -1; grid-row: calc(4 + var(--sp) + var(--ins)); }
-      #heatCard { grid-column: 1 / -1; grid-row: calc(4 + var(--sp) + var(--ins)); }
-      #xrayCard { grid-column: 1 / -1; grid-row: calc(5 + var(--sp) + var(--ins)); }
-      #watchCard { grid-column: 1 / -1; grid-row: calc(6 + var(--sp) + var(--ins)); }
-      #leadCard { grid-column: 1 / -1; grid-row: calc(7 + var(--sp) + var(--ins)); }
-      #mktCard { grid-column: 1 / -1; grid-row: calc(8 + var(--sp) + var(--ins)); }
-      #divCard { grid-column: 1 / -1; grid-row: calc(9 + var(--sp) + var(--ins)); }
-      #perfCard { grid-column: 1; grid-row: calc(10 + var(--sp) + var(--ins)); }
-      #transferSummaryCard { grid-column: 2; grid-row: calc(10 + var(--sp) + var(--ins)); }
-      #periodPnlTableCard { grid-column: 1 / -1; grid-row: calc(11 + var(--sp) + var(--ins)); }
+      #holdViewBar { grid-column: 1 / -1; grid-row: calc(2 + var(--sp) + var(--ins)); }
+      #portfolioView .hold-grid { grid-column: 1 / -1; grid-row: calc(3 + var(--sp) + var(--ins)); }
+      #heatCard { grid-column: 1 / -1; grid-row: calc(3 + var(--sp) + var(--ins)); }
+      #xrayCard { grid-column: 1 / -1; grid-row: calc(4 + var(--sp) + var(--ins)); }
+      #watchCard { grid-column: 1 / -1; grid-row: calc(5 + var(--sp) + var(--ins)); }
+      #leadCard { grid-column: 1 / -1; grid-row: calc(6 + var(--sp) + var(--ins)); }
+      #mktCard { grid-column: 1 / -1; grid-row: calc(7 + var(--sp) + var(--ins)); }
+      #divCard { grid-column: 1 / -1; grid-row: calc(8 + var(--sp) + var(--ins)); }
+      #perfCard { grid-column: 1; grid-row: calc(9 + var(--sp) + var(--ins)); }
+      #transferSummaryCard { grid-column: 2; grid-row: calc(9 + var(--sp) + var(--ins)); }
+      #periodPnlTableCard { grid-column: 1 / -1; grid-row: calc(10 + var(--sp) + var(--ins)); }
+      #genportSection { grid-column: 1 / -1; grid-row: calc(11 + var(--ins) + var(--sp)); }
       /* 오른쪽 좌은 칸에 들어간 카드의 지표 격자는 2열로 */
       #transferSummaryCard .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       #transferSummaryCard .stat-grid > .stat-item { padding-left: 0; padding-right: 14px; }
@@ -1206,8 +1206,9 @@
       #holdViewBar { order: 3; }
       #portfolioView .hold-grid { order: 4; }
       #heatCard { order: 4; }
-      /* v22 — 모바일도 보유 종목 바로 다음. 예전 order:11 은 맨 끝이라 보이지 않았다. */
-      #genportSection { order: 5; }
+      /* v22 — 모바일도 보유 종목 바로 다음. 예전 order:11 은 맨 끝이라 보이지 않았다.
+         v34 — 데스크톱과 같이 맨 끝으로 내린다. */
+      #genportSection { order: 16; }
       #xrayCard { order: 8; }
       #watchCard { order: 9; }
       #leadCard { order: 10; }
@@ -3976,16 +3977,6 @@
     input[type="range"].xr-range:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 999px; }
     .xr-wi-marks { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--ink-4); font-variant-numeric: tabular-nums; }
 
-    /* ── 히어로 알파 배지 ────────────────────────────────────────── */
-    .hero-alpha { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px;
-      font-size: 11.5px; font-weight: 600; border: 1px solid var(--line); background: var(--sunken); color: var(--ink-2);
-      font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .hero-alpha b { font-weight: 700; }
-    .hero-alpha.up { background: rgba(191, 59, 47, 0.085); border-color: rgba(191, 59, 47, 0.16); color: #a23428; }
-    .hero-alpha.down { background: rgba(32, 90, 158, 0.085); border-color: rgba(32, 90, 158, 0.16); color: #1d508c; }
-    [data-theme="dark"] .hero-alpha.up { background: rgba(255, 107, 107, 0.14); border-color: rgba(255, 107, 107, 0.2); color: #ff9a9a; }
-    [data-theme="dark"] .hero-alpha.down { background: rgba(90, 166, 255, 0.14); border-color: rgba(90, 166, 255, 0.2); color: #8dc0ff; }
-
     /* ── 커맨드 팔레트 (⌘K) ──────────────────────────────────────── */
     .pal-veil { position: fixed; inset: 0; z-index: 95; display: none; align-items: flex-start; justify-content: center;
       padding: 10vh 14px 0; background: rgba(20, 18, 14, 0.32); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
@@ -4482,33 +4473,8 @@
     .ins-foot b { font-weight: 600; color: var(--ink-2); }
     .ins-foot .go { margin-left: auto; color: var(--ink-3); white-space: nowrap; }
 
-    /* ── v22 — 젠포트·코인젠포트 매매 예상 바로가기 ──────────────────
-       카드가 아래쪽에 있어 찾기 어렵다는 지적에, 인사이트 스트립 맨 아래에
-       한 줄 요약 + 이동 버튼을 둔다. 누르면 그 카드로 스크롤하고 잠깐 테두리로 표시한다. */
-    .ins-jump {
-      display: flex; align-items: center; gap: 8px; width: 100%; margin-top: 10px;
-      padding: 8px 11px; border: 1px solid var(--line); border-radius: var(--r-inner);
-      background: var(--sunken); color: var(--ink-2); font-family: inherit; font-size: 11.5px;
-      font-weight: 500; letter-spacing: -0.01em; text-align: left; cursor: pointer;
-    }
-    .ins-jump:hover { border-color: var(--line-2); color: var(--ink); }
-    .ins-jump:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-    .ins-jump .k { flex: 0 0 auto; font-weight: 650; color: var(--ink); }
-    .ins-jump .v { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-3); font-variant-numeric: tabular-nums; }
-    .ins-jump .go { flex: 0 0 auto; margin-left: auto; color: var(--ink-3); white-space: nowrap; }
-    .ins-jump .go b { font-weight: 600; color: var(--accent); }
-    @media (max-width: 640px) {
-      .ins-jump { flex-wrap: wrap; row-gap: 2px; }
-      .ins-jump .v { order: 3; flex: 1 0 100%; white-space: normal; overflow: visible; }
-      .ins-jump .go { order: 2; margin-left: auto; }
-    }
-    /* 이동 직후 대상 카드를 잠깐 강조 — 그림자만 바꿔 레이아웃은 건드리지 않는다(CLS 0) */
-    #genportSection.is-jump { animation: gpJumpMark 1.2s var(--ease-out); }
-    @keyframes gpJumpMark {
-      0% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-kw) 30%, transparent); }
-      100% { box-shadow: 0 0 0 3px transparent; }
-    }
-    html.no-motion #genportSection.is-jump { animation: none; }
+    /* ── v34 — 인사이트 스트립의 '젠포트 바로가기' 한 줄과 카드 강조 배경은 없앴다
+       (젠포트 카드는 누르면 시트로 펼쳐지고, 인사이트는 브리핑 한 장만 남긴다). */
 
     /* ── 브리핑 원문 시트 — 상세 시트와 같은 문법(PC 드로어 · 폰 하단 시트) ── */
     .ins-veil {
@@ -5972,11 +5938,6 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
       </div>
     </div>
     <div class="ls-row">
-      <div class="ls-cell ls-extra" id="lsGateCell">
-        <span class="ls-k">38일선 게이트</span>
-        <span class="ls-v"><span id="lsGateMa">—</span><em class="ls-delta flat" id="lsGateD">—</em></span>
-        <span class="ls-s" id="lsGateState">일봉 계산 중</span>
-      </div>
       <div class="ls-cell ls-key" title="자동매매 PC가 1분마다 올리는 키움 잔고·체결 파일을 이 화면이 30초마다 확인합니다">
         <span class="ls-k"><i class="ls-dot" id="lsSyncDot"></i>키움 PC 동기화</span>
         <span class="ls-v" id="lsSyncV">—</span>
@@ -6057,12 +6018,6 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
         <span class="sec-meta" id="insMeta">불러오는 중</span>
       </div>
       <div class="ins-grid" id="insGrid"></div>
-      <!-- v22 — 젠포트·코인젠포트 매매 예상 바로가기. 카드가 위로 올라갔어도 어디인지 헤매지 않게 한 줄로 알린다. -->
-      <button class="ins-jump" id="insGpJump" type="button" onclick="gpJump()" aria-controls="genportSection">
-        <span class="k">젠포트·코인 매매 예상</span>
-        <span class="v" id="insGpJumpSum">젠포트 · 코인젠포트 불러오는 중</span>
-        <span class="go">바로 보기 <b>↓</b></span>
-      </button>
     </section>
 
     <!-- 토스 연금 탭: 윤종's 목표 배분 · 추가 입금 계산기 -->
@@ -6114,7 +6069,6 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
           <div class="hero-row">
             <span class="delta-tag flat" id="periodPnl">-</span>
             <span class="muted" id="periodPnlLabel">오늘 손익</span>
-            <span class="hero-alpha" id="heroAlpha" hidden></span>
           </div>
           <!-- v13.1 — 실제 자산 추이 스파크라인. 라벨은 무엇을 그린 선인지 밝힌다. -->
           <div class="hero-spark" id="heroSparkBox" hidden>
@@ -6728,6 +6682,8 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
                 <button class="p-btn" onclick="setPeriod('1w', this)">1주</button>
                 <button class="p-btn" onclick="setPeriod('1m', this)">1달</button>
                 <button class="p-btn" onclick="setPeriod('3m', this)">3달</button>
+                <button class="p-btn" onclick="setPeriod('6m', this)">6개월</button>
+                <button class="p-btn" onclick="setPeriod('1y', this)">1년</button>
                 <button class="p-btn" onclick="setPeriod('all', this)">전체</button>
               </div>
             </div>
@@ -6898,16 +6854,6 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
             <div id="cnGenportList"></div>
           </div>
           </div>
-          </div>
-
-          <div class="fills">
-            <div class="fills-head">
-              <span class="card-title" id="fillsCount">오늘 체결 0건</span>
-              <button class="btn-ghost" onclick="openJournalFills()" style="height:26px;padding:0 8px;font-size:11.5px;">매매일지 ›</button>
-            </div>
-            <div class="fill-sum" id="fillsSummary"></div>
-            <div class="tl" id="fillsRows"></div>
-            <div class="fill-more" id="fillsMore" style="display:none;"></div>
           </div>
 
           <div class="gp-foot">
@@ -11027,7 +10973,6 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
       // 복사 버튼을 같은 렌더 안에서 붙인다. 예전에는 렌더 90ms 뒤에 붙였는데,
       // 그 사이 행이 버튼 없는 상태로 페인트되면서 카드가 230px 줄었다 늘어 5초마다 화면이 들썩였다(CLS).
       try { if (window.V17 && V17.genportCopy) V17.genportCopy(); } catch (e) {}
-      gpJumpLine();
     }
 
     // ── 🔮 내일(다음 거래일) 매매 예상 — 조건식 판정 엔진 ─────────────────
@@ -11308,32 +11253,7 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
       if (!GPF.seed && !GPF.busy && Date.now() - GPF.triedAt > 120000) gpfLoad();
       let out = null;
       try { out = gpfJudge(); } catch (e) { out = null; }
-      GPF.out = out;
       gpfPaint(out);
-    }
-
-    // 인사이트 스트립의 '매매 예상' 한 줄 — 내일 판정을 먼저 읽게 한다.
-    function gpJumpLine() {
-      const el = document.getElementById("insGpJumpSum");
-      if (!el) return;
-      let txt = "젠포트 · 코인젠포트 불러오는 중";
-      const f = GPF.out;
-      if (f) {
-        const t = x => x.buy === null ? "대기" : (x.buy && x.sell) ? "매수·매도" : x.buy ? "매수" : x.sell ? "매도" : "없음";
-        txt = "내일 1번 " + t(f.stock) + " · 3번 " + t(f.isa) + " · 코인 " + t(f.coin);
-      }
-      if (el.textContent !== txt) el.textContent = txt;
-    }
-
-    // 인사이트 스트립의 바로가기 → 젠포트 카드로 이동해 잠깐 강조한다.
-    function gpJump() {
-      const el = document.getElementById("genportSection");
-      if (!el) return;
-      try { el.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { el.scrollIntoView(); }
-      el.classList.remove("is-jump");
-      void el.offsetWidth;          // 같은 카드에서 다시 눌러도 애니메이션이 다시 돌게
-      el.classList.add("is-jump");
-      setTimeout(() => el.classList.remove("is-jump"), 1300);
     }
 
     // ── 코인젠포트 (OKX · 터틀오리_초기버전#3) ────────────────────
@@ -11518,7 +11438,7 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
       return "$" + n.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
     }
 
-    // BTC 한 틱 반영 — 현재가 플래시 · 24h% · 고저 · 38일선 거리까지 같이 갱신
+    // BTC 한 틱 반영 — 현재가 플래시 · 24h% · 고저와 코인젠포트 게이지까지 같이 갱신
     function lsApplyTicker(last, open24h, high24h, low24h) {
       const px = Number(last);
       if (!Number.isFinite(px) || px <= 0) return;
@@ -11548,40 +11468,11 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
         subEl.textContent = range;
         subEl.title = `24h 저가 ${lsUsd(MKT.low24h, 1)} · 고가 ${lsUsd(MKT.high24h, 1)}`;
       }
-      lsRenderGate();
       try { gpCoinPaint(); } catch (e) {}   // 코인젠포트 15·28·38봉 게이지도 같은 틱에 (0.8초 스로틀)
       try { spotBtcTick(); } catch (e) {}
       try { alBtc(); } catch (e) {}
       hpSparkDraw();                              // v13.1 — BTC 1초 틱에도 끝점 좌표를 다시 맞춘다
       if (Date.now() - TKT.at > 900) tkPaint();   // 1초마다 DOM을 훑지 않게 0.9초에 한 번만
-    }
-
-    // 38일선 게이트 — 확정 종가 38개 평균과 현재가의 거리
-    function lsRenderGate() {
-      const maEl = document.getElementById("lsGateMa");
-      const dEl = document.getElementById("lsGateD");
-      const stEl = document.getElementById("lsGateState");
-      const cell = document.getElementById("lsGateCell");
-      if (!MKT.ma) {
-        if (maEl) maEl.textContent = "—";
-        if (dEl) { dEl.textContent = "—"; dEl.className = "ls-delta flat"; }
-        if (stEl) stEl.textContent = MKT.maErr ? "일봉 조회 재시도" : "일봉 계산 중";
-        return;
-      }
-      const ma38 = MKT.ma.ma38;
-      if (maEl) maEl.textContent = lsUsd(ma38, 0);
-      if (cell) {
-        cell.title = `MA15 ${lsUsd(MKT.ma.ma15, 0)} · MA28 ${lsUsd(MKT.ma.ma28, 0)} · MA38 ${lsUsd(ma38, 0)}`
-          + ` · OKX BTC-USDT 1D(UTC) 확정 종가 38개 기준`;
-      }
-      if (!MKT.last) return;
-      const gap = (MKT.last / ma38 - 1) * 100;
-      const above = MKT.last >= ma38;
-      if (dEl) {
-        dEl.textContent = (gap > 0 ? "+" : "") + gap.toFixed(1) + "%";
-        dEl.className = "ls-delta " + (above ? "up" : "down");
-      }
-      if (stEl) stEl.textContent = above ? "돌파 · 38일선 위" : "미돌파 · 38일선 아래";
     }
 
     async function loadOkxMa() {
@@ -11614,7 +11505,6 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
         };
         MKT.maErr = "";
         MKT.maAt = Date.now();
-        lsRenderGate();
         try { gpCoinPaint(true); } catch (e) {}
       } catch (e) {
         MKT.maErr = String(e);
@@ -13795,73 +13685,7 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
       }).join("");
     }
 
-    // ── 오늘 체결 요약 ──────────────────────────────────────────────
-    // 자산 현황 화면에서 매매일지 탭에 들어가지 않고도 오늘 무엇이 바뀌었는지 한 줄로 보여준다.
-    // 시안 B의 '오늘 체결' — 젠포트 카드 아래에 시간·종목·수량·금액 순으로 붙는다.
-    function renderTodayTrades() {
-      const el = document.getElementById("fillsRows");
-      if (!el || !payload) return;
-      // 오늘 날짜는 기록이 아니라 실제 오늘 — 장 시작 전·휴장일에도 '오늘 체결'이 정확히다.
-      const rows = qtTodayTrades();
-      const cntEl = document.getElementById("fillsCount");
-      if (cntEl) {
-        const cntTxt = `오늘 체결 ${rows.length}건`;
-        if (cntEl.textContent !== cntTxt) cntEl.textContent = cntTxt;
-      }
-      const moreEl = document.getElementById("fillsMore");
-      if (!rows.length) {
-        gpSetHtml(el, `<div class="tl-empty">오늘 체결 없음 · 장중 체결이 여기에 시간순으로 쌓입니다</div>`);
-        if (moreEl) moreEl.style.display = "none";
-        return;
-      }
-      const qtyOf = t => t.currency === "USD"
-        ? `${t.qty >= 1 ? Number(t.qty).toFixed(2) : Number(t.qty).toFixed(4)}계약`
-        : `${Math.round(t.qty).toLocaleString()}주`;
-      const pxOf = t => t.currency === "USD"
-        ? "@$" + Number(t.price || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })
-        : "@" + Number(t.price || 0).toLocaleString() + "원";
-      const amtOf = t => t.currency === "USD"
-        ? `$${Number(t.amount || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}`
-        : `${Number(t.amount || 0).toLocaleString()}원`;
-      const max = window.innerWidth <= 640 ? 4 : 6;
-      gpSetHtml(el, rows.slice(0, max).map(t => {
-        const act = t.source === "OKX" && Number(t.pnl || 0) !== 0 ? "청산" : String(t.side || "");
-        const buy = act.indexOf("매수") >= 0;
-        const sideCls = buy ? "is-buy" : (act === "청산" ? "" : "is-sell");
-        return `
-        <div class="tl-row">
-          <span class="tl-t">${escHtml(tradeHM(t))}</span>
-          <span class="tl-rail"><i class="${sideCls}"></i></span>
-          <div class="tl-body">
-            <div class="tl-name">${escHtml(t.symbol)}${t.source ? `<span class="badge">${escHtml(t.source)}</span>` : ""}</div>
-            <div class="tl-sub"><b class="${sideCls === "is-buy" ? "c-up" : sideCls === "is-sell" ? "c-down" : "c-flat"}">${escHtml(act)}</b> ${qtyOf(t)} · ${pxOf(t)}</div>
-          </div>
-          <span class="tl-amt">${amtOf(t)}</span>
-        </div>`;
-      }).join(""));
-      if (moreEl) {
-        if (rows.length > max) {
-          moreEl.style.display = "flex";
-          moreEl.innerHTML = `<span>외 ${rows.length - max}건</span><button onclick="openJournalFills()">전체 보기 ›</button>`;
-        } else {
-          moreEl.style.display = "none";
-        }
-      }
-    }
 
-    function openJournalFills() {
-      const journalBtn = document.querySelectorAll("#investSubNav .pill-btn")[1];
-      if (journalBtn) setMode("journal", journalBtn);
-      // 지금 보고 있는 계좌의 체결만 보이도록 매매일지의 계좌 필터도 같이 맞춘다.
-      const srcLabel = { all: "전체 (키움+ISA+OKX)", kiwoom: "키움 일반", isa: "키움 ISA", okx: "OKX" }[currentAcct]
-        || "전체 (키움+ISA+OKX)";
-      const srcBtn = [...document.querySelectorAll("#journalView > .pill-row .pill-btn")]
-        .find(b => b.textContent.trim() === srcLabel);
-      if (srcBtn) setJSource(ACCT_SOURCE[currentAcct] || "all", srcBtn);
-      const fillsBtn = document.getElementById("tabFillsBtn");
-      if (fillsBtn) setJTab("fills", fillsBtn);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
 
     // 지표 격자의 칸 수가 열 수와 맞지 않으면 빈 칸이 선색으로 남는다 — 흰 칸을 채워 넣는다.
     function padStatGrids() {
@@ -15424,8 +15248,6 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
     // ══════════════════════════════════════════════════════════════
     const MO = { hold: "list", cache: null, cacheKey: "", lastHeatKey: "", intraFrac: null };
 
-    function moIsBuy(t) { return String((t && t.side) || "").indexOf("매수") >= 0; }
-    function moIsSell(t) { return String((t && t.side) || "").indexOf("매도") >= 0; }
 
     // 지금 화면의 계좌 합 — 히어로 큰 숫자와 같은 산식이다.
     // 지금 보고 있는 계좌의 주식 보유 목록 (OKX 선물·코인은 여기 없다)
@@ -15615,76 +15437,6 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
     }
 
     // ── 오늘 체결 요약 · 실현손익(FIFO) ────────────────────────────
-    function moFifoRealized(rows) {
-      const sells = {};
-      rows.forEach(t => { if (moIsSell(t)) sells[t.id || [t.date, t.time, t.symbol, t.qty].join("|")] = t; });
-      const all = mergedTradeList().slice().sort((a, b) =>
-        (String(a.date) + String(a.time || "")) .localeCompare(String(b.date) + String(b.time || "")));
-      const lots = {};
-      let realized = 0, knownN = 0, unknownN = 0, unknownAmt = 0;
-      all.forEach(t => {
-        if (String(t.currency || "KRW") !== "KRW") {
-          const id = t.id || [t.date, t.time, t.symbol, t.qty].join("|");
-          if (sells[id]) {
-            const pnl = Number(t.pnl || 0);
-            if (pnl) { realized += Math.round(pnl * usdKrwRate()); knownN += 1; }
-            else { unknownN += 1; unknownAmt += Number(t.amount || 0) * usdKrwRate(); }
-          }
-          return;
-        }
-        const qty = Number(t.qty) || 0, px = Number(t.price) || 0;
-        const id = t.id || [t.date, t.time, t.symbol, t.qty].join("|");
-        if (moIsBuy(t)) {
-          (lots[t.symbol] = lots[t.symbol] || []).push({ q: qty, px });
-          return;
-        }
-        if (!moIsSell(t)) return;
-        let need = qty, cost = 0, matched = 0;
-        const arr = lots[t.symbol] || [];
-        while (need > 1e-9 && arr.length) {
-          const lot = arr[0];
-          const take = Math.min(need, lot.q);
-          cost += take * lot.px;
-          matched += take;
-          lot.q -= take;
-          need -= take;
-          if (lot.q <= 1e-9) arr.shift();
-        }
-        if (!sells[id]) return;
-        if (need > 1e-6) { unknownN += 1; unknownAmt += Number(t.amount || 0); return; }
-        const proceeds = Number(t.amount) || qty * px;
-        realized += proceeds - cost - (Number(t.fee) || 0) - (Number(t.tax) || 0);
-        knownN += 1;
-      });
-      return { realized: Math.round(realized), knownN, unknownN, unknownAmt: Math.round(unknownAmt) };
-    }
-    function moTodayStats() {
-      const rows = qtTodayTrades();
-      let buys = 0, buyAmt = 0, sells = 0, sellAmt = 0;
-      rows.forEach(t => {
-        const amt = String(t.currency || "KRW") === "USD" ? (Number(t.amount) || 0) * usdKrwRate() : (Number(t.amount) || 0);
-        if (moIsBuy(t)) { buys += 1; buyAmt += amt; } else if (moIsSell(t)) { sells += 1; sellAmt += amt; }
-      });
-      const fifo = moFifoRealized(rows);
-      return { rows, buys, buyAmt: Math.round(buyAmt), sells, sellAmt: Math.round(sellAmt), fifo };
-    }
-    function moRenderFillSummary() {
-      const el = document.getElementById("fillsSummary");
-      if (!el || !payload) return;
-      const s = moTodayStats();
-      if (!s.rows.length) { el.innerHTML = ""; el.hidden = true; return; }
-      el.hidden = false;
-      const hasKnown = s.fifo.knownN > 0;
-      const cls = s.fifo.realized > 0 ? "c-up" : s.fifo.realized < 0 ? "c-down" : "";
-      const note = s.fifo.unknownN
-        ? `매도 ${s.fifo.unknownN}건은 그 종목의 매수 원가 기록이 없어 실현손익을 계산하지 않았습니다(${Math.round(s.fifo.unknownAmt).toLocaleString()}원 매도분).`
-        : (hasKnown ? "실현손익은 보유 매수 단가부터 FIFO로 맞춘 값입니다(수수료·세금 차감)." : "");
-      el.innerHTML =
-        `<span class="fs"><span class="fs-k">매수</span> <b class="c-up">${s.buys}건</b> ${s.buyAmt.toLocaleString()}원</span>` +
-        `<span class="fs"><span class="fs-k">매도</span> <b class="c-down">${s.sells}건</b> ${s.sellAmt.toLocaleString()}원</span>` +
-        `<span class="fs"><span class="fs-k">오늘 실현손익</span> <b class="${hasKnown ? cls : ""}">${hasKnown ? fmtKrw(s.fifo.realized) : "—"}</b>${hasKnown ? ` <span class="fs-k">산출 ${s.fifo.knownN}건</span>` : ""}</span>` +
-        (note ? `<span class="fs-note">${note}</span>` : "");
-    }
 
     // ── 역대 누적 손익 랭킹 ───────────────────────────────────────
     function moRankPairs(scope) {
@@ -16171,7 +15923,6 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
       if (transferCard) transferCard.style.display = hideForMirae ? "none" : "";
       const scBox = document.getElementById("scBox");
       if (scBox) scBox.hidden = hideForMirae;
-      renderTodayTrades();
       renderOkxPositions();
       renderOkxLiveNote();
       const stockRowsHtml = (stocksAll, totalEvlt, acct) => {
@@ -16342,16 +16093,14 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
       spotRender();
       moUpdateHoldBar();
       if (MO.hold === "heat") moRenderHeat();
-      moRenderFillSummary();
       renderLeaders();
       padStatGrids();
       lsFlashAfterRender();
       holdGaugeMove();
       stgRun();
       try { alScan(); } catch (e) {}
-      // v9 — 같은 렌더 주기 안에서 X-Ray·알파·내 목표 배지를 함께 맞춘다.
+      // v9 — 같은 렌더 주기 안에서 X-Ray·내 목표 배지를 함께 맞춘다.
       try { xrRender(); } catch (e) {}
-      try { paintHeroAlpha(); } catch (e) {}
       try { uaPaintBadges(); } catch (e) {}
       try { insRender(); } catch (e) {}
       if (privIsOn()) { try { privApply(); } catch (e) {} }
@@ -17113,14 +16862,11 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
       const assetNow = curAssetOf(currentAcct);
       const syncedNow = key === "all" || key === "okx" || key === "toss" ? true : (key === "kiwoom" ? kwSynced : isaSynced);
       const netShare = (syncedNow && assetNow > 0) ? (Number(s.net_krw) || 0) / assetNow * 100 : null;
-      gridEl.innerHTML += `<div class="stat-item"><div class="stat-k">순입금 비중<span class="k-x"> (현재 자산 대비)</span></div><div class="stat-v">${netShare == null ? "—" : netShare.toFixed(1) + "%"}</div><div class="stat-s">${netShare == null ? "자산 기록 대기" : "순입금 " + fmtKrw(Number(s.net_krw) || 0) + " ÷ 현재 자산"}</div></div>`;
+      gridEl.innerHTML += `<div class="stat-item"><div class="stat-k">순입금 비중<span class="k-x"> (현재 자산 대비)</span></div><div class="stat-v">${netShare == null ? "—" : netShare.toFixed(1) + "%"}</div><div class="stat-s">${netShare == null ? "자산 기록 대기" : "÷ 현재 자산 " + fmtKrw(assetNow)}</div></div>`;
 
       const inferCnt = (ts.inferred_count || 0);
       const inferKrw = (ts.inferred_krw || 0);
-      const basisMap = { kiwoom: "kiwoom_krw", kiwoom_isa: "kiwoom_isa_krw", okx: "okx_krw" };
-      const basisKrw = key === "all" ? ((payload.basis || {}).total_krw || 0) : ((payload.basis || {})[basisMap[key]] || 0);
-      const basisUsd = currentAcct === "okx" && (payload.basis || {}).okx_usd ? ` / $${Number(payload.basis.okx_usd).toFixed(2)}` : "";
-      const basisTxt = payload.basis ? ` · ${acctNameOf(currentAcct)} 기준자산 ${Number(basisKrw).toLocaleString()}원${basisUsd}(${payload.basis.label})` : "";
+      const basisUsd = currentAcct === "okx" && (payload.basis || {}).okx_usd ? true : false;
       // 거래내역에 없이 예수금만 움직인 건은 입금·출금을 구분해 표기한다(절댓값 합산 금지).
       const infList = Array.isArray(ts.inferred_list) ? ts.inferred_list : [];
       const infDep = infList.filter(f => String(f.kind || "").indexOf("입금") >= 0);
@@ -17135,7 +16881,8 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
       } else if (inferCnt > 0 && key !== "okx") {
         noteEl.textContent += ` · 계좌 거래내역 미반영 ${inferCnt}건 ${inferKrw.toLocaleString()}원은 예수금 변동으로 입금 추정해 순수 투자수익에서 차감했습니다.`;
       }
-      noteEl.innerHTML += basisTxt;
+      // 기준자산 금액·시점은 위 기간별 손익 비교표 발문에 한 번만 쓴다(같은 숫자를 두 카드에 반복하지 않게).
+      if (currentAcct === "okx" && basisUsd) noteEl.innerHTML += ` · OKX 기준자산 $${Number((payload.basis || {}).okx_usd || 0).toFixed(2)}`;
     }
 
     function setJTab(tab, btn) {
@@ -17935,7 +17682,7 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
     function applyPeriod(period) {
       if (!payload) return;
       paintIntraSummary(null);   // 오늘 탭이 아니면 장중 요약을 비운다(아래 차트가 오늘일 때만 다시 채운다)
-      const labels = { today: "오늘", "1w": "1주", "1m": "1달", "2m": "2달", "3m": "3달", "6m": "6달", "1y": "1년", all: "전체" };
+      const labels = { today: "오늘", "1w": "1주", "1m": "1달", "2m": "2달", "3m": "3달", "6m": "6개월", "1y": "1년", all: "전체" };
       const label = labels[period];
       const hist = payload.history || [];
       const latestDateStr = hist.length ? hist[hist.length - 1].date : localYmdStr(Date.now());
@@ -18045,6 +17792,12 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
         }
       }
       renderAssetChart(rebasePoints(rows, pBase), `${label} 자산 추이${basisSuffix(period)}`, false, false, stat);
+      // 기록이 6개월·1년보다 짧으면 그 사실을 발문에 남긴다 — 탭 이름만 보고 오래된 기록으로 오해하지 않게.
+      const spanDays = { "6m": 180, "1y": 365 }[period];
+      if (spanDays && hist.length && new Date(latestDateStr + "T00:00:00").getTime() - new Date(hist[0].date + "T00:00:00").getTime() < spanDays * 86400000) {
+        const note = document.getElementById("chartNote");
+        if (note) note.innerHTML += ` <span style="white-space:nowrap">· 기록 ${hist.length}일(전체 구간과 같은 곡선)</span>`;
+      }
     }
 
     function pickSingleDate(val) {
@@ -21459,22 +21212,6 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
       if (e.target.closest("#fxPop") || e.target.closest("#lsFxCell")) return;
       fxPopHide();
     });
-
-    // ── ⑦ 히어로 알파 — 코스피 대비 오늘 초과수익 ────────────────────
-    function paintHeroAlpha() {
-      const el = document.getElementById("heroAlpha");
-      if (!el) return;
-      const t = typeof periodStat === "function" ? periodStat("today") : null;
-      const avg = t && typeof avgAssetOf === "function" ? avgAssetOf("today") : 0;
-      const pct = t ? (avg ? pctOf(t.inv_return_krw, avg) : Number(t.inv_pct) || 0) : null;
-      const ks = Number((QT.indices || {}).KOSPI && QT.indices.KOSPI.pct);
-      if (pct == null || !Number.isFinite(ks)) { el.hidden = true; return; }
-      const alpha = pct - ks;
-      el.hidden = false;
-      el.className = "hero-alpha " + (alpha > 0.05 ? "up" : alpha < -0.05 ? "down" : "");
-      el.innerHTML = `코스피 ${ks > 0 ? "+" : ""}${ks.toFixed(2)}% 대비 <b>${alpha > 0 ? "▲" : alpha < 0 ? "▼" : "·"}${Math.abs(alpha).toFixed(2)}%p</b>`;
-      el.title = `오늘 내 계좌 ${pct > 0 ? "+" : ""}${pct.toFixed(2)}% · 코스피 ${ks > 0 ? "+" : ""}${ks.toFixed(2)}% · 초과수익 ${alpha > 0 ? "+" : ""}${alpha.toFixed(2)}%p`;
-    }
 
     // ═════════════════════════════════════════════════════════════════
     //  v10 Living Terminal — 살아 숨쉬는 인터랙션

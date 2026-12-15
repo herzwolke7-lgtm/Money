@@ -198,15 +198,34 @@
   /* ── 우측 레일 ────────────────────────────────────────── */
   .rail-r{grid-area:right;border-left:1px solid var(--line);background:var(--panel);
     display:flex;flex-direction:column;min-height:0;min-width:0}
-  .bh{display:flex;align-items:baseline;justify-content:space-between;gap:6px;padding:9px 12px 6px;
+  .bh{display:flex;align-items:baseline;justify-content:space-between;gap:6px;padding:6px 12px 4px;
     font-size:12px;font-weight:700;color:var(--tx);border-bottom:1px solid var(--line3)}
   .bh s{text-decoration:none;font-size:11px;font-weight:500;color:var(--tx3);white-space:nowrap;
     overflow:hidden;text-overflow:ellipsis}
 
-  /* 🔮 내일 매매 예상 */
+  /* 기간 성과 — 차트 탭이 고른 기간의 숫자(입출금 제외) */
+  .pf{flex:0 0 auto;border-bottom:1px solid var(--line)}
+  .pfr{display:flex;flex-direction:column;gap:4px;padding:6px 12px 8px}
+  .pfr .r{display:grid;grid-template-columns:minmax(0,1fr) 104px;align-items:baseline;gap:8px;
+    font-size:11.5px;color:var(--tx2)}
+  .pfr .r span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pfr .r s{text-decoration:none;font-size:11px;color:var(--tx3)}
+  .pfr .r b{font-family:var(--mono);font-size:12.5px;font-weight:700;color:var(--tx);text-align:right;
+    white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums}
+
+  /* 젠포트 · 코인젠포트 — 한 블록, 우측 맨 아래. 안에서만 늘어난다 */
+  .gpz{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;border-top:1px solid var(--line);overflow:hidden}
+  .gz-sep{display:flex;align-items:baseline;justify-content:space-between;gap:6px;padding:4px 12px 2px;
+    font-size:11px;font-weight:700;color:var(--tx3);border-top:1px solid var(--line3)}
+  .gz-sep s{text-decoration:none;font-size:11px;font-weight:600;color:var(--tx3);white-space:nowrap;overflow:hidden}
+  .coin{flex:0 0 auto;display:flex;flex-direction:column;padding-bottom:3px;
+    border-top:1px solid var(--line3)}
+  .coin .bh{padding:5px 12px 3px;font-size:11.5px;border-bottom:0}
+
+  /* 🔮 내일 매매 예상 (v34 — 블록 컨테이너 .gpz 안으로 합쳤다) */
   .fc{flex:0 0 auto;border-bottom:1px solid var(--line)}
   .fc .bh{padding:9px 12px 7px}
-  .fc-row{display:grid;grid-template-columns:52px auto;gap:2px 8px;padding:5px 12px 6px;
+  .fc-row{display:grid;grid-template-columns:52px auto;gap:1px 8px;padding:4px 12px 5px;
     border-top:1px solid var(--line3);align-items:center}
   .fc-row:first-of-type{border-top:0}
   .fc-row .who{font-size:11.5px;font-weight:700;color:var(--tx2);white-space:nowrap}
@@ -221,41 +240,43 @@
   .chip.on.sell i{background:var(--dn)}
   .chip.offall{opacity:.75}
   .fc-why{grid-column:1/3;font-size:11px;color:var(--tx2);white-space:nowrap;overflow:hidden;
-    text-overflow:ellipsis;line-height:1.45;margin-top:1px}
+    text-overflow:ellipsis;line-height:1.35;margin-top:1px}
   .fc-why.sell{color:#8FA8C8};
   .fc-why + .fc-why{margin-top:0}
 
-  /* 젠포트 타점 레이더 */
+  /* 타점 목록은 맨 아래에서 남는 높이를 차지한다 — 행 수가 바뀜 때 위쪽이 움직이지 않아 CLS 0 */
+  #gpList{flex:1 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+  .gz-foot{flex:0 0 auto;margin-top:auto;padding:4px 12px 5px 12px;font-size:10.5px;line-height:1.35;
+    color:var(--tx3);border-top:1px solid var(--line3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .radar{flex:0 0 auto;overflow:hidden}
-  .rp{padding:4px 12px 5px;border-top:1px solid var(--line3);cursor:pointer}
+  .rp{padding:1px 12px 2px;border-top:1px solid var(--line3);cursor:pointer}
   .rp:first-of-type{border-top:0}
   .rp:hover{background:var(--panel2)}
-  .rp .t{display:flex;align-items:baseline;gap:6px;font-size:12px;font-weight:600}
+  .rp .t{display:flex;align-items:baseline;gap:6px;font-size:11.5px;font-weight:600;line-height:1.25}
   .rp .t span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   .rp .t s{text-decoration:none;font-family:var(--mono);font-size:11px;color:var(--tx3);font-weight:500}
-  .rp .t u{text-decoration:none;margin-left:auto;font-family:var(--mono);font-size:12px;font-weight:700}
+  .rp .t u{text-decoration:none;margin-left:auto;font-family:var(--mono);font-size:11.5px;font-weight:700}
   .rp .t b{font-family:var(--mono);font-size:11px;font-weight:600;min-width:48px;text-align:right}
-  .rp .trk{position:relative;height:13px;margin-top:1px}
+  .rp .trk{position:relative;height:10px;margin-top:0}
   .rp .trk .rail{position:absolute;left:0;right:0;top:6px;height:3px;background:#2E2E3A}
   .rp .trk .fill{position:absolute;left:0;top:6px;height:3px;background:#5D7291;transform-origin:left center}
   .rp .trk .cur{position:absolute;left:0;top:2px;width:2px;height:11px;background:#E9EDF5;border-radius:1px}
   .rp .trk .base{position:absolute;left:0;top:3px;width:1px;height:9px;background:#6C6E7A}
   .rp .trk .goal{position:absolute;left:0;top:3px;width:1px;height:9px;background:var(--am)}
-  .rp .meta{display:flex;justify-content:space-between;font-size:11px;line-height:1.3;color:var(--tx3);margin-top:1px}
+  .rp .meta{display:flex;justify-content:space-between;font-size:10.5px;line-height:1.2;color:var(--tx3);margin-top:0}
   .rp .meta b{font-weight:600;color:var(--tx2)}
   .radar .bh s b{font-weight:700}
 
-  /* 코인젠포트 BTC */
-  .coin{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding-bottom:4px;
-    border-top:1px solid var(--line)}
-  .cp{display:flex;align-items:baseline;gap:7px;padding:5px 12px 2px}
+  /* 코인젠포트 BTC (높이는 .coin 이 남는 공간을 채운다) */
+  .cp{display:flex;align-items:baseline;gap:7px;padding:3px 12px 1px}
   .cp b{display:inline-block;width:106px;font-size:20px;font-weight:800;letter-spacing:-.03em;font-family:var(--mono);
     white-space:nowrap;overflow:hidden}
   .cp span{display:inline-block;width:56px;font-size:11.5px;font-weight:700;font-family:var(--mono)}
   .cp s{text-decoration:none;margin-left:auto;font-size:11px;color:var(--tx3);white-space:nowrap}
-  #btcMini{display:block;width:100%;flex:1 1 auto;min-height:70px;margin:2px 0 0}
-  .cn{display:flex;flex-direction:column;gap:3px;padding:2px 12px 4px}
-  .cn .r{display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center;font-size:11px;color:var(--tx2)}
+  #btcMini{display:block;width:100%;flex:0 0 auto;height:clamp(48px, 8vh, 132px);margin:1px 0 0}
+  .cn{display:flex;flex-direction:column;gap:2px;padding:1px 12px 3px}
+  .cn .r{display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center;font-size:11px;
+    line-height:1.3;color:var(--tx2)}
   .cn .r span{white-space:nowrap}
   .cn .r s{text-decoration:none;font-family:var(--mono);color:var(--tx3)}
   .cn .r b{font-family:var(--mono);font-weight:700;text-align:right;min-width:46px}
@@ -263,7 +284,13 @@
   .cn .m u{position:absolute;left:0;top:0;bottom:0;background:#3F5570;text-decoration:none}
   .cn .m s{position:absolute;top:-1px;width:1px;height:7px;background:#8C97AA;text-decoration:none}
   .cn .m em{position:absolute;top:-2px;width:2px;height:9px;background:#E9EDF5}
-  .cnote{font-size:11px;color:var(--tx3);padding:3px 12px 0;line-height:1.45;margin-top:auto}
+  .cnote{font-size:11px;color:var(--tx3);padding:2px 12px 0;line-height:1.4;margin-top:auto;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.4em}
+
+  /* 화면 높이가 짧은 노트북(≤860px)에서는 타점 행의 보조줄(기준·목표)을 접어 한 화면에 모두 들어오게 한다 */
+  @media (max-height:860px) and (min-width:901px){
+    .rp .meta{display:none}
+  }
 
   /* ── 하단: SEO + 방글이 ───────────────────────────────── */
   .bottom{grid-area:bottom;display:grid;grid-template-columns:1fr 1.08fr;background:var(--panel);
@@ -318,6 +345,10 @@
   #gpSum{display:inline-block;min-width:126px;text-align:right;overflow:hidden;white-space:nowrap;
     font-size:11px;font-weight:600;color:var(--tx3)}
   #srcTs{display:inline-block;width:76px}
+  /* 값이 늘어나도 상자의 왼쪽 끝이 움직이지 않게 폭을 잡아 둔다(CLS 0) */
+  #gpSum{min-width:150px}
+  #pfBasis{display:inline-block;min-width:96px;text-align:right}
+  #cnState{display:inline-block;min-width:52px;text-align:right}
   #srcBase{display:inline-block;width:64px}
   #fcNext{display:inline-block;width:64px;color:var(--tx2);font-weight:600}
   #fcAsOf{display:inline-block;width:100px;text-align:right;overflow:hidden;white-space:nowrap}
@@ -361,7 +392,8 @@
     .ch-head{padding:5px 10px 5px;gap:3px 8px;flex-wrap:wrap}
     .ch-title .nm{font-size:12.5px}
     .ch-title .sub{font-size:11px}
-    .ch-val{width:116px}
+    /* v34 — 폰은 총자산·기간 손익을 제 줄에 오른쪽 정렬(116px 칸에 밀어 넣으면 숫자가 잘린다) */
+    .ch-val{order:2;width:100%;margin-left:0}
     .top-r #mkt{display:none}
     .tick .v{width:66px}
     .tick .c{width:48px}
@@ -370,9 +402,12 @@
     #cntAsOf{width:auto}
     .ch-val b{font-size:15px}
     .ch-val span{font-size:11px}
-    .ch-tabs{order:3;width:100%;justify-content:flex-end;margin:0;gap:2px}
-    .ch-tabs button{padding:2px 7px;font-size:11px}
-    .ch-tabs .sp,.ch-tabs button[data-rng="1w"]{display:none}
+    /* v34 — 기간이 7개로 늘어 폰에서는 가로로 밀어 고른다(줄바꿈으로 아래 차트를 밀지 않게) */
+    .ch-tabs{order:3;width:100%;justify-content:flex-start;margin:0;gap:2px;overflow-x:auto;
+      scrollbar-width:none;-webkit-overflow-scrolling:touch}
+    .ch-tabs::-webkit-scrollbar{display:none}
+    .ch-tabs button{padding:2px 6px;font-size:11px;flex:0 0 auto}
+    .ch-tabs .sp{display:none}
     .chart-wrap{min-height:96px;padding:2px 0 0}
     .th,.row{grid-template-columns:minmax(0,1fr) 66px 64px}
     .th{padding:4px 10px;font-size:11px}
@@ -391,15 +426,17 @@
     .row.empty{height:30px}
 
     .rail-r{display:contents}
-    .fc{grid-area:fc;border-top:1px solid var(--line);border-bottom:0;min-height:0;overflow:hidden}
-    .fc .bh{padding:3px 10px 2px;font-size:11px;border-bottom:0}
+    .pf{display:none}
+    .gpz{grid-area:fc;border-top:1px solid var(--line);min-height:0;overflow:hidden;display:block}
+    .gpz .bh{padding:3px 10px 2px;font-size:11px;border-bottom:0}
     .fc-row{grid-template-columns:40px auto;padding:1px 10px 2px;gap:0 6px}
     .fc-row .who{font-size:11px}
     .fc-row .who s{display:none}
     .chip{padding:0 5px;font-size:11px;line-height:15px}
     .fc-why{font-size:11px;line-height:14px;margin-top:0}
     #fcWhyStock2{display:none}
-    .radar,.coin{display:none}
+    /* 폰은 '내일 판정' 세 줄만 — 타점 레이더·코인젠포트는 데스크톱 레일에만 */
+    .gz-sep,#gpList,.gz-foot,.coin{display:none}
 
     .bottom{grid-area:seo;display:block;border-top:0}
     .seo{border-right:0;padding:3px 10px 4px;overflow:hidden}
@@ -495,8 +532,12 @@
         <button data-mode="asset" class="on">자산추이</button>
         <button data-mode="stock" disabled>일봉</button>
         <span class="sp"></span>
+        <button data-rng="today">오늘</button>
         <button data-rng="1w">1주</button>
         <button data-rng="1m" class="on">1달</button>
+        <button data-rng="3m">3달</button>
+        <button data-rng="6m">6개월</button>
+        <button data-rng="1y">1년</button>
         <button data-rng="all">전체</button>
       </div>
     </div>
@@ -509,8 +550,21 @@
   </section>
 
   <aside class="rail-r">
-    <section class="fc" aria-label="내일 매매 예상">
-      <div class="bh"><span>🔮 내일 매매 예상 <s id="fcNext">—</s></span><s id="fcAsOf">—</s></div>
+    <!-- v34 — 기간 성과: 차트 탭이 고른 기간의 순수 투자수익(입출금 제외). 젠포트보다 위에 둔다. -->
+    <section class="pf" aria-label="기간 성과">
+      <div class="bh"><span>기간 성과 <s id="pfRng">—</s></span><s id="pfBasis">—</s></div>
+      <div class="pfr" id="pfRows">
+        <div class="r"><span>순수 투자수익</span><b id="pfInv">—</b></div>
+        <div class="r"><span>수익률 <s id="pfAvg">—</s></span><b id="pfPct">—</b></div>
+        <div class="r"><span>총자산 변화</span><b id="pfChg">—</b></div>
+        <div class="r"><span>순입금 <s>(수익 제외)</s></span><b id="pfFlow">—</b></div>
+      </div>
+    </section>
+
+    <!-- v34 — '내일 매매 예상' + '젠포트 타점 레이더' + '코인젠포트 3선' 을 한 블록으로 합치고
+         우측 맨 아래에 둔다(같은 판정·같은 BTC 값을 여러 영역이 되풀이하던 것을 한 곳으로 모음). -->
+    <section class="gpz" id="gpz" aria-label="젠포트 · 코인젠포트">
+      <div class="bh"><span>젠포트 · 코인젠포트 <s id="fcNext">—</s></span><s id="fcAsOf">—</s></div>
       <div class="fc-row" data-k="stock">
         <div class="who">1번<s>키움</s></div>
         <div class="fc-chips"><span class="chip" data-chip="buy"><i></i>매수</span><span class="chip sell" data-chip="sell"><i></i>매도</span></div>
@@ -527,10 +581,19 @@
         <div class="fc-chips"><span class="chip" data-chip="buy"><i></i>매수</span><span class="chip sell" data-chip="sell"><i></i>매도</span></div>
         <div class="fc-why" id="fcWhyCoin">계산 중</div>
       </div>
-    </section>
 
-    <section class="radar" aria-label="젠포트 타점 레이더">
-      <div class="bh"><span>젠포트 타점 레이더 <s id="gpMeta">—</s></span><s id="gpSum">—</s></div>
+      <section class="coin" aria-label="코인젠포트 BTC">
+        <div class="bh"><span>코인젠포트 3선 <s id="cnAsOf">—</s></span><s id="cnState">—</s></div>
+        <div class="cp"><b id="cnPx">—</b><span id="cnPct">—</span><s>24h</s></div>
+        <svg id="btcMini" role="img" aria-label="BTC 일봉 40개"></svg>
+        <div class="cn" id="cnRows">
+          <div class="r"><span>15봉 <s>—</s></span><div class="m"><u style="width:0"></u><s style="left:0"></s><em style="left:0"></em></div><b>—</b></div>
+          <div class="r"><span>28봉 <s>—</s></span><div class="m"><u style="width:0"></u><s style="left:0"></s><em style="left:0"></em></div><b>—</b></div>
+          <div class="r"><span>38봉 <s>—</s></span><div class="m"><u style="width:0"></u><s style="left:0"></s><em style="left:0"></em></div><b>—</b></div>
+        </div>
+        <div class="cnote" id="cnNote">3선 위 = 매수 허용 · 아래 = 관망</div>
+      </section>
+      <div class="gz-sep"><span>오늘 발표 타점 <s id="gpMeta">—</s></span><s id="gpSum">—</s></div>
       <div id="gpList">
         <div class="rp" data-i="0"><div class="t"><span>—</span><s></s><u>—</u><b>—</b></div>
           <div class="trk"><div class="rail"></div><div class="fill"></div><div class="cur"></div><div class="base"></div><div class="goal"></div></div>
@@ -545,14 +608,7 @@
           <div class="trk"><div class="rail"></div><div class="fill"></div><div class="cur"></div><div class="base"></div><div class="goal"></div></div>
           <div class="meta"><span>—</span><span>—</span></div></div>
       </div>
-    </section>
-
-    <section class="coin" aria-label="코인젠포트 BTC">
-      <div class="bh"><span>코인젠포트 3선 <s id="cnAsOf">—</s></span><s>1D 확정</s></div>
-      <div class="cp"><b id="cnPx">—</b><span id="cnPct">—</span><s>24h</s></div>
-      <svg id="btcMini" role="img" aria-label="BTC 일봉 40개"></svg>
-      <div class="cn" id="cnRows"></div>
-      <div class="cnote" id="cnNote">3선 위 = 매수 허용 · 아래 = 관망</div>
+      <div class="gz-foot">막대 = 기준(매수가) → 목표가 사이 지금 위치 · 5초 시세</div>
     </section>
   </aside>
 
@@ -792,6 +848,27 @@
     var foot = $id("bkFoot");
     if (foot && S.payload) foot.textContent = "현금 " + f0(cash) + " · 주식 " + f0(S.holdSum) + " · 코인 " + f0(S.byAcct.okx || 0);
   }
+  /* ── 우측 레일: 기간 성과 (차트 탭이 고른 기간의 숫자) ─────── */
+  function paintPerf() {
+    var ps = ((S.payload || {}).period_summary || {})[S.rng] || {};
+    var a = ps.all || {};
+    setTxt($id("pfRng"), RNG_LABEL[S.rng] || "—");
+    setTxt($id("pfBasis"), ps.from_label ? ps.from_label + " 기준" : "기록 없음");
+    var inv = n0(a.inv_return_krw), pct = n0(a.inv_pct), chg = n0(a.asset_change_krw), flow = n0(a.net_flow_krw);
+    var setP = function (id, txt, v) {
+      var el = $id(id);
+      if (!el) return;
+      setTxt(el, txt);
+      el.className = v == null ? "" : cls(v);
+    };
+    setP("pfInv", fw(inv) + "원", inv);
+    setP("pfPct", fp(pct, 2), pct);
+    setP("pfChg", fw(chg) + "원", chg);
+    setP("pfFlow", (flow > 0 ? "+" : flow < 0 ? "\u2212" : "") + f0(Math.abs(flow)) + "원", null);
+    // 수익률의 분모(기간 평균자산)는 라벨 옆에 — 줄을 하나 더 쓰지 않는다.
+    setTxt($id("pfAvg"), ("/ \uD3C9\uADE0 " + f0(n0(a.avg_total_krw)) + "원"));
+  }
+
   function paintToday() {
     var t = todayOf("all");
     var inv = $id("tInv");
@@ -882,11 +959,26 @@
     return { W: Math.max(200, w.clientWidth), H: Math.max(96, w.clientHeight) };
   }
   function assetPoints() {
-    var pts = ((S.payload || {}).history || []).map(function (h) {
-      return { t: new Date(h.ts).getTime(), v: n0(h.total_krw) };
+    // v34 — 기간 탭: 오늘은 분 단위, 나머지는 날짜로 잘라 그린다(period_summary 와 같은 구간).
+    if (S.rng === "today") {
+      var tp = todayPoints();
+      if (tp.length >= 2) return tp;
+      // 오늘 기록이 한 점뿐이면(장 시작 전) 어제·오늘 두 점으로 — 빈 차트보다 하루 변화가 낫다.
+      return ((S.payload || {}).history || []).slice(-2).map(function (h) {
+        return { t: new Date(h.ts).getTime(), v: n0(h.total_krw) };
+      }).filter(function (p) { return p.v > 0 && isFinite(p.t); });
+    }
+    var hist = ((S.payload || {}).history || []);
+    var pts = hist.map(function (h) {
+      return { t: new Date(h.ts).getTime(), v: n0(h.total_krw), d: String(h.date || "") };
     }).filter(function (p) { return p.v > 0 && isFinite(p.t); });
-    var n = S.rng === "1w" ? 7 : S.rng === "1m" ? 30 : 1e5;
-    if (S.rng !== "all" && pts.length > n) pts = pts.slice(-n);
+    var days = RNG[S.rng] || 0;
+    if (days && hist.length) {
+      var lastD = String(hist[hist.length - 1].date || "");
+      var c = new Date(new Date(lastD + "T00:00:00").getTime() - days * 86400000);
+      var cut = c.getFullYear() + "-" + p2(c.getMonth() + 1) + "-" + p2(c.getDate());
+      pts = pts.filter(function (p) { return p.d >= cut; });
+    }
     if (pts.length) pts[pts.length - 1] = { t: Date.now(), v: S.tot };
     return pts;
   }
@@ -903,6 +995,25 @@
       "text-anchor": "middle" });
     t.textContent = txt;
     svg.appendChild(t);
+  }
+  /* 기간 탭 — 차트·헤더·기간 성과가 같은 이름·같은 구간을 쓰게 한 곳에 둔다 */
+  var RNG = { today: 0, "1w": 7, "1m": 30, "3m": 90, "6m": 180, "1y": 365, all: 0 };
+  var RNG_LABEL = { today: "오늘", "1w": "1주", "1m": "1달", "3m": "3달", "6m": "6개월", "1y": "1년", all: "전체" };
+  // 오늘 탭 — data.json snapshots(분 단위) + 지금 5초 시세의 총자산을 마지막 점으로.
+  function todayPoints() {
+    var hist = ((S.payload || {}).history || []);
+    var last = hist[hist.length - 1];
+    if (!last) return [];
+    var day = String(last.date || ""), map = {}, pts = [];
+    ((S.payload || {}).snapshots || []).forEach(function (s) {
+      if (String(s.date) !== day) return;
+      var v = n0(s.total_krw), t = new Date(s.ts).getTime();
+      if (!(v > 0) || !isFinite(t)) return;
+      map[String(s.ts).slice(0, 16)] = { t: t, v: v };
+    });
+    Object.keys(map).sort().forEach(function (k) { pts.push(map[k]); });
+    if (S.tot > 0) pts.push({ t: Date.now(), v: S.tot });
+    return pts;
   }
   function axisY(svg, W0, H0, pad, vmin, vmax, fmt) {
     for (var i = 0; i <= 3; i++) {
@@ -1074,14 +1185,19 @@
       pct.textContent = h ? (h.pct == null ? "" : fp(h.pct, 2) + "  ") + fp(h.rt, 2) + " (평단)" : "";
       pct.className = h ? cls(h.pct == null ? h.rt : h.pct) : "";
     } else {
-      var t = todayOf("all");
+      var lab = RNG_LABEL[S.rng] || "";
+      var ps = ((S.payload || {}).period_summary || {})[S.rng] || {};
+      var a = ps.all || {};
       $id("chName").innerHTML = "총자산 추이";
-      setTxt(sub, (S.rng === "1w" ? "최근 7일" : S.rng === "1m" ? "최근 1개월" : "전체 기록")
+      setTxt(sub, (S.rng === "today" ? "오늘 장중 분 단위" : lab + " · " + (ps.from_label ? ps.from_label + "부터" : "기록 없음"))
         + " · 입출금 제외 · 5초 갱신");
       setTxt($id("chVal"), f0(S.tot) + "원");
       var p2el = $id("chPct");
-      p2el.textContent = "오늘 " + fw(t.krw) + "원 (" + fp(t.pct, 2) + ")";
-      p2el.className = cls(t.krw);
+      var inv = n0(a.inv_return_krw);
+      // 헤더의 손익은 지금 고른 기간의 값 — 탭 이름은 옆 줄(sub)이 이미 말한다(좁은 화면에서 글자가 넘치지 않게).
+      p2el.textContent = fw(inv) + "원 (" + fp(n0(a.inv_pct), 2) + ")";
+      p2el.className = cls(inv);
+      paintPerf();
     }
     var tabs = $id("chTabs").querySelectorAll("button");
     for (var i = 0; i < tabs.length; i++) {
@@ -1177,11 +1293,12 @@
       var t = targets[i];
       var code = t ? String(t["종목코드"] || "").replace(/^A/, "") : "";
       if (!t) {
-        row.style.visibility = "hidden";
+        // 타점이 없는 행은 감춘다 — 목록 상자가 남는 높이를 그대로 가지고 있어 위쪽은 움직이지 않는다.
+        row.style.display = "none";
         row.dataset.code = "";
         continue;
       }
-      row.style.visibility = "visible";
+      row.style.display = "";
       if (row.dataset.code !== code) {
         row.dataset.code = code;
         var nm = row.querySelector(".t span");
@@ -1214,12 +1331,11 @@
       setTxt(row.querySelectorAll(".meta span")[1], "목표까지 " + fp(px ? (goal / px - 1) * 100 : 0, 1));
     }
     var isa = (S.GP || {}).genport_isa || {};
-    var b3 = S.okx.bars, px3 = n0(S.okx.px);
-    var above = b3 && px3 ? [b3.ma15, b3.ma28, b3.ma38].filter(function (v) { return px3 >= v; }).length : 0;
     var gsum = $id("gpSum");
+    // v34 — 'BTC n/3' 은 바로 아래 '코인젠포트 3선'이 보여 준다(같은 숫자를 두 번 쓰지 않게).
     if (gsum) gsum.innerHTML = "매수 <b class=\"up\">" + (targets.length + ((isa.buy_targets || []).length))
       + "</b> · 매도 <b class=\"dn\">" + (((g.sell_targets || []).length) + ((isa.sell_targets || []).length))
-      + "</b> · BTC " + above + "/3";
+      + "</b>" + (g.target_date ? " · " + String(g.target_date).replace(/-/g, ".").slice(5) + " 발표" : "");
   }
 
   /* ── 코인젠포트 3선 + BTC 40일 ──────────────────────── */
@@ -1287,8 +1403,13 @@
     });
     $id("cnRows").innerHTML = html;
     var above = [b.ma15, b.ma28, b.ma38].filter(function (v) { return px >= v; }).length;
-    setTxt($id("cnNote"), (above === 3 ? "3선 위 · 매수 허용" : "관망 · " + above + "/3선 위")
-      + " · 38봉 저 $" + f0(lo) + " / 고 $" + f0(b.hi38));
+    // v34 — 판정은 제목 옆 배지 하나로, 발문은 38봉 저·고만(같은 '관망 n/3'을 두 번 쓰지 않게).
+    var st = $id("cnState");
+    if (st) {
+      setTxt(st, above === 3 ? "매수 허용" : "관망 " + above + "/3");
+      st.style.color = above === 3 ? "var(--up)" : "";
+    }
+    setTxt($id("cnNote"), "38봉 저 $" + f0(lo) + " / 고 $" + f0(b.hi38) + " · 3선 위 = 매수 허용");
   }
   function drawBtcMini() {
     var svg = $id("btcMini"), b = S.okx.bars;
@@ -1633,12 +1754,8 @@
     var coinKnown = !!(ma && bx > 0);
     var coinBuy = coinKnown ? above === 3 : null;
     var coinSell = coinKnown ? (coinHold > 0 && above < 3) : null;
-    var usd = function (v) { return "$" + Math.round(v).toLocaleString("en-US"); };
-    var coinWhy = coinKnown
-      ? (coinBuy ? "BTC " + usd(bx) + " 3선 위(15·28·38봉)"
-        : "BTC " + usd(bx) + " < 38봉 " + usd(cMa[2]) + " (" + gpfP1((bx / cMa[2] - 1) * 100) + "%)")
-        + " · " + above + "/3선 위 · 보유 " + coinHold + "종목"
-      : "BTC 일봉 계산 중";
+    // v34 — BTC 가격·3선 괴리·관망 판정은 아래 '코인젠포트 3선'이 보여 준다. 여기는 보유만.
+    var coinWhy = coinKnown ? "보유 " + coinHold + "종목" : "BTC 일봉 계산 중";
 
     return {
       sig: sig, next: next, live: qs.live || ps.live, final: qs.final || ps.final, stale: qs.stale || ps.stale,
