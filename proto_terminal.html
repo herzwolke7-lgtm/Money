@@ -1007,6 +1007,15 @@
       clearTimeout(S.rz);
       S.rz = setTimeout(function () { paintTreemap(); drawBtc(); }, 150);
     });
+    if (window.ResizeObserver) {
+      var ro = new ResizeObserver(function () {
+        clearTimeout(S.ro);
+        S.ro = setTimeout(function () { paintTreemap(); drawBtc(); }, 160);
+      });
+      var cw = $id("btcChart").parentNode, tw = $id("treemap");
+      if (cw) ro.observe(cw);
+      if (tw) ro.observe(tw);
+    }
     window.addEventListener("visibilitychange", function () { if (!document.hidden) poll(); });
   }
 

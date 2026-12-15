@@ -1229,6 +1229,12 @@
       paintRows();
     });
     window.addEventListener("resize", function () { clearTimeout(S.rz); S.rz = setTimeout(drawChart, 120); });
+    if (window.ResizeObserver) {
+      var ro = new ResizeObserver(function () {
+        clearTimeout(S.ro); S.ro = setTimeout(function () { drawChart(); if (S.okx.bars) drawBtcMini(); }, 140);
+      });
+      ro.observe($id("chartWrap"));
+    }
     window.addEventListener("visibilitychange", function () { if (!document.hidden) poll(); });
     bindChart();
   }
