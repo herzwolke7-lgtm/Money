@@ -227,47 +227,69 @@
   /* 모바일 */
   @media (max-width: 900px){
     .app{grid-template-columns:1fr;
-      grid-template-rows:24px 46px 214px minmax(0,1fr) 150px 88px 22px;
+      grid-template-rows:22px 42px 152px minmax(0,1fr) 126px 74px 20px;
       grid-template-areas:"st" "mx" "heat" "tbl" "rail" "seo" "tick";}
     .st{gap:8px;padding:0 8px}
-    .st .id{font-size:9px}
-    .st .ses{display:none}
-    .st .lt{display:none}
-    .st .clk{font-size:9.5px}
+    .st .id{font-size:8.5px}
+    .st .ses,.st .lt{display:none}
+    .st .clk{font-size:9px}
     .st .clk i{display:none}
-    .mx{grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr}
-    .cell{padding:2px 6px 0}
-    .cell .v{font-size:11px}
-    .cell .c{font-size:8.5px;right:6px}
-    .cell .k{font-size:8px}
+    .st .clk s{font-size:8px}
+    .mx{grid-template-columns:repeat(4,1fr);grid-template-rows:1fr}
+    .mx .cell:nth-child(2),.mx .cell:nth-child(3),.mx .cell:nth-child(4),.mx .cell:nth-child(6){display:none}
+    .cell{padding:4px 7px 0}
+    .cell .k{font-size:7.5px;letter-spacing:.06em}
+    .cell .v{font-size:11px;line-height:1.35}
+    .cell.big .v{font-size:12.5px}
+    .cell .c{font-size:8px;right:7px;top:5px}
+    .cell .rng{margin-top:3px}
     .heat{grid-area:heat}
-    .hdr{padding:4px 8px;font-size:8.5px}
+    .hdr{padding:4px 8px;font-size:8px}
     .hdr .sw{display:none}
     .heatfoot{display:none}
+    .treemap{margin:0}
     .tv{padding:2px 3px}
-    .tv .n{font-size:8.5px} .tv .p{font-size:9.5px} .tv .m{display:none}
+    .tv.big .n{font-size:10px} .tv.big .p{font-size:13px} .tv.big .m{font-size:8px}
+    .tv.mid .n{font-size:9px} .tv.mid .p{font-size:11px} .tv.mid .m{display:none}
+    .tv .n{font-size:8px} .tv .p{font-size:9px} .tv .m{display:none}
     .tbl{border-right:0;border-top:1px solid var(--line)}
-    .trow,.thead,.sumrow{grid-template-columns:14px minmax(0,1fr) 24px 46px 40px 40px 34px;gap:3px;font-size:9px}
-    .trow .va,.thead span:nth-child(7),.sumrow span:nth-child(7){display:none}
-    .trow{height:27px}
+    .trow,.thead,.sumrow{grid-template-columns:13px minmax(0,1fr) 22px 42px 36px 36px 26px;gap:3px;font-size:8.5px}
+    .trow .av,.trow .va,.thead span:nth-child(4),.thead span:nth-child(8),
+    .sumrow span:nth-child(4),.sumrow span:nth-child(8){display:none}
+    .trow{height:26px;padding:0 6px}
     .trow:nth-child(n+6){display:none}
-    .sumrow span:nth-child(n+5){display:none}
+    .trow .nm b{font-size:9.5px}
+    .trow .nm s{display:none}
+    .sumrow{padding:3px 6px;font-size:8px}
+    .book{padding:2px 6px}
+    .book .bh2{font-size:7.5px;padding:1px 0 2px}
+    .book .br,.book .tot{grid-template-columns:minmax(0,1fr) 54px 36px 22px;font-size:8.5px;padding:2px 0}
+    .book .br .n{font-size:9px}
+    .book .br .n s{display:none}
+    .book .note{display:none}
     .rail{grid-area:rail;border-top:1px solid var(--line);display:flex;flex-direction:row}
-    .rail .coin{flex:1;border-right:1px solid var(--line);min-width:0}
-    .coinpx b{font-size:15px}
+    .rail .coin{flex:1.1;border-right:1px solid var(--line);min-width:0}
+    .coinhead{font-size:8px;padding:3px 7px 2px}
+    .coinpx{padding:0 7px}
+    .coinpx b{font-size:13px}
+    .coinpx s{display:none}
     .malist{display:none}
-    #btcChart{min-height:60px}
-    .rail .gpb{flex:1;min-width:0}
-    .gpr{grid-template-columns:1fr auto;padding:3px 8px}
+    #btcChart{min-height:50px}
+    .rail .gpb{flex:1;min-width:0;border-top:0}
+    .gpr{grid-template-columns:1fr auto;padding:3px 7px;font-size:8.5px;gap:4px}
     .gpr .n{font-size:9px}
+    .gpr .g{display:none}
     .gpr:nth-of-type(n+3){display:none}
-    .seo{grid-area:seo}
-    .log{font-size:9px;line-height:1.45}
-    .log .ln .k{flex:0 0 46px}
-    .log .ln .t{flex:0 0 34px}
-    .log .ln:nth-child(n+8){display:none}
+    .seo{grid-area:seo;border-right:0}
+    .seoh{font-size:8px;padding:3px 8px}
+    .log{font-size:8.5px;line-height:1.5;padding:1px 8px 2px}
+    .log .ln .k{flex:0 0 44px}
+    .log .ln .t{flex:0 0 30px}
+    .log .ln:nth-child(n+6){display:none}
+    .log .bar{width:52px}
     .lot{display:none}
-    .tick{grid-area:tick}
+    .tick{grid-area:tick;font-size:8.5px}
+    .tkitem{height:19px;padding:0 9px}
   }
 </style>
 </head>
