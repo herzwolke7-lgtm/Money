@@ -1,16 +1,105 @@
 {
   "account": "미래에셋 웰스테크",
   "provider": "미래에셋증권",
+  "account_number": "592-5648-1976-0",
   "cash_krw": 0,
   "cash_usd": 0,
-  "principal_in_krw": 0,
+  "principal_in_krw": 28715,
   "principal_year": 2026,
   "fx_rate": 0,
-  "holdings": [],
-  "deposits": [],
-  "deposits_total_krw": 0,
+  "holdings": [
+    {
+      "name": "넥스트에라 에너지",
+      "code": "NEE",
+      "market": "US",
+      "qty": 0.031952,
+      "avg": 80.71,
+      "cur": 79.2
+    },
+    {
+      "name": "아마존닷컴",
+      "code": "AMZN",
+      "market": "US",
+      "qty": 0.012932,
+      "avg": 256.475,
+      "cur": 250.87
+    },
+    {
+      "name": "알파벳 A",
+      "code": "GOOGL",
+      "market": "US",
+      "qty": 0.012338,
+      "avg": 268.95,
+      "cur": 262.57
+    },
+    {
+      "name": "마이크로소프트",
+      "code": "MSFT",
+      "market": "US",
+      "qty": 0.008501,
+      "avg": 433.32,
+      "cur": 422.28
+    },
+    {
+      "name": "엔비디아",
+      "code": "NVDA",
+      "market": "US",
+      "qty": 0.038985,
+      "avg": 123.125,
+      "cur": 119.178
+    },
+    {
+      "name": "팔란티어 테크",
+      "code": "PLTR",
+      "market": "US",
+      "qty": 0.00834,
+      "avg": 176.745,
+      "cur": 177.96
+    },
+    {
+      "name": "INVESCO NASDAQ 100 ETF",
+      "code": "QQQM",
+      "market": "US",
+      "qty": 0.028088,
+      "avg": 262.485,
+      "cur": 257.95
+    },
+    {
+      "name": "스페이스X(SPCX)",
+      "code": "SPCX",
+      "market": "US",
+      "qty": 0.007476,
+      "avg": 147.84,
+      "cur": 149.25
+    },
+    {
+      "name": "테슬라",
+      "code": "TSLA",
+      "market": "US",
+      "qty": 0.005927,
+      "avg": 373.12,
+      "cur": 366.18
+    },
+    {
+      "name": "SCHWAB US DIVIDEND EQUITY",
+      "code": "SCHD",
+      "market": "US",
+      "qty": 0.164566,
+      "avg": 33.595,
+      "cur": 33.036
+    }
+  ],
+  "deposits": [
+    {
+      "date": "2026-12-16",
+      "time": "06:00:00",
+      "krw": 20000,
+      "name": "키움 일반 출금 → 미래에셋 이체"
+    }
+  ],
+  "deposits_total_krw": 20000,
   "price_source": "국내 상장=네이버 금융 · 해외 상장(US)=Yahoo Finance · 환율 USD/KRW=Yahoo (update_portfolio.py 매 실행 갱신)",
-  "quantity_source": "사용자 확인 2026-12-12 (잔고 0원 시작 · 캡처 연동 예정)",
-  "updated_at": "2026-12-14 10:03",
+  "quantity_source": "사용자 영상 첨부 2026-12-16 06:01 (592-5648-1976-0 배당성장 · 10종목 소수점)",
+  "updated_at": "2026-12-16 06:05",
   "baseline_date": "2026-12-12T08:10:00+09:00"
 }
