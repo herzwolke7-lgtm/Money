@@ -433,6 +433,15 @@
     .gp-code { margin-left: 6px; font-size: 11px; font-weight: 500; color: var(--ink-4); letter-spacing: 0.02em; white-space: nowrap; }
     .gp-qty { flex: 0 0 auto; font-size: 12.5px; font-weight: 500; color: var(--ink-2); white-space: nowrap; }
     .gp-row-sub { margin-top: 2px; font-size: 11.5px; color: var(--ink-3); line-height: 1.5; word-break: keep-all; }
+    /* v22 — 넓은 화면에서만 설명 줄을 두 줄 높이로 고정한다. 시세가 한 자리 늘어(9,900→10,100원)
+       줄이 하나 더 접히면 카드 높이가 바뀌고 아래 섹션이 통째로 따라 움직인다.
+       폰에서는 조각마다 한 줄씩 서서 이미 높이가 고정되어 있고, 자르면 목표가가 사라지므로 두지 않는다. */
+    @media (min-width: 1080px) {
+      #genportSection .gp-row-sub {
+        display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+        overflow: hidden; min-height: 3em;
+      }
+    }
     .gp-row-sub b { font-weight: 500; color: var(--ink-2); }
     .gp-seg { white-space: nowrap; }
     /* 구분점은 자체 span으로 — 폰에서 줄바꿈 경계에 점만 떨어져 남지 않게 한다. */
@@ -995,7 +1004,20 @@
     .chart-card .date-toggle { margin-top: 14px; height: 28px; font-size: 11px; }
 
     /* 젠포트 카드 */
-    .gp-card { display: flex; flex-direction: column; }
+    .gp-card { display: flex; flex-direction: column; scroll-margin-top: 74px; }
+    /* v22 — 전폭으로 올라오면서 행이 너무 길게 늘어졌다. 넓은 화면은 계좌를 나란히 둔다. */
+    .gp-cols { display: grid; grid-template-columns: minmax(0, 1fr); }
+    .gp-col { min-width: 0; }
+    #gpColCoin { margin-top: 14px; }
+    @media (min-width: 1080px) {
+      .gp-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 26px; align-items: stretch; }
+      .gp-col + .gp-col:not(#gpColCoin) { border-left: 1px solid var(--line); padding-left: 26px; margin-left: -26px; }
+      #gpColCoin { grid-column: 1 / -1; margin-top: 18px; padding-top: 4px; border-top: 1px solid var(--line); }
+    }
+    @media (min-width: 1200px) {
+      .gp-cols { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.18fr) minmax(0, 0.82fr); }
+      #gpColCoin { grid-column: auto; margin-top: 0; padding-top: 0; border-top: 0; border-left: 1px solid var(--line); padding-left: 26px; margin-left: -26px; }
+    }
     .gp-acct { align-items: baseline; gap: 8px; margin-top: 14px; padding-top: 0; flex-wrap: wrap; }
     .gp-acct-main { display: flex; align-items: baseline; gap: 6px 8px; min-width: 0; flex: 1 1 auto; flex-wrap: wrap; }
     .gp-acct-name { font-size: 12px; font-weight: 600; letter-spacing: -0.01em; flex: 0 0 auto; }
@@ -1130,19 +1152,22 @@
       #portfolioView.spot-on { --sp: 1; }
       /* v16 — 오늘의 인사이트(브리핑·젠포트)를 히어로 바로 아래로. 첫 화면은 총자산 → 계좌 → 오늘 할 일 순서 */
       #insightStrip { grid-column: 1 / -1; grid-row: 2; }
+      /* v22 — 젠포트·코인젠포트 매매 예상은 '오늘의 인사이트' 바로 아래 전폭 한 줄.
+         예전에는 맨 끝(10행 오른쪽 칸)이라 찾기 어렵다는 지적을 받아 위로 올렸다.
+         개별 계좌 탭에서는 그 계좌의 스포트라이트가 먼저 오고 젠포트가 그 다음이다. */
       #spotBoard { grid-column: 1 / -1; grid-row: calc(2 + var(--ins)); }
-      #holdViewBar { grid-column: 1 / -1; grid-row: 3; grid-row: calc(2 + var(--sp) + var(--ins)); }
-      #portfolioView .hold-grid { grid-column: 1 / -1; grid-row: 4; grid-row: calc(3 + var(--sp) + var(--ins)); }
-      #heatCard { grid-column: 1 / -1; grid-row: 4; grid-row: calc(3 + var(--sp) + var(--ins)); }
-      #xrayCard { grid-column: 1 / -1; grid-row: 5; grid-row: calc(4 + var(--sp) + var(--ins)); }
-      #watchCard { grid-column: 1 / -1; grid-row: 6; grid-row: calc(5 + var(--sp) + var(--ins)); }
-      #leadCard { grid-column: 1 / -1; grid-row: 7; grid-row: calc(6 + var(--sp) + var(--ins)); }
-      #mktCard { grid-column: 1 / -1; grid-row: 8; grid-row: calc(7 + var(--sp) + var(--ins)); }
-      #divCard { grid-column: 1 / -1; grid-row: 9; grid-row: calc(8 + var(--sp) + var(--ins)); }
-      #perfCard { grid-column: 1; grid-row: 10; grid-row: calc(9 + var(--sp) + var(--ins)); }
-      #genportSection { grid-column: 2; grid-row: 10; grid-row: calc(9 + var(--sp) + var(--ins)); }
-      #periodPnlTableCard { grid-column: 1; grid-row: 11; grid-row: calc(10 + var(--sp) + var(--ins)); }
-      #transferSummaryCard { grid-column: 2; grid-row: 11; grid-row: calc(10 + var(--sp) + var(--ins)); }
+      #genportSection { grid-column: 1 / -1; grid-row: calc(2 + var(--ins) + var(--sp)); }
+      #holdViewBar { grid-column: 1 / -1; grid-row: calc(3 + var(--sp) + var(--ins)); }
+      #portfolioView .hold-grid { grid-column: 1 / -1; grid-row: calc(4 + var(--sp) + var(--ins)); }
+      #heatCard { grid-column: 1 / -1; grid-row: calc(4 + var(--sp) + var(--ins)); }
+      #xrayCard { grid-column: 1 / -1; grid-row: calc(5 + var(--sp) + var(--ins)); }
+      #watchCard { grid-column: 1 / -1; grid-row: calc(6 + var(--sp) + var(--ins)); }
+      #leadCard { grid-column: 1 / -1; grid-row: calc(7 + var(--sp) + var(--ins)); }
+      #mktCard { grid-column: 1 / -1; grid-row: calc(8 + var(--sp) + var(--ins)); }
+      #divCard { grid-column: 1 / -1; grid-row: calc(9 + var(--sp) + var(--ins)); }
+      #perfCard { grid-column: 1; grid-row: calc(10 + var(--sp) + var(--ins)); }
+      #transferSummaryCard { grid-column: 2; grid-row: calc(10 + var(--sp) + var(--ins)); }
+      #periodPnlTableCard { grid-column: 1 / -1; grid-row: calc(11 + var(--sp) + var(--ins)); }
       /* 오른쪽 좌은 칸에 들어간 카드의 지표 격자는 2열로 */
       #transferSummaryCard .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       #transferSummaryCard .stat-grid > .stat-item { padding-left: 0; padding-right: 14px; }
@@ -1160,15 +1185,16 @@
       #holdViewBar { order: 3; }
       #portfolioView .hold-grid { order: 4; }
       #heatCard { order: 4; }
-      #xrayCard { order: 5; }
-      #watchCard { order: 6; }
-      #leadCard { order: 7; }
-      #mktCard { order: 8; }
-      #perfCard { order: 9; }
-      #divCard { order: 10; }
-      #genportSection { order: 11; }
-      #periodPnlTableCard { order: 13; }
-      #transferSummaryCard { order: 14; }
+      /* v22 — 모바일도 보유 종목 바로 다음. 예전 order:11 은 맨 끝이라 보이지 않았다. */
+      #genportSection { order: 5; }
+      #xrayCard { order: 8; }
+      #watchCard { order: 9; }
+      #leadCard { order: 10; }
+      #mktCard { order: 11; }
+      #perfCard { order: 12; }
+      #divCard { order: 13; }
+      #periodPnlTableCard { order: 14; }
+      #transferSummaryCard { order: 15; }
     }
 
     /* 지표 격자: 흰 카드 위 헤어라인 */
@@ -4467,6 +4493,34 @@
     .ins-foot b { font-weight: 600; color: var(--ink-2); }
     .ins-foot .go { margin-left: auto; color: var(--ink-3); white-space: nowrap; }
 
+    /* ── v22 — 젠포트·코인젠포트 매매 예상 바로가기 ──────────────────
+       카드가 아래쪽에 있어 찾기 어렵다는 지적에, 인사이트 스트립 맨 아래에
+       한 줄 요약 + 이동 버튼을 둔다. 누르면 그 카드로 스크롤하고 잠깐 테두리로 표시한다. */
+    .ins-jump {
+      display: flex; align-items: center; gap: 8px; width: 100%; margin-top: 10px;
+      padding: 8px 11px; border: 1px solid var(--line); border-radius: var(--r-inner);
+      background: var(--sunken); color: var(--ink-2); font-family: inherit; font-size: 11.5px;
+      font-weight: 500; letter-spacing: -0.01em; text-align: left; cursor: pointer;
+    }
+    .ins-jump:hover { border-color: var(--line-2); color: var(--ink); }
+    .ins-jump:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .ins-jump .k { flex: 0 0 auto; font-weight: 650; color: var(--ink); }
+    .ins-jump .v { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+    .ins-jump .go { flex: 0 0 auto; margin-left: auto; color: var(--ink-3); white-space: nowrap; }
+    .ins-jump .go b { font-weight: 600; color: var(--accent); }
+    @media (max-width: 640px) {
+      .ins-jump { flex-wrap: wrap; row-gap: 2px; }
+      .ins-jump .v { order: 3; flex: 1 0 100%; white-space: normal; overflow: visible; }
+      .ins-jump .go { order: 2; margin-left: auto; }
+    }
+    /* 이동 직후 대상 카드를 잠깐 강조 — 그림자만 바꿔 레이아웃은 건드리지 않는다(CLS 0) */
+    #genportSection.is-jump { animation: gpJumpMark 1.2s var(--ease-out); }
+    @keyframes gpJumpMark {
+      0% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-kw) 30%, transparent); }
+      100% { box-shadow: 0 0 0 3px transparent; }
+    }
+    html.no-motion #genportSection.is-jump { animation: none; }
+
     /* ── 브리핑 원문 시트 — 상세 시트와 같은 문법(PC 드로어 · 폰 하단 시트) ── */
     .ins-veil {
       position: fixed; inset: 0; z-index: 92; background: rgba(23, 24, 26, 0.34);
@@ -5738,9 +5792,9 @@ html[data-theme="dark"] .v18-seg { background: var(--sunken); }
 
 /* ── 7. 모바일 카드 순서 — v17 패널이 order:0 으로 맨 위에 튀어나오지 않게 ── */
 @media (max-width: 1079px) {
-  #portfolioView section.panel.v17 { order: 15; }
-  #portfolioView #v17TradeFeed { order: 5; }
-  #portfolioView #v17Diag { order: 6; }
+  #portfolioView section.panel.v17 { order: 16; }
+  #portfolioView #v17TradeFeed { order: 6; }
+  #portfolioView #v17Diag { order: 7; }
   #portfolioView #v17Rebal5 { order: 2; }
 }
 
@@ -6021,6 +6075,12 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
         <span class="sec-meta" id="insMeta">불러오는 중</span>
       </div>
       <div class="ins-grid" id="insGrid"></div>
+      <!-- v22 — 젠포트·코인젠포트 매매 예상 바로가기. 카드가 위로 올라갔어도 어디인지 헤매지 않게 한 줄로 알린다. -->
+      <button class="ins-jump" id="insGpJump" type="button" onclick="gpJump()" aria-controls="genportSection">
+        <span class="k">매매 예상</span>
+        <span class="v" id="insGpJumpSum">젠포트 · 코인젠포트 불러오는 중</span>
+        <span class="go">젠포트 카드 <b>↓</b></span>
+      </button>
     </section>
 
     <!-- 토스 연금 탭: 윤종's 목표 배분 · 추가 입금 계산기 -->
@@ -6763,11 +6823,14 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
         <!-- 젠포트 오늘 매수·매도 예정 + 오늘 체결 -->
         <section class="panel gp-card" id="genportSection">
           <div class="card-head">
-            <span class="card-title">젠포트 · 코인젠포트 매매 예정</span>
+            <span class="card-title">젠포트 · 코인젠포트 매매 예상</span>
             <span class="card-meta" id="gpCardMeta">3계좌 · 30초 갱신</span>
           </div>
           <div id="gpSummary"></div>
 
+          <!-- v22 — 넓은 화면은 두 계좌를 나란히. 폰은 한 줄로 쌓인다. -->
+          <div class="gp-cols">
+          <div class="gp-col">
           <div class="gp-acct">
             <div class="gp-acct-main">
               <span class="gp-acct-name">키움 일반 <span class="acct-no">5280-4774</span></span>
@@ -6776,7 +6839,9 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
             <span class="gp-sync" id="kwGenportMeta"><i></i>불러오는 중</span>
           </div>
           <div class="gp-body" id="kwGenportRows"></div>
+          </div>
 
+          <div class="gp-col">
           <div class="gp-acct">
             <div class="gp-acct-main">
               <span class="gp-acct-name">키움 ISA <span class="acct-no">6689-0572</span></span>
@@ -6785,8 +6850,10 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
             <span class="gp-sync" id="isaGenportMeta"><i></i>불러오는 중</span>
           </div>
           <div class="gp-body" id="isaGenportRows"></div>
+          </div>
 
           <!-- 코인젠포트(OKX · 터틀오리_초기버전#3) — BTC 15·28·38봉 게이트를 초 단위로 다시 칠한다 -->
+          <div class="gp-col" id="gpColCoin">
           <div class="gp-acct">
             <div class="gp-acct-main">
               <span class="gp-acct-name">OKX · 코인젠포트 <span class="acct-no">CA214156</span></span>
@@ -6816,6 +6883,8 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
             </div>
             <div class="gp-cn-sub" id="cnGateFoot">세 선 위 = 매수 허용, 아래 = 관망 · 보유 중이면 3선 이탈이 청산 기준입니다<span id="cnBarAsOf"></span></div>
             <div id="cnGenportList"></div>
+          </div>
+          </div>
           </div>
 
           <div class="fills">
@@ -10742,6 +10811,14 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
         .replace(/\s{2,}/g, " ")
         .trim();
     }
+    function gpSetHtml(el, html) {
+      if (!el) return;
+      // 같은 HTML이면 다시 그리지 않는다 — 5초 틱마다 통째로 갈아 끼우면
+      // 복사 버튼이 잠깐 사라져 카드 높이가 230px씩 줄었다 늘어난다(화면 들썩임).
+      if (el.childElementCount && el.__gpHtml === html) return;
+      el.__gpHtml = html;
+      el.innerHTML = html;
+    }
     function gpPanel(portKey, fallbackName, metaEl, portEl, rowsEl) {
       if (!metaEl || !rowsEl) return { buy: 0, sell: 0 };
       const when = gpWhenLabel(genportLive && genportLive.updated_at);
@@ -10750,18 +10827,18 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
       metaEl.innerHTML = `<i></i>${when ? escHtml(when) + " 동기화" : "동기화 전"}`;
       if (!genportLive) {
         portEl.textContent = fallbackName;
-        rowsEl.innerHTML = gpStateHtml("PC 동기화 대기", "자동매매 PC가 genport_live.json을 올리면 오늘 예정 종목이 표시됩니다");
+        gpSetHtml(rowsEl, gpStateHtml("PC 동기화 대기", "자동매매 PC가 genport_live.json을 올리면 오늘 예정 종목이 표시됩니다"));
         return { buy: 0, sell: 0 };
       }
       const port = genportLive[portKey];
       const portName = prettyPortName((port && port.port_name) ? String(port.port_name) : fallbackName);
       portEl.textContent = portName;
       if (!port) {
-        rowsEl.innerHTML = gpStateHtml("PC 동기화 대기", `${escHtml(portName)} 자료가 아직 없습니다${when ? ` · 마지막 동기화 ${escHtml(when)}` : ""}`);
+        gpSetHtml(rowsEl, gpStateHtml("PC 동기화 대기", `${escHtml(portName)} 자료가 아직 없습니다${when ? ` · 마지막 동기화 ${escHtml(when)}` : ""}`));
         return { buy: 0, sell: 0 };
       }
       if (port.ok === false) {
-        rowsEl.innerHTML = gpStateHtml("젠포트 동기화 실패", `${port.error ? escHtml(String(port.error)) : "사유 미기록"}${when ? ` · ${escHtml(when)}` : ""}`);
+        gpSetHtml(rowsEl, gpStateHtml("젠포트 동기화 실패", `${port.error ? escHtml(String(port.error)) : "사유 미기록"}${when ? ` · ${escHtml(when)}` : ""}`));
         return { buy: 0, sell: 0 };
       }
       const buys = gpRows(port, "buy_targets");
@@ -10781,19 +10858,19 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
         const sumTxt = String(port.summary_text || "");
         const hint = /매수\s*있음/.test(sumTxt) ? "매수" : (/매도\s*있음/.test(sumTxt) ? "매도" : "");
         if (hint) {
-          rowsEl.innerHTML = `<div class="gp-empty">젠포트 화면에 '${hint} 있음' 표시는 있는데 ${hint} 표가 비어 있습니다</div>` +
-            `<div class="gp-note">수집기(genport_sync.ps1)가 매매종목 표를 읽지 못했을 수 있습니다 — PC 쪽 확인이 필요합니다.</div>`;
+          gpSetHtml(rowsEl, `<div class="gp-empty">젠포트 화면에 '${hint} 있음' 표시는 있는데 ${hint} 표가 비어 있습니다</div>` +
+            `<div class="gp-note">수집기(genport_sync.ps1)가 매매종목 표를 읽지 못했을 수 있습니다 — PC 쪽 확인이 필요합니다.</div>`);
           return { buy: 0, sell: 0, dup, unread: true };
         }
-        rowsEl.innerHTML = `<div class="gp-empty">${basis ? basis + " " : ""}예정된 매수·매도 없음</div>` + (holds.length ? gpGroupHtml("hold", `보유${hBasis ? " · " + hBasis : ""}`, holds, false) : "");
+        gpSetHtml(rowsEl, `<div class="gp-empty">${basis ? basis + " " : ""}예정된 매수·매도 없음</div>` + (holds.length ? gpGroupHtml("hold", `보유${hBasis ? " · " + hBasis : ""}`, holds, false) : ""));
         return { buy: 0, sell: 0, dup };
       }
-      rowsEl.innerHTML =
+      gpSetHtml(rowsEl,
         (isToday ? "" : gpStateHtml("오늘 자료가 아직 없습니다", `마지막 동기화 ${escHtml(when)} 기준으로 보여 줍니다`)) +
         (buys.length ? gpGroupHtml("buy", `매수${basis ? " · " + basis : ""}`, buys, false) : "") +
         (sells.length ? gpGroupHtml("sell", `매도${basis ? " · " + basis : ""}`, sells, dup) : "") +
         (holds.length ? gpGroupHtml("hold", `보유${hBasis ? " · " + hBasis : ""}`, holds, false) : "") +
-        (dup ? `<div class="gp-note">매수·매도 목록이 같습니다 — 수집기가 두 탭을 구분하지 못한 것으로 보입니다. 매도 쪽 숫자는 확인이 필요합니다.</div>` : "");
+        (dup ? `<div class="gp-note">매수·매도 목록이 같습니다 — 수집기가 두 탭을 구분하지 못한 것으로 보입니다. 매도 쪽 숫자는 확인이 필요합니다.</div>` : ""));
       return { buy: buys.length, sell: sells.length, dup };
     }
 
@@ -10816,6 +10893,39 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
         const narrow = window.innerWidth <= 640;
         meta.textContent = when ? (narrow ? "3계좌" : `3계좌 · ${when} 동기화`) : (narrow ? "3계좌" : "3계좌 · 동기화 전");
       }
+      // 복사 버튼을 같은 렌더 안에서 붙인다. 예전에는 렌더 90ms 뒤에 붙였는데,
+      // 그 사이 행이 버튼 없는 상태로 페인트되면서 카드가 230px 줄었다 늘어 5초마다 화면이 들썩였다(CLS).
+      try { if (window.V17 && V17.genportCopy) V17.genportCopy(); } catch (e) {}
+      gpJumpLine(a, b, c);
+    }
+
+    // 인사이트 스트립의 '매매 예상' 한 줄 — 카드를 찾아 내려가지 않아도 오늘 예정을 먼저 읽게 한다.
+    function gpJumpLine(a, b, c) {
+      const el = document.getElementById("insGpJumpSum");
+      if (!el) return;
+      const parts = [];
+      if (genportLive && genportLive.genport) {
+        parts.push(`1번 매수 ${a.buy}` + (a.sell ? `·매도 ${a.sell}` : ""));
+        if (genportLive.genport_isa) parts.push(`3번 매수 ${b.buy}` + (b.sell ? `·매도 ${b.sell}` : ""));
+      } else {
+        parts.push("PC 동기화 대기");
+      }
+      const gate = document.getElementById("cnGateState");
+      const g = gate ? String(gate.textContent || "").trim() : "";
+      if (g) parts.push("코인 " + (/매수/.test(g) ? "매수 허용" : (/청산/.test(g) ? "청산" : "관망")));
+      const txt = parts.join(" · ");
+      if (el.textContent !== txt) el.textContent = txt;
+    }
+
+    // 인사이트 스트립의 바로가기 → 젠포트 카드로 이동해 잠깐 강조한다.
+    function gpJump() {
+      const el = document.getElementById("genportSection");
+      if (!el) return;
+      try { el.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { el.scrollIntoView(); }
+      el.classList.remove("is-jump");
+      void el.offsetWidth;          // 같은 카드에서 다시 눌러도 애니메이션이 다시 돌게
+      el.classList.add("is-jump");
+      setTimeout(() => el.classList.remove("is-jump"), 1300);
     }
 
     // ── 코인젠포트 (OKX · 터틀오리_초기버전#3) ────────────────────
@@ -10842,7 +10952,7 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
         portEl.textContent = lab || (port && port.port_name ? prettyPortName(port.port_name) + " #3" : "터틀오리_초기버전#3");
       }
       if (!port) {
-        listEl.innerHTML = `<div class="gp-none">코인젠포트 자료가 아직 없습니다</div>`;
+        gpSetHtml(listEl, `<div class="gp-none">코인젠포트 자료가 아직 없습니다</div>`);
         return { buy: 0, sell: 0 };
       }
       const buys = gpRows(port, "buy_targets");
@@ -10867,9 +10977,9 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
       const grp = (key, label, list) => list.length
         ? `<div class="gp-group"><div class="gp-group-head"><span class="gp-group-k ${key}">${label}</span><span class="gp-group-n">${list.length}종목</span></div>${list.map(r => coinRow(r, key)).join("")}</div>`
         : "";
-      listEl.innerHTML = `<div class="gp-cn-sub" style="margin-top:11px">${head}</div>`
+      gpSetHtml(listEl, `<div class="gp-cn-sub" style="margin-top:11px">${head}</div>`
         + grp("buy", "코인 매수 예정", buys) + grp("sell", "코인 매도 예정", sells) + grp("hold", "보유 코인", holds)
-        + (!buys.length && !sells.length && !holds.length ? `<div class="gp-none">매수·매도 예정 없음</div>` : "");
+        + (!buys.length && !sells.length && !holds.length ? `<div class="gp-none">매수·매도 예정 없음</div>` : ""));
       return { buy: buys.length, sell: sells.length };
     }
 
