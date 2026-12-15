@@ -159,7 +159,7 @@
   .tip .tr{display:flex;justify-content:space-between;gap:12px;color:var(--tx2)}
   .tip .tr i{font-style:normal;color:var(--tx);font-weight:600}
 
-  .th,.row{display:grid;grid-template-columns:minmax(0,1fr) 74px 70px 74px 84px 50px;gap:8px}
+  .th,.row{display:grid;grid-template-columns:minmax(0,1fr) 74px 70px 74px 86px 88px 48px;gap:8px}
   .th{padding:5px 14px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
     font-size:11px;font-weight:700;color:var(--tx3);letter-spacing:.04em;background:var(--panel)}
   .th span:not(:first-child){text-align:right}
@@ -374,7 +374,7 @@
     .chart-wrap{min-height:96px;padding:2px 0 0}
     .th,.row{grid-template-columns:minmax(0,1fr) 66px 64px}
     .th{padding:4px 10px;font-size:11px}
-    .th span:nth-child(2),.th span:nth-child(4),.th span:nth-child(6){display:none}
+    .th span:nth-child(2),.th span:nth-child(4),.th span:nth-child(6),.th span:nth-child(7){display:none}
     .row{height:26px;padding:0 10px}
     .row .av,.row .td,.row .ev,.row .wt{display:none}
     .row .nm{font-size:12px}
@@ -500,7 +500,7 @@
       <svg class="chart" id="chart" preserveAspectRatio="none" role="img" aria-label="자산 추이 차트"></svg>
       <div class="tip" id="tip" hidden></div>
     </div>
-    <div class="th"><span id="thName">보유 종목</span><span>평단</span><span>현재가</span><span>오늘</span><span>수익률</span><span>비중</span></div>
+    <div class="th"><span id="thName">보유 종목</span><span>평단</span><span>현재가</span><span>오늘</span><span>수익률</span><span>평가금</span><span>비중</span></div>
     <div class="rows" id="rows"></div>
   </section>
 
@@ -822,6 +822,7 @@
         + '<div class="c px num">' + f0(h.px) + "</div>"
         + '<div class="c td num">' + (h.pct == null ? "—" : fp(h.pct, 2)) + "</div>"
         + '<div class="c rt num"><b class="' + cls(h.rt) + '">' + fp(h.rt, 2) + "</b><s>" + fw(h.pl) + "</s></div>"
+        + '<div class="c ev num">' + f0(h.evlt) + "</div>"
         + '<div class="c wt num">' + w.toFixed(1) + "%</div>"
         + "</div>";
     });
@@ -834,7 +835,7 @@
     var nodes = box.querySelectorAll(".row[data-code]");
     for (var i = 0; i < nodes.length && i < list.length; i++) {
       S.rows.push({ h: list[i], el: nodes[i], px: nodes[i].querySelector(".px"), td: nodes[i].querySelector(".td"),
-        rt: nodes[i].querySelector(".rt"), wt: nodes[i].querySelector(".wt") });
+        rt: nodes[i].querySelector(".rt"), ev: nodes[i].querySelector(".ev"), wt: nodes[i].querySelector(".wt") });
     }
   }
   function updateRows() {
@@ -846,6 +847,7 @@
       if (r.td) r.td.className = "c td num " + cls(h.pct);
       if (r.rt) r.rt.innerHTML = '<b class="' + cls(h.rt) + '">' + fp(h.rt, 2) + "</b><s>" + fw(h.pl) + "</s>";
       var w = tot ? h.evlt / tot * 100 : 0;
+      setTxt(r.ev, f0(h.evlt));
       setTxt(r.wt, w.toFixed(1) + "%");
       var prev = S.prevPx[h.code];
       if (prev != null && Math.abs(h.px - prev) >= 0.0001) {
