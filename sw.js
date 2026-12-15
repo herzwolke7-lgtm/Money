@@ -5,8 +5,10 @@
  *  - 실시간 주식·코인·잔고 사이트이므로 이전 버전 껍데기(index.html)가 브라우저에
  *    남아 숫자가 어긋나는 일을 원천 방지한다.
  *  - 설치 시 구버전 모든 캐시를 즉시 삭제하고, 모든 네트워크 요청은 캐시 없이 통과시킨다.
+ *  - v28: 한눈에 대시보드(dashboard.html)는 내비게이션만 네트워크 우선으로 명시 처리해
+ *    배포 직후 항상 새 파일을 받는다(실패 시 저장분이 있으면 그것으로 대체).
  */
-const VERSION = "money-v27-nocache";
+const VERSION = "money-v28-nocache";
 
 self.addEventListener("install", (e) => {
   self.skipWaiting();
@@ -24,5 +26,16 @@ self.addEventListener("message", (e) => {
   if (e.data && e.data.type === "SKIP_WAITING") self.skipWaiting();
 });
 
-// 모든 요청을 가로채지 않고 브라우저/서버가 직접 처리하게 한다 (HTML·JSON 캐시 0)
-self.addEventListener("fetch", () => {});
+// 내비게이션은 가로채지 않는다(브라우저/서버가 직접 처리 = 항상 최신).
+// 예외: dashboard.html 만 네트워크 우선 + 캐시 폴백으로 명시한다.
+self.addEventListener("fetch", (e) => {
+  const req = e.request;
+  if (!req || req.method !== "GET") return;
+  let path = "";
+  try { path = new URL(req.url).pathname; } catch (err) { return; }
+  if (!/\/dashboard(\.html)?$/.test(path)) return;
+  e.respondWith(
+    fetch(new Request(req, { cache: "no-store" }))
+      .catch(() => caches.match(req).then((r) => r || Response.error()))
+  );
+});

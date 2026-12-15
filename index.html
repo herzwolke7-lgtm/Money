@@ -114,6 +114,15 @@
     }
     .icon-btn:hover { background: rgba(26, 23, 18, 0.05); color: var(--ink); }
     .icon-btn:active { transform: scale(0.94); }
+    /* 한눈에 대시보드(dashboard.html)로 가는 링크 — 100dvh 요약 화면 */
+    .dash-link {
+      display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 9px;
+      border-radius: var(--r-ctrl); border: 1px solid var(--line-2); background: var(--surface);
+      color: var(--accent); font-size: 11.5px; font-weight: 600; letter-spacing: -0.01em;
+      white-space: nowrap; text-decoration: none;
+    }
+    .dash-link:hover { background: var(--accent-soft); }
+    @media (max-width: 640px) { .dash-link { padding: 0 7px; font-size: 11px; } }
 
     /* ── 내비게이션: 세그먼트 + 밑줄 탭 ───────────────────────── */
     .nav-row {
@@ -5759,6 +5768,7 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
       <button class="seg-btn" onclick="setGroup('worklog', this)">방글이 작업일지</button>
     </nav>
     <div class="topbar-right">
+      <a class="dash-link" href="dashboard.html" title="한눈에 대시보드 — 스크롤 없이 한 화면" aria-label="한눈에 대시보드 열기">🖥️ 한눈에</a>
       <span class="meta-time" id="asOf">불러오는 중</span>
       <button class="icon-btn" id="installBtn" hidden onclick="pwaInstall()" title="홈 화면에 앱으로 설치" aria-label="홈 화면에 앱으로 설치">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
