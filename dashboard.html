@@ -213,7 +213,7 @@
   .tip .t-r b { font-weight: 600; }
 
   /* 4. 보유 종목 */
-  .srows { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin;
+  .srows { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-gutter: stable;
     -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 14px), transparent);
     mask-image: linear-gradient(to bottom, #000 calc(100% - 14px), transparent); }
   .shead, .srow {
@@ -296,10 +296,6 @@
   .gauge { display: flex; align-items: center; gap: 4px; font-size: 10px; color: var(--ink-4); }
   .gauge .bar { width: 34px; height: 4px; border-radius: 2px; background: var(--line-2); overflow: hidden; }
   .gauge .bar i { display: block; height: 100%; background: var(--accent); }
-  /* 색인율 슬림 프로그레스 */
-  .mb { display: inline-block; width: 34px; height: 3px; border-radius: 2px; background: var(--line-2); vertical-align: middle; overflow: hidden; margin: 0 2px; }
-  .mb i { display: block; height: 100%; width: 0; border-radius: 2px; background: var(--accent); transition: width .8s cubic-bezier(.22,.8,.28,1); }
-  .mb.mb-g i { background: color-mix(in srgb, var(--live) 88%, var(--accent)); }
 
   /* ── ⑤ 투자 실행 신호 — 젠포트 · 코인젠포트 (비중 1순위) ────── */
   .inbody { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
@@ -317,7 +313,7 @@
   .in-tag { font-style: normal; font-size: 9px; font-weight: 700; color: var(--ink-4); border: 1px solid var(--line-2); border-radius: 4px; padding: 0 4px; margin-left: 4px; vertical-align: 1px; }
   .in-empty, .gp-none { font-size: 11px; color: var(--ink-3); padding: 2px 0; }
   /* 매수 대상이 많아도 카드가 넘치지 않게 내부에서만 스크롤한다(높이가 남으면 행 간격으로 나눈다) */
-  .in-sec.gp > div:last-child { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; overflow-y: auto; scrollbar-width: thin; }
+  .in-sec.gp > div:last-child { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; overflow-y: auto; scrollbar-width: thin; scrollbar-gutter: stable; }
   .in-sec.cn > div:last-child { flex: 0 0 auto; }
   /* 젠포트 — 포트 헤더 + 종목 행(기준가 · 현재가 · 괴리 배지) */
   .pf-head { display: flex; align-items: baseline; gap: 6px; padding: 2px 0 1px; }
@@ -362,9 +358,14 @@
   .cn-dev.up { background: color-mix(in srgb, var(--up) 11%, transparent); }
   .cn-dev.down { background: color-mix(in srgb, var(--down) 11%, transparent); }
   .cn-dev.flat { background: color-mix(in srgb, var(--ink) 6%, transparent); }
-  .cn-bar { position: relative; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--ink) 8%, transparent); }
-  .cn-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; background: var(--accent); transition: width .5s cubic-bezier(.22,.8,.28,1); }
-  .cn-bar u { position: absolute; top: -2px; bottom: -2px; width: 1.5px; border-radius: 1px; background: var(--ink-3); transition: left .5s cubic-bezier(.22,.8,.28,1); }
+  /* 채움·이평 눈금은 background 위치(--fw·--tp)로만 그린다 — 기하가 변하지 않아 CLS 0 */
+  .cn-bar { position: relative; height: 4px; border-radius: 2px; overflow: hidden;
+    background: color-mix(in srgb, var(--ink) 8%, transparent); }
+  .cn-bar i { position: absolute; inset: 0; border-radius: 2px;
+    background: linear-gradient(90deg, var(--accent) 0 var(--fw, 0%), transparent var(--fw, 0%)); }
+  .cn-bar u { position: absolute; inset: -2px 0; pointer-events: none;
+    background: linear-gradient(90deg, transparent 0 var(--tp, 0%), var(--ink-3) var(--tp, 0%),
+      var(--ink-3) calc(var(--tp, 0%) + 1.5px), transparent calc(var(--tp, 0%) + 1.5px)); }
   .cn-foot { margin-top: 3px; font-size: 10px; color: var(--ink-4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   /* ── ⑥ 스테이앤플랜 SEO · 방글이 (비중 2순위) ──────────────── */
@@ -375,9 +376,9 @@
   .ix-v { font-family: var(--mono); font-size: 14px; font-weight: 700; letter-spacing: -.02em; }
   .ix-n { margin-left: auto; font-size: 10px; color: var(--ink-4); font-family: var(--mono); }
   .ix-bar { height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 7%, transparent); overflow: hidden; }
-  .ix-bar i { display: block; height: 100%; width: 0; border-radius: 3px;
+  .ix-bar i { display: block; height: 100%; width: 100%; transform: scaleX(0); transform-origin: left center; border-radius: 3px;
     background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 78%, transparent), var(--accent));
-    transition: width .9s cubic-bezier(.22,.8,.28,1); }
+    transition: transform .9s cubic-bezier(.22,.8,.28,1); }
   .k2row { flex: 0 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .k2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 4px; padding: 6px 10px 7px; border: 1px solid var(--line);
     border-radius: var(--r-in); background: var(--sunken); min-width: 0; }
@@ -574,7 +575,7 @@
   @media (min-width: 860px) { .pop { align-items: center; } .pop-box { border-radius: 16px; } .mkt { min-width: 88px; } }
   @media (prefers-reduced-motion: reduce) {
     .ldot.is-open, .rl, .srow::before, .srow::after, .tick .rp { animation: none !important; }
-    .spec .seg, .kpi .mg i, .mb i, .acc { transition: none !important; }
+    .spec .seg, .kpi .mg i, .ix-bar i, .acc { transition: none !important; }
   }
 </style>
 </head>
@@ -1573,8 +1574,8 @@
         roll(vals[1], hi ? "$" + fmtN(hi) : "\u2014");
         roll(devEl, dev == null ? "\u2014" : fmtPct(dev, 1));
         devEl.className = "cn-dev " + (dev == null ? "flat" : clsOf(dev));
-        fill.style.width = pos == null ? "0%" : pos.toFixed(1) + "%";
-        tick.style.left = (pos == null || !ma) ? "0%" : at(ma).toFixed(1) + "%";
+        fill.style.setProperty("--fw", pos == null ? "0%" : pos.toFixed(1) + "%");
+        tick.style.setProperty("--tp", (pos == null || !ma) ? "0%" : at(ma).toFixed(1) + "%");
       });
     });
     var ready = !!(b && px);
@@ -1739,8 +1740,8 @@
   function seoBlockHtml() { return seoCoreHtml() + noteFeedHtml(6); }
   function animBars() {
     requestAnimationFrame(function () {
-      Array.prototype.forEach.call(document.querySelectorAll(".ix-bar i, .mb i"), function (el) {
-        el.style.width = (el.getAttribute("data-w") || 0) + "%";
+      Array.prototype.forEach.call(document.querySelectorAll(".ix-bar i"), function (el) {
+        el.style.transform = "scaleX(" + (Math.max(0, Math.min(100, num(el.getAttribute("data-w")))) / 100).toFixed(3) + ")";
       });
     });
   }
