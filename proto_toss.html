@@ -167,7 +167,8 @@
   .bh s{text-decoration:none;font-size:9.5px;font-weight:500;color:var(--tx3);font-variant-numeric:tabular-nums}
   .gpblk{flex:0 0 auto;border-bottom:1px solid var(--line)}
   .gplist{padding:0 14px 4px}
-  .gpr{padding:7px 0 9px;border-top:1px solid #202026}
+  .gpr{padding:7px 0 9px;border-top:1px solid #202026;cursor:pointer}
+  .gpr:hover{background:#1C1C22}
   .gpr:first-child{border-top:0}
   .gpr .t{display:flex;align-items:baseline;gap:6px;font-size:12px;font-weight:600}
   .gpr .t s{text-decoration:none;font-family:var(--mono);font-size:9px;color:var(--tx3);font-weight:500}
@@ -946,7 +947,7 @@
       var at = function (v) { return Math.max(0, Math.min(100, (v - lo) / ((hi - lo) || 1) * 100)); };
       var pPx = at(px), pBase = at(base), pGoal = at(goal);
       var toGoal = px ? (goal / px - 1) * 100 : 0;
-      html += '<div class="gpr">'
+      html += '<div class="gpr" data-code="' + esc(code) + '">'
         + '<div class="t"><span>' + esc(t["종목명"]) + "</span><s>" + esc(code) + "</s>"
         + "<u>" + f0(px) + "</u><b class=\"" + cls(pct) + "\">" + fp(pct, 2) + "</b></div>"
         + '<div class="trk"><div class="rail"></div>'
@@ -1040,11 +1041,8 @@
     svg.setAttribute("viewBox", "0 0 " + W0 + " " + H0);
     var rows = b.rows, pad = { t: 6, b: 12, l: 0, r: 34 };
     var hi = 0, lo = 1e12;
-    rows.forEach(function (r) {
-      hi = Math.max(hi, n0(r[2])); lo = Math.min(lo, n0(r[3]));
-      hi = Math.max(hi, n0(b.ma15), n0(b.ma28), n0(b.ma38));
-    });
-    var span = (hi - lo) || 1; hi += span * .04; lo -= span * .04;
+    rows.forEach(function (r) { hi = Math.max(hi, n0(r[2])); lo = Math.min(lo, n0(r[3])); });
+    var span = (hi - lo) || 1; hi += span * .05; lo -= span * .05;
     var bw = (W0 - pad.l - pad.r) / rows.length;
     var X = function (i) { return pad.l + bw * (i + .5); };
     var Y = function (v) { return pad.t + (1 - (v - lo) / (hi - lo)) * (H0 - pad.t - pad.b); };
@@ -1054,14 +1052,18 @@
       svg.appendChild(el("line", { x1: X(i), x2: X(i), y1: Y(h), y2: Y(l), stroke: col, "stroke-width": .8, opacity: .7 }));
       svg.appendChild(el("rect", { x: X(i) - w / 2, y: Y(Math.max(o, c)), width: w, height: Math.max(.8, Y(Math.min(o, c)) - Y(Math.max(o, c))), fill: col, opacity: .9 }));
     });
-    [[b.ma15, "#6F7A8C"], [b.ma28, "#8C97AA"], [b.ma38, "#E8B34B"]].forEach(function (pair) {
+    [[b.ma15, "#6F7A8C", "15"], [b.ma28, "#8C97AA", "28"], [b.ma38, "#E8B34B", "38"]].forEach(function (pair) {
+      if (pair[0] < lo || pair[0] > hi) {
+        var at = pair[0] > hi ? pad.t + 6 : H0 - pad.b - 4;
+        var t3 = el("text", { x: pad.l + 1, y: at, fill: pair[1], "font-size": 7.5 });
+        t3.textContent = pair[2] + " $" + f0(pair[0]);
+        svg.appendChild(t3);
+        return;
+      }
       svg.appendChild(el("line", { x1: pad.l, x2: W0 - pad.r, y1: Y(pair[0]), y2: Y(pair[0]),
         stroke: pair[1], "stroke-width": .9, "stroke-dasharray": "3 3", opacity: .85 }));
-    });
-    ["15", "28", "38"].forEach(function (lab, i) {
-      var v = [b.ma15, b.ma28, b.ma38][i];
-      var t = el("text", { x: W0 - pad.r + 3, y: Y(v) + 3, fill: i === 2 ? "#E8B34B" : "#8C97AA", "font-size": 8 });
-      t.textContent = lab;
+      var t = el("text", { x: W0 - pad.r + 3, y: Y(pair[0]) + 3, fill: pair[1], "font-size": 8 });
+      t.textContent = pair[2];
       svg.appendChild(t);
     });
     var last = n0(S.okx.px) || n0(rows[rows.length - 1][4]);
@@ -1095,7 +1097,12 @@
     var cat = { stock: "주식", crypto: "코인", seo: "SEO", lottery: "복권", system: "시스템", briefing: "브리핑" };
     $id("feedList").innerHTML = notes.map(function (n) {
       var t = String(n.created_at || "");
-      var hhmm = t.length >= 16 ? t.slice(11, 16) : (t.length >= 10 ? t.slice(5, 10) : "—");
+      var hhmm = t.length >= 16 ? t.slice(11, 16) : (t.length >= 10 ? t.slice(5, 10) : "");
+      if (!hhmm) {
+        var mm = String(n.id || "").match(/_(\d{2})(\d{2})(?:_|$)/);
+        if (mm) hhmm = mm[1] + ":" + mm[2];
+      }
+      if (!hhmm) hhmm = "—";
       var title = String(n.title || "").replace(/^\s*\[[^\]]*\]\s*/, "");
       return '<div class="fitem"><time>' + esc(hhmm) + '</time><span class="cat">' + esc(cat[n.category] || n.category || "") + "</span>"
         + '<span class="tx">' + esc(title) + "</span></div>";
@@ -1183,6 +1190,11 @@
   function bind() {
     $id("rows").addEventListener("click", function (e) {
       var row = e.target.closest ? e.target.closest(".row") : null;
+      if (!row || !row.dataset.code) return;
+      selectStock(row.dataset.code);
+    });
+    $id("gpList").addEventListener("click", function (e) {
+      var row = e.target.closest ? e.target.closest(".gpr") : null;
       if (!row || !row.dataset.code) return;
       selectStock(row.dataset.code);
     });

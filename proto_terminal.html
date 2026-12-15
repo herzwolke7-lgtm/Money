@@ -832,7 +832,12 @@
     var notes = ((S.NOTES || {}).notes || []).slice(0, 4);
     notes.forEach(function (nn) {
       var t = String(nn.created_at || "");
-      var hhmm = t.length >= 16 ? t.slice(11, 16) : (t.length >= 10 ? t.slice(5, 10) : "--:--");
+      var hhmm = t.length >= 16 ? t.slice(11, 16) : (t.length >= 10 ? t.slice(5, 10) : "");
+      if (!hhmm) {
+        var mm2 = String(nn.id || "").match(/_(\d{2})(\d{2})(?:_|$)/);
+        if (mm2) hhmm = mm2[1] + ":" + mm2[2];
+      }
+      if (!hhmm) hhmm = "--:--";
       var title = String(nn.title || "").replace(/^\s*\[[^\]]*\]\s*/, "");
       lines.push(["LOG", esc(title), 0, hhmm]);
     });
