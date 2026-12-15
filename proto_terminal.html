@@ -44,6 +44,10 @@
     animation:blink 2s steps(1,end) infinite}
   .st .ses .on i{background:var(--dn)} .st .ses .on{color:var(--tx2)}
   @keyframes blink{0%,60%{opacity:1}61%,100%{opacity:.25}}
+  .st .lt{font-family:var(--mono);font-size:9.5px;color:var(--tx3);white-space:nowrap;overflow:hidden;
+    max-width:340px;border-left:1px solid var(--line);padding-left:12px}
+  .st .lt b{color:var(--tx2);font-weight:600}
+  .st .lt flash{display:inline}
   .st .clk{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--tx);letter-spacing:.04em}
   .st .clk s{text-decoration:none;color:var(--cy);font-size:9px;margin-left:5px}
   .st .clk i{display:inline-block;width:5px;height:9px;background:var(--cy);margin-left:6px;
@@ -207,7 +211,7 @@
   .tick-track{display:flex;width:max-content;animation:tk 60s linear infinite;will-change:transform}
   .tick:hover .tick-track{animation-play-state:paused}
   @keyframes tk{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
-  .tkitem{display:flex;gap:6px;align-items:baseline;padding:0 14px;white-space:nowrap;height:25px;line-height:25px}
+  .tkitem{display:flex;gap:6px;align-items:center;padding:0 14px;white-space:nowrap;height:25px}
   .tkitem b{color:var(--tx2);font-weight:600}
   .tkitem .n{color:var(--tx);letter-spacing:.06em}
   .tkitem .d{color:var(--am)}
@@ -228,6 +232,7 @@
     .st{gap:8px;padding:0 8px}
     .st .id{font-size:9px}
     .st .ses{display:none}
+    .st .lt{display:none}
     .st .clk{font-size:9.5px}
     .st .clk i{display:none}
     .mx{grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr}
@@ -277,6 +282,7 @@
       <span id="sesUs"><i></i>US</span>
       <span id="sesFeed"><i></i>FEED 5s</span>
     </span>
+    <span class="lt" id="lastTick">—</span>
     <span class="clk num" id="clk">--:--:--.---<s>KST</s><i></i></span>
   </header>
 
@@ -705,7 +711,7 @@
       var yy = pad.t + (H0 - pad.t - pad.b) * g / 2;
       svg.appendChild(el("line", { x1: pad.l, x2: W0 - pad.r, y1: yy, y2: yy, stroke: "#161B22", "stroke-width": 1 }));
       var tx = el("text", { x: W0 - pad.r + 4, y: yy + 3, fill: "#5C6675", "font-size": 8, "font-family": "var(--mono)" });
-      tx.textContent = (hi - (hi - lo) * g / 2 / 1000).toFixed(1) + "k";
+      tx.textContent = ((hi - (hi - lo) * g / 2) / 1000).toFixed(1) + "k";
       svg.appendChild(tx);
     }
     rows.forEach(function (r, i) {
@@ -904,12 +910,28 @@
     });
     if (S.fx) setCell("fx", "fx", fq(S.fx.price), S.fx.pct, [S.fx.low, S.fx.high, S.fx.price]);
     paintTotalCells();
+    updateLastTick();
     updateTable();
     updateTreemapColors();
     paintGp();
     paintComp();
     if (S.okx.px) paintMa();
     paintSessions();
+  }
+
+  function updateLastTick() {
+    var el = $id("lastTick");
+    if (!el) return;
+    var pick = null;
+    S.hold.forEach(function (h) {
+      var q = S.quotes[h.code];
+      if (!q || !q.tradedAt) return;
+      if (!pick || String(q.tradedAt) > String(pick.tradedAt)) pick = { h: h, q: q };
+    });
+    if (!pick) return;
+    var t = String(pick.q.tradedAt).slice(11, 19);
+    el.innerHTML = "LAST TICK " + t + " · <b>" + esc(pick.h.name.slice(0, 8)) + " " + f0(pick.h.px)
+      + "</b> <span class=\"" + cls(pick.q.pct) + "\">" + fp(pick.q.pct, 2) + "</span>";
   }
 
   function paintSessions() {
