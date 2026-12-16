@@ -148,7 +148,6 @@
   .ch-tabs{display:flex;gap:1px;align-self:center;margin-left:4px}
   .ch-tabs button{padding:4px 8px;border-radius:3px;font-size:11.5px;font-weight:600;color:var(--tx3)}
   .ch-tabs button.on{background:#2E2E38;color:var(--tx)}
-  .ch-tabs button[disabled]{opacity:.35;cursor:default}
   .ch-tabs .sp{width:6px}
   .chart-wrap{position:relative;flex:1 1 auto;min-height:110px;padding:4px 0 0}
   svg.chart{display:block;width:100%;height:100%}
@@ -223,8 +222,6 @@
   .coin .bh{padding:5px 12px 3px;font-size:11.5px;border-bottom:0}
 
   /* 🔮 내일 매매 예상 (v34 — 블록 컨테이너 .gpz 안으로 합쳤다) */
-  .fc{flex:0 0 auto;border-bottom:1px solid var(--line)}
-  .fc .bh{padding:9px 12px 7px}
   .fc-row{display:grid;grid-template-columns:52px auto;gap:1px 8px;padding:4px 12px 5px;
     border-top:1px solid var(--line3);align-items:center}
   .fc-row:first-of-type{border-top:0}
@@ -238,17 +235,15 @@
   .chip.on i{background:var(--am)}
   .chip.on.sell{border-color:#26405F;background:#16202E}
   .chip.on.sell i{background:var(--dn)}
-  .chip.offall{opacity:.75}
   .fc-why{grid-column:1/3;font-size:11px;color:var(--tx2);white-space:nowrap;overflow:hidden;
     text-overflow:ellipsis;line-height:1.35;margin-top:1px}
-  .fc-why.sell{color:#8FA8C8};
+  .fc-why.sell{color:#8FA8C8}
   .fc-why + .fc-why{margin-top:0}
 
   /* 타점 목록은 맨 아래에서 남는 높이를 차지한다 — 행 수가 바뀜 때 위쪽이 움직이지 않아 CLS 0 */
   #gpList{flex:1 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column}
   .gz-foot{flex:0 0 auto;margin-top:auto;padding:4px 12px 5px 12px;font-size:10.5px;line-height:1.35;
     color:var(--tx3);border-top:1px solid var(--line3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .radar{flex:0 0 auto;overflow:hidden}
   .rp{padding:1px 12px 2px;border-top:1px solid var(--line3);cursor:pointer}
   .rp:first-of-type{border-top:0}
   .rp:hover{background:var(--panel2)}
@@ -265,7 +260,6 @@
   .rp .trk .goal{position:absolute;left:0;top:3px;width:1px;height:9px;background:var(--am)}
   .rp .meta{display:flex;justify-content:space-between;font-size:10.5px;line-height:1.2;color:var(--tx3);margin-top:0}
   .rp .meta b{font-weight:600;color:var(--tx2)}
-  .radar .bh s b{font-weight:700}
 
   /* 코인젠포트 BTC (높이는 .coin 이 남는 공간을 채운다) */
   .cp{display:flex;align-items:baseline;gap:7px;padding:3px 12px 1px}
@@ -400,7 +394,6 @@
     .tick .c{width:48px}
     #gpSum{width:auto}
     #fcAsOf{width:88px}
-    #cntAsOf{width:auto}
     .ch-val b{font-size:15px}
     .ch-val span{font-size:11px}
     /* v34 — 기간이 7개로 늘어 폰에서는 가로로 밀어 고른다(줄바꿈으로 아래 차트를 밀지 않게) */
@@ -773,11 +766,11 @@
   var PSKEY = { kiwoom: "kiwoom", isa: "kiwoom_isa", toss: "toss", okx: "okx", mirae: "mirae" };
 
   var S = {
-    payload: null, KW: null, GP: null, TP: null, SEO: null, NOTES: null, LOT: null, FCS: null,
+    payload: null, KW: null, GP: null, TP: null, SEO: null, NOTES: null, LOT: null,
     hold: [], rows: [], byAcct: {}, base: {}, quotes: {}, us: {}, idx: {}, fx: null,
     okx: { px: 0, bars: null }, mode: "asset", rng: "1m", sel: null, filter: "all",
     candleCache: {}, tot: 0, totBase: 0, totLive: 0, holdSum: 0, stockPl: 0,
-    prevPx: {}, chartSig: "", feedTimer: null, rz: null, ro: null, gpSig: "",
+    prevPx: {}, chartSig: "", feedTimer: null, rz: null, ro: null,
     pv: false, sort: "base", query: "", insp: false, bars: "day",
     intra: {}, intraAt: {}, intraTried: {}, candleAt: {}, tapeSig: ""
   };
@@ -870,8 +863,7 @@
     (((S.payload || {}).latest || {}).mirae || {}).stocks && (((S.payload || {}).latest || {}).mirae.stocks || []).forEach(function (s) {
       hold.push({ acct: "mirae", name: String(s.name || ""), code: String(s.code || ""),
         qty: n0(s.qty), avg: n0(s.avg), cur: n0(s.cur), evlt0: n0(s.evlt) || Math.round(n0(s.cur) * n0(s.qty)), us: true });
-    });
-    hold = hold.filter(function (h) { return h.name && h.qty > 0; });
+    });    hold = hold.filter(function (h) { return h.name && h.qty > 0; });
     hold.forEach(function (h, i) { h.ord = i; });   // '기본' 정렬 = 계좌 순서(키움→ISA→토스→미래)
     hold.sort(function (a, b) { return (b.cur * b.qty) - (a.cur * a.qty); });
     S.hold = hold;
@@ -2247,7 +2239,7 @@
   }
   function applyTicks() {
     compute();
-    paintTotal(); paintAccts(); paintToday(); updateRows(); paintChartHead();
+    paintTotal(); paintAccts(); paintToday(); updateRows();
     ["KOSPI", "KOSDAQ", "NASDAQ", "SP500"].forEach(function (k) {
       var q = S.idx[k];
       if (q) setTape("idx", k, fq(q.price), q.pct, [q.low, q.high, q.price]);
@@ -2467,6 +2459,14 @@
     drawChart(true);
     if (S.sel) { if (S.bars === "day") loadCandles(S.sel); else loadIntraday(S.sel, true); }
   }
+  /* 파일을 다시 읽은 뒤 화면 전체를 한 번 그린다 — boot · 손 새로고침 · 60초 자동 새로고침이 같이 쓴다. */
+  function renderAll() {
+    build();
+    paintTapeStatic();
+    paintTotal(); paintAccts(); paintToday(); paintRows();
+    drawChart(true); paintGp(); paintBar();
+    paintSeo(); paintFeed(); paintLot(); paintInspector();
+  }
   function refreshNow(quiet) {
     var b = $id("btnRefresh");
     if (b && !quiet) {
@@ -2479,10 +2479,7 @@
         if (r[1]) S.KW = r[1];
         if (r[2]) S.GP = r[2];
         if (r[3]) S.TP = r[3];
-        build();
-        paintTapeStatic();
-        paintTotal(); paintAccts(); paintPerf(); paintToday(); paintRows();
-        drawChart(true); paintGp(); paintBar(); paintInspector();
+        renderAll();
         poll();
         if (S.sel) { if (S.bars === "day") loadCandles(S.sel, true); else loadIntraday(S.sel, true); }
       });
@@ -2498,11 +2495,10 @@
     repaint();
   }
   function repaint() {
-    compute();
-    paintTotal(); paintAccts(); paintPerf(); paintToday(); paintRows();
-    applyTicks();            // 테이프·차트·타점까지 한 번에
-    drawChart(true);
-    paintCoin(); drawBtcMini(); tapeBtc(); paintInspector(); paintFeed();
+    paintRows();             // 마스킹된 값으로 행을 다시 만든 뒤
+    applyTicks();            // compute·계좌·오늘·차트·테이프·타점·인스펙터를 한 번에
+    drawChart(true);         // 축 눈금·태그까지 다시
+    paintCoin(); drawBtcMini(); tapeBtc(); paintFeed();
   }
   function onKey(e) {
     var t = e.target || {}, tag = String(t.tagName || "").toUpperCase();
@@ -2533,11 +2529,7 @@
       getJSON("toss_pension.json"), getJSON("seo.json"), getJSON("notes.json"), getJSON("lottery.json")])
       .then(function (r) {
         S.payload = r[0]; S.KW = r[1]; S.GP = r[2]; S.TP = r[3]; S.SEO = r[4]; S.NOTES = r[5]; S.LOT = r[6];
-        build();
-        paintTapeStatic();
-        paintTotal(); paintAccts(); paintToday();
-        paintRows(); drawChart(true);
-        paintSeo(); paintFeed(); paintLot(); paintGp(); paintBar();
+        renderAll();
         bind();
         poll();
         setInterval(poll, 5000);

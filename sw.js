@@ -25,8 +25,11 @@
  *    ↺ 초기화·전체 보기 칩, 종목 인스펙터 드로어)·정렬 칩(기본/평가금/수익률/손익금)·즉시 새로고침(R)·
  *    종목 검색(/)·단축키(P/R/Esc)를 넣고, 종목 차트에 1분·5분봉(Worker ?chart=&bars=1m)을 추가하면서
  *    일봉 60초 TTL·오늘 마지막 봉 5초 실시간 갱신으로 "차트가 안 움직인다"를 고쳤다.
+ *  - v37: 한눈에 대시보드의 계좌 기준값을 data.json latest + 더 새 kiwoom_live.json 으로 바꿔 상세보기(index.html)와
+    계좌·총자산·오늘 순수 투자수익을 1원까지 맞추고(미국주식 실시간 환산 포함, 60초 자동 재조회),
+    금액 감추기에서 차트 손익(#chPct)·작업일지 제목 금액까지 가렸다. 죽은 CSS·중복 렌더 정리.
  */
-const VERSION = "money-v36-nocache";
+const VERSION = "money-v37-nocache";
 
 self.addEventListener("install", (e) => {
   self.skipWaiting();
