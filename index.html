@@ -16136,8 +16136,8 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
 
       renderRiskCard();
       // 미래에셋 탭 — 잔고가 실제로 0원인 동안만 이 계좌에 아직 사실이 없는 카드(성과·누적 입출금)를 숨긴다.
-      const miraeEmpty = Number(((payload.latest || {}).mirae || {}).total_est_krw || 0) <= 0;
-      const hideForMirae = currentAcct === "mirae" && miraeEmpty;
+      const isMiraeZero = Number(((payload.latest || {}).mirae || {}).total_est_krw || 0) <= 0;
+      const hideForMirae = currentAcct === "mirae" && isMiraeZero;
       const transferCard = document.getElementById("transferSummaryCard");
       if (transferCard) transferCard.style.display = hideForMirae ? "none" : "";
       const scBox = document.getElementById("scBox");
