@@ -890,6 +890,8 @@
       holdSum += h.evlt;
     });
     ORD.forEach(function (k) { byAcct[k] = Math.round((S.base[k] || 0) + byAcct[k]); });
+    // OKX 선물 포지션은 index.html 만 마크가격으로 실시간 반영한다(대시보드는 파일 값 그대로).
+    // shortcut: 포지션이 열리면 OKX 계좌가 어긋난다 — 필요해지면 /okx 폴링을 이식.
     S.byAcct = byAcct;
     S.holdSum = holdSum;
     S.stockPl = stockPl;
