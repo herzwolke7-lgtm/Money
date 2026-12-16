@@ -1050,8 +1050,12 @@
   }
 
   /* ── 보유 표 (행은 한 번만 그린다) ───────────────────── */
-  function visibleHold() {
-    var list = S.filter === "all" ? S.hold.slice() : S.hold.filter(function (h) { return h.acct === S.filter; });
+  /* 비중 기준 — 계좌를 고르면 그 계좌 총액(주식 평가금 + 예수금) 대비, 전체면 보유 주식 합 대비.
+     전체 화면의 숫자는 그대로 두고, 계좌를 눌렀을 때만 그 계좌 안에서의 몫을 보여 준다. */
+  function weightBase() {
+    return S.filter === "all" ? (S.holdSum || 1) : n0(S.byAcct[S.filter]);
+  }
+  function visibleHold() {    var list = S.filter === "all" ? S.hold.slice() : S.hold.filter(function (h) { return h.acct === S.filter; });
     var q = S.query.trim().toLowerCase();
     if (q) list = list.filter(function (h) {
       return h.name.toLowerCase().indexOf(q) >= 0 || String(h.code).toLowerCase().indexOf(q) >= 0;
@@ -1063,7 +1067,7 @@
     return list;
   }
   function paintRows() {
-    var list = visibleHold(), tot = S.holdSum || 1, html = "";
+    var list = visibleHold(), tot = weightBase(), html = "";
     S.rows = [];
     var th0 = $id("thName");
     if (th0) {
@@ -1104,7 +1108,7 @@
     }
   }
   function updateRows() {
-    var tot = S.holdSum || 1;
+    var tot = weightBase();
     S.rows.forEach(function (r) {
       var h = r.h;
       setTxt(r.px, mAmt(h.px));
@@ -2408,7 +2412,7 @@
     var h = null;
     S.hold.forEach(function (x) { if (x.code === S.sel) h = x; });
     if (!h) { closeInspector(); return; }
-    var w = h.evlt / (S.holdSum || 1) * 100;
+    var wt = weightBase(), w = wt ? h.evlt / wt * 100 : 0;
     setTxt($id("inspName"), h.name);
     setTxt($id("inspCode"), h.code + " · " + ACCT[h.acct].label);
     setTxt($id("inspPx"), mAmt(h.px) + "원");
