@@ -766,7 +766,7 @@
   var PSKEY = { kiwoom: "kiwoom", isa: "kiwoom_isa", toss: "toss", okx: "okx", mirae: "mirae" };
 
   var S = {
-    payload: null, KW: null, GP: null, TP: null, SEO: null, NOTES: null, LOT: null,
+    payload: null, KW: null, GP: null, SEO: null, NOTES: null, LOT: null,
     hold: [], rows: [], byAcct: {}, base: {}, quotes: {}, us: {}, idx: {}, fx: null,
     okx: { px: 0, bars: null }, mode: "asset", rng: "1m", sel: null, filter: "all",
     candleCache: {}, tot: 0, totBase: 0, totLive: 0, holdSum: 0, stockPl: 0,
@@ -854,16 +854,17 @@
           qty: n0(s.qty), avg: n0(s.avg), cur: n0(s.cur), evlt0: n0(s.evlt) || Math.round(n0(s.cur) * n0(s.qty)) });
       });
     });
-    ((S.TP || {}).holdings || []).forEach(function (s) {
+    ((S.payload || {}).latest || {}).toss && (((S.payload || {}).latest.toss || {}).stocks || []).forEach(function (s) {
       hold.push({ acct: "toss", name: String(s.name || ""), code: String(s.code || ""),
         qty: n0(s.qty), avg: n0(s.avg), cur: n0(s.cur), evlt0: n0(s.evlt) || Math.round(n0(s.cur) * n0(s.qty)) });
     });
-    // 미래에셋 미국주식 — 소수점 수량(0.031952주)과 원화 평단·현재가가 data.json 에 그대로 있다.
-    // 달러 시세를 5초마다 따로 받지 않는다(같은 화면의 원화 숫자와 어긋나지 않게 동기화 값을 쓴다).
+    // 미래에셋 미국주식 — 소수점 수량(0.031952주)과 원화 평단·현재가는 data.json 그대로 쓰고,
+    // 현재가만 실시간 달러 시세 × 원/달러로 다시 잡는다(파일 원화값과 섞이지 않게).
     (((S.payload || {}).latest || {}).mirae || {}).stocks && (((S.payload || {}).latest || {}).mirae.stocks || []).forEach(function (s) {
       hold.push({ acct: "mirae", name: String(s.name || ""), code: String(s.code || ""),
         qty: n0(s.qty), avg: n0(s.avg), cur: n0(s.cur), evlt0: n0(s.evlt) || Math.round(n0(s.cur) * n0(s.qty)), us: true });
-    });    hold = hold.filter(function (h) { return h.name && h.qty > 0; });
+    });
+    hold = hold.filter(function (h) { return h.name && h.qty > 0; });
     hold.forEach(function (h, i) { h.ord = i; });   // '기본' 정렬 = 계좌 순서(키움→ISA→토스→미래)
     hold.sort(function (a, b) { return (b.cur * b.qty) - (a.cur * a.qty); });
     S.hold = hold;
@@ -1006,7 +1007,7 @@
     });
     $id("spec").innerHTML = spec;
     var cash = n0(((S.KW || {}).kiwoom || {}).d2_deposit_krw) + n0(((S.KW || {}).kiwoom_isa || {}).cash_krw)
-      + n0((S.TP || {}).cash_krw);
+      + n0(((((S.payload || {}).latest || {}).toss) || {}).cash_krw);
     var foot = $id("bkFoot");
     if (foot && S.payload) foot.textContent = "현금 " + mAmt(cash) + " · 주식 " + mAmt(S.holdSum) + " · 코인 " + mAmt(S.byAcct.okx || 0);
   }
@@ -2473,12 +2474,11 @@
       b.classList.add("spin");
       setTimeout(function () { b.classList.remove("spin"); }, 620);
     }
-    Promise.all([getJSON("data.json"), getJSON("kiwoom_live.json"), getJSON("genport_live.json"), getJSON("toss_pension.json")])
+    Promise.all([getJSON("data.json"), getJSON("kiwoom_live.json"), getJSON("genport_live.json")])
       .then(function (r) {
         if (r[0]) S.payload = r[0];
         if (r[1]) S.KW = r[1];
         if (r[2]) S.GP = r[2];
-        if (r[3]) S.TP = r[3];
         renderAll();
         poll();
         if (S.sel) { if (S.bars === "day") loadCandles(S.sel, true); else loadIntraday(S.sel, true); }
@@ -2526,9 +2526,9 @@
       if (pb) { pb.classList.add("on"); pb.setAttribute("aria-pressed", "true"); }
     }
     Promise.all([getJSON("data.json"), getJSON("kiwoom_live.json"), getJSON("genport_live.json"),
-      getJSON("toss_pension.json"), getJSON("seo.json"), getJSON("notes.json"), getJSON("lottery.json")])
+      getJSON("seo.json"), getJSON("notes.json"), getJSON("lottery.json")])
       .then(function (r) {
-        S.payload = r[0]; S.KW = r[1]; S.GP = r[2]; S.TP = r[3]; S.SEO = r[4]; S.NOTES = r[5]; S.LOT = r[6];
+        S.payload = r[0]; S.KW = r[1]; S.GP = r[2]; S.SEO = r[3]; S.NOTES = r[4]; S.LOT = r[5];
         renderAll();
         bind();
         poll();
