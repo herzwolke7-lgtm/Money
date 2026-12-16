@@ -769,10 +769,12 @@
     mirae:  { key: "mirae_krw", ps: "mirae", label: "미래에셋", sub: "웰스", short: "미래", color: "#9B7BD6" }
   };
   var ORD = ["kiwoom", "isa", "toss", "okx", "mirae"];
+  // 계좌 키 ↔ data.json latest·period_summary 키
+  var PSKEY = { kiwoom: "kiwoom", isa: "kiwoom_isa", toss: "toss", okx: "okx", mirae: "mirae" };
 
   var S = {
     payload: null, KW: null, GP: null, TP: null, SEO: null, NOTES: null, LOT: null, FCS: null,
-    hold: [], rows: [], byAcct: {}, base: {}, quotes: {}, idx: {}, fx: null,
+    hold: [], rows: [], byAcct: {}, base: {}, quotes: {}, us: {}, idx: {}, fx: null,
     okx: { px: 0, bars: null }, mode: "asset", rng: "1m", sel: null, filter: "all",
     candleCache: {}, tot: 0, totBase: 0, totLive: 0, holdSum: 0, stockPl: 0,
     prevPx: {}, chartSig: "", feedTimer: null, rz: null, ro: null, gpSig: "",
@@ -794,6 +796,11 @@
   var PVK = "money.pv.v1";
   function mAmt(v) { return S.pv ? "\u2022\u2022\u2022" : f0(v); }
   function mSgn(v) { return S.pv ? "\u2022\u2022\u2022" : fw(v); }
+  // 브리핑 제목처럼 사람이 쓴 자유 텍스트 안의 금액도 가린다(프라이버시 ON 일 때만).
+  function maskMoney(t) {
+    return !S.pv ? t : String(t).replace(/([\u2212-]?\d[\d,]*(?:\.\d+)?)\s*(원|억)/g, "\u2022\u2022\u2022$2")
+      .replace(/\$\s?\d[\d,.]*/g, "$\u2022\u2022\u2022");
+  }
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
@@ -824,30 +831,45 @@
   setInterval(paintClock, 1000);
 
   /* ── 데이터 → 포트폴리오 ────────────────────────────── */
+  function tsMs(s) {
+    var m = String(s || "").match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+    return m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]).getTime() : 0;
+  }
   function build() {
     var hist = ((S.payload || {}).history || []).slice();
-    var last = hist[hist.length - 1] || {};
-    ORD.forEach(function (k) { S.base[k] = n0(last[ACCT[k].key]); });
-    S.totBase = n0(last.total_krw);
+    var last = hist[hist.length - 1] || {}, L = (S.payload || {}).latest || {};
+    // index.html 과 같은 기준 — history(이전 시각 스냅샷)가 아니라 지금 계좌 합으로 총자산을 낸다.
+    // (장중 체결로 수량·현금이 바뀌면 스냅샷은 옛날 값에 묶여 계좌·총자산이 어긋났다)
+    ORD.forEach(function (k) { S.base[k] = n0((L[PSKEY[k]] || {})[k === "okx" ? "total_krw" : "total_est_krw"]); });
     S.baseTs = String(last.ts || "").slice(5, 16).replace("T", " ");
+    // 키움·ISA 는 자동매매 PC 의 1분 동기화(kiwoom_live.json)가 data.json 보다 새로울 때 그 값.
+    // 조건은 index.html applyKiwoomLive 와 같다(더 새울 것 + 같은 날 기록일 때만).
+    var live = S.KW || {}, liveAt = tsMs(live.updated_at), dataAt = tsMs((S.payload || {}).updated_at);
+    if (liveAt && (!dataAt || liveAt > dataAt) && String(last.date) === String(live.updated_at).slice(0, 10)) {
+      if (live.kiwoom) S.base.kiwoom = n0(live.kiwoom.total_est_krw);
+      if (live.kiwoom_isa) S.base.isa = n0(live.kiwoom_isa.total_est_krw);
+      S.baseTs = String(live.updated_at).slice(5, 16).replace("T", " ");
+    }
+    S.totBase = 0;
+    ORD.forEach(function (k) { S.totBase += S.base[k]; });
 
     var hold = [];
     ["kiwoom", "kiwoom_isa"].forEach(function (k) {
       var acct = k === "kiwoom" ? "kiwoom" : "isa";
       (((S.KW || {})[k] || {}).stocks || []).forEach(function (s) {
         hold.push({ acct: acct, name: String(s.name || ""), code: CODES[s.name] || "",
-          qty: n0(s.qty), avg: n0(s.avg), cur: n0(s.cur) });
+          qty: n0(s.qty), avg: n0(s.avg), cur: n0(s.cur), evlt0: n0(s.evlt) || Math.round(n0(s.cur) * n0(s.qty)) });
       });
     });
     ((S.TP || {}).holdings || []).forEach(function (s) {
       hold.push({ acct: "toss", name: String(s.name || ""), code: String(s.code || ""),
-        qty: n0(s.qty), avg: n0(s.avg), cur: n0(s.cur) });
+        qty: n0(s.qty), avg: n0(s.avg), cur: n0(s.cur), evlt0: n0(s.evlt) || Math.round(n0(s.cur) * n0(s.qty)) });
     });
     // 미래에셋 미국주식 — 소수점 수량(0.031952주)과 원화 평단·현재가가 data.json 에 그대로 있다.
     // 달러 시세를 5초마다 따로 받지 않는다(같은 화면의 원화 숫자와 어긋나지 않게 동기화 값을 쓴다).
     (((S.payload || {}).latest || {}).mirae || {}).stocks && (((S.payload || {}).latest || {}).mirae.stocks || []).forEach(function (s) {
       hold.push({ acct: "mirae", name: String(s.name || ""), code: String(s.code || ""),
-        qty: n0(s.qty), avg: n0(s.avg), cur: n0(s.cur), us: true });
+        qty: n0(s.qty), avg: n0(s.avg), cur: n0(s.cur), evlt0: n0(s.evlt) || Math.round(n0(s.cur) * n0(s.qty)), us: true });
     });
     hold = hold.filter(function (h) { return h.name && h.qty > 0; });
     hold.forEach(function (h, i) { h.ord = i; });   // '기본' 정렬 = 계좌 순서(키움→ISA→토스→미래)
@@ -857,21 +879,24 @@
   }
 
   function compute() {
-    var byAcct = {};
-    ORD.forEach(function (k) { byAcct[k] = S.base[k] || 0; });
-    var stockPl = 0, holdSum = 0;
+    var byAcct = {}, fx = fxRate(), stockPl = 0, holdSum = 0;
+    ORD.forEach(function (k) { byAcct[k] = 0; });
     S.hold.forEach(function (h) {
-      var q = S.quotes[h.code];
-      var px = q && n0(q.price) ? n0(q.price) : h.cur;
+      // 해외는 달러 시세 × 실시간 원/달러, 국내는 워커 5초 시세. 없으면 파일 값 그대로.
+      var q = h.us ? (S.us[h.code] || null) : S.quotes[h.code];
+      var px = h.cur;
+      if (q && n0(q.price) > 0 && (!h.us || fx > 0)) px = h.us ? Math.round(n0(q.price) * fx) : n0(q.price);
       h.px = px;
-      h.evlt = px * h.qty;
+      // 평가금은 index.html 과 같은 1원 반올림 — 계좌 합계가 1원도 어긋나지 않게.
+      h.evlt = px === h.cur ? h.evlt0 : Math.round(px * h.qty);
       h.rt = h.avg ? (px / h.avg - 1) * 100 : 0;
       h.pl = (px - h.avg) * h.qty;
-      h.pct = q && q.pct != null ? n0(q.pct) : null;
-      if (q && q.diff != null) stockPl += n0(q.diff) * h.qty;
-      byAcct[h.acct] += (px - h.cur) * h.qty;
+      h.pct = h.us ? null : (q && q.pct != null ? n0(q.pct) : null);
+      if (!h.us && q && q.diff != null) stockPl += n0(q.diff) * h.qty;
+      byAcct[h.acct] += h.evlt - h.evlt0;
       holdSum += h.evlt;
     });
+    ORD.forEach(function (k) { byAcct[k] = Math.round((S.base[k] || 0) + byAcct[k]); });
     S.byAcct = byAcct;
     S.holdSum = holdSum;
     S.stockPl = stockPl;
@@ -879,10 +904,29 @@
     ORD.forEach(function (k) { tot += byAcct[k] || 0; });
     S.tot = tot;
     S.totLive = tot - S.totBase;
+    syncPeriod();
     D.snap = {
       total: tot, base: S.totBase, live: S.totLive, accounts: byAcct, holdSum: holdSum,
       holdings: S.hold.map(function (h) { return [h.name, h.code, h.qty, h.avg, h.px, h.evlt]; })
     };
+  }
+
+  /* 기간 요약의 '현재자산'도 파일에 적힌 값이 아니라 지금 계좌 합으로 다시 계산한다 —
+     index.html syncPeriodSummaryNow 와 같은 식(자산변화 − 순입금 = 순수 투자수익). */
+  function syncPeriod() {
+    var ps = ((S.payload || {}).period_summary) || {}, now = { all: S.tot };
+    ORD.forEach(function (k) { now[PSKEY[k]] = S.byAcct[k] || 0; });
+    Object.keys(ps).forEach(function (pk) {
+      var e = ps[pk] || {};
+      Object.keys(now).forEach(function (k) {
+        var a = e[k];
+        if (!a) return;
+        a.cur_total_krw = Math.round(now[k]);
+        a.asset_change_krw = Math.round(a.cur_total_krw - (a.from_total_krw || 0));
+        a.inv_return_krw = Math.round(a.asset_change_krw - (a.net_flow_krw || 0));
+        if (Number.isFinite(a.avg_total_krw) && a.avg_total_krw) a.inv_pct = +((a.inv_return_krw / a.avg_total_krw) * 100).toFixed(2);
+      });
+    });
   }
 
   function todayOf(k) {
@@ -1034,7 +1078,7 @@
     if (!list.length) {
       html = '<div class="row empty"><span>' + (S.query ? "“" + esc(S.query) + "” 검색 결과 없음"
         : (S.filter === "all" ? "보유 종목을 불러오는 중" : ACCT[S.filter].label + "에 보유 종목이 없습니다"))
-        + (S.filter === "okx" && !S.query ? " · OKX 잔고 $" + mAmt(n0(S.byAcct.okx) / fxRate()) : "") + "</span></div>";
+        + (S.filter === "okx" && !S.query ? " · OKX 잔고 $" + mAmt(n0(S.byAcct.okx) / (fxRate() || 1340)) : "") + "</span></div>";
       $id("rows").innerHTML = html;
       return;
     }
@@ -1485,7 +1529,7 @@
       var p2el = $id("chPct");
       var inv = n0(a.inv_return_krw);
       // 헤더의 손익은 지금 고른 기간의 값 — 탭 이름은 옆 줄(sub)이 이미 말한다(좁은 화면에서 글자가 넘치지 않게).
-      p2el.textContent = fw(inv) + "원 (" + fp(n0(a.inv_pct), 2) + ")";
+      p2el.textContent = mSgn(inv) + "원 (" + fp(n0(a.inv_pct), 2) + ")";
       p2el.className = cls(inv);
       paintPerf();
     }
@@ -1835,7 +1879,7 @@
         if (mm) hhmm = mm[1] + ":" + mm[2];
       }
       if (!hhmm) hhmm = "—";
-      var title = String(n.title || "").replace(/^\s*\[[^\]]*\]\s*/, "");
+      var title = maskMoney(String(n.title || "").replace(/^\s*\[[^\]]*\]\s*/, ""));
       return '<div class="fitem"><time>' + esc(hhmm) + '</time><span class="cat">' + esc(cat[n.category] || n.category || "")
         + '</span><span class="tx" title="' + esc(title) + '">' + esc(title) + "</span></div>";
     }).join("");
@@ -2182,16 +2226,20 @@
   /* ── 시세 폴링 · 틱 반영 ────────────────────────────── */
   function poll() {
     if (document.hidden) return;
-    // 국내 코드만 보낸다(국내 6자리·신형 7자리). 미국 티커는 이 Worker 의 codes 조회 대상이 아니다.
+    // 국내 코드만 codes 로, 미국 티커는 us 로 따로 보낸다(섞으면 워커가 400).
     var codes = S.hold.filter(function (h) { return h.code && !h.us; }).map(function (h) { return h.code; });
-    if (!codes.length) return;
-    fetch(W + "/?codes=" + codes.join(",") + "&indices=1", { cache: "no-store" })
+    var us = S.hold.filter(function (h) { return h.us && h.code; }).map(function (h) { return h.code; });
+    if (!codes.length && !us.length) return;
+    fetch(W + "/?" + (codes.length ? "codes=" + codes.join(",") + "&" : "") + "indices=1"
+      + (us.length ? "&us=" + us.join(",") : ""), { cache: "no-store" })
       .then(function (r) { if (!r.ok) throw new Error("quote " + r.status); return r.json(); })
       .then(function (j) {
         if (!j || j.ok !== true) throw new Error("quote payload");
         Object.assign(S.quotes, j.quotes || {});
+        if (j.us) Object.assign(S.us, j.us);
         S.idx = j.indices || S.idx;
-        if (j.fx) S.fx = j.fx;
+        // index.html 과 같게 — 워커의 fx, 없으면 지수 응답의 원/달러.
+        S.fx = j.fx || (j.indices || {}).USDKRW || S.fx;
         D.ticks++;
         applyTicks();
       })
@@ -2216,7 +2264,7 @@
     gpfTick();
     paintInspector();
   }
-  function fxRate() { return n0((S.fx || {}).price) || 1340; }
+  function fxRate() { return n0((S.fx || {}).price) || n0(((S.idx || {}).USDKRW || {}).price); }
 
   /* ── 이벤트 · 부팅 ─────────────────────────────────── */
   function bind() {
@@ -2419,9 +2467,9 @@
     drawChart(true);
     if (S.sel) { if (S.bars === "day") loadCandles(S.sel); else loadIntraday(S.sel, true); }
   }
-  function refreshNow() {
+  function refreshNow(quiet) {
     var b = $id("btnRefresh");
-    if (b) {
+    if (b && !quiet) {
       b.classList.add("spin");
       setTimeout(function () { b.classList.remove("spin"); }, 620);
     }
@@ -2454,7 +2502,7 @@
     paintTotal(); paintAccts(); paintPerf(); paintToday(); paintRows();
     applyTicks();            // 테이프·차트·타점까지 한 번에
     drawChart(true);
-    paintCoin(); drawBtcMini(); tapeBtc(); paintInspector();
+    paintCoin(); drawBtcMini(); tapeBtc(); paintInspector(); paintFeed();
   }
   function onKey(e) {
     var t = e.target || {}, tag = String(t.tagName || "").toUpperCase();
@@ -2493,6 +2541,8 @@
         bind();
         poll();
         setInterval(poll, 5000);
+        // 60초마다 data.json·kiwoom_live.json 을 다시 읽는다 — 장중 체결로 수량·현금이 바뀌어도 저절로 반영된다.
+        setInterval(function () { refreshNow(true); }, 60000);
         loadOkx();
         gpfLoad().then(function () { gpfTick(); });
         D.ready = true;
