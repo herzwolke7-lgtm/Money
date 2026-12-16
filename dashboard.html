@@ -520,6 +520,11 @@
   .insp-big{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
   .insp-big b{font-family:var(--mono);font-size:24px;font-weight:800;letter-spacing:-.03em}
   .insp-big s{text-decoration:none;font-family:var(--mono);font-size:12.5px;font-weight:700}
+  /* 분봉 전환은 폰 시트 안에 — 막을 뚫은 뒤에도 차트를 바로 바꿀 수 있게(PC는 차트 헤더 탭과 중복 금지) */
+  .insp-bars{display:none;gap:4px}
+  .insp-bars button{flex:1 1 0;height:24px;border:1px solid var(--line2);border-radius:4px;
+    font-size:11.5px;font-weight:700;color:var(--tx2)}
+  .insp-bars button.on{background:var(--panel3);color:var(--tx);border-color:#4A4A56}
   .insp-rows{display:flex;flex-direction:column;border-top:1px solid var(--line3)}
   .insp-rows .r{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:6px 0;
     border-bottom:1px solid var(--line3);font-size:12px;color:var(--tx2)}
@@ -536,6 +541,7 @@
       box-shadow:0 -18px 40px rgba(0,0,0,.55)}
     .insp.on{transform:translate3d(0,0,0)}
     .insp-p{padding:10px 12px 6px}
+    .insp-bars{display:flex;margin:-2px 0 2px}
     .insp-big b{font-size:22px}
     .insp-foot{padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
   }
@@ -724,6 +730,7 @@
     </div>
     <div class="insp-p">
       <div class="insp-big"><b id="inspPx">—</b><s id="inspPct">—</s></div>
+      <div class="insp-bars" id="inspBars"><button data-bars="1m">1분</button><button data-bars="5m">5분</button><button data-bars="day">일봉</button></div>
       <div class="insp-rows" id="inspRows"></div>
     </div>
     <div class="insp-foot">
@@ -1119,6 +1126,11 @@
     if (!compact) return f0(v);
     return v >= 1e8 ? (v / 1e8).toFixed(1) + "억" : Math.round(v / 1e4) + "만";
   }
+  // 종목 가격 축은 '만'으로 줄이지 않는다 — 83,200원이 '8만'으로 보이면 주가를 읽을 수 없다.
+  function pAxis(v) {
+    if (S.pv) return "\u2022\u2022\u2022";
+    return Math.abs(v) >= 1000 ? f0(v) : fq(v);
+  }
   function priceTag(svg, x, y, txt, kind, W0, H0) {
     var col = kind === "up" ? "#F04452" : kind === "dn" ? "#3182F6" : "#4A505A";
     var w = Math.max(46, txt.length * 6.4 + 10);
@@ -1268,7 +1280,7 @@
       var yy = pad.t + priceH * i / 3;
       svg.appendChild(el("line", { x1: pad.l, x2: W0 - pad.r, y1: yy, y2: yy, stroke: "#23232B", "stroke-width": 1 }));
       var tx = el("text", { x: W0 - pad.r - 5, y: yy + 4, fill: "#7E8590", "font-size": 11, "text-anchor": "end" });
-      tx.textContent = tagText(hi - (hi - lo) * i / 3, small);
+      tx.textContent = pAxis(hi - (hi - lo) * i / 3);
       svg.appendChild(tx);
     }
     rows.forEach(function (r, i) {
@@ -1301,7 +1313,7 @@
     var lastC = closes[closes.length - 1];
     svg.appendChild(el("circle", { cx: X(rows.length - 1), cy: Y(lastC), r: 3, fill: "#3C8CFF", "class": "pulse-ring" }));
     svg.appendChild(el("circle", { cx: X(rows.length - 1), cy: Y(lastC), r: 2.2, fill: "#C9DBFF" }));
-    priceTag(svg, W0 - 2, Y(lastC), tagText(lastC, small), lastC >= closes[0] ? "up" : "dn", W0, H0);
+    priceTag(svg, W0 - 2, Y(lastC), pAxis(lastC), lastC >= closes[0] ? "up" : "dn", W0, H0);
     S.chartGeo = { kind: "candle", X: X, Y: Y, rows: rows, pad: pad, W: W0, H: H0, bw: bw };
   }
 
@@ -1368,7 +1380,7 @@
       var yy = pad.t + (H0 - pad.t - pad.b) * g / 3;
       svg.appendChild(el("line", { x1: pad.l, x2: W0 - pad.r, y1: yy, y2: yy, stroke: "#23232B", "stroke-width": 1 }));
       var tx = el("text", { x: W0 - pad.r - 5, y: yy + 4, fill: "#7E8590", "font-size": 11, "text-anchor": "end" });
-      tx.textContent = tagText(hi - (hi - lo) * g / 3, small);
+      tx.textContent = pAxis(hi - (hi - lo) * g / 3);
       svg.appendChild(tx);
     }
     if (s.prev > 0) {
@@ -1394,7 +1406,7 @@
       svg.appendChild(el("path", { d: ad, fill: "url(#ig)" }));
       svg.appendChild(el("path", { d: d, fill: "none", stroke: col, "stroke-width": 1.5, "stroke-linejoin": "round" }));
     } else {
-      var bw = Math.max(1, Math.min(step * 0.68, small ? 5 : 9));
+      var bw = Math.max(2, Math.min(step * 0.62, 16));   // 5분봉은 장 초반에 몇 개뿐이라 간격을 넓게 쓴다
       s.bars.forEach(function (r, i) {
         var up = r.c >= r.o, c2 = up ? "#F04452" : "#3182F6", x = X(i);
         svg.appendChild(el("line", { x1: x, x2: x, y1: Y(r.h), y2: Y(r.l), stroke: c2, "stroke-width": 1, opacity: .85 }));
@@ -1416,7 +1428,7 @@
     var lx = X(i1), ly = Y(lastV), pc = lastV >= s.prev ? "#F04452" : "#3182F6";
     svg.appendChild(el("circle", { cx: lx, cy: ly, r: 3, fill: pc, "class": "pulse-ring" }));
     svg.appendChild(el("circle", { cx: lx, cy: ly, r: 2.2, fill: "#F2F4F6" }));
-    priceTag(svg, W0 - 2, ly, tagText(lastV, small), lastV >= firstV ? "up" : "dn", W0, H0);
+    priceTag(svg, W0 - 2, ly, pAxis(lastV), lastV >= firstV ? "up" : "dn", W0, H0);
     svg.appendChild(el("line", { x1: pad.l, x2: W0 - pad.r, y1: H0 - pad.b, y2: H0 - pad.b,
       stroke: "#23232B", "stroke-width": 1 }));
     S.chartGeo = { kind: "intra", s: s, X: X, Y: Y, pad: pad, W: W0, H: H0, n: n, step: step };
@@ -1486,6 +1498,11 @@
     }
     var bar = $id("barTabs");
     if (bar) bar.hidden = !(S.mode === "stock" && S.sel);
+    var ibs = $id("inspBars");
+    if (ibs) {
+      var ib = ibs.querySelectorAll("button");
+      for (var j = 0; j < ib.length; j++) ib[j].classList.toggle("on", S.mode === "stock" && ib[j].dataset.bars === S.bars);
+    }
     $id("chTabs").classList.toggle("intra", S.mode === "stock" && S.bars !== "day");
   }
   function paintSelRows() {
@@ -2225,14 +2242,7 @@
       var b = e.target.closest ? e.target.closest("button") : null;
       if (!b) return;
       if (b.dataset.mode === "asset") { S.mode = "asset"; S.chartSig = ""; drawChart(true); return; }
-      if (b.dataset.bars) {
-        S.bars = b.dataset.bars;
-        S.mode = "stock";
-        S.chartSig = "";
-        drawChart(true);
-        if (S.sel) { if (S.bars === "day") loadCandles(S.sel); else loadIntraday(S.sel, true); }
-        return;
-      }
+      if (b.dataset.bars) { setBars(b.dataset.bars); return; }
       if (b.dataset.rng) {
         S.rng = b.dataset.rng;
         drawChart(true);
@@ -2259,6 +2269,10 @@
     $id("q").addEventListener("input", function (e) { setQuery(e.target.value); });
     $id("q").addEventListener("keydown", function (e) {
       if (e.key === "Enter") { e.preventDefault(); e.target.blur(); }
+    });
+    $id("inspBars").addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("button") : null;
+      if (b && b.dataset.bars) setBars(b.dataset.bars);
     });
     $id("inspX").addEventListener("click", closeAndAsset);
     $id("inspAsset").addEventListener("click", closeAndAsset);
@@ -2397,6 +2411,13 @@
     $id("thBar").classList.toggle("searching", on);
     if (on) setTimeout(function () { var q = $id("q"); if (q) q.focus(); }, 0);
     else { var q2 = $id("q"); if (q2) q2.value = ""; setQuery(""); }
+  }
+  function setBars(v) {
+    S.bars = v;
+    S.mode = "stock";
+    S.chartSig = "";
+    drawChart(true);
+    if (S.sel) { if (S.bars === "day") loadCandles(S.sel); else loadIntraday(S.sel, true); }
   }
   function refreshNow() {
     var b = $id("btnRefresh");
