@@ -12173,7 +12173,8 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
     };
     window.__qt = QT;      // 검증용(하네스가 실제 수신값을 읽는다)
 
-    function qtNorm(s) { return String(s || "").replace(/[\s()]/g, "").toUpperCase(); }
+    // 종목명 앞 '*'는 키움 표시(미수 등) — 시세를 붙일 때는 떼고 본다(*나노신소재도 같은 종목·같은 코드)
+    function qtNorm(s) { return String(s || "").replace(/^\*/, "").replace(/[\s()]/g, "").toUpperCase(); }
     function qtNum(v) { const n = Number(String(v == null ? "" : v).replace(/[,\s원]/g, "")); return Number.isFinite(n) ? n : 0; }
     function qtClock(ms) {
       const d = new Date(ms || Date.now());
