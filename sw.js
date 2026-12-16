@@ -30,8 +30,11 @@
     금액 감추기에서 차트 손익(#chPct)·작업일지 제목 금액까지 가렸다. 죽은 CSS·중복 렌더 정리.
  *  - v38: 상세보기(index.html) 미래에셋 탭에서 잔고 0원 시절 숨김 조건(hideForMirae) 때문에
     투자 4대 펀더멘털(scBox)·누적 입출금 카드가 숨겨지던 버그 수정 및 ACCT_INV_KEY 등 mirae 키 연결.
+ *  - v40: 대시보드 종목 차트(일봉·1분·5분)에 '내 평단가 선'(수량 가중 평균, 금색 점선)과
+    키움 일반 종목만의 '젠포트 +7% 익절 목표가 선'(청록 점선)을 추가 — 축 밖으로 나가는 값은
+    캔들 가독성을 위해 상단 배지로만 알리고, 금액 감추기(P) 중에는 라벨 금액도 함께 가린다.
  */
-const VERSION = "money-v39-nocache";
+const VERSION = "money-v40-nocache";
 
 self.addEventListener("install", (e) => {
   self.skipWaiting();

@@ -1275,6 +1275,96 @@
     S.chartGeo = { kind: "asset", X: X, Y: Y, pts: pts, pad: pad, W: W0, H: H0, t0: t0 };
   }
 
+  /* ── 내 평단가 · 젠포트 +7% 목표가 수준선 ──────────────────────────────
+     같은 종목코드가 여러 행(나노신소재 / *나노신소재)일 수 있어 수량 가중 평균으로 하나만 잡는다.
+     축에 넣어도 캔들이 눌리지 않을 때만 선을 긋고, 멀리 있으면 상단 배지로만 알린다. */
+  function posLevel(code) {
+    var qs = 0, vs = 0, gen = false, us = false, px = 0, n = 0;
+    S.hold.forEach(function (x) {
+      if (x.code !== code) return;
+      n++;
+      if (x.qty > 0) { qs += x.qty; vs += n0(x.avg) * x.qty; }
+      if (x.acct === "kiwoom") gen = true;   // 젠포트 +7% 익절 목표는 키움 일반만
+      if (x.us) us = true;
+      if (!(px > 0) && x.px > 0) px = x.px;   // 원화 현재가(차트 통화 판별용)
+    });
+    if (!n || !(qs > 0) || !(vs > 0)) return null;
+    var avg = vs / qs;
+    return { avg: avg, tgt: gen ? Math.round(avg * 1.07) : 0, gen: gen, us: us, px: px };
+  }
+  /* 수준선 계획 — 가격 범위(hi0·lo0)와 현재가를 받아 '축에 넣을지'를 먼저 정한다.
+     축을 넓혀 캔들 고저폭이 플롯의 55% 아래로 눌리면 선을 그리지 않고 배지로 돌린다.
+     목표가는 현재가 ±15% 안일 때만 축을 넓힌다(멀면 캔들만 찌그러진다). */
+  function levelPlan(code, hi0, lo0, curPx) {
+    var p = posLevel(code);
+    if (!p) return null;
+    var scl = 1;
+    if (p.us) {   // 미국 종목 차트가 달러 기준이면 평단도 달러로 — 원화 평단과 섞지 않는다
+      var fx = fxRate();
+      if (fx > 0 && curPx > 0 && p.px / curPx > 50) scl = 1 / fx;
+    }
+    var room = ((hi0 - lo0) || hi0 * 0.004 || 1) / 0.55;   // 캔들 몫 55% 를 남기는 상한
+    var plan = { lines: [], hi: hi0, lo: lo0, out: 0 };
+    function add(px0, txt, color, dash, wid, band) {
+      var v = px0 * scl;
+      if (!(v > 0)) return;
+      var it = { v: v, txt: txt, color: color, dash: dash, wid: wid, on: false };
+      var inside = v >= plan.lo && v <= plan.hi;
+      var far = band > 0 && curPx > 0 && Math.abs(v / curPx - 1) > band;
+      if (inside || (!far && Math.max(plan.hi, v) - Math.min(plan.lo, v) <= room)) {
+        plan.hi = Math.max(plan.hi, v);
+        plan.lo = Math.min(plan.lo, v);
+        it.on = true;
+      } else plan.out++;
+      plan.lines.push(it);
+    }
+    add(p.avg, "평단 " + mAmt(p.avg), "#E8B34B", "4 3", 1.2, 0);
+    if (p.tgt) add(p.tgt, "목표(+7%) " + mAmt(p.tgt), "#2EC4B6", "3 3", 1.1, 0.15);
+    return plan;
+  }
+  /* 글자 폭 어림 — SVG 에는 글자 폭을 재는 API 가 없어 한글·영숫자를 나눠 센다 */
+  function txtW(s) {
+    var w = 0;
+    for (var i = 0; i < s.length; i++) w += s.charCodeAt(i) < 128 ? 6.1 : 10.4;
+    return w;
+  }
+  /* 수준선 · 라벨 · 배지 — 라벨은 플롯 좌측, 14px 안으로 겹치면 아래로 밀어 놓는다 */
+  function paintLevels(svg, plan, Y, pad, W0, H0) {
+    if (!plan || !plan.lines.length) return;
+    var labs = [], bx = W0 - pad.r - 4;
+    for (var i = plan.lines.length - 1; i >= 0; i--) {   // 축 밖 배지는 오른쪽부터 왼쪽으로
+      var it = plan.lines[i];
+      if (it.on) continue;
+      var btxt = it.txt + (it.v > plan.hi ? " ↑" : " ↓");
+      var bt = el("text", { x: bx, y: pad.t - 6, fill: it.color, "font-size": 10.5,
+        "font-weight": 700, "text-anchor": "end", opacity: .95 });
+      bt.textContent = btxt;
+      svg.appendChild(bt);
+      bx -= txtW(btxt) + 14;
+    }
+    plan.lines.forEach(function (it) {
+      if (!it.on) return;
+      var y = Y(it.v);
+      if (!(y > pad.t - 1 && y < H0 - pad.b + 1)) return;
+      svg.appendChild(el("line", { x1: pad.l, x2: W0 - pad.r, y1: y, y2: y, stroke: it.color,
+        "stroke-width": it.wid, "stroke-dasharray": it.dash, opacity: .92 }));
+      labs.push({ y: y, it: it });
+    });
+    labs.sort(function (a, b) { return a.y - b.y; });
+    var pv = -1e9;
+    labs.forEach(function (o) {
+      var ly = Math.max(o.y, pv + 14);
+      ly = Math.max(pad.t + 8, Math.min(H0 - pad.b - 6, ly));
+      pv = ly;
+      var w = txtW(o.it.txt) + 12;
+      svg.appendChild(el("rect", { x: pad.l + 1, y: ly - 8.5, width: w, height: 17, rx: 3,
+        fill: "#0F0F13", "fill-opacity": .88, stroke: o.it.color, "stroke-opacity": .5, "stroke-width": .9 }));
+      var t = el("text", { x: pad.l + 7, y: ly + 3.5, fill: o.it.color, "font-size": 10.5, "font-weight": 700 });
+      t.textContent = o.it.txt;
+      svg.appendChild(t);
+    });
+  }
+
   function drawCandles(code) {
     var svg = $id("chart"), b = box(), c = S.candleCache[code];
     var W0 = b.W, H0 = b.H, small = W0 < 520;
@@ -1323,6 +1413,12 @@
       });
     }
     var m5 = ma(5), m20 = ma(20);
+    /* 평단가·젠포트 목표가 — 축 범위를 먼저 넓히고, 축 밖 선은 배지용 띠를 확보한다 */
+    var plan = levelPlan(code, hi, lo, closes[closes.length - 1]);
+    if (plan) {
+      hi = plan.hi; lo = plan.lo;
+      if (plan.out) { pad.t += 13; priceH = (H0 - pad.t - pad.b) - volH - 8; }
+    }
     var span = (hi - lo) || hi * 0.02;
     hi += span * 0.06; lo -= span * 0.06;
     var pw = W0 - pad.l - pad.r;
@@ -1364,6 +1460,7 @@
       svg.appendChild(t2);
       lx0 += 34;
     });
+    paintLevels(svg, plan, Y, pad, W0, H0);
     var lastC = closes[closes.length - 1];
     svg.appendChild(el("circle", { cx: X(rows.length - 1), cy: Y(lastC), r: 3, fill: "#3C8CFF", "class": "pulse-ring" }));
     svg.appendChild(el("circle", { cx: X(rows.length - 1), cy: Y(lastC), r: 2.2, fill: "#C9DBFF" }));
@@ -1425,6 +1522,8 @@
     var vals = s.kind === "line" ? s.pts.map(function (p) { return p.v; }) : s.bars.map(function (r) { return r.c; });
     var hi = Math.max.apply(null, vals), lo = Math.min.apply(null, vals);
     if (s.prev > 0) { hi = Math.max(hi, s.prev); lo = Math.min(lo, s.prev); }
+    var plan = levelPlan(code, hi, lo, vals.length ? vals[vals.length - 1] : s.prev);
+    if (plan) { hi = plan.hi; lo = plan.lo; if (plan.out) pad.t += 13; }
     var span = (hi - lo) || hi * 0.004 || 1;
     hi += span * 0.07; lo -= span * 0.07;
     var pw = W0 - pad.l - pad.r, step = pw / Math.max(1, n - 1);
@@ -1479,6 +1578,7 @@
       t2.textContent = intraLabel(m);
       svg.appendChild(t2);
     });
+    paintLevels(svg, plan, Y, pad, W0, H0);
     var lx = X(i1), ly = Y(lastV), pc = lastV >= s.prev ? "#F04452" : "#3182F6";
     svg.appendChild(el("circle", { cx: lx, cy: ly, r: 3, fill: pc, "class": "pulse-ring" }));
     svg.appendChild(el("circle", { cx: lx, cy: ly, r: 2.2, fill: "#F2F4F6" }));
