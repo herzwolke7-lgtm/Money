@@ -196,13 +196,15 @@
   .row .c{position:relative;z-index:1;min-width:0}
   .row .nm{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;white-space:nowrap;
     overflow:hidden;text-overflow:ellipsis}
+  /* 이름만 줄어들고 코드·계좌 배지는 잘리지 않는다 */
+  .row .nm>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
   .row .nm s{text-decoration:none;font-family:var(--mono);font-size:11px;color:var(--tx3);font-weight:500;flex:0 0 auto}
   .row .nm em{font-style:normal;font-size:11px;color:var(--tx3);border:1px solid var(--line2);
     padding:0 3px;line-height:14px;flex:0 0 auto}
   .row .av{font-size:11.5px;color:var(--tx2);text-align:right;font-family:var(--mono)}
   .row .px{font-size:12.5px;font-weight:700;text-align:right;font-family:var(--mono)}
   .row .td{font-size:11.5px;font-weight:600;text-align:right;font-family:var(--mono)}
-  .row .rt{font-size:12.5px;font-weight:700;text-align:right;font-family:var(--mono)}
+  .row .rt{font-size:12.5px;font-weight:700;text-align:right;font-family:var(--mono);line-height:1.15}
   .row .rt s{display:block;text-decoration:none;font-size:11px;font-weight:500;color:var(--tx3)}
   .row .ev{font-size:12.5px;text-align:right;font-family:var(--mono)}
   .row .wt{font-size:11.5px;color:var(--tx2);text-align:right;font-family:var(--mono)}
@@ -529,7 +531,7 @@
     .lot .balls{gap:2px}
     .ball{width:15px;height:15px;font-size:11px}
     /* ── M25·B7·M33: 하단 엄지 퀵액션 바 ── */
-    .thumb{grid-area:thumb;display:grid;grid-template-columns:repeat(5,1fr);gap:1px;
+    .thumb{grid-area:thumb;display:grid;grid-template-columns:repeat(4,1fr);gap:1px;
       background:var(--panel);border-top:1px solid var(--line);
       padding:0 2px calc(0px + env(safe-area-inset-bottom))}
     .thumb button,.thumb a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
@@ -580,8 +582,8 @@
   .icobtn svg{display:block;width:13px;height:13px}
   .icobtn.spin svg{animation:spin .6s linear}
   @keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
-  .icobtn .eye-slash{display:none}
-  .icobtn.on .eye-slash{display:block}
+  .icobtn .eye-slash,#thumbPv .eye-slash{display:none}
+  .icobtn.on .eye-slash,#thumbPv.on .eye-slash{display:block}
   .icobtn.sm{width:18px;height:16px;border-radius:3px}
   .icobtn.sm svg{width:11px;height:11px}
   /* v41 — 윈도우 알림 토글(알림 켜기 / 알림 ON). 라벨 폭을 고정해 켜고 끌 때 헤더가 흔들리지 않는다(CLS 0) */
@@ -663,11 +665,6 @@
     border-bottom:1px solid var(--line3);font-size:12px;color:var(--tx2)}
   .insp-rows .r b{font-family:var(--mono);font-weight:700;color:var(--tx);white-space:nowrap}
   .insp-rows .r b.up{color:var(--up)} .insp-rows .r b.dn{color:var(--dn)}
-  .insp-foot{margin-top:auto;padding:10px 12px;border-top:1px solid var(--line);display:flex;gap:6px}
-  .insp-foot button{flex:1 1 0;padding:8px 0;border:1px solid var(--line2);border-radius:4px;
-    font-size:11.5px;font-weight:700;color:var(--tx2)}
-  .insp-foot button:hover{color:var(--tx);border-color:#4A4A56}
-  .insp-foot button.pri{color:#14140F;background:var(--am);border-color:var(--am)}
   @media (max-width:900px){
     .insp{left:0;right:0;top:auto;bottom:0;width:auto;max-height:80dvh;border-left:0;
       border-top:1px solid var(--line2);border-radius:12px 12px 0 0;transform:translate3d(0,102%,0);
@@ -676,7 +673,6 @@
     .insp-p{padding:10px 12px 6px}
     .insp-bars{display:flex;margin:-2px 0 2px}
     .insp-big b{font-size:22px}
-    .insp-foot{padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
   }
 
   /* ══ v42 · 하이브리드 업그레이드 (B1~B15 · M22~M33) ═══════════════════
@@ -702,7 +698,6 @@
     background-size:220% 100%;animation:shimmer 1.2s ease-in-out infinite}
   .skrow .nm{width:auto;max-width:100%}
   @keyframes shimmer{0%{background-position:130% 0}100%{background-position:-60% 0}}
-  .sklab{position:absolute;left:10px;top:6px;font-size:11px;color:var(--tx3);z-index:2}
 
   /* ── M31: 오프라인 배너 · LIVE 회색 ─────────────────────────────── */
   .off{position:fixed;left:0;right:0;top:0;z-index:75;display:flex;align-items:center;gap:8px;
@@ -831,7 +826,6 @@
     .insp-rows .r{font-size:13px;padding:7px 0}
     .scrim{top:0;bottom:auto;height:16dvh;background:rgba(6,7,9,.55)}
     .insp-p{overflow-y:auto;gap:9px}
-    .insp-foot button{height:48px;font-size:13px}
   }
 
   /* ── B8: 라이트 테마 ──────────────────────────────────────────── */
@@ -863,7 +857,6 @@
   html[data-theme="light"] .lot .cd{color:#17191E}
   /* v42 — 당겨서 새로고침 표시 · 엄지 바 회전 · 스켈레톤 기준점 */
   .rows.sk{position:relative}
-  .sklab{position:absolute;right:10px;top:4px;left:auto;font-size:11px;color:var(--tx3);z-index:3}
   .thumb button.spin svg{animation:spin .6s linear}
   .pullind{position:fixed;left:50%;top:calc(6px + env(safe-area-inset-top));transform:translate(-50%,-140%);
     z-index:80;padding:6px 12px;border-radius:999px;background:rgba(23,23,28,.95);border:1px solid var(--line2);
@@ -938,12 +931,6 @@
   .row .px,.row .rt,.row .ev{font-size:13px}
   .kpi .k,.kpi .s{font-size:11.5px}
 
-  /* V5 · 경고 amber pill + SVG */
-  .pillwarn{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;
-    border:1px solid rgba(232,179,75,.4);background:rgba(232,179,75,.12);color:var(--am);
-    font-weight:700;font-size:11px;line-height:1.5;white-space:nowrap}
-  .pillwarn svg{width:12px;height:12px;flex:0 0 auto}
-
   /* V2 · 히어로 */
   .total .dl em{display:inline}
   .total .dl{flex-wrap:nowrap}
@@ -957,7 +944,7 @@
   .ch-code:empty{display:none}
   .ch-head{flex-wrap:wrap;row-gap:3px}
   .ch-tabs{min-width:0;max-width:100%}
-  .ch-tabs button[disabled]{opacity:.32;cursor:not-allowed}
+  .ch-tabs button[disabled],.ch-tabs button.na{opacity:.32;cursor:not-allowed}
   .ch-tabs.stock button[data-rng],.ch-tabs.stock > .sp{display:none!important}
   .indtabs{display:flex;gap:3px;align-items:center;flex:0 0 auto}
   .indtabs button{padding:3px 8px;border-radius:4px;font-size:11px;font-weight:700;color:var(--tx3);
@@ -1064,11 +1051,6 @@
   .wf .wfv{font-family:var(--mono);font-weight:700;text-align:right;white-space:nowrap}
   .wf-tot{border-top:1px solid var(--line3);margin-top:2px;padding-top:3px}
 
-  /* I8 · 현금·배당·입출금 */
-  .cd-row{display:flex;justify-content:space-between;gap:8px;font-size:10.5px;color:var(--tx2)}
-  .cd-row b{font-family:var(--mono);font-weight:700;color:var(--tx);white-space:nowrap}
-  .cd-row s{text-decoration:none;color:var(--tx3)}
-
   /* D3 · 미니 히트맵 */
   .hmap{flex:1 1 auto;min-height:120px;position:relative;background:var(--panel);border-bottom:1px solid var(--line);overflow:hidden;display:none}
   .hmap.on{display:block}
@@ -1081,6 +1063,9 @@
   .hcell.small .hv{display:none}
   .hcell.tiny .hn{font-size:10px}
   .hcell.tiny .hp{font-size:10px}
+  /* 한 줄도 안 들어가는 낮은 타일 — 이름만 남기고 여백을 줄인다 */
+  .hcell.flat{padding:2px 4px}
+  .hcell.flat .hp{display:none}
   html[data-theme="light"] .hcell{color:#fff}
   .th > span[data-sort]{cursor:pointer;user-select:none}
   .th > span[data-sort]:hover{color:var(--tx)}
@@ -1165,8 +1150,6 @@
   .insp-prog .ip-bar u{position:absolute;top:-2px;width:2px;height:10px;background:var(--am);text-decoration:none}
   .insp-chart{display:block;width:100%;height:120px;flex:0 0 auto;background:var(--panel2);border:1px solid var(--line3);border-radius:8px}
   .insp-memo .row2.pre button{font-size:11.5px}
-  .insp-badge{font-size:10.5px;font-weight:700;color:var(--tx3);border:1px solid var(--line2);border-radius:4px;padding:0 5px;line-height:16px}
-  .insp-badge.warn{color:var(--am);border-color:rgba(232,179,75,.4)}
   .insp-note button svg{width:16px;height:16px}
 
   /* ══ 모바일 v43 — 44px 통합바 · 홈/차트/보유/젠포트 · 카드 · 시트 ══ */
@@ -1294,7 +1277,8 @@
     .row.skrow .c.nm{width:52%}.row.skrow .c.px{width:34%;margin-left:auto}
     .row.skrow .av,.row.skrow .td,.row.skrow .ev,.row.skrow .wt{display:none!important}
     .mc1{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;align-items:baseline}
-    .mc1 .mnm{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+    .mc1 .mnm{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;display:flex;align-items:baseline;gap:0}
+    .mc1 .mnm>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
     .mc1 .mnm em{font-style:normal;font-size:11px;font-weight:600;color:var(--tx3);border:1px solid var(--line2);border-radius:4px;padding:0 4px;margin-left:4px;vertical-align:1px}
     .mc1 .mnm s{text-decoration:none;font-family:var(--mono);font-size:11px;color:var(--tx3);font-weight:500;margin-left:4px}
     .mc1 .mpx{font-family:var(--mono);font-size:14px;font-weight:700;text-align:right;white-space:nowrap}
@@ -1352,6 +1336,7 @@
     .hm-top{display:flex;flex-direction:column;gap:2px}
     .hmtop{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:3px 8px;align-items:center;padding:6px 4px;border-radius:10px;min-height:60px;cursor:pointer}
     .hmtop .tnm{font-size:13.5px;font-weight:700;display:flex;gap:5px;align-items:center;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+    .hmtop .tnm>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
     .hmtop .tnm em{font-style:normal;font-size:11px;color:var(--tx3);border:1px solid var(--line2);border-radius:4px;padding:0 4px;flex:0 0 auto}
     .hmtop .tpx{font-family:var(--mono);font-size:13px;font-weight:700;text-align:right}
     .hmtop .tsub{font-size:12px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1370,8 +1355,8 @@
     .hm-lot{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px;color:var(--tx2);min-height:44px;cursor:pointer}
     .hm-lot .ball{width:22px;height:22px;font-size:11.5px}
     .hm-lot b{color:var(--tx)}
-    /* M9 · thumb 3버튼 */
-    .thumb{grid-area:thumb;display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--panel);
+    /* M9 · thumb 4버튼(새로고침·검색·감추기·상세) */
+    .thumb{grid-area:thumb;display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--panel);
       border-top:1px solid var(--line);padding:0 2px env(safe-area-inset-bottom)}
     .thumb button,.thumb a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
       min-height:48px;font-size:12px;font-weight:700;color:var(--tx2);border-radius:8px}
@@ -1574,10 +1559,11 @@
   #gateCard{min-height:122px}
   #radarCard{min-height:228px}
   #winCard{min-height:251px}
-  .pfr{display:grid;grid-template-columns:1.2fr 1.2fr 1.1fr 1.1fr .8fr;gap:10px;overflow:hidden}
+  .pfr{display:grid;grid-template-columns:1.2fr .75fr 1.1fr 1.3fr 1.1fr;gap:10px;overflow:hidden}
   .pfr .r{min-width:0;overflow:hidden;display:flex;gap:5px;align-items:baseline}
-  .pfr .r b{overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
-  .pfr .r span{flex:0 0 auto;overflow:hidden;text-overflow:ellipsis}
+  /* 값은 절대 줄이지 않는다 — 좁아지면 라벨(그리고 ‘/ 평균’)이 먼저 줄임표가 된다 */
+  .pfr .r b{flex:0 0 auto;overflow:visible;text-overflow:clip}
+  .pfr .r span{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
   .cashbar{min-height:30px;height:30px}
   @media (max-width:900px){
     #gateCard,#radarCard,#winCard{min-height:0}
@@ -1801,13 +1787,13 @@
     .rows,.gpz,.insp-p{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 
     /* 모바일 가독성: 보조 텍스트 12px 이상 */
-    .ch-title .sub,.pf .r s,.pfr .r s,#pfAvg,#pfBasis,.today .r s,.total .src{font-size:12px!important}
+    .ch-title .sub,.pf .r s,.pfr .r s,#pfBasis,.today .r s,.total .src{font-size:12px!important}
     .bk-h,.bk-h s,.bk-h button,.bkHint,.bkfoot{font-size:12px!important}
     .fitem time,.fitem .cat{font-size:12px!important}
     .lot,.lot b,.lot span,.lot .cd{font-size:12px}
     .mc1 .mnm em,.mc1 .mnm s{font-size:12px}
     .hm-note,.hm-legend b,.hmtop .tnm em{font-size:12px}
-    .gpz .bh s,.gpz .bh span,.gz-sep,.gz-sep s,.gz-foot,.gps,.rp .meta,.rps .sr,.rps .rps .sr,.rps .swhy,.rps .sn s,.rps .sq,.rps .sx,.cp s,.cn .r,.cn .r s,.cd-row,.coin .bh s,.coin .bh span{font-size:12px}
+    .gpz .bh s,.gpz .bh span,.gz-sep,.gz-sep s,.gz-foot,.gps,.rp .meta,.rps .sr,.rps .rps .sr,.rps .swhy,.rps .sn s,.rps .sq,.rps .sx,.cp s,.cn .r,.cn .r s,.coin .bh s,.coin .bh span{font-size:12px}
     .bs-sec,.bs-note,.bs-item .bi-s,.bs-detail .bm,.bs-kv{font-size:12px}
     .insp-h .nm s,.insp-tile .k,.insp-memo .row2.pre button{font-size:12px}
     .insp-memo{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}
@@ -1817,7 +1803,7 @@
     .arow .ap,.arow .aw,.today .lbl,.pf .bh s,.pfRng{font-size:12px}
     .icard-b .ln{font-size:12px!important}
     .icard .bh,.icard .bh s,.icard .bh span{font-size:12px!important}
-    .gate-row,.gate-mt,.gate-pins,.icard-b .gate-note{font-size:12px}
+    .gate-row,.gate-mt,.gate-pins,.icard-b .gate-note,.lamp,.pfr .r,.lg,.pf .bh{font-size:12px}
     .gate-pin::after{font-size:11px}
     .rd .rn,.rd .rday,.rd .rmeta,.wl-row,.wl-row b,.wl-row s,.wf,.wf .wfv{font-size:12px}
   }
@@ -2023,7 +2009,7 @@
       <div class="bh"><span>기간 성과 <s id="pfRng">—</s></span></div>
       <div class="pfr" id="pfRows">
         <div class="r"><span>순수 투자수익</span><b id="pfInv">—</b></div>
-        <div class="r"><span>수익률 <s id="pfAvg">—</s></span><b id="pfPct">—</b></div>
+        <div class="r"><span>수익률</span><b id="pfPct">—</b></div>
         <div class="r"><span>총자산 변화</span><b id="pfChg">—</b></div>
         <div class="r"><span>순입금 <s>(수익 제외)</s></span><b id="pfFlow">—</b></div>
         <div class="r"><span>기준</span><b id="pfBasis">—</b></div>
@@ -2107,6 +2093,7 @@
   <nav class="thumb" id="thumbBar" aria-label="빠른 실행">
     <button data-act="refresh" aria-label="새로고침"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20.4 12a8.4 8.4 0 1 1-2.5-6"/><path d="M20.6 4.2v6.2h-6.2"/></svg><span class="lb">새로고침</span></button>
     <button data-act="find" aria-label="종목 검색"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.6"/><path d="M20 20l-4.4-4.4"/></svg><span class="lb">검색</span></button>
+    <button data-act="pv" id="thumbPv" aria-pressed="false" aria-label="금액 감추기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M2 12s3.6-6.4 10-6.4S22 12 22 12s-3.6 6.4-10 6.4S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M3.4 3.4l17.2 17.2"/></svg><span class="lb">감추기</span></button>
     <a href="index.html" aria-label="상세보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span class="lb">상세</span></a>
   </nav>
 
@@ -2292,6 +2279,8 @@
   function p2(n) { return String(n).padStart(2, "0"); }
   function kst() { var d = new Date(); return new Date(d.getTime() + (d.getTimezoneOffset() * 60000) + 9 * 3600000); }
   function setTxt(el, t) { if (el && el.textContent !== t) el.textContent = t; }
+  /* 같은 그림이면 DOM을 다시 만들지 않는다 — 5초 틱마다 innerHTML 재구성하던 곳에 쓴다 */
+  function setHtml(el, h) { if (el && el.innerHTML !== h) el.innerHTML = h; }
   function getJSON(f) {
     return fetch(f + "?ts=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
@@ -2576,8 +2565,9 @@
     setP("pfPct", fp(pct, 2), pct);
     setP("pfChg", mSgn(chg) + "원", chg);
     setP("pfFlow", mSgn(flow) + "원", null);
-    // 수익률의 분모(기간 평균자산)는 라벨 옆에 — 줄을 하나 더 쓰지 않는다.
-    setTxt($id("pfAvg"), ("/ \uD3C9\uADE0 " + mAmt(n0(a.avg_total_krw)) + "원"));
+    // 수익률의 분모(기간 평균자산)는 tooltip 으로만 — 좁은 폭에서 값이 잘리지 않게
+    var bp = $id("pfPct");
+    if (bp && bp.parentNode) bp.parentNode.title = "수익률 = 순수 투자수익 / 기간 평균자산 " + mAmt(n0(a.avg_total_krw)) + "원";
   }
 
   function paintToday() {
@@ -2665,10 +2655,14 @@
   function drawMiniSpark(svg, days, lastPx) {
     if (!svg || !days || !days.length) return;
     var W0 = svg.clientWidth || 76, H0 = svg.clientHeight || 26;
-    svg.setAttribute("viewBox", "0 0 " + W0 + " " + H0);
-    svg.innerHTML = "";
     var closes = days.map(function (r) { return n0(r[4]); });
     if (lastPx > 0) closes[closes.length - 1] = lastPx;
+    // 5초 틱마다 같은 그림을 다시 그리지 않는다(테이프·행 스파크의 DOM 재생성 제거)
+    var sig = W0 + "x" + H0 + ":" + closes.join(",");
+    if (svg.__sig === sig) return;
+    svg.__sig = sig;
+    svg.setAttribute("viewBox", "0 0 " + W0 + " " + H0);
+    svg.innerHTML = "";
     var hi = Math.max.apply(null, closes), lo = Math.min.apply(null, closes);
     if (!(hi > 0)) return;
     var span = hi - lo || hi * 0.01, bw = (W0 - 2) / closes.length;
@@ -2751,14 +2745,14 @@
       var at = function (v) { return Math.max(0, Math.min(100, (v - lo) / ((hi - lo) || 1) * 100)); };
       html += '<div class="row' + (S.sel === h.code ? " on" : "") + '" data-code="' + esc(h.code) + '">'
         + '<div class="dbar" style="width:' + w.toFixed(1) + '%"></div><div class="swp"></div>'
-        + '<div class="c nm">' + esc(h.name) + "<s>" + esc(h.code || "코드없음") + "</s><em>" + esc(ACCT[h.acct].short) + "</em></div>"
+        + '<div class="c nm"><span>' + esc(h.name) + '</span><s>' + esc(h.code || "코드없음") + "</s><em>" + esc(ACCT[h.acct].short) + "</em></div>"
         + '<div class="c av num">' + mAmt(h.avg) + "</div>"
         + '<div class="c px num">' + mAmt(h.px) + "</div>"
         + '<div class="c td num">' + (h.pct == null ? "—" : fp(h.pct, 2)) + "</div>"
         + '<div class="c rt num"><b class="' + cls(h.rt) + '">' + fp(h.rt, 2) + "</b><s>" + mSgn(h.pl) + "</s></div>"
         + '<div class="c ev num">' + mAmt(h.evlt) + "</div>"
         + '<div class="c wt num">' + wpct(w) + "%</div>"
-        + '<div class="mc1"><span class="mnm">' + esc(h.name) + "<em>" + esc(ACCT[h.acct].short) + "</em><s>" + esc(h.code || "") + "</s></span>"
+        + '<div class="mc1"><span class="mnm"><span>' + esc(h.name) + "</span><em>" + esc(ACCT[h.acct].short) + "</em><s>" + esc(h.code || "") + "</s></span>"
         +   '<b class="mpx num">' + mAmt(h.px) + '</b><span class="mtd ' + cls(h.pct == null ? h.rt : h.pct) + '">' + (h.pct == null ? fp(h.rt, 2) : fp(h.pct, 2)) + "</span></div>"
         + '<div class="mc2"><svg class="mspark" data-code="' + esc(h.code) + '" preserveAspectRatio="none"></svg>'
         +   '<div class="mprog"><i style="width:' + Math.abs(at(px) - at(avg)).toFixed(1) + "%;left:" + at(Math.min(avg, px)).toFixed(1) + '%"></i>'
@@ -2793,15 +2787,15 @@
       var h = r.h;
       setTxt(r.px, mAmt(h.px));
       setTxt(r.td, h.pct == null ? "—" : fp(h.pct, 2));
-      if (r.td) r.td.className = "c td num " + cls(h.pct);
-      if (r.rt) r.rt.innerHTML = '<b class="' + cls(h.rt) + '">' + fp(h.rt, 2) + "</b><s>" + mSgn(h.pl) + "</s>";
+      if (r.td) { var tdc = "c td num " + cls(h.pct); if (r.td.className !== tdc) r.td.className = tdc; }
+      if (r.rt) setHtml(r.rt, '<b class="' + cls(h.rt) + '">' + fp(h.rt, 2) + "</b><s>" + mSgn(h.pl) + "</s>");
       var w = tot ? h.evlt / tot * 100 : 0;
       setTxt(r.ev, mAmt(h.evlt)); setTxt(r.wt, wpct(w) + "%");
       if (r.mpx) setTxt(r.mpx, mAmt(h.px));
-      if (r.mtd) { setTxt(r.mtd, h.pct == null ? fp(h.rt, 2) : fp(h.pct, 2)); r.mtd.className = "mtd " + cls(h.pct == null ? h.rt : h.pct); }
+      if (r.mtd) { setTxt(r.mtd, h.pct == null ? fp(h.rt, 2) : fp(h.pct, 2)); var mdc = "mtd " + cls(h.pct == null ? h.rt : h.pct); if (r.mtd.className !== mdc) r.mtd.className = mdc; }
       if (r.mavg) setTxt(r.mavg, mAmt(h.avg));
       if (r.mev) setTxt(r.mev, mAmt(h.evlt));
-      if (r.mrt) { setTxt(r.mrt, fp(h.rt, 2)); r.mrt.className = "mrt " + cls(h.rt); }
+      if (r.mrt) { setTxt(r.mrt, fp(h.rt, 2)); var mrc = "mrt " + cls(h.rt); if (r.mrt.className !== mrc) r.mrt.className = mrc; }
       var avg = n0(h.avg), px = n0(h.px) || avg, tk = rowTarget(h);
       var tgt = tk.tgt || Math.round(avg * 1.07) || px || 1;
       if (r.mtg) setTxt(r.mtg, tk.label || ("평단 대비 " + fp(h.rt, 2)));
@@ -3501,7 +3495,9 @@
     for (var i = 0; i < bs.length; i++) {
       var b = bs[i], days = RNG[b.dataset.rng] || 0;
       var dis = S.mode === "asset" && days > 0 && days > avail;
-      b.disabled = dis;
+      // 진짜 disabled 로 막으면 탭이 아예 안 먹어 '기록 범위 밖' 안내도 못 한다 → aria-disabled
+      b.setAttribute("aria-disabled", dis ? "true" : "false");
+      b.classList.toggle("na", dis);
       b.title = dis ? ("기록은 " + hist[0].date.slice(5).replace("-", "/") + " 이후 · " + avail + "일분") : "";
     }
   }
@@ -4689,7 +4685,7 @@
       }
       if (b.dataset.bars) { setBars(b.dataset.bars); return; }
       if (b.dataset.rng) {
-        if (b.disabled) { ntToast("warn", "기록 범위 밖", "총자산 기록은 " + (b.title || "이후만") + " 있습니다"); return; }
+        if (b.getAttribute("aria-disabled") === "true") { ntToast("warn", "기록 범위 밖", b.title ? b.title + " 있습니다" : "총자산 기록이 아직 없습니다"); return; }
         setRng(b.dataset.rng);
       }
     });
@@ -5752,7 +5748,7 @@
       + '<div class="gate-pin' + glo[2] + '" data-l="10" style="left:' + gp10.toFixed(1) + '%;background:#6CB4FF"></div></div>'
       + '<div class="gate-pins"><span>−1</span><span>이격도(코스닥−이평) · 기준 +0.2/+0.3</span><span>+1</span></div>'
       + '<div class="gate-note">' + esc(out.stock.buy ? out.stock.why : "게이트 닫힘 · 코스닥 " + gpfP1(d.ma3) + "/" + gpfP1(d.ma5) + "/" + gpfP1(d.ma10) + " · 코스피 " + gpfP1(out.kospi.pct) + "%") + "</div>";
-    body.innerHTML = html;
+    setHtml(body, html);
   }
   function paintRadar() {
     var body = $id("radarBody"), badge = $id("radarBadge"); if (!body) return;
@@ -5776,14 +5772,14 @@
         items.push({ nm: nm, code: code, avg: avg, px: px, tgt: tgt, isa: isa, days: days, mh: mh });
       });
     });
-    if (!items.length) { body.innerHTML = '<div class="gate-note">젠포트 보유 종목 대기</div>'; if (badge) badge.textContent = "—"; return; }
+    if (!items.length) { setHtml(body, '<div class="gate-note">젠포트 보유 종목 대기</div>'); if (badge) badge.textContent = "—"; return; }
     if (badge) badge.textContent = "젠포트 기준 · PC 5초";
     items.sort(function (a, b) {
       if (a.isa !== b.isa) return a.isa ? 1 : -1;
       var da = a.days == null ? 99999 : a.days, db = b.days == null ? 99999 : b.days;
       return da - db || (b.px / (b.avg || 1)) - (a.px / (a.avg || 1));
     });
-    body.innerHTML = items.slice(0, 4).map(function (it) {
+    setHtml(body, items.slice(0, 4).map(function (it) {
       var lo = Math.min(it.avg, it.px, it.tgt || it.avg) * 0.99, hi = Math.max(it.avg, it.px, it.tgt || it.avg) * 1.01;
       var at = function (v) { return Math.max(0, Math.min(100, (v - lo) / ((hi - lo) || 1) * 100)); };
       var left = it.tgt ? Math.min(at(it.avg), at(it.px)).toFixed(1) : at(it.avg).toFixed(1);
@@ -5795,7 +5791,7 @@
         + '<span class="rn">' + esc(it.nm) + '</span><span class="' + dayCls + '">' + dayTxt + "</span>"
         + '<div class="rbar"><i style="left:' + left + "%;width:" + wid + '%"></i><s style="left:' + at(it.avg).toFixed(1) + '%"></s>' + (it.tgt ? '<u style="left:' + at(it.tgt).toFixed(1) + '%"></u>' : "") + "</div>"
         + '<div class="rmeta"><span>' + esc(toGo) + '</span><b class="' + cls(it.px - it.avg) + '">' + fp(it.avg ? (it.px / it.avg - 1) * 100 : 0, 2) + "</b></div></div>";
-    }).join("");
+    }).join(""));
   }
   function paintWinners() {
     var body = $id("winBody"); if (!body) return;
@@ -5829,7 +5825,7 @@
     html += '<div class="wf wf-tot"><span class="wfl">합계</span><div class="wfb"><i style="left:' + (tot >= 0 ? 50 : 50 - tw).toFixed(1) + "%;width:" + tw.toFixed(1) + "%;background:" + (tot >= 0 ? "#F04452" : "#3182F6") + '"></i></div><span class="wfv ' + cls(tot) + '">' + mSgn(tot) + "</span></div>";
     var rz = n0((per.all || {}).realized_krw), rw = Math.min(50, Math.abs(rz) / maxAll * 50);
     html += '<div class="wf"><span class="wfl">실현손익</span><div class="wfb"><i style="left:' + (rz >= 0 ? 50 : 50 - rw).toFixed(1) + "%;width:" + rw.toFixed(1) + "%;background:" + (rz >= 0 ? "#F04452" : "#3182F6") + '"></i></div><span class="wfv ' + cls(rz) + '">' + mSgn(rz) + "</span></div>";
-    body.innerHTML = html;
+    setHtml(body, html);
   }
   function heatColor(pct) {
     if (pct == null) return "rgba(108,120,137,.55)";
@@ -5871,8 +5867,8 @@
     })(items, 0, 0, W0, H0);
     box.innerHTML = out.map(function (c) {
       var h = c.hold, pct = h.pct, col = heatColor(pct);
-      var small = c.w < 70 || c.h < 42, tiny = c.w < 48 || c.h < 30;
-      return '<div class="hcell' + (small ? " small" : "") + (tiny ? " tiny" : "") + '" data-code="' + esc(h.code) + '" title="' + esc(h.name + " " + fp(h.rt, 2) + " · " + mAmt(h.evlt) + "원") + '" style="left:' + c.x.toFixed(1) + "px;top:" + c.y.toFixed(1) + "px;width:" + Math.max(1, c.w - 2).toFixed(1) + "px;height:" + Math.max(1, c.h - 2).toFixed(1) + "px;background:" + col + '">'
+      var small = c.w < 70 || c.h < 58, tiny = c.w < 48 || c.h < 30, flat = c.h < 40;
+      return '<div class="hcell' + (small ? " small" : "") + (tiny ? " tiny" : "") + (flat ? " flat" : "") + '" data-code="' + esc(h.code) + '" title="' + esc(h.name + " " + fp(h.rt, 2) + " · " + mAmt(h.evlt) + "원") + '" style="left:' + c.x.toFixed(1) + "px;top:" + c.y.toFixed(1) + "px;width:" + Math.max(1, c.w - 2).toFixed(1) + "px;height:" + Math.max(1, c.h - 2).toFixed(1) + "px;background:" + col + '">'
         + '<div class="hn">' + esc(h.name) + '</div><div class="hp">' + (pct == null ? fp(h.rt, 1) : fp(pct, 1)) + "</div>" + (tiny ? "" : '<div class="hv">' + mAmt(h.evlt) + "</div>") + "</div>";
     }).join("");
   }
@@ -6008,8 +6004,8 @@
       + '<div class="ln"><span>이번 달 예상 분배금(세전)</span><b>' + mAmt(Math.round(monthEst)) + "원</b></div>"
       + '<div class="ln"><span>다음 지급일</span><b>' + (next ? esc(String(next.pay_date).slice(5).replace("-", "/")) + dday + " · " + mAmt(Math.round(next.amt)) + "원" : "—") + "</b></div>"
       + '<div class="ln"><span>오늘 순입금(수익 제외)</span><b class="' + cls(flow) + '">' + mSgn(flow) + "원</b></div>";
-    box.innerHTML = hcd;
-    var dbox = $id("cashDivBody"); if (dbox) dbox.innerHTML = hcd;
+    setHtml(box, hcd);
+    var dbox = $id("cashDivBody"); if (dbox) setHtml(dbox, hcd);
   }
   function paintHomeSeo() {
     var box = $id("hmSeo"); if (!box) return;
@@ -6028,7 +6024,7 @@
       var ht = $id("hmTop");
       if (ht) ht.innerHTML = top.length ? top.map(function (h) {
         return '<div class="hmtop" data-code="' + esc(h.code) + '">'
-          + '<span class="tnm">' + esc(h.name) + "<em>" + esc(ACCT[h.acct].short) + '</em></span><b class="tpx">' + mAmt(h.px) + "</b>"
+          + '<span class="tnm"><span>' + esc(h.name) + "</span><em>" + esc(ACCT[h.acct].short) + '</em></span><b class="tpx">' + mAmt(h.px) + "</b>"
           + '<span class="tsub"><span class="trt ' + cls(h.rt) + '">' + fp(h.rt, 2) + '</span> · 목표 <span class="ttg">—</span></span>'
           + '<svg class="tspark" preserveAspectRatio="none"></svg>'
           + '<div class="tprog"><i></i><s></s><u></u></div></div>';
@@ -6114,7 +6110,7 @@
   function setRng(v) {
     if (!v || RNG[v] == null) return;
     var btn = document.querySelector('#chTabs button[data-rng="' + v + '"]');
-    if (btn && btn.disabled) { ntToast("warn", "기록 범위 밖", "총자산 기록은 " + (btn.title || "이후만") + " 있습니다"); return; }
+    if (btn && btn.getAttribute("aria-disabled") === "true") { ntToast("warn", "기록 범위 밖", btn.title ? btn.title + " 있습니다" : "총자산 기록이 아직 없습니다"); return; }
     S.rng = v; S.zoom = null; S.chartSig = "";
     drawChart(true);
     if (S.mode === "stock" && S.sel) loadCandles(S.sel);
@@ -6159,22 +6155,43 @@
       if (Date.now() < SUPPRESS_CLICK) { SUPPRESS_CLICK = 0; e.stopPropagation(); e.preventDefault(); }
     }, true);
   }
+  /* ── v46 · 좌우 스와이프 탭 전환 ──────────────────────────────────────
+     홈 → 차트 → 보유 → 젠포트 → 전체. 차트 그림 위 드래그는 십자선을 보는
+     제스처라, 거기서는 '짧게 튕기기'만 탭 전환으로 본다(느린 끌기는 십자선). */
+  var SWIPE_NO = "button, a, input, textarea, select, [contenteditable], .ch-switch, .ch-tabs, .indtabs, "
+    + ".hm-seg, #hmSeg, #wcToggle, .insp-bars, .bs-b, .jf, .insp, .bsheet, .help, .scrim, .scrim2, .lot";
+  function swipeStep(dir) {
+    var order = ["home", "chart", "hold", "gp", "all"];
+    var cur = S.view === "all" ? 4 : order.indexOf(S.seg);
+    if (cur < 0) cur = 0;
+    var j = cur + dir;
+    if (j < 0 || j >= order.length) return;
+    if (j === 4) { setView("all"); return; }
+    if (S.view === "all") setView("glance", true);
+    S.slideDir = dir; setSeg(order[j]);
+  }
   function bindSegSwipe() {
-    var x0 = 0, y0 = 0, t0 = 0, act = false;
+    var x0 = 0, y0 = 0, t0 = 0, act = false, fromChart = false;
     document.addEventListener("touchstart", function (e) {
-      if (!mob() || S.view !== "glance" || e.touches.length !== 1) { act = false; return; }
-      if (e.target.closest && e.target.closest("button, a, .ch-switch, .ch-head, .chart-wrap, .insp, .bsheet, .help, .scrim2, .scrim, #hmSeg, #wcToggle, .ch-tabs, .indtabs, input, textarea, .rows, #hmap, .segment, .thbar, .th, .cashbar, .pf, .lot, .seo, .feed")) { act = false; return; }
-      if (!(e.target.closest && e.target.closest(".center, #segTabs"))) { act = false; return; }
+      act = false;
+      if (!mob() || e.touches.length !== 1) return;
+      var t = e.target;
+      if (!t.closest || !t.closest(".center, #segTabs, .rail-l, .rail-r, .bottom")) return;
+      if (t.closest(SWIPE_NO)) return;
+      fromChart = !!t.closest(".chart-wrap");
       act = true; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now();
     }, { passive: true });
     document.addEventListener("touchend", function (e) {
       if (!act) return; act = false;
       var t = e.changedTouches && e.changedTouches[0]; if (!t) return;
-      var dx = t.clientX - x0, dy = t.clientY - y0;
-      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.4 && Date.now() - t0 < 800) {
-        var order = ["home", "chart", "hold", "gp"], i = order.indexOf(S.seg), j = i + (dx < 0 ? 1 : -1);
-        if (j >= 0 && j < order.length) { S.slideDir = dx < 0 ? 1 : -1; setSeg(order[j]); }
-      }
+      var dx = t.clientX - x0, dy = t.clientY - y0, dt = Math.max(1, Date.now() - t0);
+      // 차트 그림은 끌면 십자선이므로 '큰 거리 + 빠른 속도'일 때만 탭 전환으로 본다
+      var need = fromChart ? 90 : 60, ratio = fromChart ? 2 : 1.4;
+      var fast = fromChart ? (Math.abs(dx) / dt > 0.28) : (dt < 800);
+      if (!(Math.abs(dx) > need && Math.abs(dx) > Math.abs(dy) * ratio && fast)) return;
+      var tip = $id("tip"); if (fromChart && tip) tip.hidden = true;
+      swipeStep(dx < 0 ? 1 : -1);
+      SUPPRESS_CLICK = Date.now() + 240;   // 스와이프 직후 따라오는 탭(종목 선택)을 막는다
     }, { passive: true });
   }
   function bindChartZoom() {
