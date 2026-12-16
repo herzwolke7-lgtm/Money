@@ -9328,12 +9328,12 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
     }
     // 계좌 코드(kiwoom=일반 5280-4774, isa=ISA 6689-0572, okx=OKX) → data.json 필드 이름
     const ACCT_TOTAL_KEY = { kiwoom: "kiwoom_krw", isa: "kiwoom_isa_krw", toss: "toss_krw", mirae: "mirae_krw", okx: "okx_krw" };
-    const ACCT_INV_KEY = { kiwoom: "kw_inv_krw", isa: "kw_isa_inv_krw", toss: "toss_inv_krw", okx: "okx_inv_krw" };
-    const ACCT_FLOW_KEY = { kiwoom: "kw_net_flow_krw", isa: "kw_isa_net_flow_krw", toss: "toss_net_flow_krw", okx: "okx_net_flow_krw" };
-    const ACCT_TWR_KEY = { kiwoom: "kw_twr", isa: "kw_isa_twr", toss: "toss_twr", okx: "okx_twr" };
+    const ACCT_INV_KEY = { kiwoom: "kw_inv_krw", isa: "kw_isa_inv_krw", toss: "toss_inv_krw", mirae: "mirae_inv_krw", okx: "okx_inv_krw" };
+    const ACCT_FLOW_KEY = { kiwoom: "kw_net_flow_krw", isa: "kw_isa_net_flow_krw", toss: "toss_net_flow_krw", mirae: "mirae_net_flow_krw", okx: "okx_net_flow_krw" };
+    const ACCT_TWR_KEY = { kiwoom: "kw_twr", isa: "kw_isa_twr", toss: "toss_twr", mirae: "mirae_twr", okx: "okx_twr" };
     const ACCT_PERIOD_KEY = { all: "all", kiwoom: "kiwoom", isa: "kiwoom_isa", toss: "toss", mirae: "mirae", okx: "okx" };
     // 거래 원장의 source 표기. 화면 탭 코드(isa)와 원장 코드(kiwoom_isa)가 달라 둘 다 둔다.
-    const ACCT_SOURCE = { kiwoom: "키움", isa: "키움ISA", kiwoom_isa: "키움ISA", toss: "토스연금", okx: "OKX" };
+    const ACCT_SOURCE = { kiwoom: "키움", isa: "키움ISA", kiwoom_isa: "키움ISA", toss: "토스연금", mirae: "미래에셋", okx: "OKX" };
     function assetVal(r, acct) {
       if (!r) return 0;
       const k = ACCT_TOTAL_KEY[acct || currentAcct];
@@ -9816,11 +9816,14 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
       const kw = Number(((L.kiwoom || {}).total_est_krw) || 0);
       const isa = Number(((L.kiwoom_isa || {}).total_est_krw) || 0);
       const toss = Number(((L.toss || {}).total_est_krw) || 0);
+      const mirae = Number(((L.mirae || {}).total_est_krw) || 0);
       const okx = Number(((L.okx || {}).total_krw) || 0);
       if (acctCode === "kiwoom") return kw;
       if (acctCode === "isa") return isa;
+      if (acctCode === "toss") return toss;
+      if (acctCode === "mirae") return mirae;
       if (acctCode === "okx") return okx;
-      return kw + isa + toss + okx;
+      return kw + isa + toss + mirae + okx;
     }
 
     // 계좌별 매도 승률 — 매매일지와 같은 산식(종목 요약의 sell_qty>0 · realized_pl≠0).
@@ -16132,9 +16135,9 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
       }
 
       renderRiskCard();
-      // 미래에셋 탭 — 잔고가 0원인 동안은 이 계좌에 아직 사실이 없는 카드(배당·성과·누적 입출금)를 숨긴다.
-      // 0%·0원짜리 카드를 늘어놓으면 '고장난 화면'으로 보인다. (배당 카드는 renderDividends 도 같이 본다)
-      const hideForMirae = currentAcct === "mirae";
+      // 미래에셋 탭 — 잔고가 실제로 0원인 동안만 이 계좌에 아직 사실이 없는 카드(성과·누적 입출금)를 숨긴다.
+      const miraeEmpty = Number(((payload.latest || {}).mirae || {}).total_est_krw || 0) <= 0;
+      const hideForMirae = currentAcct === "mirae" && miraeEmpty;
       const transferCard = document.getElementById("transferSummaryCard");
       if (transferCard) transferCard.style.display = hideForMirae ? "none" : "";
       const scBox = document.getElementById("scBox");

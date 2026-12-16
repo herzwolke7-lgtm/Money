@@ -28,8 +28,10 @@
  *  - v37: 한눈에 대시보드의 계좌 기준값을 data.json latest + 더 새 kiwoom_live.json 으로 바꿔 상세보기(index.html)와
     계좌·총자산·오늘 순수 투자수익을 1원까지 맞추고(미국주식 실시간 환산 포함, 60초 자동 재조회),
     금액 감추기에서 차트 손익(#chPct)·작업일지 제목 금액까지 가렸다. 죽은 CSS·중복 렌더 정리.
+ *  - v38: 상세보기(index.html) 미래에셋 탭에서 잔고 0원 시절 숨김 조건(hideForMirae) 때문에
+    투자 4대 펀더멘털(scBox)·누적 입출금 카드가 숨겨지던 버그 수정 및 ACCT_INV_KEY 등 mirae 키 연결.
  */
-const VERSION = "money-v37-nocache";
+const VERSION = "money-v38-nocache";
 
 self.addEventListener("install", (e) => {
   self.skipWaiting();
