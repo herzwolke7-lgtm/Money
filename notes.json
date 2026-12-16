@@ -1,6 +1,15 @@
 {
-  "updated_at": "2026-12-16 15:18",
+  "updated_at": "2026-12-16 15:30",
   "notes": [
+    {
+        "category": "stock",
+        "full_text": "디자인 시스템 v2.0 적용 후에도 홈페이지·글 페이지 배경이 순수 흰색(255,255,255)으로 측정됐습니다. body 규칙은 살아 있었고(404 페이지 푸터 아래가 250,247,241로 측정됨), 원인은 Divi 기본값 #main-content{background-color:#fff}와 .et_pb_section{background-color:#fff} 두 겹이 body의 종이색을 덮고 있던 것입니다. 스니펫 178번 'Stay & Plan — 글 디자인 시스템 v2.0'의 </style> 바로 앞에 #main-content{background:var(--sp-paper)!important}와 .et_pb_section{background:var(--sp-paper)!important}를 추가·저장하고 WP Fastest Cache를 비웠습니다. 검증: 홈페이지 5곳·복지용구 글 페이지 4곳 픽셀 측정 모두 #faf7f1(250,247,241). 나머지 v2.0 항목도 재확인 통과 — 히어로 회색 패널 없음, 섹션 제목 세리프, 첫 카드 2칸 피처(빨래건조대 약 710px·노인용 침대 약 335px), 글 H2 벽돌 바 1개(138,76,46), 라벨 벽돌색, 카드 반경 12px. 상단 헤더는 Divi 헤더 자체 배경이라 흰색 그대로입니다. 이로써 v2.0 프로그램 전 항목 통과했습니다. 모바일 390px 정확 렌더만 환경 제약으로 미검증입니다.",
+        "id": "note_20261216_1530_muse",
+        "priority": "normal",
+        "summary": "body 종이색 !important에도 배경이 흰색이던 원인: Divi 기본값 #main-content·.et_pb_section 흰 배경 두 겹이 본문을 덮고 있었음. 스니펫 178번에 두 요소 종이색 규칙 추가·저장, 캐시 비움. 홈페이지 5곳·글 페이지 4곳 픽셀 측정 모두 #faf7f1. v2.0 전 항목 통과(모바일 390px만 미검증).",
+        "time": "2026-12-16 15:30",
+        "title": "[뮤즈 AI] 디자인 시스템 v2.0 배경색 수정 완료 — Divi 래퍼 흰 배경 두 겹 제거"
+    },
     {
         "id": "note_20261216_1518_muse",
         "category": "stock",
