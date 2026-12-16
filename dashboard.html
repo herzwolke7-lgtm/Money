@@ -573,7 +573,7 @@
     <div class="blk total">
       <div class="lbl"><span>총자산</span><span>5계좌 · 실시간</span></div>
       <div class="big num" id="tot">—<s>원</s></div>
-      <div class="dl num" id="totDl"><span class="flat">—</span><em>시세 반영</em></div>
+      <div class="dl num" id="totDl"><span class="flat">—</span><em>오늘 순수</em></div>
       <div class="src num" id="totSrc">기준 <b id="srcTs">—</b> <span id="srcBase">—</span><br>+ 5초 시세 <b id="srcLive" class="flat">—</b></div>
     </div>
     <div class="blk book">
@@ -619,9 +619,9 @@
           <button data-bars="day">일봉</button>
         </div>
         <span class="sp"></span>
-        <button data-rng="today">오늘</button>
+        <button data-rng="today" class="on">오늘</button>
         <button data-rng="1w">1주</button>
-        <button data-rng="1m" class="on">1달</button>
+        <button data-rng="1m">1달</button>
         <button data-rng="3m">3달</button>
         <button data-rng="6m">6개월</button>
         <button data-rng="1y">1년</button>
@@ -768,7 +768,7 @@
   var S = {
     payload: null, KW: null, GP: null, SEO: null, NOTES: null, LOT: null,
     hold: [], rows: [], byAcct: {}, base: {}, quotes: {}, us: {}, idx: {}, fx: null,
-    okx: { px: 0, bars: null }, mode: "asset", rng: "1m", sel: null, filter: "all",
+    okx: { px: 0, bars: null }, mode: "asset", rng: "today", sel: null, filter: "all",
     candleCache: {}, tot: 0, totBase: 0, totLive: 0, holdSum: 0, stockPl: 0,
     prevPx: {}, chartSig: "", feedTimer: null, rz: null, ro: null,
     pv: false, sort: "base", query: "", insp: false, bars: "day",
@@ -850,7 +850,8 @@
     ["kiwoom", "kiwoom_isa"].forEach(function (k) {
       var acct = k === "kiwoom" ? "kiwoom" : "isa";
       (((S.KW || {})[k] || {}).stocks || []).forEach(function (s) {
-        hold.push({ acct: acct, name: String(s.name || ""), code: CODES[s.name] || "",
+        var nm = String(s.name || ""), cleanNm = nm.replace(/^\*/, "");
+        hold.push({ acct: acct, name: nm, code: CODES[nm] || CODES[cleanNm] || "",
           qty: n0(s.qty), avg: n0(s.avg), cur: n0(s.cur), evlt0: n0(s.evlt) || Math.round(n0(s.cur) * n0(s.qty)) });
       });
     });
@@ -937,8 +938,13 @@
     { k: "BTC", t: "btc" }, { k: "원/달러", t: "fx" }
   ];
   function paintTapeStatic() {
-    var items = TAPE.slice();
-    S.hold.forEach(function (h) { if (h.code && !h.us) items.push({ k: h.name, t: "stock", code: h.code }); });
+    var items = TAPE.slice(), seenCode = {};
+    S.hold.forEach(function (h) {
+      if (h.code && !h.us && !seenCode[h.code]) {
+        seenCode[h.code] = true;
+        items.push({ k: h.name.replace(/^\*/, ""), t: "stock", code: h.code });
+      }
+    });
     // 종목 구성이 같으면 다시 그리지 않는다(수동 새로고침이 테이프를 '—'로 되돌리지 않게)
     var sig = items.map(function (it) { return it.t + ":" + (it.code || it.id || it.t); }).join(",");
     if (sig === S.tapeSig) return;
@@ -978,8 +984,11 @@
   /* ── 좌측: 총자산 · 계좌북 · 오늘 ───────────────────── */
   function paintTotal() {
     $id("tot").innerHTML = mAmt(S.tot) + "<s>원</s>";
-    var dl = $id("totDl").firstElementChild;
-    if (dl) { setTxt(dl, mSgn(S.totLive) + "원"); dl.className = cls(S.totLive); }
+    var dl = $id("totDl").firstElementChild, td = todayOf("all");
+    if (dl) {
+      setTxt(dl, S.payload ? (mSgn(td.krw) + "원 (" + fp(td.pct, 2) + ")") : "\u2014");
+      dl.className = cls(td.krw);
+    }
     setTxt($id("srcTs"), S.baseTs || "\u2014");
     setTxt($id("srcBase"), mAmt(S.totBase));
     var lv = $id("srcLive");
@@ -1008,10 +1017,12 @@
       if (cell) setTxt(cell.lastChild, ACCT[k].short + " " + p.toFixed(1) + "%");
     });
     $id("spec").innerHTML = spec;
-    var cash = n0(((S.KW || {}).kiwoom || {}).d2_deposit_krw) + n0(((S.KW || {}).kiwoom_isa || {}).cash_krw)
-      + n0(((((S.payload || {}).latest || {}).toss) || {}).cash_krw);
+    var netCash = Math.round(S.tot - S.holdSum - (S.byAcct.okx || 0));
     var foot = $id("bkFoot");
-    if (foot && S.payload) foot.textContent = "현금 " + mAmt(cash) + " · 주식 " + mAmt(S.holdSum) + " · 코인 " + mAmt(S.byAcct.okx || 0);
+    if (foot && S.payload) {
+      foot.textContent = (netCash < 0 ? "미수/차입 " + mSgn(netCash) : "순현금 " + mAmt(netCash))
+        + " · 주식 " + mAmt(S.holdSum) + " · 코인 " + mAmt(S.byAcct.okx || 0);
+    }
   }
   /* ── 우측 레일: 기간 성과 (차트 탭이 고른 기간의 숫자) ─────── */
   function paintPerf() {

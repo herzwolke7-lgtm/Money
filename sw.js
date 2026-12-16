@@ -31,7 +31,7 @@
  *  - v38: 상세보기(index.html) 미래에셋 탭에서 잔고 0원 시절 숨김 조건(hideForMirae) 때문에
     투자 4대 펀더멘털(scBox)·누적 입출금 카드가 숨겨지던 버그 수정 및 ACCT_INV_KEY 등 mirae 키 연결.
  */
-const VERSION = "money-v38-nocache";
+const VERSION = "money-v39-nocache";
 
 self.addEventListener("install", (e) => {
   self.skipWaiting();
