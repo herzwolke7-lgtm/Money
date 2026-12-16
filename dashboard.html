@@ -887,6 +887,13 @@
     #btnQClear{width:30px;height:30px}
     .bgrp{margin-left:0;gap:3px;align-self:auto}
   }
+
+  /* M27 — 기간 탭이 좁아져도 글자가 세로로 쌓이지 않게(스크롤 + 우측 페이드) */
+  .ch-tabs{overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;
+    -webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent)}
+  .ch-tabs::-webkit-scrollbar{display:none}
+  .ch-tabs button{flex:0 0 auto;white-space:nowrap}
+  .ch-tabs .bgrp{flex:0 0 auto}
 </style>
 </head>
 <body>
