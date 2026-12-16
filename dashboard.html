@@ -5958,7 +5958,7 @@
     if (sells) {
       var sn = [];
       (g.sell_targets || []).forEach(function (t) { sn.push(String(t["종목명"] || "") + " " + f0(String(t["수량(주)"] || "0")) + "주"); });
-      lines += '<div class="ln"><span>매도 신호</span><b style="font-weight:600;font-size:12px">' + esc(sn.join(" · ")) + "</b></div>";
+      lines += '<div class="ln"><span title="매도 신호">매도</span><b style="font-weight:600;font-size:12px">' + esc(sn.join(" · ")) + "</b></div>";
     }
     box.innerHTML = lines;
   }
