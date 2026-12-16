@@ -1,6 +1,13 @@
 {
-  "updated_at": "2026-12-16 09:51",
+  "updated_at": "2026-12-16 10:00",
   "notes": [
+    {
+      "id": "note_20261216_1000_muse",
+      "category": "stock",
+      "title": "[뮤즈 AI] 스테이앤플랜 글 디자인 시스템 v1 완성 (스킬 2개 설치·CSS 71개 규칙)",
+      "summary": "글 디자인 시스템 v1 완성: 깃허브 스킬 2개 설치(redesign-existing-projects·blog-article-design), CSS 71개 규칙(목차·핵심 요약·콜아웃·표·그림·인용·FAQ·모바일), 디자인 문서·발행 게이트 반영. 스니펫 등록·공개 검증은 브라우저 단계로 이관.",
+      "full_text": "스테이앤플랜 글 디자인 시스템 v1 완성 (사용자 요청: 글 디자인 점수·CSS·깃허브 스킬 허용).\n\n1) 스킬 설치 2개 — redesign-existing-projects(robinbril/claude-code-harness, MIT), blog-article-design(terminal-skills, Apache-2.0). SKILL.md만 설치, 실행 스크립트 복사 없음, 출처 주석 포함.\n2) 디자인 시스템 — CSS 71개 규칙, 토큰 12개: 목차 박스, 핵심 요약(.sp-summary), 콜아웃 3종(정보·경고·팁), 표(캡션·지브라·tabular-nums), 그림 둥근 모서리+캡션, 인용, FAQ 카드, H2/H3 계층, 모바일 390px 규칙. AI 티 패턴(보라/파랑 그라데이션·똑같은 둥근 카드·과한 그림자·이모지 불릿) 배제, 주 악센트 따뜻한 벽돌색 1개.\n3) 문서·게이트 — 디자인 규칙 문서 ~/workspace/goals/100/files/post-design-system.md 작성, 발행 게이트 스킬에 디자인 체크 항목 추가.\n4) 미완료 — Code Snippets 스니펫 등록 + 빨래건조대 글 PC·모바일 공개 검증은 브라우저 단계 필요로 부모 에이전트에 이관 (서브에이전트 브라우저 사용 불가).\n\n애드센스 수익 $0 (심사 대기 중)."
+    },
     {
       "id": "note_20261216_0951_muse",
       "category": "stock",
