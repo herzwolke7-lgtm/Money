@@ -1045,9 +1045,9 @@
                          }
                      ],
     "kiwoom_isa":  {
-                       "tot_prft_rt":  -1.37,
+                       "tot_prft_rt":  -1.34,
                        "ord_alow_krw":  0,
-                       "total_est_krw":  99075,
+                       "total_est_krw":  99105,
                        "stocks":  [
                                       {
                                           "pl":  -85,
@@ -1059,31 +1059,31 @@
                                           "rt":  -0.5
                                       },
                                       {
-                                          "pl":  -365,
+                                          "pl":  -355,
                                           "name":  "TIGER 미국S\u0026P500",
                                           "qty":  1,
                                           "avg":  23600,
-                                          "evlt":  23235,
-                                          "cur":  23235,
-                                          "rt":  -1.55
+                                          "evlt":  23245,
+                                          "cur":  23245,
+                                          "rt":  -1.5
                                       },
                                       {
-                                          "pl":  -310,
+                                          "pl":  -300,
                                           "name":  "KODEX 미국나스닥100",
                                           "qty":  1,
                                           "avg":  23480,
-                                          "evlt":  23170,
-                                          "cur":  23170,
-                                          "rt":  -1.32
+                                          "evlt":  23180,
+                                          "cur":  23180,
+                                          "rt":  -1.28
                                       },
                                       {
-                                          "pl":  -125,
+                                          "pl":  -115,
                                           "name":  "ACE KRX금현물",
                                           "qty":  1,
                                           "avg":  22550,
-                                          "evlt":  22425,
-                                          "cur":  22425,
-                                          "rt":  -0.55
+                                          "evlt":  22435,
+                                          "cur":  22435,
+                                          "rt":  -0.51
                                       },
                                       {
                                           "pl":  -490,
@@ -1098,10 +1098,10 @@
                        "cash_krw":  140,
                        "d2_deposit_krw":  140,
                        "tot_pur_krw":  100310,
-                       "tot_evlt_krw":  98935,
+                       "tot_evlt_krw":  98965,
                        "account":  "6689-0572",
                        "deposit_krw":  140,
-                       "tot_pl_krw":  -1375
+                       "tot_pl_krw":  -1345
                    },
     "kw_isa_total_realized_pl":  -141737,
     "kiwoom_isa_error":  null,
@@ -5717,18 +5717,18 @@
                    ],
     "kw_total_realized_pl":  -656199,
     "kiwoom":  {
-                   "tot_prft_rt":  -4.66,
+                   "tot_prft_rt":  -2.02,
                    "ord_alow_krw":  0,
-                   "total_est_krw":  5881715,
+                   "total_est_krw":  5870869,
                    "stocks":  [
                                   {
-                                      "pl":  -35764,
+                                      "pl":  -43546,
                                       "name":  "나노신소재",
-                                      "qty":  38,
-                                      "avg":  84748,
-                                      "evlt":  3192000,
-                                      "cur":  84000,
-                                      "rt":  -1.11
+                                      "qty":  39,
+                                      "avg":  84723,
+                                      "evlt":  3268200,
+                                      "cur":  83800,
+                                      "rt":  -1.32
                                   },
                                   {
                                       "pl":  -51370,
@@ -5738,24 +5738,15 @@
                                       "evlt":  1335150,
                                       "cur":  49450,
                                       "rt":  -3.71
-                                  },
-                                  {
-                                      "pl":  -197596,
-                                      "name":  "샌즈랩",
-                                      "qty":  153,
-                                      "avg":  9821,
-                                      "evlt":  1308150,
-                                      "cur":  8550,
-                                      "rt":  -13.15
                                   }
                               ],
                    "cash_krw":  6141546,
-                   "d2_deposit_krw":  58945,
-                   "tot_pur_krw":  6106600,
-                   "tot_evlt_krw":  5835300,
+                   "d2_deposit_krw":  2609695,
+                   "tot_pur_krw":  4687680,
+                   "tot_evlt_krw":  4603350,
                    "account":  "5280-4774",
                    "deposit_krw":  6141546,
-                   "tot_pl_krw":  -284730
+                   "tot_pl_krw":  -94916
                },
     "trades":  [
                    {
