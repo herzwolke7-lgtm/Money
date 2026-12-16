@@ -1700,6 +1700,69 @@
   .rail-r .icard#cashDivCard{min-height:96px}
   @media (max-width:900px){ .rail-r .icard{display:none!important} .app.view-all .rail-r .icard#cashDivCard{display:block!important} }
 
+  /* ══ v44 · 모바일 홈 경량 크롬 · 인스펙터 세로 스택 · PC 히트맵/게이트 보정 ══ */
+  /* 1) 모바일 인스펙터: 가격+등락 줄과 분봉 세그(1분|5분|일봉)는 서로 다른 행 — 겹침 0 */
+  @media (max-width:900px){
+    .insp-priceline{flex-direction:column;align-items:stretch;gap:6px}
+    .insp-big{justify-content:flex-start;align-items:baseline;gap:8px;flex-wrap:wrap;min-width:0}
+    .insp-big b{flex:0 0 auto}
+    .insp-big s{flex:0 1 auto;min-width:0;text-align:left;white-space:normal;overflow-wrap:anywhere}
+    .insp-bars{width:100%}
+    .insp-bars button{flex:1 1 0;min-width:0}
+  }
+  /* 2) PC 히트맵 모드: 표 열 헤더(평단·현재가·오늘·수익률·평가금·비중) 제거 — 툴바(표 복귀 버튼)만 남긴다 */
+  @media (min-width:901px){
+    .app.hmap-on .th{grid-template-columns:minmax(0,1fr)}
+    .app.hmap-on .th > span[data-sort]{display:none}
+  }
+  /* 3) 게이트 게이지: 양끝 핀 라벨 여백 확보 + 같은 자리 핀 라벨은 아래 줄로 */
+  .gate-scale{margin:2px 8px 0}
+  .gate-pin{transform:translateX(-50%)}
+  .gate-scale.has-lo{height:38px}
+  .gate-pin.lo::after{top:22px}
+  .gate-pins{padding:0 8px}
+  /* 4) 모바일 한눈에: 상단 크롬(테이프·히어로)을 가볍게 → 홈 핵심 4카드가 한 화면에 */
+  @media (max-width:900px){
+    .tick{height:18px;line-height:18px}
+    .total{padding:4px 14px 5px}
+    .total .big{font-size:27px;line-height:1.06}
+    .total .dl{margin-top:2px;padding:2px 9px}
+    .total .src{margin-top:1px;line-height:1.3}
+    #home{gap:6px;padding:6px 10px 8px}
+    .hm-card{padding:7px 12px}
+    .hm-h{margin-bottom:2px}
+    .hm-h[data-seg-jump],.hm-h[data-open]{cursor:pointer}
+    .hm-spark{padding:5px 12px 4px}
+    #hmSpark{height:30px}
+    .hm-spark .hl .hlr{display:inline-flex;align-items:center;gap:3px;flex:0 0 auto}
+    .hm-chev{font-style:normal;font-size:14px;line-height:1;color:var(--tx3)}
+    .hm-donut-row{gap:10px}
+    #hmDonut{width:84px;height:84px}
+    .hm-legend{gap:3px 8px}
+    .hm-top{gap:1px}
+    .hmtop{min-height:50px;padding:3px 4px;gap:1px 8px}
+    .hmtop .tspark{height:19px}
+    .hm-lines{gap:2px}
+    .hm-lines .ln{min-height:19px}
+    .hm-lines .ln.tap{min-height:38px}
+  }
+  @media (max-width:900px) and (min-height:801px){
+    .app{grid-template-rows:calc(44px + env(safe-area-inset-top)) 18px auto 44px minmax(0,1fr) calc(48px + env(safe-area-inset-bottom))}
+  }
+  /* 5) 모바일 전체 모드: 실제 문서 스크롤(고정 헤더 동작) · 기간 성과 줄바꿈 · 복권 줄바꿈 */
+  @media (max-width:900px){
+    html.view-all{overflow-x:hidden!important;overflow-y:auto!important;height:auto!important}
+    html.view-all body{overflow:visible!important;height:auto!important;min-height:100%}
+    .app.view-all .pf{display:block!important;padding:8px 14px 10px}
+    .app.view-all .pf .bh{margin-bottom:4px}
+    .app.view-all .pfr{display:flex!important;flex-direction:column;align-items:stretch;gap:5px;overflow:visible;padding:0;grid-template-columns:none}
+    .app.view-all .pfr .r{display:flex;justify-content:space-between;gap:8px;overflow:visible;font-size:12.5px}
+    .app.view-all .pfr .r b{flex:0 0 auto;overflow:visible;text-overflow:clip}
+    .app.view-all .lot{height:auto!important;min-height:28px;flex-wrap:wrap;row-gap:2px;padding:4px 10px;white-space:normal}
+    .app.view-all .wctog button{min-height:44px;min-width:44px;padding:0 8px;font-size:12px}
+    .app.view-all #bkReset{min-height:44px;padding:0 10px}
+  }
+
 </style>
 </head>
 <body>
@@ -1808,8 +1871,8 @@
 
   <section class="center">
     <section class="home" id="home" aria-label="모바일 홈">
-      <div class="hm-card hm-spark" id="hmSparkCard" role="button" tabindex="0">
-        <div class="hl"><span>오늘 총자산 추이</span><b id="hmSparkVal">—</b></div>
+      <div class="hm-card hm-spark" id="hmSparkCard" role="button" tabindex="0" aria-label="오늘 총자산 추이 — 차트 탭으로 이동">
+        <div class="hl"><span>오늘 총자산 추이</span><span class="hlr"><b id="hmSparkVal">—</b><i class="hm-chev" aria-hidden="true">›</i></span></div>
         <svg id="hmSpark" role="img" aria-label="오늘 총자산 미니 차트"></svg>
       </div>
       <div class="hm-card">
@@ -1819,19 +1882,19 @@
         <div class="hm-donut-row"><svg id="hmDonut" role="img" aria-label="포트폴리오 도넛"></svg><div class="hm-legend" id="hmLegend"></div></div>
       </div>
       <div class="hm-card">
-        <div class="hm-h"><span>보유 TOP3</span><button class="hm-more" data-seg-jump="hold">전체 ›</button></div>
+        <div class="hm-h" data-seg-jump="hold"><span>보유 TOP3</span><button class="hm-more" data-seg-jump="hold">전체 ›</button></div>
         <div class="hm-top" id="hmTop"></div>
       </div>
       <div class="hm-card">
-        <div class="hm-h"><span>젠포트 · 오늘 타점</span><button class="hm-more" data-seg-jump="gp">자세히 ›</button></div>
+        <div class="hm-h" data-seg-jump="gp"><span>젠포트 · 오늘 타점</span><button class="hm-more" data-seg-jump="gp">자세히 ›</button></div>
         <div id="hmGp" class="hm-lines"></div>
       </div>
       <div class="hm-card">
-        <div class="hm-h"><span>방글이 작업일지</span><button class="hm-more" data-open="journal">전체 ›</button></div>
+        <div class="hm-h" data-open="journal"><span>방글이 작업일지</span><button class="hm-more" data-open="journal">전체 ›</button></div>
         <div id="hmFeed" class="hm-lines"></div>
       </div>
       <div class="hm-card">
-        <div class="hm-h"><span>내 복권</span><button class="hm-more" data-open="lottery">당첨 대조 ›</button></div>
+        <div class="hm-h" data-open="lottery"><span>내 복권</span><button class="hm-more" data-open="lottery">당첨 대조 ›</button></div>
         <div id="hmLot" class="hm-lot"></div>
       </div>
       <div class="hm-card">
@@ -1839,7 +1902,7 @@
         <div id="hmCashDiv" class="hm-lines"></div>
       </div>
       <div class="hm-card">
-        <div class="hm-h"><span>스테이앤플랜 SEO</span><button class="hm-more" data-open="seo">14일 추세 ›</button></div>
+        <div class="hm-h" data-open="seo"><span>스테이앤플랜 SEO</span><button class="hm-more" data-open="seo">14일 추세 ›</button></div>
         <div id="hmSeo" class="hm-lines"></div>
       </div>
     </section>
@@ -5517,13 +5580,16 @@
     var lamp = function (nm, on, cls) { return '<span class="lamp' + (on ? " on" : "") + (cls ? " " + cls : "") + '"><i></i>' + nm + "</span>"; };
     var d = out.kosdaq.diff;
     var pos = function (v) { return Math.max(0, Math.min(100, (Math.max(-1, Math.min(1, v)) + 1) / 2 * 100)); };
+    var gp3 = pos(d.ma3), gp5 = pos(d.ma5), gp10 = pos(d.ma10), gpos = [gp3, gp5, gp10];
+    var glo = gpos.map(function (v, i) { for (var k = 0; k < i; k++) if (Math.abs(gpos[k] - v) < 7) return " lo"; return ""; });
+    var hasLo = glo.some(function (x) { return !!x; });
     var html = '<div class="gate-row"><div class="gate-lamps">' + lamp("MA3", C) + lamp("MA5", A) + lamp("MA10", B) + lamp("S", Sf, "s") + "</div>"
       + '<span class="gate-mt' + (out.mt.sell ? " open" : "") + '">MT ' + out.mt.sum + " · " + (out.mt.sell ? "매도 열림" : "매도 닫힘") + "</span></div>"
-      + '<div class="gate-scale"><div class="gate-track"></div><div class="gate-zero" style="left:50%"></div>'
+      + '<div class="gate-scale' + (hasLo ? " has-lo" : "") + '"><div class="gate-track"></div><div class="gate-zero" style="left:50%"></div>'
       + '<div class="gate-thr" style="left:60%"></div><div class="gate-thr" style="left:65%"></div>'
-      + '<div class="gate-pin" data-l="3" style="left:' + pos(d.ma3).toFixed(1) + '%;background:#C58AF9"></div>'
-      + '<div class="gate-pin" data-l="5" style="left:' + pos(d.ma5).toFixed(1) + '%;background:#E8B34B"></div>'
-      + '<div class="gate-pin" data-l="10" style="left:' + pos(d.ma10).toFixed(1) + '%;background:#6CB4FF"></div></div>'
+      + '<div class="gate-pin' + glo[0] + '" data-l="3" style="left:' + gp3.toFixed(1) + '%;background:#C58AF9"></div>'
+      + '<div class="gate-pin' + glo[1] + '" data-l="5" style="left:' + gp5.toFixed(1) + '%;background:#E8B34B"></div>'
+      + '<div class="gate-pin' + glo[2] + '" data-l="10" style="left:' + gp10.toFixed(1) + '%;background:#6CB4FF"></div></div>'
       + '<div class="gate-pins"><span>−1</span><span>이격도(코스닥−이평) · 기준 +0.2/+0.3</span><span>+1</span></div>'
       + '<div class="gate-note">' + esc(out.stock.buy ? out.stock.why : "게이트 닫힘 · 코스닥 " + gpfP1(d.ma3) + "/" + gpfP1(d.ma5) + "/" + gpfP1(d.ma10) + " · 코스피 " + gpfP1(out.kospi.pct) + "%") + "</div>";
     body.innerHTML = html;
@@ -5690,8 +5756,8 @@
   function drawHomeDonut() {
     var svg = $id("hmDonut"), lg = $id("hmLegend"); if (!svg) return;
     var parts = donutParts(), tot = parts.reduce(function (a, p) { return a + n0(p.v); }, 0) || 1;
-    var R = 36, C = 2 * Math.PI * R, cx = 48, cy = 48;
-    svg.setAttribute("viewBox", "0 0 96 96");
+    var R = 31, C = 2 * Math.PI * R, cx = 42, cy = 42;
+    svg.setAttribute("viewBox", "0 0 84 84");
     var s = '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="none" stroke="var(--track)" stroke-width="12"/>';
     var acc = 0;
     parts.forEach(function (p) {
@@ -6007,11 +6073,19 @@
       lot.addEventListener("keydown", function (e) { if (e.key === "Enter") openLotSheet(); });
     }
     var home = $id("home");
+    if (home) home.addEventListener("keydown", function (e) {
+      if ((e.key === "Enter" || e.key === " ") && e.target && e.target.id === "hmSparkCard") { e.preventDefault(); setSeg("chart"); }
+    });
     if (home) home.addEventListener("click", function (e) {
       var t = e.target.closest ? e.target.closest("[data-hs],[data-seg-jump],[data-open],[data-jidx],#hmSparkCard,.hmtop") : null; if (!t) return;
       if (t.id === "hmSparkCard") { setSeg("chart"); return; }
       if (t.dataset.hs) { S.homeSeg = t.dataset.hs; S.homeSig = ""; drawHomeDonut(); return; }
-      if (t.dataset.segJump) { setSeg(t.dataset.segJump); return; }
+      if (t.dataset.segJump) {
+        var jg = t.dataset.segJump; setSeg(jg);
+        var jb = jg === "hold" ? $id("rows") : (jg === "gp" ? $id("gpz") : null);
+        if (jb) jb.scrollTop = 0;
+        return;
+      }
       if (t.dataset.open === "journal") { openJournalSheet(null); return; }
       if (t.dataset.open === "lottery") { openLotSheet(); return; }
       if (t.dataset.open === "seo") { openSeoSheet(); return; }
