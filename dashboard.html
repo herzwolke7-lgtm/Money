@@ -1336,7 +1336,7 @@
       var it = plan.lines[i];
       if (it.on) continue;
       var btxt = it.txt + (it.v > plan.hi ? " ↑" : " ↓");
-      var bt = el("text", { x: bx, y: pad.t - 6, fill: it.color, "font-size": 10.5,
+      var bt = el("text", { x: bx, y: pad.t - 8, fill: it.color, "font-size": 10.5,
         "font-weight": 700, "text-anchor": "end", opacity: .95 });
       bt.textContent = btxt;
       svg.appendChild(bt);
@@ -1417,7 +1417,7 @@
     var plan = levelPlan(code, hi, lo, closes[closes.length - 1]);
     if (plan) {
       hi = plan.hi; lo = plan.lo;
-      if (plan.out) { pad.t += 13; priceH = (H0 - pad.t - pad.b) - volH - 8; }
+      if (plan.out) { pad.t += 15; priceH = (H0 - pad.t - pad.b) - volH - 8; }
     }
     var span = (hi - lo) || hi * 0.02;
     hi += span * 0.06; lo -= span * 0.06;
@@ -1523,7 +1523,7 @@
     var hi = Math.max.apply(null, vals), lo = Math.min.apply(null, vals);
     if (s.prev > 0) { hi = Math.max(hi, s.prev); lo = Math.min(lo, s.prev); }
     var plan = levelPlan(code, hi, lo, vals.length ? vals[vals.length - 1] : s.prev);
-    if (plan) { hi = plan.hi; lo = plan.lo; if (plan.out) pad.t += 13; }
+    if (plan) { hi = plan.hi; lo = plan.lo; if (plan.out) pad.t += 15; }
     var span = (hi - lo) || hi * 0.004 || 1;
     hi += span * 0.07; lo -= span * 0.07;
     var pw = W0 - pad.l - pad.r, step = pw / Math.max(1, n - 1);
