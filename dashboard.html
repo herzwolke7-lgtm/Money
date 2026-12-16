@@ -3668,8 +3668,10 @@
     var seen = seenCodes(), dead = [];
     [["kiwoom", "키움"], ["kiwoom_isa", "ISA"]].forEach(function (p) {
       var a = L[p[0]] || {};
-      var alive = n0(a.cash_krw) > 0 || n0(a.total_est_krw) > 0;
-      if (alive && !((a.stocks || []).length) && seen.length) dead.push(p[1]);
+      // 빈 잔고 덮어쓰기: 종목 0인데 (a) 오늘 한 번이라도 보유를 봤고 (b) 총액이 예수금보다 작다
+      // — 전량 매도로 정말 0종목이면 총액과 예수금이 같아지므로 경고하지 않는다.
+      var broken = n0(a.total_est_krw) < n0(a.cash_krw) - 1;
+      if (broken && !((a.stocks || []).length) && seen.length) dead.push(p[1]);
     });
     var warn = dead.length ? '<span class="warn">⚠ ' + dead.join("·") + " 잔고 미수신</span>" : "";
     bar.innerHTML = "<span>예수금 <b>" + mAmt(cash) + "</b>원</span>"
