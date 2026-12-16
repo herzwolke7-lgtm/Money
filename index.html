@@ -1122,15 +1122,11 @@
 
     /* 오늘 체결 */
     .fills { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line-2); }
-    .fills-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
     .fills-head .card-title { font-size: 11.5px; }
 
     .fill-row .t { font-size: 11px; color: var(--ink-4); letter-spacing: 0.02em; }
     .fill-row .nm { font-size: 11.5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .fill-row .sd { font-size: 11px; color: var(--ink-3); text-align: right; white-space: nowrap; }
-    .fill-more { display: flex; justify-content: space-between; gap: 8px; padding-top: 8px; font-size: 11px; color: var(--ink-4); }
-    .fill-more button { border: 0; background: none; color: var(--ink-3); font-family: inherit; font-size: 11px; cursor: pointer; }
-    .fill-more button:hover { color: var(--ink); }
 
     /* 보유 종목 카드 묶음 */
     .hold-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; margin-bottom: 0; }
@@ -1155,6 +1151,11 @@
       .hold-grid .h-pnl { font-size: 11px; margin-top: 2px; }
       .hold-grid .h-div { font-size: 11px; gap: 2px 7px; margin-top: 4px; }
       .hold-grid .empty-note { font-size: 11.5px; }
+      /* 미래에셋 카드(11종목)가 한 칸에 서면 옆 세 칸 아래 ~1,700px 가 빈 채로 남는다 — 한 줄 전체로 보내고 종목을 4열로 나눠 앉힌다. */
+      .hold-grid:not(.is-single) { grid-auto-flow: dense; }
+      .hold-grid:not(.is-single) #miraeCard { grid-column: 1 / -1; }
+      .hold-grid:not(.is-single) #miraeCard #miraeRows { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 16px; }
+      .hold-grid:not(.is-single) #miraeCard #miraeRows > * { min-width: 0; }
     }
     .hold-grid > .panel { margin-bottom: 0; }
     /* 개별 계좌 탭에서는 카드 하나만 보이므로 다열 그리드를 쓰지 않고 폭을 꽉 채운다. */
@@ -1779,7 +1780,6 @@
       .mini-select { height: 34px; }
       .search-box { height: 36px; }
       .div-note-box > summary { padding: 9px 0; }
-      .fill-more button { min-height: 32px; }
       .tab-scroll .pill-btn { height: 34px; }
 
       .panel-label, .hero-acct, .alloc-head .cap, .alloc-head .sum, .card-meta,
@@ -2689,29 +2689,12 @@
        오늘 체결 타임라인 — 시간축 레일 · 매수/매도 점 · 계좌 뱃지
        ══════════════════════════════════════════════════════════════ */
     .tl { margin-top: 6px; }
-    .tl-row {
-      display: grid; grid-template-columns: 38px 12px minmax(0, 1fr) auto;
-      gap: 9px; align-items: start; padding: 6px 0;
-    }
-    .tl-t { font-size: 11px; color: var(--ink-3); letter-spacing: 0.01em; padding-top: 1px; font-variant-numeric: tabular-nums; }
-    .tl-rail { position: relative; align-self: stretch; display: flex; justify-content: center; }
-    .tl-rail::before { content: ""; position: absolute; top: 9px; bottom: -9px; width: 1px; background: var(--line-2); }
-    .tl-row:last-child .tl-rail::before { display: none; }
-    .tl-rail i {
-      position: relative; margin-top: 4px; width: 7px; height: 7px; border-radius: 50%;
-      background: var(--ink-3); box-shadow: 0 0 0 3px var(--surface);
-    }
     .tl-rail i.is-buy { background: var(--up); }
     .tl-rail i.is-sell { background: var(--down); }
-    .tl-body { min-width: 0; }
-    .tl-name { font-size: 12.5px; font-weight: 600; letter-spacing: -0.012em; word-break: keep-all; }
     .tl-name .badge { margin-left: 5px; }
-    .tl-sub { margin-top: 1px; font-size: 11px; color: var(--ink-3); word-break: keep-all; font-variant-numeric: tabular-nums; }
 
     .tl-side.is-buy { color: var(--up); }
     .tl-side.is-sell { color: var(--down); }
-    .tl-amt { font-size: 12px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
-    .tl-empty { margin-top: 6px; font-size: 11.5px; color: var(--ink-3); line-height: 1.6; word-break: keep-all; }
 
     /* ══════════════════════════════════════════════════════════════
        보유 종목 — 현재가·당일 등락을 이름 바로 아래 크게(애플 주식식)
@@ -2924,17 +2907,7 @@
     .rm-row .vv { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
     /* 오늘 체결 요약 */
-    .fill-sum {
-      display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 14px; margin: 2px 0 8px;
-      padding: 8px 10px; background: var(--sunken); border: 1px solid var(--line);
-      border-radius: var(--r-inner); font-size: 11.5px; color: var(--ink-3);
-    }
-    .fill-sum .fs { white-space: nowrap; }
-    .fill-sum .fs-k { color: var(--ink-4); margin-right: 3px; }
-    .fill-sum b { font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
-    .fill-sum .fs-note { flex: 1 1 100%; font-size: 11px; color: var(--ink-4); line-height: 1.5; word-break: keep-all; }
     /* 오늘 체결 요약이 비어 있으면 테두리 상자만 남겨 두지 않는다. */
-    .fill-sum:empty { display: none; }
 
     /* 종목 상세 — 매수 여력 · 크로스헤어 */
     .sh-budget { margin-top: 12px; padding: 10px 12px; background: var(--sunken); border: 1px solid var(--line); border-radius: var(--r-inner); }    .sh-budget .k { font-size: 11px; color: var(--ink-3); }
@@ -3758,6 +3731,7 @@
       .jcal-d { font-size: 10px; }
       .jcal-v { font-size: 9.5px; letter-spacing: -0.05em; }
       .jcal-v small { display: none; }
+      .jcal-v .v50-arr { display: none; }   /* 화살표를 넣으면 37px 칸에서 '+29.5…'로 잘린다 — 색·배경으로 방향을 보인다 */
       .jcal-sum { gap: 9px; padding-bottom: 11px; }
       .jcal-hero { gap: 6px; }
       .jcal-hero .k { font-size: 11px; }
@@ -11077,7 +11051,7 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
     async function loadData() {
       try {
         const [res, liveRes, gpRes, tpRes] = await Promise.all([
-          fetch("./data.json?t=" + Date.now()),
+          fetch("./data.json?t=" + Date.now(), { cache: "no-store" }),
           fetch("./kiwoom_live.json?t=" + Date.now(), { cache: "no-store" }).catch(() => null),
           fetch("./genport_live.json?t=" + Date.now(), { cache: "no-store" }).catch(() => null),
           fetch("./target_portfolio.json?t=" + Date.now(), { cache: "no-store" }).catch(() => null),
@@ -12843,13 +12817,16 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
           qtPollCharts().then(() => { if (sheetKey) { renderSheet(); csRefresh(); } }).catch(() => {});
         }, 30000);
       }
-      document.addEventListener("visibilitychange", () => {
-        if (document.hidden) return;
-        // 탭으로 돌아오면 다음 주기를 기다리지 않고 바로 한 번 맞춘다.
-        clearTimeout(QT.pollTimer);
-        qtCycle();
-        qtPollCharts().then(() => { if (sheetKey) renderSheet(); }).catch(() => {});
-      });
+      if (!QT.visBound) {
+        QT.visBound = true;
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden) return;
+          // 탭으로 돌아오면 다음 주기를 기다리지 않고 바로 한 번 맞춘다.
+          clearTimeout(QT.pollTimer);
+          qtCycle();
+          qtPollCharts().then(() => { if (sheetKey) renderSheet(); }).catch(() => {});
+        });
+      }
       qtPaintStrip();
       fdStart();   // 수급·주도주·뉴스 — 같은 Worker, 별도 타이머
     }
@@ -13436,7 +13413,7 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
       fdPollLeaders(true);
       fdPollSupply(true);
       mktPollHeat(true);
-      setInterval(() => {
+      if (!FD.timer) FD.timer = setInterval(() => {
         if (document.hidden) return;
         if (currentMode !== "portfolio" && currentMode !== "journal") return;
         fdPollLeaders();
@@ -14111,14 +14088,6 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
       }
       return [...byId.values()].sort((a, b) =>
         (String(b.date) + String(b.time || "")).localeCompare(String(a.date) + String(a.time || "")));
-    }
-
-    function qtTodayTrades() {
-      const today = localYmdStr(Date.now());
-      const src = ACCT_SOURCE[currentAcct] || null;
-      return mergedTradeList()
-        .filter(t => String(t.date) === today && (!src || t.source === src))
-        .sort((a, b) => String(a.time || "").localeCompare(String(b.time || "")));
     }
 
     function startLiveRefresh() {
@@ -21162,7 +21131,8 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
     }
     function privApply() {
       if (!privIsOn()) return;
-      const hosts = [document.getElementById("portfolioView"), document.getElementById("stockSheet"), document.getElementById("insSheet")].filter(Boolean);
+      const hosts = [document.getElementById("portfolioView"), document.getElementById("journalView"),
+        document.getElementById("lotteryView"), document.getElementById("stockSheet"), document.getElementById("insSheet")].filter(Boolean);
       hosts.forEach((host) => {
         const w = document.createTreeWalker(host, NodeFilter.SHOW_TEXT, {
           acceptNode(n) {
@@ -29286,7 +29256,6 @@ body.v21-lock { overflow: hidden; }
   font-feature-settings: "tnum" 1;
 }
 .v50-arr { font-style: normal; font-size: 0.78em; font-weight: 700; margin-left: 3px; opacity: 0.92; speak: none; }
-.v50-copyable { cursor: copy; }
 
 /* ── PC 레이아웃 U1: 0종목 빈 카드 2,403px 제거 ─────────────────── */
 .hold-grid { align-items: start; }
@@ -29375,7 +29344,6 @@ body.v21-lock { overflow: hidden; }
 /* ── M8: 메모 타임라인 — 최신 자동 스크롤 + 스냅 + '최신 →' ───────── */
 .ntl { scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; scroll-padding-left: 12px; }
 .ntl-item { scroll-snap-align: start; }
-.ntl-wrap { position: relative; }
 .v50-ntl-latest {
   margin: 8px 0 0 auto;
   display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 12px;
@@ -29555,7 +29523,6 @@ html.v50-lock, html.v50-lock body { overflow: hidden !important; overscroll-beha
   #portfolioView .panel.v50-sec-folded > .card-head,
   #portfolioView .panel.v50-sec-folded > .tm-head { margin-bottom: 0 !important; align-items: center; }
 }
-.v50-fold-note { font-size: 12px; color: var(--ink-3); padding: 2px 0 6px; line-height: 1.5; }
 #v50SegNav { display: none; position: sticky; top: 0; z-index: 46; gap: 6px; overflow-x: auto; scrollbar-width: none;
   padding: 6px 10px; margin: 0 -2px 10px; background: color-mix(in srgb, var(--bg) 92%, transparent);
   -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
@@ -29766,6 +29733,8 @@ html.v50-lock, html.v50-lock body { overflow: hidden !important; overscroll-beha
       var u = null;
       try { u = new URL(url, location.href); } catch (e) { return rawFetch(input, init); }
       if (u.origin !== location.origin || method !== "GET") return rawFetch(input, init);
+      // 호출자가 명시한 no-store(수동 새로고침·30초 폴링)는 TTL 캐시를 건너뛴다 — ?t= 캐시버스터가 무시되고 있었다.
+      if (init && String(init.cache || "").toLowerCase() === "no-store") return rawFetch(input, init);
       var file = u.pathname.split("/").pop() || "";
       var ttl = TTL[file];
       if (!ttl) return rawFetch(input, init);
@@ -30055,7 +30024,11 @@ html.v50-lock, html.v50-lock body { overflow: hidden !important; overscroll-beha
     var queue = [], timer = null;
     function flush() {
       timer = null;
-      var codes = queue.splice(0, queue.length);
+      var all = queue.splice(0, queue.length);
+      // 워커 ?news= 는 한 번에 6종목까지다(7개 이상은 400 too_many_codes → 1종목씩 재조회 폭주).
+      for (var s = 0; s < all.length; s += 6) sendNewsBatch(all.slice(s, s + 6));
+    }
+    function sendNewsBatch(codes) {
       if (!codes.length) return;
       if (codes.length === 1) { base(codes[0]).catch(function () {}); return; }
       var url = "?news=" + codes.join(",");
@@ -30858,7 +30831,9 @@ html.v50-lock, html.v50-lock body { overflow: hidden !important; overscroll-beha
       var el = e.target && e.target.closest && e.target.closest("#totalVal, .h-val, .h-cur, .acct .val, .sh-px, .dv-hero-amt");
       if (!el) return;
       e.preventDefault(); e.stopPropagation();
-      var raw = (el.textContent || "").replace(/[^0-9.\-]/g, "");
+      // #totalVal 오도미터·.h-val·.h-cur 는 원래 값을 dataset 에 둔다 — textContent 는 숫자 조각(0~9)이라 엉뚱한 수가 된다.
+      var masked = (el.textContent || "").indexOf("•") >= 0;
+      var raw = masked ? "" : ((el.dataset && (el.dataset.v || el.dataset.px)) || (el.textContent || "").replace(/[^0-9.\-]/g, ""));
       if (!raw) return;
       var val = Math.round(Number(raw));
       var txt = String(val);
