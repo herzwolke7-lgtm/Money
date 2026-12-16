@@ -1,6 +1,7 @@
 /**
  * Money 서비스워커 — PWA 설치용 (캐시 없음).
  *
+ *  v43: 머니사이트 본체 50건 업그레이드(성능 틱 패치·모바일 UX·중복 통합) — 구버전 캐시 즉시 삭제.
  *  원칙: **캐시 전면 배제 (No-Cache Pass-through)**.
  *  - 실시간 주식·코인·잔고 사이트이므로 이전 버전 껍데기(index.html)가 브라우저에
  *    남아 숫자가 어긋나는 일을 원천 방지한다.
@@ -37,7 +38,7 @@
     키움 일반 종목만의 '젠포트 +7% 익절 목표가 선'(청록 점선)을 추가 — 축 밖으로 나가는 값은
     캔들 가독성을 위해 상단 배지로만 알리고, 금액 감추기(P) 중에는 라벨 금액도 함께 가린다.
  */
-const VERSION = "money-v41-nocache";
+const VERSION = "money-v43-nocache";
 
 self.addEventListener("install", (e) => {
   self.skipWaiting();
