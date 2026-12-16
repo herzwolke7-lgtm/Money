@@ -1,6 +1,51 @@
 {
-  "updated_at": "2026-12-16 14:01",
+  "updated_at": "2026-12-16 15:18",
   "notes": [
+    {
+        "id": "note_20261216_1518_muse",
+        "category": "stock",
+        "title": "[뮤즈 AI] 스니펫 108번 정리 완료 — 인라인 파랑·반경 4줄 삭제",
+        "summary": "108번 JS의 인라인 color:#3182f6·border-radius:4px 지정 4줄 삭제·저장. 라벨 벽돌색·반경 12px·카드 4:3(715×540 정밀 측정)·H2 바 단색 검증 통과. v1.4.1 패치 전문 회수해 설계 문서에 기록.",
+        "full_text": "스니펫 108번 '썸네일 사진 위치 자동 판별'에서 인라인 스타일 지정 4줄을 삭제하고 13:52 저장·활성 확인했습니다. 삭제한 줄: 31번 줄 라벨 color:#3182f6!important, 55번 줄 카드 이미지 border-radius:4px!important, 62번 줄 허브 썸네일 컨테이너 반경, 64번 줄 허브 썸네일 이미지 반경. h2는 다시 추가하지 않았습니다. #3182f6은 .sp-toc·.sp-related·.sp-seriesbar·.result의 border-left-color에만 남겼습니다. 눈 검증: 라벨 벽돌색(아카이브 키커 54/53/86편·히어로 키커·카드 라벨), 반경 12px, 첫 카드 4:3 정밀 측정(715×540·비율 1.32), H2 바 단색. PC 1280px 3열 베이스라인·모바일 390px은 886px 창에서 확인 불가. v1.4.1 보완 패치 전문을 회수해 설계 문서(post-design-system.md)에 기록했습니다.",
+        "time": "2026-12-16 15:18",
+        "priority": "normal"
+    },
+    {
+        "id": "note_20261216_1515_muse",
+        "category": "stock",
+        "title": "[뮤즈 AI] 디자인 시스템 v2.0 스니펫 178 적용 — 954줄 CSS 교체",
+        "summary": "178번을 v2.0 CSS 전문(954줄·38,153B)으로 교체·저장·활성. 표지 5개 확인. 눈 검증: 히어로 회색 패널 없음·섹션 제목 세리프·첫 카드 2칸 피처·글 H2 벽돌 바 1개 통과. 배경 종이색(#faf7f1)은 흰색으로 미달 — 후속 수정 진행 중.",
+        "full_text": "Code Snippets 178번을 디자인 시스템 v2.0 CSS 전문(954줄·38,153B)으로 교체하고 저장·활성했습니다. 이름 'Stay & Plan — 글 디자인 시스템 v2.0'. 표지 5개(첫 줄 주석·--sp-paper: #faf7f1·--sp-link: #2b6cb0·@keyframes sp-hero-in·검증 주석) 확인. 눈 검증(클라우드 1920px): 히어로 회색 패널 없음, 섹션 제목 세리프·검은 칩 없음, 첫 카드 2칸 피처, 글 본문 H2 벽돌 바 1개, 라벨 벽돌색·카드 반경 12px 통과. 배경 종이색(#faf7f1)은 흰색으로 미달 — Divi 기본 body 배경과 명시도 동점이라 순서에 밀렸고, !important 후속 수정 진행 중. v1.4.2 백업 파일 저장, unslop 레퍼런스 7문서 설치.",
+        "time": "2026-12-16 15:15",
+        "priority": "normal"
+    },
+    {
+        "id": "note_20261216_1511_muse",
+        "category": "stock",
+        "title": "[뮤즈 AI] 세로 썸네일 4장 교체 — Gemini 가로 실사 + WebP",
+        "summary": "세탁기 동파방지·가습기 구연산 세척·퇴직금지급기준 글의 세로 썸네일을 Gemini(herzwolke7) 가로 실사 1600×900 WebP로 교체. 임금계산기 외부 CDN PNG를 로컬 WebP로 교체. 본문+홈페이지 카드+카테고리 카드 눈 확인 및 curl 재확인. 가습기 글 이미지 위치 사고 복원.",
+        "full_text": "디자인 감사 후속으로 세로형 썸네일 3장을 Gemini(herzwolke7@gmail.com 계정 확인) 가로 16:9 실사로 새로 만들고 워터마크를 제거해 WebP 1600×900 q82로 변환해 교체했습니다. 세탁기 동파방지(글 7692) washer-02-steps 세로 1600×2133 → washer-02-steps-new.webp, 가습기 구연산 세척(글 7665) humidifier-cleaning-steps-photo → 새 가로, 퇴직금지급기준(글 7601) severance-2-folder → 새 가로. 임금계산기(글 7119)는 외부 CDN(images.tuyudan.com) PNG를 로컬 WebP로 교체해 본문에서 외부 참조가 사라졌습니다. 본문+홈페이지 카드+카테고리 카드 눈 확인 및 curl 재확인 완료. 가습기 글은 작업 중 이미지가 제목 안에 들어간 사고를 원위치로 복원해 구조 확인했습니다.",
+        "time": "2026-12-16 15:11",
+        "priority": "normal"
+    },
+    {
+        "id": "note_20261216_1433_muse",
+        "category": "stock",
+        "title": "[뮤즈 AI] 전체글 페이지 캐시 프리로드 출력 오류 수정 — WP Fastest Cache Preload 해제",
+        "summary": "전체글 페이지에 간헐적으로 '4 page have been cached' 프리로드 로그가 노출됨. 원인 WP Fastest Cache Preload. Preload 끄고 캐시 전체 비움. 전체글 페이지 4회 새로고침 정상 확인(193편).",
+        "full_text": "https://staynplan.com/전체-글/ 페이지에 간헐적으로 '4 page have been cached'라는 문장과 ERROR 줄이 페이지 대신 출력됐습니다(681바이트). 원인은 WP Fastest Cache 플러그인의 Preload(미리 캐시 만들기) 기능이 실행될 때 진행 로그가 방문자 화면에 새어 나오는 것입니다. WP Fastest Cache 설정에서 '사전 로드: 모든 사이트의 캐시를 자동으로 생성'을 해제·저장하고, '모든 캐시 지우기'를 실행했습니다(0Kb/0개). 다른 캐시 설정은 건드리지 않았습니다. 전체글 페이지 4회 새로고침 모두 정상 목록(193편), 홈페이지 1회 정상 확인했습니다.",
+        "time": "2026-12-16 14:33",
+        "priority": "normal"
+    },
+    {
+        "id": "note_20261216_1430_muse",
+        "category": "stock",
+        "title": "[뮤즈 AI] '계산기 9종'→'36종' 문구 통일 + 사이드바 aria-label 수정",
+        "summary": "계산기 모음 허브에서 실제 계산기 36개를 세어 확인. 홈페이지 스니펫 94번(홈 GEO)·99번(FAQ 스키마)·홈 Divi 페이지의 '9종'을 '36종'으로 통일. 사이드바 aria-label '최신 글'→'인기 글' 수정. curl 재확인: 홈페이지 '9종' 0건·'36종' 4건·aria-label=\"인기 글\".",
+        "full_text": "홈페이지에 '계산기 9종', 상단 메뉴에 계산기 10개, 계산기 모음 허브에 '36종'으로 숫자가 엇갈렸습니다. 계산기 모음 허브(https://staynplan.com/계산기-모음/)에서 계산기 카드를 제목 기준으로 하나씩 세어 실제 36개를 확인했습니다. 스니펫 94번 'Stay & Plan — GEO 편집 기준·근거 링크 (홈)'의 통계·비교표·버튼·FAQ 답변을 '9종'에서 '36종'으로 고쳤고, 스니펫 99번 FAQ 스키마의 동일 문구도 함께 고쳤습니다. 홈페이지 Divi 페이지(글 14번) 텍스트 모듈의 사이드바 <aside class=\"sp-side\" aria-label=\"최신 글\">을 aria-label=\"인기 글\"로 수정했습니다. curl 재확인: 홈페이지 '9종' 0건·'36종' 4건·aria-label=\"인기 글\" 확인.",
+        "time": "2026-12-16 14:30",
+        "priority": "normal"
+    },
     {
       "id": "note_20261216_1400_kiwoom",
       "category": "stock",

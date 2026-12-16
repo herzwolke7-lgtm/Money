@@ -7655,7 +7655,7 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
       <div class="wl-date-row">
         <label for="wlDateSel">날짜 선택</label>
         <select id="wlDateSel" class="mini-select wl-date-sel" onchange="wlPickDate()">
-          <option value="2026-12-16" data-info="선택한 날짜: 2026-12-16 수요일 · 작업 14건 (완료&nbsp;14건)" selected>2026-12-16 수요일 · 작업 14건</option>
+          <option value="2026-12-16" data-info="선택한 날짜: 2026-12-16 수요일 · 작업 19건 (완료&nbsp;19건)" selected>2026-12-16 수요일 · 작업 19건</option>
           <option value="2026-12-15" data-info="선택한 날짜: 2026-12-15 화요일 · 작업 14건 (완료&nbsp;14건)">2026-12-15 화요일 · 작업 14건</option>
           <option value="2026-12-14" data-info="선택한 날짜: 2026-12-14 월요일 · 작업 21건 (완료&nbsp;21건)">2026-12-14 월요일 · 작업 21건</option>
           <option value="2026-12-13" data-info="선택한 날짜: 2026-12-13 일요일 · 작업 8건 (완료&nbsp;8건)">2026-12-13 일요일 · 작업 8건</option>
@@ -7664,7 +7664,7 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
           <option value="2026-12-10" data-info="선택한 날짜: 2026-12-10 목요일 · 작업 12건 (완료&nbsp;12건)">2026-12-10 목요일 · 작업 12건</option>
           <option value="all" data-info="모든 날짜의 기록을 보여줍니다.">전체 보기</option>
         </select>
-        <span class="wl-date-info" id="wlDateInfo">선택한 날짜: 2026-12-16 수요일 · 작업 14건 <span class="wl-num">(완료&nbsp;14건)</span></span>
+        <span class="wl-date-info" id="wlDateInfo">선택한 날짜: 2026-12-16 수요일 · 작업 19건 <span class="wl-num">(완료&nbsp;19건)</span></span>
       </div>
           </section>
 
@@ -7672,9 +7672,9 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
     <section class="panel" data-wl-date="2026-12-16">
       <div class="sec-head">
         <span class="sec-title">2026-12-16 <span class="sec-title-k">수요일</span></span>
-        <span class="meta-time">오늘 작업 14건 · 완료 14건</span>
+        <span class="meta-time">오늘 작업 19건 · 완료 19건</span>
       </div>
-      <p class="wl-day-sum"><b>수요일</b> · 오늘 작업 <b>14건</b> 중 완료&nbsp;<b>14건</b> · 첫 완료 <span class="wl-num">08:45</span> · 마지막 완료 <span class="wl-num">13:59</span></p>
+      <p class="wl-day-sum"><b>수요일</b> · 오늘 작업 <b>19건</b> 중 완료&nbsp;<b>19건</b> · 첫 완료 <span class="wl-num">08:45</span> · 마지막 완료 <span class="wl-num">15:18</span></p>
 
       <article class="wl-entry">
         <div class="wl-head"><span class="wl-seq">1</span><span class="note-dot"></span><div class="wl-title">빨래건조대 버리는법 글 신규 발행 (아침 발행 루틴)</div><span class="badge wl-done">완료</span></div>
@@ -7877,6 +7877,62 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
           <li>원인 — 홈페이지 사이드바가 <span class="wl-num">entry-content</span> 안에 있어 본문 H2 <span class="wl-num">::before</span> 바가 사이드바 제목에도 적용됐고, 사이드바 제목은 여백이 0이라 바가 "인" 위에 겹침 (마크업 조상 확인 완료)</li>
           <li>수정 — 178번에 <span class="wl-num">h2.sp-rl-head::before{content:none!important}</span> 추가, 이름 v1.4.2로 변경·저장·활성</li>
           <li>검증 — PC 1920px에서 "인기 글" 네 글자 온전, 본문 H2 바 단색 유지 회귀 확인, 히어로·최신 글 카드·카테고리 섹션 변화 없음</li>
+          <li>애드센스 수익 <span class="wl-num">$0</span> (심사 대기 중)</li>
+        </ul>
+      </article>
+      <article class="wl-entry">
+        <div class="wl-head"><span class="wl-seq">15</span><span class="note-dot"></span><div class="wl-title">'계산기 9종'→'36종' 문구 통일 + 사이드바 aria-label 수정 (디자인 감사 후속)</div><span class="badge wl-done">완료</span></div>
+        <div class="wl-meta"><span class="wl-time">14:30</span></div>
+        <p class="wl-sum">계산기 모음 허브에서 실제 계산기 36개를 세어 확인하고, 홈페이지의 '9종' 표기를 '36종'으로 통일했습니다. 사이드바 접근성 이름도 '인기 글'로 고쳤습니다.</p>
+        <ul class="wl-ul">
+          <li>개수 확인 — <a href="https://staynplan.com/계산기-모음/" target="_blank" rel="noopener">계산기 모음 허브</a>에서 계산기 카드 <span class="wl-num">36개</span>를 제목 기준으로 세어 확인. 허브 문구 "36종"은 원래 맞았고, 상단 메뉴 드롭다운은 숫자 표기가 없어 그대로 둠</li>
+          <li>수정 — 스니펫 94번 "Stay &amp; Plan — GEO 편집 기준·근거 링크 (홈)": 통계 <span class="wl-num">9→36</span>, 비교표 "계산기 9종으로 이어짐"→"계산기 36종으로 이어짐", 버튼 "계산기 9종으로 내 조건 확인하기 →"→"계산기 36종으로 내 조건 확인하기 →", FAQ 답변 "까지 9종입니다"→"등 36종입니다". 스니펫 99번 FAQ 스키마 동일 문구 함께 수정</li>
+          <li>aria-label — 홈페이지 Divi 페이지(글 14번) 텍스트 모듈: <span class="wl-num">&lt;aside class="sp-side" aria-label="최신 글"&gt;</span> → <span class="wl-num">aria-label="인기 글"</span></li>
+          <li>검증 — curl 재확인: 홈페이지 "9종" <span class="wl-num">0건</span>·"36종" <span class="wl-num">4건</span>·aria-label="인기 글" 확인</li>
+          <li>애드센스 수익 <span class="wl-num">$0</span> (심사 대기 중)</li>
+        </ul>
+      </article>
+      <article class="wl-entry">
+        <div class="wl-head"><span class="wl-seq">16</span><span class="note-dot"></span><div class="wl-title">전체글 페이지 캐시 프리로드 출력 오류 수정 — WP Fastest Cache Preload 해제</div><span class="badge wl-done">완료</span></div>
+        <div class="wl-meta"><span class="wl-time">14:33</span></div>
+        <p class="wl-sum">전체글 페이지에 간헐적으로 캐시 프리로드 진행 로그가 노출되던 문제를 고쳤습니다. Preload를 끄고 캐시를 비웠습니다.</p>
+        <ul class="wl-ul">
+          <li>원인 — <a href="https://staynplan.com/전체-글/" target="_blank" rel="noopener">/전체-글/</a>에 간헐적으로 "4 page have been cached" + ERROR 줄이 페이지 대신 출력됨(<span class="wl-num">681바이트</span>). WP Fastest Cache Preload 실행 시 진행 로그가 방문자 화면에 새어 나옴</li>
+          <li>수정 — WP Fastest Cache 설정에서 "사전 로드: 모든 사이트의 캐시를 자동으로 생성" 해제·저장. 다른 캐시 설정(압축·Gzip·브라우저 캐싱 등)은 그대로. "모든 캐시 지우기" 실행(<span class="wl-num">0Kb/0개</span>)</li>
+          <li>검증 — /전체-글/ <span class="wl-num">4회</span> 새로고침 모두 정상 목록(<span class="wl-num">193편</span>), 홈페이지 <span class="wl-num">1회</span> 정상. "have been cached" 문구·ERROR 줄 없음</li>
+          <li>애드센스 수익 <span class="wl-num">$0</span> (심사 대기 중)</li>
+        </ul>
+      </article>
+      <article class="wl-entry">
+        <div class="wl-head"><span class="wl-seq">17</span><span class="note-dot"></span><div class="wl-title">세로 썸네일 4장 교체 — Gemini 가로 실사 + WebP (디자인 감사 후속)</div><span class="badge wl-done">완료</span></div>
+        <div class="wl-meta"><span class="wl-time">15:11</span></div>
+        <p class="wl-sum">세로형 썸네일 3장을 Gemini 가로 실사로 새로 만들고, 임금계산기의 외부 CDN PNG를 로컬 WebP로 교체했습니다. 본문·홈페이지 카드·카테고리 카드까지 확인했습니다.</p>
+        <ul class="wl-ul">
+          <li>생성 — Gemini <span class="wl-num">herzwolke7@gmail.com</span> 계정 확인 후 가로 16:9 실사 3장 생성(세탁기 단열 호스·가습기 싱크대 세척·퇴직금 서류 책상), 원본 <span class="wl-num">2720×1530</span>. 워터마크 제거(<span class="wl-num">48px</span> 스파클) 후 WebP <span class="wl-num">1600×900 q82</span> 변환</li>
+          <li>교체 — <a href="https://staynplan.com/세탁기-동파방지/" target="_blank" rel="noopener">세탁기 동파방지</a>(글 <span class="wl-num">7692</span>) washer-02-steps 세로 <span class="wl-num">1600×2133</span> → washer-02-steps-new.webp 가로. <a href="https://staynplan.com/가습기-구연산-세척/" target="_blank" rel="noopener">가습기 구연산 세척</a>(글 <span class="wl-num">7665</span>) humidifier-cleaning-steps-photo → 새 가로. <a href="https://staynplan.com/퇴직금지급기준/" target="_blank" rel="noopener">퇴직금지급기준</a>(글 <span class="wl-num">7601</span>) severance-2-folder → 새 가로. <a href="https://staynplan.com/임금계산기/" target="_blank" rel="noopener">임금계산기</a>(글 <span class="wl-num">7119</span>) 외부 CDN PNG(images.tuyudan.com) → 로컬 WebP</li>
+          <li>검증 — 본문+홈페이지 카드+카테고리 카드 눈 확인, curl 재확인(새 WebP 존재·구 파일 없음·tuyudan 참조 사라짐). 가습기 글은 작업 중 이미지가 제목 안에 들어간 사고를 원위치로 복원해 구조 확인</li>
+          <li>애드센스 수익 <span class="wl-num">$0</span> (심사 대기 중)</li>
+        </ul>
+      </article>
+      <article class="wl-entry">
+        <div class="wl-head"><span class="wl-seq">18</span><span class="note-dot"></span><div class="wl-title">디자인 시스템 v2.0 스니펫 178 적용 — 954줄 CSS 교체</div><span class="badge wl-done">완료</span></div>
+        <div class="wl-meta"><span class="wl-time">15:15</span></div>
+        <p class="wl-sum">178번을 v2.0 CSS 전문으로 교체·저장·활성했습니다. 눈 검증 5개 항목 중 4개가 통과했고, 배경 종이색만 흰색으로 미달해 후속 수정 중입니다.</p>
+        <ul class="wl-ul">
+          <li>적용 — 178번 기존 내용 전부 지우고 v2.0 CSS 전문(<span class="wl-num">954줄·38,153B</span>) 그대로 붙여넣어 저장·활성. 이름 "Stay &amp; Plan — 글 디자인 시스템 v2.0". 표지 <span class="wl-num">5개</span> 확인(--sp-paper: #faf7f1·--sp-link: #2b6cb0·sp-hero-in·검증 주석 등)</li>
+          <li>눈 검증 통과 — ② 히어로 회색 패널 없음, ③ 섹션 제목 세리프·검은 칩 없음, ④ 첫 카드 2칸 피처, ⑤ 글 본문 H2 벽돌 바 1개, 라벨 벽돌색·카드 반경 <span class="wl-num">12px</span></li>
+          <li>미달 — ① 배경 종이색(<span class="wl-num">#faf7f1</span>)이 흰색으로 측정됨. Divi 기본 body 배경과 명시도 동점이라 순서에 밀림. <span class="wl-num">!important</span> 후속 수정 진행 중</li>
+          <li>준비 — v1.4.2 백업 파일 저장, unslop 레퍼런스 <span class="wl-num">7문서</span> 설치. 애드센스 수익 <span class="wl-num">$0</span> (심사 대기 중)</li>
+        </ul>
+      </article>
+      <article class="wl-entry">
+        <div class="wl-head"><span class="wl-seq">19</span><span class="note-dot"></span><div class="wl-title">스니펫 108번 정리 완료 — 인라인 파랑·반경 4줄 삭제</div><span class="badge wl-done">완료</span></div>
+        <div class="wl-meta"><span class="wl-time">15:18</span></div>
+        <p class="wl-sum">108번 자바스크립트의 인라인 파랑·반경 지정을 4줄 삭제해 저장했습니다. 라벨 벽돌색·반경 12px·카드 4:3이 눈 검증으로 확인됐습니다.</p>
+        <ul class="wl-ul">
+          <li>수정 — 108번 "썸네일 사진 위치 자동 판별"에서 인라인 지정 <span class="wl-num">4줄</span> 삭제·저장(<span class="wl-num">13:52</span>): 라벨 <span class="wl-num">color:#3182f6!important</span>(31번 줄), 카드 이미지 <span class="wl-num">border-radius:4px!important</span>(55번 줄), 허브 썸네일 컨테이너 반경(62번 줄), 허브 썸네일 이미지 반경(64번 줄). h2 재추가 없음. <span class="wl-num">#3182f6</span>은 .sp-toc·.sp-related·.sp-seriesbar·.result의 border-left-color에만 남김</li>
+          <li>검증 — ④ 라벨 벽돌색(아카이브 키커 <span class="wl-num">54/53/86편</span>·히어로 키커·카드 라벨), ⑥ 반경 <span class="wl-num">12px</span>, ② 첫 카드 4:3 정밀 측정(<span class="wl-num">715×540·비율 1.32</span>), ① H2 바 단색. PC 1280px 3열 베이스라인·모바일 390px은 886px 창에서 확인 불가(한계)</li>
+          <li>기록 — v1.4.1 보완 패치 전문 회수해 설계 문서(post-design-system.md)에 기록</li>
           <li>애드센스 수익 <span class="wl-num">$0</span> (심사 대기 중)</li>
         </ul>
       </article>
@@ -9374,7 +9430,7 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
           <div class="stat-s">179개 발행 글 중 · 12월 8일 기준</div>
         </div>
       </div>
-      <div class="today-strip wl-strip"><span class="live-dot-sm"></span><span class="ts-count wl-done">완료</span><span class="ts-body">사이드바 인기 글 막대 수정 완료 (13:59). 오늘 작업 14건입니다.</span></div>
+      <div class="today-strip wl-strip"><span class="live-dot-sm"></span><span class="ts-count wl-done">완료</span><span class="ts-body">스니펫 108번 정리 완료 (15:18). 오늘 작업 19건입니다.</span></div>
     </section>
 
   </main>
