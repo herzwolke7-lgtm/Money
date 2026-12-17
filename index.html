@@ -14524,6 +14524,14 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
     function nwJoin(parts) {
       return parts.map(p => `<span class="nw">${p}</span>`).join(" · ");
     }
+    // 계좌 줄의 '주식 + 현금'이 계좌 금액(매도비용을 뺀 정산 예상)과 1원까지 맞도록 차감액을 함께 적는다.
+    //  5초 틱 패치도 같은 식을 쓰도록 바깥에 둔다(값만 갱신되는 순간 sub 줄이 낡지 않게).
+    function feeLine(stk, cash, val) {
+      const gap = Math.max(0, Math.round(Number(stk || 0) + Number(cash || 0) - Number(val || 0)));
+      return gap > 0
+        ? nwJoin([`주식 ${Number(stk || 0).toLocaleString()}`, `현금 ${Number(cash || 0).toLocaleString()}`, `매도비용·세금 ${gap.toLocaleString()}`])
+        : nwJoin([`주식 ${Number(stk || 0).toLocaleString()}`, `현금 ${Number(cash || 0).toLocaleString()}`]);
+    }
 
     function acctRowHtml(name, no, sub, valHtml, cls, extra) {
       const dot = ACCT_DOT[name];
@@ -16537,12 +16545,6 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
       const isaCash = Number(isa.d2_deposit_krw || 0);
       const isaSt = isaStatus();
       // 계좌 줄의 '주식 + 현금'이 계좌 금액(매도비용을 뺀 정산 예상)과 1원까지 맞도록 차감액을 함께 적는다.
-      const feeLine = (stk, cash, val) => {
-        const gap = Math.max(0, Math.round(Number(stk || 0) + Number(cash || 0) - Number(val || 0)));
-        return gap > 0
-          ? nwJoin([`주식 ${Number(stk || 0).toLocaleString()}`, `현금 ${Number(cash || 0).toLocaleString()}`, `매도비용·세금 ${gap.toLocaleString()}`])
-          : nwJoin([`주식 ${Number(stk || 0).toLocaleString()}`, `현금 ${Number(cash || 0).toLocaleString()}`]);
-      };
       const isaSub = isaSt.kind === "error"
         ? "ISA 조회 실패 · 다음 동기화에 재시도"
         : (Number(isa.total_est_krw || 0) > 0
@@ -30148,15 +30150,33 @@ html.v50-lock, html.v50-lock body { overflow: hidden !important; overscroll-beha
     // 계좌 목록 금액
     if (typeof currentAcct !== "undefined" && currentAcct === "all") {
       var krows = qsa("#kpiGrid .acct:not(.is-compact)");
-      var vals = [kw.total_est_krw, isa.total_est_krw, toss.total_est_krw, mirae.total_est_krw, okx.total_krw];
-      for (var i = 0; i < krows.length && i < 5; i++) {
-        if (i === 1 && typeof isaStatus === "function" && isaStatus().kind === "error") continue;
+      // 이름으로 맞춘다 — 0원 계좌가 한 줄 요약(is-compact)으로 빠져도 값이 한 칸씩 밀리지 않게.
+      var accs = [
+        ["키움 일반", kw.total_est_krw, kw.tot_evlt_krw, kw.d2_deposit_krw],
+        ["키움 ISA", isa.total_est_krw, isa.tot_evlt_krw, isa.d2_deposit_krw],
+        ["토스", toss.total_est_krw, toss.tot_evlt_krw, toss.cash_krw],
+        ["미래에셋", mirae.total_est_krw, mirae.tot_evlt_krw, mirae.cash_krw],
+        ["OKX", okx.total_krw, 0, 0]
+      ];
+      for (var i = 0; i < krows.length; i++) {
+        var nmTxt = ((krows[i].querySelector(".nm") || {}).textContent || "");
+        var hit = null;
+        for (var ai = 0; ai < accs.length; ai++) if (nmTxt.indexOf(accs[ai][0]) === 0) { hit = accs[ai]; break; }
+        if (!hit) continue;
+        if (hit[0] === "키움 ISA" && typeof isaStatus === "function" && isaStatus().kind === "error") continue;
         var vb = krows[i].querySelector(".val");
-        if (!vb) continue;
-        var n = Math.round(Number(vals[i]) || 0);
-        if (String(vb.dataset.v) !== String(n) && !/dash/.test(vb.innerHTML)) {
-          vb.dataset.v = String(n);
-          vb.innerHTML = n.toLocaleString("ko-KR") + "<small>원</small>";
+        if (vb) {
+          var n = Math.round(Number(hit[1]) || 0);
+          if (String(vb.dataset.v) !== String(n) && !/dash/.test(vb.innerHTML)) {
+            vb.dataset.v = String(n);
+            vb.innerHTML = n.toLocaleString("ko-KR") + "<small>원</small>";
+          }
+        }
+        // sub 줄(주식·현금·매도비용·세금)도 같은 틱에서 다시 쓴다 — 위 금액과 산식이 어긋나 보이지 않게.
+        var sb = krows[i].querySelector(".sub");
+        if (sb && hit[0] !== "OKX") {
+          var hSub = feeLine(hit[2], hit[3] || 0, hit[1]);
+          if (sb.innerHTML !== hSub) sb.innerHTML = hSub;
         }
       }
     }
