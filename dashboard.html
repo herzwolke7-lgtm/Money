@@ -1812,6 +1812,87 @@
   .flist.paused .fitems{transition:none}
   html[data-theme="light"] #q{background:#FFFFFF;border-color:var(--line2);color:var(--tx)}
   html[data-theme="light"] #q::placeholder{color:#8A9099}
+  /* ══ v46 · 총 평가손익 · PC 창 폭 반응형 ══════════════════════════════
+     (1) 표 높이를 고정 350px 로 두면 차트(110px)+표가 중앙 높이를 넘어
+         하단 SEO/방글이 스트립 위로 흘러넘쳤다 — 남는 만큼만 쓰고 모자라면 줄인다.
+     (2) 창을 줄이면 가운데 표(최소 502px)가 잘리고 헤더 버튼이 화면 밖으로 나갔다.
+         ≤1320 좁은 3단 → ≤1180 2단(우측 레일은 아래로) 로 정리한다. 폰(≤900)은 그대로. */
+  @media (min-width:901px){
+    .rows{flex:0 1 auto;min-height:96px}
+    /* 차트 높이가 내용(그린 그림)에 따라 basis 를 바꾸면 부팅 중 차트·표가 몇 px 씩 흔들린다 — 0 기준으로 고정 */
+    .chart-wrap{flex:1 1 0}
+  }
+  @media (min-width:1181px) and (max-width:1320px){
+    .app{grid-template-columns:244px minmax(0,1fr) 292px}
+    .top{gap:10px}
+    .tabs button{padding:6px 9px}
+    .top-r{gap:9px}
+    .top-r #alertLbl{display:none}
+    .top-r #mkt{width:150px}
+  }
+  /* 좌우 레일이 좁아지는 구간 — 계좌북 안에서 범례·값이 줄과 겹쳤고(592px 높이),
+     기간 성과 라벨과 보유 툴바 제목이 잘렸다. 중복(범례)은 접고, 라벨은 한 줄로 둔다. */
+  @media (min-width:901px) and (max-width:1320px){
+    .lg{display:none}
+    .arow{grid-template-columns:minmax(0,1fr) 74px 42px 30px;gap:3px}
+    .today .r{grid-template-columns:minmax(0,1fr) auto;font-size:12px}
+    .today .r span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .pfr{display:flex;flex-wrap:wrap;gap:2px 14px;overflow:visible;align-content:flex-start}
+    .pfr .r{flex:0 0 auto;overflow:visible}
+    .pf{overflow:visible;min-height:52px;align-items:flex-start}
+    .thbar .chipbtn{padding:0 6px;font-size:11px}
+    .th,.row{grid-template-columns:minmax(0,1fr) 66px 64px 62px 76px 82px 44px;gap:6px}
+    .row.more .wtnote{display:none}
+    /* 기간 버튼이 둘째 줄로 내려가면 차트·표가 통째로 밀린다(CLS 0.2) — 한 줄 유지, 탭은 가로 스크롤 */
+    .ch-head{flex-wrap:nowrap}
+    .ch-title,.ch-tabs{flex:0 1 auto;min-width:0}
+    .ch-val{flex:0 0 auto}
+  }
+  @media (min-width:901px) and (max-width:1240px){ .thbar #btnSort{display:none} }
+  @media (min-width:901px) and (max-width:1180px){
+    html,body{height:auto;overflow-x:hidden;overflow-y:auto}
+    .app{height:auto;min-height:100dvh;grid-template-columns:252px minmax(0,1fr);
+      grid-template-rows:44px 28px calc(100dvh - 208px) auto 112px 24px;
+      grid-template-areas:"top top" "tape tape" "left center" "right right" "bottom bottom" "lot lot"}
+    .rail-r{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;
+      border-left:0;border-top:1px solid var(--line);overflow:visible}
+    .rail-r > *{min-width:0;border-right:1px solid var(--line)}
+    /* 부팅 중 카드를 숨기면 레일 높이가 0→856px 로 튀어 아래 스트립이 통째로 밀린다 — 자리표시를 그대로 둔다 */
+    .app.pre .rail-r > *{display:block!important}
+    .top{gap:8px}
+    .brand em{display:none}
+    .tabs button{padding:6px 9px}
+    .top-r{gap:8px}
+    .top-r #mkt{display:none}
+    .top-r .pill span{display:none}
+    .top-r #alertLbl{display:none}
+  }
+  /* 총 평가손익 — 금액만 프라이버시(P) 마스킹, 수익률은 그대로 */
+  .today .r span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* 푸터 한 줄 유지 — 좌측 합계가 길어지면 비중 설명이 둘째 줄로 내려가 줄이 잘렸다 */
+  @media (min-width:901px){
+    .row.more{flex-wrap:nowrap}
+    .row.more > span:first-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .row.more .wtnote{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  }
+  .today .r.pl{grid-template-columns:minmax(0,1fr) auto;border-top:1px solid var(--line3);padding-top:6px;margin-top:1px}
+  .today .r.pl b{font-size:12.5px}
+  .row.more .plf{font-style:normal;margin-left:8px;color:var(--tx2)}
+  .row.more .plf b,.row.more .evf{font-family:var(--mono);font-weight:700}
+  .cashbar .pl.up{color:var(--up)} .cashbar .pl.dn{color:var(--dn)} .cashbar .pl.flat{color:var(--tx)}
+  .hm-h .hm-pl{margin-left:auto;font-family:var(--mono);font-size:11.5px;font-weight:700;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  @media (max-width:900px){
+    .row.more .plf{display:block;margin:1px 0 0}
+    .hm-h .hm-pl{font-size:12px}
+  }
+  /* 태블릿 폭(641~900)의 홈: 폰 한 열을 그대로 늘리면 카드가 화면을 다 차지해 빈 공간만 보인다 — 두 열 */
+  @media (min-width:641px) and (max-width:900px){
+    .app[data-seg="home"] #home{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:8px;padding:8px 12px 12px}
+    #home > *{min-width:0}
+    #home > .hm-spark{grid-column:1/-1}
+  }
+
   /* PC: 보유 툴바 버튼을 마우스로 누르기 편한 크기로 */
   @media (min-width:901px){
     .th{padding:4px 14px}
@@ -1917,6 +1998,7 @@
       <div class="r"><span>시세 반영분 <s>(기준 대비)</s></span><b id="tLive">—</b></div>
       <div class="r"><span>보유주식 등락</span><b id="tStock">—</b></div>
       <div class="r"><span>코스피</span><b id="tKospi">—</b></div>
+      <div class="r pl"><span>총 평가손익</span><b id="tPl">—</b></div>
     </div>
   </aside>
 
@@ -1942,7 +2024,7 @@
         <div class="hm-donut-row"><svg id="hmDonut" role="img" aria-label="포트폴리오 도넛"></svg><div class="hm-legend" id="hmLegend"></div></div>
       </div>
       <div class="hm-card">
-        <div class="hm-h" data-seg-jump="hold"><span>보유 TOP3</span><button class="hm-more" data-seg-jump="hold">전체 ›</button></div>
+        <div class="hm-h" data-seg-jump="hold"><span>보유 TOP3</span><span class="hm-pl" id="hmTopPl">—</span><button class="hm-more" data-seg-jump="hold">전체 ›</button></div>
         <div class="hm-top" id="hmTop"></div>
       </div>
       <div class="hm-card">
@@ -2595,6 +2677,34 @@
     S.hold.forEach(function (h) { if (h.acct === k) s += h.evlt; });
     return s;
   }
+  /* v46 — 총 평가손익: 지금 화면에 보이는 종목 묶음의 (현재가−평단)×수량 합계.
+     행마다 보여 주는 값(mSgn(h.pl) = 반올림)을 그대로 더해야 푸터·좌측 합계가 행 합과 1원까지 맞는다 —
+     평가금(1원 반올림) 기준으로 더하면 소수점 수량(미래에셋)에서 몇 원이 갈렸다. */
+  function plSum(list) {
+    var pl = 0, buy = 0, ev = 0;
+    list.forEach(function (h) { pl += Math.round(n0(h.pl)); buy += n0(h.avg) * n0(h.qty); ev += n0(h.evlt); });
+    return { pl: pl, buy: Math.round(buy), ev: Math.round(ev), rt: buy ? pl / buy * 100 : 0 };
+  }
+  function plScope() {
+    var list = S.filter === "all" ? S.hold.slice() : S.hold.filter(function (h) { return h.acct === S.filter; });
+    return list.filter(hPass);
+  }
+  function plText(a) { return mSgn(a.pl) + "원 (" + fp(a.rt, 2) + ")"; }
+  /* 좌측 오늘 · 예수금 바 · 모바일 홈 · 보유 푸터(= 검색 결과 포함)를 같은 식으로 다시 쓴다 */
+  function paintPl() {
+    if (!S.payload || !S.hold) return;
+    var a = plSum(plScope()), t = $id("tPl");
+    if (t) { setTxt(t, plText(a)); t.className = a.pl ? cls(a.pl) : ""; }
+    var c = $id("cbPl");
+    if (c) { setTxt(c, plText(a)); c.className = "pl num " + (a.pl ? cls(a.pl) : ""); }
+    var h = $id("hmTopPl");
+    if (h) { setTxt(h, plText(a)); h.className = "hm-pl " + (a.pl ? cls(a.pl) : ""); }
+    // 푸터는 검색 중이면 검색 결과 기준 — 같은 줄의 평가금도 5초 틱에 함께 맞춰 두 숫자가 다른 순간을 만들지 않는다
+    var v = plSum(visibleHold()), e = document.querySelector("#rows .row.more .evf");
+    if (e) setTxt(e, mAmt(v.ev));
+    var f = document.querySelector("#rows .row.more .plf");
+    if (f) setHtml(f, "평가손익 <b class=\"" + (v.pl ? cls(v.pl) : "") + "\">" + mSgn(v.pl) + "원</b> (" + fp(v.rt, 2) + ")");
+  }
   function weightBase() {
     if (S.filter === "all") return S.holdSum || 1;
     return Math.max(n0(S.byAcct[S.filter]), acctHoldSum(S.filter)) || 1;
@@ -2763,9 +2873,12 @@
         + "</div>";
     });
     var sum = list.reduce(function (a, h) { return a + h.evlt; }, 0);
+    var psum = plSum(list);
     html += '<div class="row more"><span>' + (S.query ? "검색 " + list.length + "종목"
       : (S.filter === "all" ? "전체 " + S.hold.length + "종목" : ACCT[S.filter].label + " " + list.length + "종목"))
-      + " · " + mAmt(sum) + '원</span><span class="wtnote">비중 = 주식 내 비중(보유주식 ' + mAmt(S.holdSum) + "원 대비)</span></div>";
+      + " · 평가금 <b class=\"evf\">" + mAmt(sum) + '</b>원<em class="plf">평가손익 <b class="' + (psum.pl ? cls(psum.pl) : "") + '">'
+      + mSgn(psum.pl) + "원</b> (" + fp(psum.rt, 2) + ')</em></span><span class="wtnote">비중 = 주식 내 비중(보유주식 '
+      + mAmt(S.holdSum) + "원 대비)</span></div>";
     box.classList.remove("sk");
     box.innerHTML = html;
     var nodes = box.querySelectorAll(".row[data-code]");
@@ -4015,19 +4128,27 @@
         + '<div class="s">' + esc(k.s) + "</div></div>";
     }).join("");
   }
+  /* v46 — 작업일지 카테고리: 뮤즈 AI 가 올린 note 는 notes.json 에 category:"stock" 으로
+     들어와 피드·시트에서 전부 '주식'으로 보였다. id/title 로 SEO 작업임을 되찾아 표시만 바꾼다. */
+  var NCAT = { stock: "주식", crypto: "코인", seo: "SEO", lottery: "복권", system: "시스템", briefing: "브리핑" };
+  function noteCat(n) {
+    var id = String((n || {}).id || ""), ti = String((n || {}).title || "");
+    if (id.indexOf("_muse") >= 0 || ti.indexOf("[뮤즈 AI]") >= 0) return "seo";
+    return String((n || {}).category || "");
+  }
   function paintFeed() {
     if (!S.NOTES) return;
     var all = ((S.NOTES || {}).notes || []);
     var notes = all.slice(0, 12);
     setTxt($id("feedAsOf"), String((S.NOTES || {}).updated_at || "").slice(5, 16) + " · " + all.length + "건");
-    var cat = { stock: "주식", crypto: "코인", seo: "SEO", lottery: "복권", system: "시스템", briefing: "브리핑" };
+    var cat = NCAT;
     $id("feedList").innerHTML = notes.map(function (n, idx) {
       var t = String(n.created_at || "");
       var hhmm = t.length >= 16 ? t.slice(11, 16) : (t.length >= 10 ? t.slice(5, 10) : "");
       if (!hhmm) { var mm = String(n.id || "").match(/_(\d{2})(\d{2})(?:_|$)/); if (mm) hhmm = mm[1] + ":" + mm[2]; }
       if (!hhmm) hhmm = "—";
       var title = maskMoney(String(n.title || "").replace(/^\s*\[[^\]]*\]\s*/, ""));
-      return '<div class="fitem" data-idx="' + idx + '" role="button" tabindex="0"><time>' + esc(hhmm) + '</time><span class="cat">' + esc(cat[n.category] || n.category || "")
+      return '<div class="fitem" data-idx="' + idx + '" role="button" tabindex="0"><time>' + esc(hhmm) + '</time><span class="cat">' + esc(cat[noteCat(n)] || noteCat(n) || "")
         + '</span><span class="tx" title="' + esc(title) + '">' + esc(title) + "</span></div>";
     }).join("");
     if (S.feedTimer) clearInterval(S.feedTimer);
@@ -4633,6 +4754,7 @@
   function applyTicks() {
     compute();
     paintTotal(); paintAccts(); paintToday(); updateRows();
+    paintPl();
     ["KOSPI", "KOSDAQ", "NASDAQ", "SP500"].forEach(function (k) {
       var q = S.idx[k];
       if (q) setTape("idx", k, fq(q.price), q.pct, [q.low, q.high, q.price]);
@@ -4648,6 +4770,7 @@
     gpfTick();
     paintInspector();
     paintCash();
+    paintPl();
     paintInsights();
     if (S.seg === "home" || S.view === "all") paintHome(false);
     checkCalert();
@@ -4825,7 +4948,7 @@
     S.filter = next;
     syncFilterUI();
     paintTotal(); paintRows(); paintFoot(); paintBar(); paintCash(); paintToday();
-    paintHome(true); paintInsights();
+    paintHome(true); paintInsights(); paintPl();
     if (S.hmapOn) paintHeatmap();
     S.chartSig = ""; drawChart(true);
     pushNav();
@@ -5049,6 +5172,7 @@
     build();
     paintTapeStatic();
     paintTotal(); paintAccts(); paintToday(); paintRows(); paintCash();
+    paintPl();
     drawChart(true); paintGp(); paintBar();
     if (S.SEO) paintSeo();
     if (S.NOTES) paintFeed();
@@ -5269,7 +5393,8 @@
     var dot = dead.length ? "" : '<span class="okdot"></span>';
     bar.innerHTML = "<span>" + dot + "예수금(D+2) <b>" + mAmt(netCash) + '</b>원</span><span class="sepv"></span>'
       + "<span>주식 <b>" + mAmt(stock) + '</b>원</span><span class="sepv"></span>'
-      + "<span>코인 <b>" + mAmt(coin) + "</b>원</span>" + warn;
+      + "<span>코인 <b>" + mAmt(coin) + '</b>원</span><span class="sepv"></span>'
+      + "<span>평가손익 <b id=\"cbPl\" class=\"pl num\">—</b></span>" + warn;
     bar.title = "예수금 = D+2 추정예수금 합계 · 주식 평가금 + 코인 + 예수금 = 총자산 " + mAmt(S.tot) + "원 (index.html과 같은 기준)";
     var bd = $id("dataBadge");
     if (bd) {
@@ -5595,17 +5720,17 @@
     var all = S.NOTES.notes || [];
     if (idx == null || !all[idx]) {
       var cats = [["all", "전체"], ["stock", "주식"], ["crypto", "코인"], ["seo", "SEO"], ["lottery", "복권"], ["system", "시스템"], ["briefing", "브리핑"]];
-      var catName = { stock: "주식", crypto: "코인", seo: "SEO", lottery: "복권", system: "시스템", briefing: "브리핑" };
+      var catName = NCAT;
       var html = '<div class="bs-sec" style="display:flex;gap:5px;flex-wrap:wrap">' + cats.map(function (c) {
         return '<button class="bs-btn ' + (S.jFilter === c[0] ? "on" : "") + '" style="min-height:38px;padding:0 9px;font-size:12px" data-jcat="' + c[0] + '">' + c[1] + "</button>";
       }).join("") + "</div>";
       var filtered = [];
-      all.forEach(function (n, i) { if (S.jFilter === "all" || n.category === S.jFilter) filtered.push({ n: n, i: i }); });
+      all.forEach(function (n, i) { if (S.jFilter === "all" || noteCat(n) === S.jFilter) filtered.push({ n: n, i: i }); });
       html += '<div class="bs-sec">' + (S.jFilter === "all" ? "전체" : esc(catName[S.jFilter] || S.jFilter)) + " " + filtered.length + "건</div>";
       filtered.slice(0, 60).forEach(function (o) {
         var n = o.n, i = o.i, t = String(n.created_at || ""), hm = t.length >= 16 ? t.slice(5, 10) + " " + t.slice(11, 16) : "";
         var title = maskMoney(String(n.title || "").replace(/^\s*\[[^\]]*\]\s*/, ""));
-        html += '<button class="bs-item bs-jlist" data-jidx="' + i + '"><span class="bi-l"><span class="bi-t">' + esc(title) + '</span><span class="bi-s">' + esc(hm) + " · " + esc(catName[n.category] || n.category || "") + "</span></span></button>";
+        html += '<button class="bs-item bs-jlist" data-jidx="' + i + '"><span class="bi-l"><span class="bi-t">' + esc(title) + '</span><span class="bi-s">' + esc(hm) + " · " + esc(catName[noteCat(n)] || noteCat(n)) + "</span></span></button>";
       });
       bsheetOpen("journal", "방글이 작업일지", html, null, S.sheet === "journal");
       return;
@@ -5613,7 +5738,7 @@
     var n2 = all[idx], t2 = String(n2.created_at || "");
     var title2 = maskMoney(String(n2.title || "").replace(/^\s*\[[^\]]*\]\s*/, ""));
     var body = String(n2.full_text || n2.body || n2.text || "").replace(/^\s*\[[^\]]*\]\s*/, "");
-    var html2 = '<div class="bs-detail"><h4>' + esc(title2) + '</h4><div class="bm">' + esc(t2.replace("T", " ").slice(0, 16)) + " · " + esc(n2.category || "") + "</div><p>" + esc(maskMoney(body)) + '</p><div class="tags"><button class="bs-btn" data-jidx="list" style="min-height:40px">← 목록으로</button></div></div>';
+    var html2 = '<div class="bs-detail"><h4>' + esc(title2) + '</h4><div class="bm">' + esc(t2.replace("T", " ").slice(0, 16)) + " · " + esc(NCAT[noteCat(n2)] || noteCat(n2)) + "</div><p>" + esc(maskMoney(body)) + '</p><div class="tags"><button class="bs-btn" data-jidx="list" style="min-height:40px">← 목록으로</button></div></div>';
     bsheetOpen("journal", "작업일지 상세", html2, null, S.sheet === "journal");
   }
   function openSeoSheet() {
@@ -6079,7 +6204,7 @@
     S.filter = ACCT[ac] ? ac : "all";
     S.rng = RNG[rg] == null ? "today" : rg;
     setView(v, true); setSeg(sg, true);
-    syncFilterUI(); paintRows(); paintFoot(); paintBar(); paintCash(); paintToday();
+    syncFilterUI(); paintRows(); paintFoot(); paintBar(); paintCash(); paintToday(); paintPl();
     S.zoom = null; S.chartSig = ""; drawChart(true);
     var code = qs.get("code");
     if (code && selGroup(code) && !S.insp) { selectStock(code); }
