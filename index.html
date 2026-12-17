@@ -12560,6 +12560,25 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
       pollTimer: null, chartTimer: null, busy: false,
     };
     window.__qt = QT;      // 검증용(하네스가 실제 수신값을 읽는다)
+    // 검증용 — 5초 틱 뒤 화면에 실제로 쓰이는 계좌·종목 값을 dashboard.html 과 1원 단위로 대조한다.
+    window.__feeProbe = () => {
+      if (!payload) return null;
+      const out = { at: String(payload.updated_at || ""), accts: {}, rows: [] };
+      ["kiwoom", "kiwoom_isa", "toss", "mirae"].forEach(k => {
+        const a = (payload.latest || {})[k] || {};
+        out.accts[k] = {
+          total: Number(a.total_est_krw || 0), evlt: Number(a.tot_evlt_krw || 0),
+          pl: Number(a.tot_pl_krw || 0), rt: Number(a.tot_prft_rt || 0),
+        };
+        (a.stocks || []).forEach(s => out.rows.push({
+          acct: k, name: s.name, code: qtCodeOf(s.name) || String(s.code || ""),
+          qty: Number(s.qty || 0), avg: Number(s.avg || 0),
+          px: Number(s.cur || 0), evlt: Number(s.evlt || 0), pl: Number(s.pl || 0), rt: Number(s.rt || 0),
+        }));
+      });
+      out.accts.okx = { total: Number(((payload.latest || {}).okx || {}).total_krw || 0) };
+      return out;
+    };
 
     // 종목명 앞 '*'는 키움 표시(미수 등) — 시세를 붙일 때는 떼고 본다(*나노신소재도 같은 종목·같은 코드)
     function qtNorm(s) { return String(s || "").replace(/^\*/, "").replace(/[\s()]/g, "").toUpperCase(); }

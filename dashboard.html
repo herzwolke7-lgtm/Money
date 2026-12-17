@@ -2482,6 +2482,14 @@
       if (!NET_SRC[k] && hold.some(function (h) { return h.acct === k; })) S.base[k] = n0(S.base[k]) - (S.cost0[k] || 0);
     });
     S.costSum = ORD.reduce(function (s, k) { return s + n0(S.cost0[k]); }, 0);
+    // 계좌별 현금 — index.html 계좌 줄과 같은 식(주식 + 현금 − 계좌금액)으로 매도비용 차감액을 보여 준다.
+    var kwS = S.liveOn.kiwoom ? ((S.KW || {}).kiwoom || {}) : (((S.payload || {}).latest || {}).kiwoom || {});
+    var isaS = S.liveOn.isa ? ((S.KW || {}).kiwoom_isa || {}) : (((S.payload || {}).latest || {}).kiwoom_isa || {});
+    S.cashAcc = {
+      kiwoom: n0(kwS.d2_deposit_krw), isa: n0(isaS.d2_deposit_krw),
+      toss: n0((((S.payload || {}).latest || {}).toss || {}).cash_krw),
+      mirae: n0((((S.payload || {}).latest || {}).mirae || {}).cash_krw)
+    };
     S.totBase = 0;
     ORD.forEach(function (k) { S.totBase += S.base[k]; });
     // B15 — CODES 하드코딩에 없는 종목은 젠포트 표·data.json 코드로 폴백
@@ -2521,14 +2529,22 @@
       // 매도 수수료·거래세를 뺀 순손익(기준가에서는 파일 원본 그대로 — 키움 HTS 와 1원 일치).
       h.fee = Math.round(px * h.qty * feeRateOf(h.acct, h.name));
       h.pl = (NET_SRC[h.acct] ? n0(h.pl0) : n0(h.pl0) - h.fee0) + (h.evlt - h.evlt0) - (h.fee - h.fee0);
-      // 수익률 = 손익 / 매입금액 (파일·index.html 과 같은 기준)
-      h.rt = h.buy ? (h.pl / h.buy) * 100 : 0;
+      // 수익률 = 손익 / 매입금액 (파일·index.html 과 같은 기준 — 두 사이트 같은 소수 둘째 자리)
+      h.rt = h.buy ? +((h.pl / h.buy) * 100).toFixed(2) : 0;
       h.pct = h.us ? null : (q && q.pct != null ? n0(q.pct) : null);
       if (!h.us && q && q.diff != null) { var dl = n0(q.diff) * h.qty; stockPl += dl; plBy[h.acct] = (plBy[h.acct] || 0) + dl; }
       byAcct[h.acct] += (h.evlt - h.evlt0) - (h.fee - h.fee0);
       holdSum += h.evlt;
     });
     ORD.forEach(function (k) { byAcct[k] = Math.round((S.base[k] || 0) + byAcct[k]); });
+    // 화면에 보이는 매도비용·세금 — index.html 계좌 줄과 같은 식(주식 + 현금 − 계좌금액).
+    S.costLive = {};
+    ORD.forEach(function (k) {
+      if (k === "okx") return;
+      var ev = 0;
+      S.hold.forEach(function (h) { if (h.acct === k) ev += h.evlt; });
+      S.costLive[k] = Math.round(ev + n0((S.cashAcc || {})[k]) - n0(byAcct[k]));
+    });
     // OKX 선물 포지션은 index.html 만 마크가격으로 실시간 반영한다(대시보드는 파일 값 그대로).
     // shortcut: 포지션이 열리면 OKX 계좌가 어긋난다 — 필요해지면 /okx 폴링을 이식.
     S.byAcct = byAcct;
@@ -2545,6 +2561,19 @@
       holdings: S.hold.map(function (h) { return [h.name, h.code, h.qty, h.avg, h.px, h.evlt]; })
     };
   }
+
+  /* 검증용 — 5초 틱 뒤 화면에 실제로 쓰이는 값을 index.html 과 1원 단위로 대조한다(하네스가 읽는다). */
+  window.__feeProbe = function () {
+    if (!S.payload) return null;
+    var out = { at: String(S.payload.updated_at || ""), tot: S.tot, base: S.totBase, accts: {}, rows: [] };
+    ORD.forEach(function (k) {
+      out.accts[k] = { total: n0(S.byAcct[k]), cost0: n0((S.cost0 || {})[k]) };
+    });
+    S.hold.forEach(function (h) {
+      out.rows.push({ acct: h.acct, name: h.name, code: h.code || "", qty: h.qty, avg: h.avg, px: h.px, evlt: h.evlt, pl: h.pl, rt: h.rt });
+    });
+    return out;
+  };
 
   /* 기간 요약의 '현재자산'도 파일에 적힌 값이 아니라 지금 계좌 합으로 다시 계산한다 —
      index.html syncPeriodSummaryNow 와 같은 식(자산변화 − 순입금 = 순수 투자수익). */
@@ -2640,9 +2669,11 @@
     }
     S._totSeen = true;
     if (totEl) {
-      var cc = S.filter === "all" ? S.costSum : n0(S.cost0 && S.cost0[S.filter]);
+      var ccl = S.filter === "all"
+        ? ORD.reduce(function (s, k) { return s + n0((S.costLive || {})[k]); }, 0)
+        : n0((S.costLive || {})[S.filter]);
       totEl.title = "평가금 + 현금 − 예상 매도비용·세금 = 지금 팔면 받는 금액(정산 예상)"
-        + (cc ? " · 매도비용·세금 " + mAmt(cc) + "원" : "");
+        + (ccl ? " · 매도비용·세금 " + mAmt(ccl) + "원" : "");
     }
     var td = todayOf(S.filter), sp = $id("totDl") ? $id("totDl").querySelector("span") : null;
     if (sp) {
@@ -2675,7 +2706,7 @@
       setTxt(rows[i].querySelector(".aw"), S.payload ? w.toFixed(1) + "%" : "\u2014");
       rows[i].querySelector(".bar i").style.width = w.toFixed(1) + "%";
       rows[i].title = a.label + " " + mAmt(v) + "\uc6d0"
-        + (S.cost0 && S.cost0[k] ? " · 매도비용·세금 " + mAmt(S.cost0[k]) + "\uc6d0 반영(정산 예상)" : "");
+        + (S.costLive && S.costLive[k] ? " · 매도비용·세금 " + mAmt(S.costLive[k]) + "\uc6d0 반영(정산 예상)" : "");
     }
     var spec = "";
     ORD.forEach(function (k) {
