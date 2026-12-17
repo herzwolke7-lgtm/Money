@@ -2346,6 +2346,24 @@
   };
 
   function n0(v) { var n = Number(v); return isFinite(n) ? n : 0; }
+
+  /* ── 매도비용(수수료+거래세) 모델 — index.html 과 같은 식 — 2026-12-17 ─────
+     평가손익 = '지금 팔면 실현되는 손익' — 매도 수수료·거래세를 뺀 순액.
+       키움 일반 국내주식 : 증권거래세 0.05% + 농특세 0.15% + 매도수수료 0.015% = 0.215%
+       키움 일반 ETF      : 거래세 0% + 매도수수료 0.015%
+       키움 ISA·토스 연금 : 국내상장 ETF → 0.015%
+       미래에셋           : 미국주식 온라인 매도 0.25% (SEC Fee·환전 스프레드 제외)
+       OKX                : 테이커 0.05% (선물 청산 — 지금은 포지션 없음)
+     키움 API 는 평가손익에 매도비용을 이미 넣어 준다(내재 ~0.23%) — 기준가에서는 원본 pl 을 그대로. */
+  var FEE = { krStock: 0.00215, krEtf: 0.00015, usStock: 0.0025, okx: 0.0005 };
+  var ETF_NAME = /^(TIGER|KODEX|ACE|SOL|PLUS|RISE|KB|HANARO|ARIRANG|TIMEFOLIO|TREX|FOCUS|히어로즈|마이다스|파워|WON|SUN|BNK|에스앤피)/;
+  function feeRateOf(acct, name) {
+    if (acct === "kiwoom") return ETF_NAME.test(String(name || "")) ? FEE.krEtf : FEE.krStock;
+    if (acct === "isa" || acct === "toss") return FEE.krEtf;
+    if (acct === "mirae") return FEE.usStock;
+    return FEE.okx;
+  }
+  var NET_SRC = { kiwoom: true, isa: false, toss: false, mirae: false };   // 원본 pl 에 매도비용이 들어 있는 계좌
   function f0(v) { return Math.round(n0(v)).toLocaleString("ko-KR"); }
   function fq(v) { return n0(v).toLocaleString("ko-KR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function fw(v) { var n = Math.round(n0(v)); return (n > 0 ? "+" : n < 0 ? "\u2212" : "") + Math.abs(n).toLocaleString("ko-KR"); }
@@ -2436,20 +2454,36 @@
       holdStocks(k).forEach(function (s) {
         var nm = String(s.name || ""), cleanNm = nm.replace(/^\*/, "");
         hold.push({ acct: acct, name: nm, code: CODES[nm] || CODES[cleanNm] || "",
-          qty: n0(s.qty), avg: n0(s.avg), cur: n0(s.cur), evlt0: n0(s.evlt) || Math.round(n0(s.cur) * n0(s.qty)) });
+          qty: n0(s.qty), avg: n0(s.avg), cur: n0(s.cur), pl0: n0(s.pl),
+          evlt0: n0(s.evlt) || Math.round(n0(s.cur) * n0(s.qty)) });
       });
     });
     ((S.payload || {}).latest || {}).toss && (((S.payload || {}).latest.toss || {}).stocks || []).forEach(function (s) {
       hold.push({ acct: "toss", name: String(s.name || ""), code: String(s.code || ""),
-        qty: n0(s.qty), avg: n0(s.avg), cur: n0(s.cur), evlt0: n0(s.evlt) || Math.round(n0(s.cur) * n0(s.qty)) });
+        qty: n0(s.qty), avg: n0(s.avg), cur: n0(s.cur), pl0: n0(s.pl),
+        evlt0: n0(s.evlt) || Math.round(n0(s.cur) * n0(s.qty)) });
     });
     // 미래에셋 미국주식 — 소수점 수량(0.031952주)과 원화 평단·현재가는 data.json 그대로 쓰고,
     // 현재가만 실시간 달러 시세 × 원/달러로 다시 잡는다(파일 원화값과 섞이지 않게).
     (((S.payload || {}).latest || {}).mirae || {}).stocks && (((S.payload || {}).latest || {}).mirae.stocks || []).forEach(function (s) {
       hold.push({ acct: "mirae", name: String(s.name || ""), code: String(s.code || ""),
-        qty: n0(s.qty), avg: n0(s.avg), cur: n0(s.cur), evlt0: n0(s.evlt) || Math.round(n0(s.cur) * n0(s.qty)), us: true });
+        qty: n0(s.qty), avg: n0(s.avg), cur: n0(s.cur), pl0: n0(s.pl),
+        evlt0: n0(s.evlt) || Math.round(n0(s.cur) * n0(s.qty)), us: true });
     });
     hold = hold.filter(function (h) { return h.name && h.qty > 0; });
+    // 종목별 매도비용(기준가 기준) — 손익은 이 비용을 뺀 순액, 계좌 금액은 이만큼 빼서 '정산 예상'으로.
+    S.cost0 = {};
+    hold.forEach(function (h) {
+      h.buy = h.avg * h.qty;
+      h.fee0 = Math.round(h.cur * h.qty * feeRateOf(h.acct, h.name));
+      S.cost0[h.acct] = (S.cost0[h.acct] || 0) + h.fee0;
+    });
+    ORD.forEach(function (k) {
+      if (!NET_SRC[k] && hold.some(function (h) { return h.acct === k; })) S.base[k] = n0(S.base[k]) - (S.cost0[k] || 0);
+    });
+    S.costSum = ORD.reduce(function (s, k) { return s + n0(S.cost0[k]); }, 0);
+    S.totBase = 0;
+    ORD.forEach(function (k) { S.totBase += S.base[k]; });
     // B15 — CODES 하드코딩에 없는 종목은 젠포트 표·data.json 코드로 폴백
     hold.forEach(function (h) {
       if (!h.code && !h.us) { var cc = gpCode(h.name); if (cc) h.code = cc; else h.nocode = true; }
@@ -2484,11 +2518,14 @@
       h.px = px;
       // 평가금은 index.html 과 같은 1원 반올림 — 계좌 합계가 1원도 어긋나지 않게.
       h.evlt = px === h.cur ? h.evlt0 : Math.round(px * h.qty);
-      h.rt = h.avg ? (px / h.avg - 1) * 100 : 0;
-      h.pl = (px - h.avg) * h.qty;
+      // 매도 수수료·거래세를 뺀 순손익(기준가에서는 파일 원본 그대로 — 키움 HTS 와 1원 일치).
+      h.fee = Math.round(px * h.qty * feeRateOf(h.acct, h.name));
+      h.pl = (NET_SRC[h.acct] ? n0(h.pl0) : n0(h.pl0) - h.fee0) + (h.evlt - h.evlt0) - (h.fee - h.fee0);
+      // 수익률 = 손익 / 매입금액 (파일·index.html 과 같은 기준)
+      h.rt = h.buy ? (h.pl / h.buy) * 100 : 0;
       h.pct = h.us ? null : (q && q.pct != null ? n0(q.pct) : null);
       if (!h.us && q && q.diff != null) { var dl = n0(q.diff) * h.qty; stockPl += dl; plBy[h.acct] = (plBy[h.acct] || 0) + dl; }
-      byAcct[h.acct] += h.evlt - h.evlt0;
+      byAcct[h.acct] += (h.evlt - h.evlt0) - (h.fee - h.fee0);
       holdSum += h.evlt;
     });
     ORD.forEach(function (k) { byAcct[k] = Math.round((S.base[k] || 0) + byAcct[k]); });
@@ -2602,6 +2639,11 @@
       if (S._totSeen) pulse(totEl);
     }
     S._totSeen = true;
+    if (totEl) {
+      var cc = S.filter === "all" ? S.costSum : n0(S.cost0 && S.cost0[S.filter]);
+      totEl.title = "평가금 + 현금 − 예상 매도비용·세금 = 지금 팔면 받는 금액(정산 예상)"
+        + (cc ? " · 매도비용·세금 " + mAmt(cc) + "원" : "");
+    }
     var td = todayOf(S.filter), sp = $id("totDl") ? $id("totDl").querySelector("span") : null;
     if (sp) {
       setTxt(sp, S.payload ? (mSgn(td.krw) + "원 (" + fp(td.pct, 2) + ")") : "\u2014");
@@ -2632,7 +2674,8 @@
       ap.className = "ap " + cls(t.pct);
       setTxt(rows[i].querySelector(".aw"), S.payload ? w.toFixed(1) + "%" : "\u2014");
       rows[i].querySelector(".bar i").style.width = w.toFixed(1) + "%";
-      rows[i].title = a.label + " " + mAmt(v) + "\uc6d0";
+      rows[i].title = a.label + " " + mAmt(v) + "\uc6d0"
+        + (S.cost0 && S.cost0[k] ? " · 매도비용·세금 " + mAmt(S.cost0[k]) + "\uc6d0 반영(정산 예상)" : "");
     }
     var spec = "";
     ORD.forEach(function (k) {

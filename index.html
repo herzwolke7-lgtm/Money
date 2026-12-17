@@ -12689,19 +12689,55 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
       return c ? qtPxOf(c) : 0;
     }
 
+    /* ── 매도비용(수수료+거래세) 모델 — 2026-12-17 ─────────────────────────────
+       평가손익 = '지금 팔면 실현되는 손익' — 매도 수수료·거래세를 뺀 순액으로 보여 준다.
+         키움 일반 국내주식 : 증권거래세 0.05% + 농특세 0.15% + 매도수수료 0.015% = 0.215%
+         키움 일반 ETF      : 거래세 0%(ETF 면세) + 매도수수료 0.015%
+         키움 ISA·토스 연금 : 국내상장 ETF → 매도수수료 0.015%
+         미래에셋           : 미국주식 온라인 매도 0.25% (SEC Fee·환전 스프레드는 뺀 값)
+         OKX                : 테이커 0.05% (선물 청산 — 지금은 포지션 없음)
+       키움 API 는 평가손익에 매도비용을 이미 넣어 준다(내재 ~0.23%) — 기준가에서는 원본 pl 을 그대로 쓴다. */
+    const FEE = { krStock: 0.00215, krEtf: 0.00015, usStock: 0.0025, okx: 0.0005 };
+    const ETF_NAME = /^(TIGER|KODEX|ACE|SOL|PLUS|RISE|KB|HANARO|ARIRANG|TIMEFOLIO|TREX|FOCUS|히어로즈|마이다스|파워|WON|SUN|BNK|에스앤피)/;
+    function feeRateOf(k, name) {
+      const a = k === "kiwoom_isa" ? "isa" : k;
+      if (a === "kiwoom") return ETF_NAME.test(String(name || "")) ? FEE.krEtf : FEE.krStock;
+      if (a === "isa" || a === "toss") return FEE.krEtf;
+      if (a === "mirae") return FEE.usStock;
+      return FEE.okx;
+    }
+    // 원본 pl 에 매도비용이 이미 들어 있는 계좌 — 기준가에서는 원본을 그대로 쓴다(키움 API).
+    const NET_SRC = { kiwoom: true, kiwoom_isa: false, toss: false, mirae: false };
+
     // 시세를 반영하기 전의 파일 기준값 — 시세 델타를 더해 계좌 합계를 다시 만든다.
+    // rows 는 종목별 기준값(기준가·평가금·손익·매도비용)이고 stocks 배열에 붙여 둔다 —
+    // 시세로 덮어쓴 값이 다음 기준이 되지 않게(키움 라이브 교체 때만 새 배열 = 새 기준).
     function qtCaptureBase() {
       if (!payload) return;
       const b = {};
       ["kiwoom", "kiwoom_isa", "toss", "mirae"].forEach(k => {
         const a = (payload.latest || {})[k] || {};
         const st = Array.isArray(a.stocks) ? a.stocks : [];
+        if (!st.__feeBase) {
+          st.__feeBase = st.map(x => {
+            const cur = Number(x.cur || 0), qty = Number(x.qty || 0), avg = Number(x.avg || 0);
+            return {
+              cur, buy: avg * qty,
+              evlt: Number.isFinite(Number(x.evlt)) ? Number(x.evlt) : Math.round(cur * qty),
+              pl: Number.isFinite(Number(x.pl)) ? Number(x.pl) : Math.round((cur - avg) * qty),
+              fee: Math.round(cur * qty * feeRateOf(k, x.name)),
+            };
+          });
+        }
+        const rows = st.__feeBase;
         b[k] = {
-          evlt: st.reduce((s, x) => s + Number(x.evlt || 0), 0),
-          pl: st.reduce((s, x) => s + Number(x.pl || 0), 0),
+          evlt: rows.reduce((s, x) => s + x.evlt, 0),
+          pl: rows.reduce((s, x) => s + x.pl, 0),
+          fee: rows.reduce((s, x) => s + x.fee, 0),
           totalEst: Number(a.total_est_krw || 0),
           totPur: Number(a.tot_pur_krw || 0),
           totPl: Number(a.tot_pl_krw || 0),
+          rows,
         };
       });
       QT.base = b;
@@ -12731,70 +12767,73 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
       ["kiwoom", "kiwoom_isa", "toss"].forEach(k => {
         const a = (payload.latest || {})[k];
         if (!a || !Array.isArray(a.stocks) || !a.stocks.length) return;
-        let evlt = 0, pl = 0, got = 0;
-        a.stocks.forEach(s => {
-          const q = QT.quotes[qtCodeOf(s.name)];
-          if (q && Number(q.price) > 0) {
-            const px = Number(q.price), qty = Number(s.qty || 0), avg = Number(s.avg || 0);
-            if (px !== Number(s.cur)) moved = true;
-            s.cur = px;
-            s.evlt = Math.round(px * qty);
-            s.pl = Math.round((px - avg) * qty);
-            // 키움 화면의 수익률은 '평가금액 대비 손익'이라 같은 방식으로 맞춘다.
-            s.rt = s.evlt ? +((s.pl / s.evlt) * 100).toFixed(2) : 0;
-            got += 1;
-          }
-          evlt += Number(s.evlt || 0);
-          pl += Number(s.pl || 0);
+        const b = QT.base[k] || { rows: [], evlt: 0, pl: 0, fee: 0, totalEst: 0, totPur: 0, totPl: 0 };
+        const netSrc = !!NET_SRC[k];
+        let evlt = 0, pl = 0, fee = 0, got = 0;
+        a.stocks.forEach((s, i) => {
+          const bs = b.rows[i];
+          const qty = Number(s.qty || 0), q = QT.quotes[qtCodeOf(s.name)];
+          if (!bs) { evlt += Number(s.evlt || 0); pl += Number(s.pl || 0); return; }
+          const live = !!(q && Number(q.price) > 0);
+          const px = live ? Number(q.price) : Number(s.cur || 0);
+          const feeNow = Math.round(px * qty * feeRateOf(k, s.name));
+          if (live) { if (px !== Number(s.cur)) moved = true; got += 1; }
+          s.cur = px;
+          s.evlt = px === bs.cur ? bs.evlt : Math.round(px * qty);   // 기준가에서는 파일 값 그대로
+          // 기준가에서는 원본 손익(키움은 매도비용 반영분)을 100% 그대로, 움직이면 평가금 변동에서
+          // 매도비용 변동분만 빼서 '지금 팔면 실현되는 손익'을 유지한다.
+          s.pl = (netSrc ? bs.pl : bs.pl - bs.fee) + (s.evlt - bs.evlt) - (feeNow - bs.fee);
+          // 수익률 = 손익 / 매입금액 — 키움·토스·미래에셋 파일과 같은 기준(평가금 대비가 아니다).
+          s.rt = bs.buy ? +((s.pl / bs.buy) * 100).toFixed(2) : 0;
+          evlt += s.evlt; pl += s.pl; fee += feeNow;
         });
-        if (!got) return;
-        hit += got;
-        const b = QT.base[k];
         const dEvlt = Math.round(evlt - b.evlt);
-        const dPl = Math.round(pl - b.pl);
+        const dFee = Math.round(fee - b.fee);
         a.tot_evlt_krw = Math.round(evlt);
-        a.tot_pl_krw = Math.round(b.totPl + dPl);
+        a.tot_pl_krw = Math.round((netSrc ? b.totPl : b.totPl - b.fee) + (pl - (netSrc ? b.pl : b.pl - b.fee)));
         a.tot_prft_rt = b.totPur ? +((a.tot_pl_krw / b.totPur) * 100).toFixed(2) : 0;
+        // 원본에 매도비용이 없는 계좌는 기준가분(b.fee)을 빼서 추정자산 = '정산 예상금'으로 맞춘다.
         a.total_est_krw = b.totalEst
-          ? Math.round(b.totalEst + dEvlt)
-          : Math.round(evlt + Number(a.d2_deposit_krw || 0));
+          ? Math.round(b.totalEst - (netSrc ? 0 : b.fee) + dEvlt - dFee)
+          : Math.round(evlt + Number(a.d2_deposit_krw || 0) - (netSrc ? 0 : fee));
         if (k === "toss") a.price_updated_at = qtClock();
+        if (got) hit += got;
       });
       // 해외(미국) — 달러 현재가 × 실시간 원/달러. 매입 평단은 파일의 원화 값(그때 환율)을 그대로 쓴다.
       const mr = (payload.latest || {}).mirae;
       if (mr && Array.isArray(mr.stocks) && mr.stocks.length) {
         const fx = qtFxRate();
-        let evlt = 0, pl = 0, got = 0;
-        mr.stocks.forEach(s => {
-          const q = qtUsOf(s.code || qtCodeOf(s.name));
-          if (q && Number(q.price) > 0 && fx > 0) {
-            const usd = Number(q.price);
-            const px = Math.round(usd * fx);
-            if (px !== Number(s.cur)) moved = true;
-            const qty = Number(s.qty || 0), avg = Number(s.avg || 0);
-            s.cur_usd = usd; s.cur = px; s.evlt = Math.round(px * qty);
-            s.pl = Math.round(s.evlt - avg * qty);
-            s.rt = avg * qty ? +((s.pl / (avg * qty)) * 100).toFixed(2) : 0;
-            s.fx = fx; s.live = true;
-            got += 1;
-          }
-          evlt += Number(s.evlt || 0);
-          pl += Number(s.pl || 0);
+        const b = QT.base.mirae || { rows: [], evlt: 0, pl: 0, fee: 0, totalEst: 0, totPur: 0, totPl: 0 };
+        const netSrc = !!NET_SRC.mirae;
+        let evlt = 0, pl = 0, fee = 0, got = 0;
+        mr.stocks.forEach((s, i) => {
+          const bs = b.rows[i];
+          const qty = Number(s.qty || 0), q = qtUsOf(s.code || qtCodeOf(s.name));
+          if (!bs) { evlt += Number(s.evlt || 0); pl += Number(s.pl || 0); return; }
+          const live = !!(q && Number(q.price) > 0 && fx > 0);
+          let px = Number(s.cur || 0);
+          if (live) { const usd = Number(q.price); px = Math.round(usd * fx); s.cur_usd = usd; s.fx = fx; s.live = true; }
+          const feeNow = Math.round(px * qty * feeRateOf("mirae", s.name));
+          if (live) { if (px !== Number(s.cur)) moved = true; got += 1; }
+          s.cur = px;
+          s.evlt = px === bs.cur ? bs.evlt : Math.round(px * qty);
+          s.pl = (netSrc ? bs.pl : bs.pl - bs.fee) + (s.evlt - bs.evlt) - (feeNow - bs.fee);
+          s.rt = bs.buy ? +((s.pl / bs.buy) * 100).toFixed(2) : 0;
+          evlt += s.evlt; pl += s.pl; fee += feeNow;
         });
-        if (got) {
-          hit += got;
-          const b = QT.base.mirae || { evlt: 0, pl: 0, totalEst: 0 };
-          const dEvlt = Math.round(evlt - b.evlt);
-          mr.tot_evlt_krw = Math.round(evlt);
-          mr.tot_pl_krw = Math.round(Number(b.totPl || 0) + (pl - Number(b.pl || 0)));
-          mr.tot_prft_rt = b.totPur ? +((mr.tot_pl_krw / b.totPur) * 100).toFixed(2) : 0;
-          mr.total_est_krw = b.totalEst ? Math.round(b.totalEst + dEvlt) : Math.round(evlt + Number(mr.cash_krw || 0));
-          mr.price_updated_at = qtClock();
-          mr.fx_rate = fx;
-        }
+        const dEvlt = Math.round(evlt - b.evlt), dFee = Math.round(fee - b.fee);
+        mr.tot_evlt_krw = Math.round(evlt);
+        mr.tot_pl_krw = Math.round((netSrc ? b.totPl : b.totPl - b.fee) + (pl - (netSrc ? b.pl : b.pl - b.fee)));
+        mr.tot_prft_rt = b.totPur ? +((mr.tot_pl_krw / b.totPur) * 100).toFixed(2) : 0;
+        mr.total_est_krw = b.totalEst
+          ? Math.round(b.totalEst - (netSrc ? 0 : b.fee) + dEvlt - dFee)
+          : Math.round(evlt + Number(mr.cash_krw || 0) - (netSrc ? 0 : fee));
+        mr.price_updated_at = qtClock();
+        if (fx > 0) mr.fx_rate = fx;
+        if (got) hit += got;
       }
-      if (!hit) return false;
       syncPeriodSummaryNow();
+      if (!hit) return false;
       return moved;
     }
 
@@ -12936,6 +12975,8 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
     function qtStart() {
       qtBuildMap();
       qtCaptureBase();
+      // 파일 원본 기준으로 손익·수익률을 한 번 정리한다(매도 수수료·거래세 반영) — 첫 시세까지 기다리지 않게.
+      try { qtApply(); if (currentMode === "portfolio") renderAll(); } catch (e) {}
       if (!QT.pollTimer) qtCycle();
       if (!QT.chartTimer) {
         QT.chartTimer = setInterval(() => {
@@ -16476,10 +16517,17 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
       const isaEvlt = Number(isa.tot_evlt_krw || 0);
       const isaCash = Number(isa.d2_deposit_krw || 0);
       const isaSt = isaStatus();
+      // 계좌 줄의 '주식 + 현금'이 계좌 금액(매도비용을 뺀 정산 예상)과 1원까지 맞도록 차감액을 함께 적는다.
+      const feeLine = (stk, cash, val) => {
+        const gap = Math.max(0, Math.round(Number(stk || 0) + Number(cash || 0) - Number(val || 0)));
+        return gap > 0
+          ? nwJoin([`주식 ${Number(stk || 0).toLocaleString()}`, `현금 ${Number(cash || 0).toLocaleString()}`, `매도비용·세금 ${gap.toLocaleString()}`])
+          : nwJoin([`주식 ${Number(stk || 0).toLocaleString()}`, `현금 ${Number(cash || 0).toLocaleString()}`]);
+      };
       const isaSub = isaSt.kind === "error"
         ? "ISA 조회 실패 · 다음 동기화에 재시도"
         : (Number(isa.total_est_krw || 0) > 0
-          ? nwJoin([`주식 ${isaEvlt.toLocaleString()}`, `현금 ${isaCash.toLocaleString()}`])
+          ? feeLine(isaEvlt, isaCash, isa.total_est_krw)
           : (isaSt.kind === "stale" ? "마지막 성공값 · 이후 갱신 없음" : "PC 동기화 대기 (미연동)"));
 
       if (currentAcct === "all") {
@@ -16488,10 +16536,7 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
         setHeroVal(valEl, total);
         // 현금은 계좌별 D+2 추정예수금을 더한다. OKX는 USDT 현금성 자산이 전부.
         const kwCash = kw.d2_deposit_krw || 0;
-        const kwFeeGap = Math.max(0, (kw.tot_evlt_krw || 0) + kwCash - (kw.total_est_krw || 0));
-        const kwCashLine = kwFeeGap > 0
-          ? nwJoin([`주식 ${kw.tot_evlt_krw.toLocaleString()}`, `현금 ${kwCash.toLocaleString()}`, `매도비용·세금 ${kwFeeGap.toLocaleString()}`])
-          : nwJoin([`주식 ${kw.tot_evlt_krw.toLocaleString()}`, `현금 ${kwCash.toLocaleString()}`]);
+        const kwCashLine = feeLine(kw.tot_evlt_krw, kwCash, kw.total_est_krw);
         const okxCash = okx.total_krw || 0;
         // ISA 조회가 실패해 숫자를 못 믿을 때는 합산에서 빼 둔다(0원으로 단정하지도, 남은 값으로 더하지도 않는다).
         const isaEvltX = isaSt.kind === "error" ? 0 : isaEvlt;
@@ -16503,7 +16548,7 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
         const stkEvlt = (kw.tot_evlt_krw || 0) + isaEvltX + tossEvlt + miraeEvlt;
         const cashTotal = kwCash + isaCashX + tossCash + okxCash + miraeCash;
         const miraeSub = miraeV > 0
-          ? nwJoin([`주식 ${Number(mirae.tot_evlt_krw || 0).toLocaleString()}`, `현금 ${Number(mirae.cash_krw || 0).toLocaleString()}`])
+          ? feeLine(miraeEvlt, miraeCash, mirae.total_est_krw)
           : "캡처 대기 · 12/12 0원으로 시작";
         // 비중의 분모는 '주식 평가금액 + 실제 현금'이다(추정자산은 매도비용·세금을 빼서 작다).
         const ratioBase = stkEvlt + cashTotal;
@@ -16533,7 +16578,7 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
         kpiGrid.innerHTML =
           acctRowHtml("키움 일반", "5280-4774", kwCashLine, neVal(kw.total_est_krw)) +
           acctRowHtml("키움 ISA", "6689-0572", isaSub, neVal(isa.total_est_krw, isaSt.kind === "error")) +
-          acctRowHtml("토스 연금저축", "토스증권", `주식 ${tossEvlt.toLocaleString()} · 현금 ${tossCash.toLocaleString()}`, neVal(toss.total_est_krw)) +
+          acctRowHtml("토스 연금저축", "토스증권", feeLine(tossEvlt, tossCash, toss.total_est_krw), neVal(toss.total_est_krw)) +
           rowMirae + rowOkx;
         // '주식 평가금액' 합계 줄은 뻤다 — 히어로의 현금·주식 비중과 보유 종목 줄의 합계가 이미 같은 숫자를 보여 준다.
         kwCard.style.display = "block"; isaCard.style.display = "block"; tossCard.style.display = "block";
