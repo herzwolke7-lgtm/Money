@@ -2571,6 +2571,8 @@
     S.hold.forEach(function (h) {
       out.rows.push({ acct: h.acct, name: h.name, code: h.code || "", qty: h.qty, avg: h.avg, px: h.px, evlt: h.evlt, pl: h.pl, rt: h.rt });
     });
+    var td = ((S.payload.period_summary || {}).today || {}).all || {};
+    out.today = { from: n0(td.from_total_krw), flow: n0(td.net_flow_krw), chg: n0(td.asset_change_krw), inv: n0(td.inv_return_krw), pct: n0(td.inv_pct) };
     return out;
   };
 

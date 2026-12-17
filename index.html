@@ -12577,6 +12577,8 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
         }));
       });
       out.accts.okx = { total: Number(((payload.latest || {}).okx || {}).total_krw || 0) };
+      const td = ((payload.period_summary || {}).today || {}).all || {};
+      out.today = { from: Number(td.from_total_krw || 0), flow: Number(td.net_flow_krw || 0), chg: Number(td.asset_change_krw || 0), inv: Number(td.inv_return_krw || 0), pct: Number(td.inv_pct || 0) };
       return out;
     };
 
