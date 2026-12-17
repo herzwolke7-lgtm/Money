@@ -2030,7 +2030,7 @@
   <section class="center">
     <section class="home" id="home" aria-label="모바일 홈">
       <div class="hm-card hm-spark" id="hmSparkCard" role="button" tabindex="0" aria-label="오늘 총자산 추이 — 차트 탭으로 이동">
-        <div class="hl"><span>오늘 총자산 추이</span><span class="hlr"><b id="hmSparkVal">—</b><i class="hm-chev" aria-hidden="true">›</i></span></div>
+        <div class="hl"><span id="hmSparkLbl">오늘 총자산 추이</span><span class="hlr"><b id="hmSparkVal">—</b><i class="hm-chev" aria-hidden="true">›</i></span></div>
         <svg id="hmSpark" role="img" aria-label="오늘 총자산 미니 차트"></svg>
       </div>
       <div class="hm-card">
@@ -2290,11 +2290,11 @@
     "ACE 미국S&P500": "360200", "TIGER 미국배당다우존스": "458730"
   };
   var ACCT = {
-    kiwoom: { key: "kiwoom_krw", ps: "kiwoom", label: "키움 일반", sub: "5280", short: "키움", color: "#F04452" },
-    isa:    { key: "kiwoom_isa_krw", ps: "kiwoom_isa", label: "키움 ISA", sub: "6689", short: "ISA", color: "#E8B34B" },
-    toss:   { key: "toss_krw", ps: "toss", label: "토스 연금", sub: "연금", short: "토스", color: "#4CAF7D" },
-    okx:    { key: "okx_krw", ps: "okx", label: "OKX", sub: "USDT", short: "OKX", color: "#3182F6" },
-    mirae:  { key: "mirae_krw", ps: "mirae", label: "미래에셋", sub: "웰스", short: "미래", color: "#9B7BD6" }
+    kiwoom: { key: "kiwoom_krw", ps: "kiwoom", label: "키움 일반", sub: "5280", short: "키움", color: "#F04452", src: "키움" },
+    isa:    { key: "kiwoom_isa_krw", ps: "kiwoom_isa", label: "키움 ISA", sub: "6689", short: "ISA", color: "#E8B34B", src: "키움ISA" },
+    toss:   { key: "toss_krw", ps: "toss", label: "토스 연금", sub: "연금", short: "토스", color: "#4CAF7D", src: "토스연금" },
+    okx:    { key: "okx_krw", ps: "okx", label: "OKX", sub: "USDT", short: "OKX", color: "#3182F6", src: "OKX" },
+    mirae:  { key: "mirae_krw", ps: "mirae", label: "미래에셋", sub: "웰스", short: "미래", color: "#9B7BD6", src: "미래에셋" }
   };
   var ORD = ["kiwoom", "isa", "toss", "okx", "mirae"];
   // 계좌 키 ↔ data.json latest·period_summary 키
@@ -2474,7 +2474,7 @@
   }
 
   function compute() {
-    var byAcct = {}, fx = fxRate(), stockPl = 0, holdSum = 0;
+    var byAcct = {}, plBy = {}, fx = fxRate(), stockPl = 0, holdSum = 0;
     ORD.forEach(function (k) { byAcct[k] = 0; });
     S.hold.forEach(function (h) {
       // 해외는 달러 시세 × 실시간 원/달러, 국내는 워커 5초 시세. 없으면 파일 값 그대로.
@@ -2487,7 +2487,7 @@
       h.rt = h.avg ? (px / h.avg - 1) * 100 : 0;
       h.pl = (px - h.avg) * h.qty;
       h.pct = h.us ? null : (q && q.pct != null ? n0(q.pct) : null);
-      if (!h.us && q && q.diff != null) stockPl += n0(q.diff) * h.qty;
+      if (!h.us && q && q.diff != null) { var dl = n0(q.diff) * h.qty; stockPl += dl; plBy[h.acct] = (plBy[h.acct] || 0) + dl; }
       byAcct[h.acct] += h.evlt - h.evlt0;
       holdSum += h.evlt;
     });
@@ -2497,6 +2497,7 @@
     S.byAcct = byAcct;
     S.holdSum = holdSum;
     S.stockPl = stockPl;
+    S.plBy = plBy;
     var tot = 0;
     ORD.forEach(function (k) { tot += byAcct[k] || 0; });
     S.tot = tot;
@@ -2531,6 +2532,15 @@
     var row = ps[(ACCT[k] || {}).ps || k] || {};
     return { pct: n0(row.inv_pct), krw: n0(row.inv_return_krw) };
   }
+
+  /* ── 계좌 필터가 고른 계좌의 값 — 상단 금액·자산추이·기간 성과·홈 미니 차트가 같은 숫자를 쓰게 한 곳에 모은다 ── */
+  function accTot() { return S.filter === "all" ? S.tot : n0(S.byAcct[S.filter]); }
+  function accFld() { return S.filter === "all" ? "total_krw" : (ACCT[S.filter] || {}).key; }   // history·snapshots 의 계좌 필드
+  function psRow(rng) {
+    var ps = ((S.payload || {}).period_summary || {})[rng] || {};
+    return ps[S.filter === "all" ? "all" : PSKEY[S.filter]] || {};
+  }
+  function assetTitle() { return S.filter === "all" ? "총자산 추이" : (ACCT[S.filter] || {}).label + " 자산 추이"; }
 
   /* ── 티커 테이프 (값만 갱신 — DOM 재생성 없음) ───────── */
   var TAPE = [
@@ -2584,22 +2594,24 @@
 
   /* ── 좌측: 총자산 · 계좌북 · 오늘 ───────────────────── */
   function paintTotal() {
-    var totEl = $id("tot"), totTxt = mAmt(S.tot) + "<s>원</s>";
+    // 계좌를 고르면 큰 금액·오늘 등락·5초 시세 반영분도 그 계좌 값 (기준값도 계좌 기준)
+    var val = accTot(), base = S.filter === "all" ? S.totBase : n0(S.base[S.filter]), liveD = val - base;
+    var totEl = $id("tot"), totTxt = mAmt(val) + "<s>원</s>";
     if (totEl && totEl.innerHTML !== totTxt) {
       totEl.innerHTML = totTxt;
       if (S._totSeen) pulse(totEl);
     }
     S._totSeen = true;
-    var td = todayOf("all"), sp = $id("totDl") ? $id("totDl").querySelector("span") : null;
+    var td = todayOf(S.filter), sp = $id("totDl") ? $id("totDl").querySelector("span") : null;
     if (sp) {
       setTxt(sp, S.payload ? (mSgn(td.krw) + "원 (" + fp(td.pct, 2) + ")") : "\u2014");
       sp.className = cls(td.krw);
     }
     setTxt($id("totLbl"), S.filter === "all" ? "내 총자산(5계좌)" : (ACCT[S.filter] || {}).label + " 자산");
     setTxt($id("srcTs"), S.baseTs || "\u2014");
-    var sb = $id("srcBase"); if (sb) setTxt(sb, mAmt(S.totBase));
+    var sb = $id("srcBase"); if (sb) setTxt(sb, mAmt(base));
     var lv = $id("srcLive");
-    if (lv) { setTxt(lv, mSgn(S.totLive)); lv.className = cls(S.totLive); }
+    if (lv) { setTxt(lv, mSgn(liveD)); lv.className = cls(liveD); }
     var bd = $id("dataBadge");
     if (bd) {
       var warn = (S.deadAccts && S.deadAccts.length) || NET.fail >= 2;
@@ -2649,9 +2661,8 @@
   }
   /* ── 우측 레일: 기간 성과 (차트 탭이 고른 기간의 숫자) ─────── */
   function paintPerf() {
-    var ps = ((S.payload || {}).period_summary || {})[S.rng] || {};
-    var a = ps.all || {};
-    setTxt($id("pfRng"), RNG_LABEL[S.rng] || "—");
+    var ps = ((S.payload || {}).period_summary || {})[S.rng] || {}, a = psRow(S.rng);
+    setTxt($id("pfRng"), (RNG_LABEL[S.rng] || "—") + (S.filter === "all" ? "" : " · " + (ACCT[S.filter] || {}).label));
     setTxt($id("pfBasis"), ps.from_label ? ps.from_label + " 기준" : "기록 없음");
     var inv = n0(a.inv_return_krw), pct = n0(a.inv_pct), chg = n0(a.asset_change_krw), flow = n0(a.net_flow_krw);
     var setP = function (id, txt, v) {
@@ -2670,16 +2681,19 @@
   }
 
   function paintToday() {
-    var t = todayOf("all");
+    // 위 큰 금액과 같은 계좌 기준 — '오늘' 카드만 총자산으로 남으면 같은 이름의 숫자가 두 개가 된다
+    var f = S.filter === "all" ? null : S.filter, t = todayOf(S.filter);
+    var liveD = accTot() - (f ? n0(S.base[f]) : S.totBase);
+    var spl = f ? n0(S.plBy[f]) : S.stockPl;
     var inv = $id("tInv");
     inv.textContent = mSgn(t.krw) + "원 (" + fp(t.pct, 2) + ")";
     inv.className = cls(t.krw);
     var lv = $id("tLive");
-    lv.textContent = mSgn(S.totLive) + "원";
-    lv.className = cls(S.totLive);
+    lv.textContent = mSgn(liveD) + "원";
+    lv.className = cls(liveD);
     var sp = $id("tStock");
-    sp.textContent = mSgn(S.stockPl) + "원";
-    sp.className = cls(S.stockPl);
+    sp.textContent = mSgn(spl) + "원";
+    sp.className = cls(spl);
     var k = S.idx.KOSPI, ke = $id("tKospi");
     if (k) { ke.textContent = fq(k.price) + " " + fp(k.pct, 2); ke.className = cls(k.pct); }
   }
@@ -2968,17 +2982,19 @@
   }
   function assetPoints() {
     // v34 — 기간 탭: 오늘은 분 단위, 나머지는 날짜로 잘라 그린다(period_summary 와 같은 구간).
+    // v49 — 계좌를 고르면 그 계좌 필드로 그린다. 0원(개설 전)인 날은 거르므로 없는 날짜를 0으로 늘리지 않는다.
+    var fld = accFld();
     if (S.rng === "today") {
       var tp = todayPoints();
       if (tp.length >= 2) return tp;
       // 오늘 기록이 한 점뿐이면(장 시작 전) 어제·오늘 두 점으로 — 빈 차트보다 하루 변화가 낫다.
       return ((S.payload || {}).history || []).slice(-2).map(function (h) {
-        return { t: new Date(h.ts).getTime(), v: n0(h.total_krw) };
+        return { t: new Date(h.ts).getTime(), v: n0(h[fld]) };
       }).filter(function (p) { return p.v > 0 && isFinite(p.t); });
     }
     var hist = ((S.payload || {}).history || []);
     var pts = hist.map(function (h) {
-      return { t: new Date(h.ts).getTime(), v: n0(h.total_krw), d: String(h.date || "") };
+      return { t: new Date(h.ts).getTime(), v: n0(h[fld]), d: String(h.date || "") };
     }).filter(function (p) { return p.v > 0 && isFinite(p.t); });
     var days = RNG[S.rng] || 0;
     if (days && hist.length) {
@@ -2987,7 +3003,7 @@
       var cut = c.getFullYear() + "-" + p2(c.getMonth() + 1) + "-" + p2(c.getDate());
       pts = pts.filter(function (p) { return p.d >= cut; });
     }
-    if (pts.length) pts[pts.length - 1] = { t: Date.now(), v: S.tot };
+    if (pts.length) pts[pts.length - 1] = { t: Date.now(), v: accTot() };
     return pts;
   }
   function tagText(v, compact) {
@@ -3016,15 +3032,15 @@
     var hist = ((S.payload || {}).history || []);
     var last = hist[hist.length - 1];
     if (!last) return [];
-    var day = String(last.date || ""), map = {}, pts = [];
+    var day = String(last.date || ""), map = {}, pts = [], fld = accFld();
     ((S.payload || {}).snapshots || []).forEach(function (s) {
       if (String(s.date) !== day) return;
-      var v = n0(s.total_krw), t = new Date(s.ts).getTime();
+      var v = n0(s[fld]), t = new Date(s.ts).getTime();
       if (!(v > 0) || !isFinite(t)) return;
       map[String(s.ts).slice(0, 16)] = { t: t, v: v };
     });
     Object.keys(map).sort().forEach(function (k) { pts.push(map[k]); });
-    if (S.tot > 0) pts.push({ t: Date.now(), v: S.tot });
+    if (accTot() > 0) pts.push({ t: Date.now(), v: accTot() });
     return pts;
   }
   function axisY(svg, W0, H0, pad, vmin, vmax, fmt) {
@@ -3191,9 +3207,10 @@
     return arr.slice(a, b);
   }
   function transferEvents() {
-    var arr = ((S.payload || {}).transfers) || [], map = {};
+    var arr = ((S.payload || {}).transfers) || [], map = {}, src = S.filter === "all" ? null : (ACCT[S.filter] || {}).src;
     arr.forEach(function (t) {
       var d = String(t.date || ""); if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
+      if (src && String(t.source || "") !== src) return;   // 다른 계좌의 입출금 핀은 그리지 않는다
       var krw = n0(t.krw != null ? t.krw : t.qty);
       if (!krw) return;
       var k = String(t.kind || "") === "출금" ? -1 : 1;
@@ -3616,7 +3633,7 @@
     if (cw && (cw.clientWidth < 40 || cw.clientHeight < 40)) { paintChartHead(); return; }
     var h = S.mode === "stock" ? selHold() : null;
     // 5초 틱마다 오늘 마지막 봉·분봉 꼬리가 움직이도록 현재가도 서명에 넣는다
-    var sig = [S.mode, S.bars, S.rng, S.sel, Math.round(S.tot), h ? Math.round(h.px) : 0,
+    var sig = [S.mode, S.bars, S.rng, S.filter, S.sel, Math.round(accTot()), h ? Math.round(h.px) : 0,
       S.sel && S.candleCache[S.sel] ? S.candleCache[S.sel].day.length : 0,
       S.sel && S.intra[S.sel] && S.intra[S.sel].points ? S.intra[S.sel].points.length : 0].join("|");
     if (!force && sig === S.chartSig) { paintChartHead(); return; }
@@ -3664,12 +3681,12 @@
     } else {
       var lab = RNG_LABEL[S.rng] || "";
       var ps = ((S.payload || {}).period_summary || {})[S.rng] || {};
-      var a = ps.all || {};
-      if (nameEl) nameEl.textContent = "총자산 추이";
+      var a = psRow(S.rng);
+      if (nameEl) nameEl.textContent = assetTitle();
       if (codeEl) codeEl.textContent = "";
       setTxt(sub, (S.rng === "today" ? "오늘 장중 분 단위" : lab + " · " + (ps.from_label ? ps.from_label + "부터" : "기록 없음"))
         + " · 입출금 제외 · 5초 갱신");
-      setTxt($id("chVal"), mAmt(S.tot) + "원");
+      setTxt($id("chVal"), mAmt(accTot()) + "원");
       var p2el = $id("chPct");
       var inv = n0(a.inv_return_krw);
       p2el.textContent = mSgn(inv) + "원 (" + fp(n0(a.inv_pct), 2) + ")";
@@ -3726,7 +3743,7 @@
   function paintChartSwitch() {
     var pk = $id("chPickName"), pv = $id("chSwitchPrev"), nx = $id("chSwitchNext"), pb = $id("chPick");
     if (!pk) return;
-    var list = chartList(), nm = "총자산 추이";
+    var list = chartList(), nm = assetTitle();
     var onStock = S.mode === "stock" && !!S.sel;
     if (onStock) { var g = selGroup(S.sel); nm = g ? g.name : String(S.sel); }
     setTxt(pk, nm);
@@ -3760,7 +3777,7 @@
   function openChartPicker() {
     var list = chartList(), n = list.length;
     var assetOn = !(S.mode === "stock" && S.sel);
-    var html = '<button class="bs-item cpk' + (assetOn ? " on" : "") + '" data-pick=""><span class="bi-chk">' + (assetOn ? "✓" : "") + '</span><span class="bi-l"><span class="bi-t">총자산 추이</span><span class="bi-s">전체 계좌 합산 · 오늘 장중</span></span><span class="bi-v">' + mAmt(S.tot) + '원</span></button>';
+    var html = '<button class="bs-item cpk' + (assetOn ? " on" : "") + '" data-pick=""><span class="bi-chk">' + (assetOn ? "✓" : "") + '</span><span class="bi-l"><span class="bi-t">' + esc(assetTitle()) + '</span><span class="bi-s">' + (S.filter === "all" ? "전체 계좌 합산" : esc(ACCT[S.filter].label) + " 기준") + ' · 오늘 장중</span></span><span class="bi-v">' + mAmt(accTot()) + '원</span></button>';
     if (!n) html += '<div class="bs-note">보유 종목이 없습니다.</div>';
     list.forEach(function (h, i) {
       var on = S.mode === "stock" && S.sel === h.code;
@@ -4973,6 +4990,9 @@
     var next = acc || "all";
     if (next !== "all" && next === S.filter) next = "all";
     S.filter = next;
+    // 계좌를 누르면 그 계좌의 자산추이로 — 종목 차트를 보던 중이면 종목 선택을 풀고 인스펙터도 닫는다
+    if (S.mode === "stock") { S.sel = null; S.mode = "asset"; S.bars = "day"; closeInspector(); paintSelRows(); }
+    S.zoom = null;   // 확대 배율은 계열 길이에 붙은 값 — 계좌를 바꾸면 처음 배율부터
     syncFilterUI();
     paintTotal(); paintRows(); paintFoot(); paintBar(); paintCash(); paintToday();
     paintHome(true); paintInsights(); paintPl();
@@ -6202,7 +6222,11 @@
       if (sp && cc && cc.day) drawMiniSpark(sp, cc.day.slice(-20), h.px);
       if (h.code && !h.us && !S.candleCache[h.code] && !S.sparkTried[h.code]) { S.sparkTried[h.code] = Date.now(); loadCandles(h.code); }
     }
-    setTxt($id("hmSparkVal"), S.payload ? mAmt(S.tot) + "원" : "—");
+    setTxt($id("hmSparkVal"), S.payload ? mAmt(accTot()) + "원" : "—");
+    var slab = S.filter === "all" ? "오늘 총자산 추이" : "오늘 " + (ACCT[S.filter] || {}).label + " 추이";
+    setTxt($id("hmSparkLbl"), slab);
+    var hc = $id("hmSparkCard"); if (hc) hc.setAttribute("aria-label", slab + " — 차트 탭으로 이동");
+    var hsv = $id("hmSpark"); if (hsv) hsv.setAttribute("aria-label", slab + " 미니 차트");
     drawHomeSpark(); drawHomeDonut(); paintHomeGp(); paintHomeFeed(); paintHomeLot(); paintHomeCashDiv(); paintHomeSeo();
   }
 
