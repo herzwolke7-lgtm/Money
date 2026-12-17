@@ -1093,6 +1093,11 @@
   .mc1,.mc2,.mc3{display:none}
   /* v48 · 모바일 '보유' 탭 상단 요약(종목 수·평가금·평가손익) — 데스크톱은 좌측 오늘·푸터가 이미 있어 숨김 */
   .hsum{display:none}
+  /* v51 · 보유 시장 필터(전체/국내/해외) — 폰은 툴바 아래 44px 칩, PC는 표 머리 아래 얇은 칩 줄 */
+  .mktseg{display:none;align-items:center;gap:6px;flex:0 0 auto;background:var(--panel);border-bottom:1px solid var(--line)}
+  .mktseg button{flex:0 0 auto;border:1px solid var(--line2);border-radius:8px;background:var(--panel2);
+    color:var(--tx2);font-weight:700;white-space:nowrap}
+  .mktseg button.on{background:var(--panel3);border-color:var(--am);color:var(--tx);font-weight:800}
 
   /* M1 · 홈 (데스크톱 숨김) */
   .home{display:none}
@@ -1269,6 +1274,8 @@
     #btnQClear{width:44px;height:44px;border-radius:8px;font-size:16px}
     .rows{display:block;flex:1 1 auto;height:auto;min-height:0;overflow-y:auto;background:var(--bg);padding:6px 8px 10px}
     /* v48 · 보유 탭 진입 즉시 보이는 요약 바 — 툴바 바로 아래, 카드 목록 위 */
+    .app[data-seg="hold"] .mktseg,.app.view-all .mktseg{display:flex;padding:5px 10px;gap:6px}
+    .mktseg button{flex:1 1 0;height:44px;min-height:44px;font-size:12.5px;padding:0 6px}
     .app[data-seg="hold"] .hsum{display:flex;align-items:center;gap:6px;padding:5px 10px;flex:0 0 auto;
       background:var(--panel2);border-bottom:1px solid var(--line);
       font-size:11.5px;color:var(--tx2);white-space:nowrap;overflow:hidden}
@@ -1641,6 +1648,12 @@
 
 
   @media (min-width:901px){ .hmap.on{display:block!important} }
+  /* PC — 표 머리 바로 아래 얇은 시장 칩 줄(헤더 높이 16px 칩과 같은 결) */
+  @media (min-width:901px){
+    .mktseg{display:flex;padding:4px 14px;gap:5px}
+    .mktseg button{height:22px;line-height:20px;font-size:11px;padding:0 9px;border-radius:4px}
+    .mktseg button:hover{color:var(--tx);border-color:#4A4A56}
+  }
   @media (max-width:900px){
     .total .lbl #dataBadge{font-size:12px!important}
     .hm-lot .ball{font-size:12px!important}
@@ -2117,6 +2130,7 @@
     <div class="th"><span class="thbar" id="thBar"><b id="thName">보유 종목</b><button class="chipbtn rst" id="btnReset" hidden title="전체 초기화 (Esc)">↺ 초기화</button><button class="chipbtn" id="btnView" title="표/히트맵 (B)">히트맵</button><button class="chipbtn" id="btnSort" title="정렬 (헤더 클릭)">기본</button><button class="chipbtn" id="btnCols" title="필터·열 설정">설정</button><button class="icobtn sm" id="btnFind" title="종목 검색 (/)" aria-label="종목 검색">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.6"/><path d="M20 20l-4.4-4.4"/></svg>
       </button><span class="findbox" id="findBox" hidden><input id="q" type="text" placeholder="종목·코드 검색" autocomplete="off" spellcheck="false"><button id="btnQClear" title="검색어 지우기" aria-label="검색어 지우기">×</button></span></span><span data-sort="avg">평단</span><span data-sort="px">현재가</span><span data-sort="pct">오늘</span><span data-sort="rt">수익률</span><span data-sort="ev">평가금</span><span data-sort="wt" id="wtHead" title="비중 = 보유 주식 평가금 대비">비중</span></div>
+    <div class="mktseg" id="mktSeg" role="group" aria-label="시장 필터"><button type="button" data-mkt="all" class="on" aria-pressed="true">전체</button><button type="button" data-mkt="kr" aria-pressed="false">국내</button><button type="button" data-mkt="us" aria-pressed="false">해외</button></div>
     <div class="hsum" id="hSum" aria-label="보유 요약"><b id="hsN">—</b><span class="hsv">평가금 <b id="hsEv">—</b>원</span><span class="hsp" id="hsP">평가손익 <b id="hsPlv">—</b>원 <s id="hsPlr"></s></span></div>
     <div class="hmap" id="hmap" aria-label="내 보유 미니 히트맵"></div>
     <div class="rows" id="rows"></div>
@@ -2330,7 +2344,7 @@
   var S = {
     payload: null, KW: null, GP: null, SEO: null, NOTES: null, LOT: null,
     hold: [], rows: [], byAcct: {}, base: {}, quotes: {}, us: {}, idx: {}, fx: null,
-    okx: { px: 0, bars: null }, mode: "asset", rng: "today", sel: null, filter: "all",
+    okx: { px: 0, bars: null }, mode: "asset", rng: "today", sel: null, filter: "all", mkt: "all",
     candleCache: {}, tot: 0, totBase: 0, totLive: 0, holdSum: 0, stockPl: 0,
     prevPx: {}, chartSig: "", feedTimer: null, rz: null, ro: null,
     pv: false, sort: "base", query: "", insp: false, bars: "day",
@@ -2577,7 +2591,7 @@
       out.accts[k] = { total: n0(S.byAcct[k]), cost0: n0((S.cost0 || {})[k]) };
     });
     S.hold.forEach(function (h) {
-      out.rows.push({ acct: h.acct, name: h.name, code: h.code || "", qty: h.qty, avg: h.avg, px: h.px, evlt: h.evlt, pl: h.pl, rt: h.rt });
+      out.rows.push({ acct: h.acct, name: h.name, code: h.code || "", qty: h.qty, avg: h.avg, px: h.px, evlt: h.evlt, pl: h.pl, rt: h.rt, us: !!h.us });
     });
     var td = ((S.payload.period_summary || {}).today || {}).all || {};
     out.today = { from: n0(td.from_total_krw), flow: n0(td.net_flow_krw), chg: n0(td.asset_change_krw), inv: n0(td.inv_return_krw), pct: n0(td.inv_pct) };
@@ -2836,8 +2850,6 @@
     var f = S.hfilter || {};
     if (f.up && !(h.rt > 0)) return false;
     if (f.down && !(h.rt < 0)) return false;
-    if (f.dom && h.us) return false;
-    if (f.us && !h.us) return false;
     if (f.isa && h.acct !== "isa") return false;
     if (f.pen && !(h.acct === "toss" || h.acct === "mirae")) return false;
     return true;
@@ -2851,6 +2863,8 @@
   }
   function visibleHold() {
     var list = S.filter === "all" ? S.hold.slice() : S.hold.filter(function (h) { return h.acct === S.filter; });
+    // v51 — 시장 필터: 국내(!h.us) / 해외(!!h.us). 행·푸터·요약 바·히트맵·인스펙터가 모두 이 목록을 쓴다.
+    if (S.mkt !== "all") list = list.filter(function (h) { return S.mkt === "us" ? !!h.us : !h.us; });
     list = list.filter(hPass);
     var q = S.query.trim().toLowerCase();
     if (q) list = list.filter(function (h) {
@@ -2965,7 +2979,9 @@
     if (!list.length) {
       html = '<div class="row empty"><span>' + (S.query ? "“" + esc(S.query) + "” 검색 결과 없음"
         : (S.filter === "okx" && !S.query ? "OKX 잔고 $" + mAmt(n0(S.byAcct.okx) / (fxRate() || 1340))
-          : (S.filter === "all" && !Object.keys(S.hfilter || {}).some(function (k) { return S.hfilter[k]; }) ? "보유 종목을 불러오는 중" : (ACCT[S.filter] ? ACCT[S.filter].label + "에 해당하는 보유 종목이 없습니다" : "보유 종목 없음"))))
+          : (S.filter === "all" && !Object.keys(S.hfilter || {}).some(function (k) { return S.hfilter[k]; }) ? "보유 종목을 불러오는 중"
+            : (S.mkt !== "all" ? (S.filter === "all" ? "" : ACCT[S.filter].label + " · ") + (S.mkt === "us" ? "해외" : "국내") + " 시장 보유종목이 없습니다"
+              : (ACCT[S.filter] ? ACCT[S.filter].label + "에 해당하는 보유 종목이 없습니다" : "보유 종목 없음")))))
         + "</span></div>";
       box.innerHTML = html; box.classList.remove("sk");
       if (S.hmapOn) paintHeatmap();
@@ -2997,9 +3013,9 @@
         + "</div>";
     });
     var sum = list.reduce(function (a, h) { return a + h.evlt; }, 0);
-    var psum = plSum(list);
+    var psum = plSum(list), mkLbl = S.mkt === "kr" ? "국내" : S.mkt === "us" ? "해외" : "";
     html += '<div class="row more"><span>' + (S.query ? "검색 " + list.length + "종목"
-      : (S.filter === "all" ? "전체 " + S.hold.length + "종목" : ACCT[S.filter].label + " " + list.length + "종목"))
+      : (S.filter === "all" ? (mkLbl || "전체") + " " + list.length + "종목" : ACCT[S.filter].label + (mkLbl ? " · " + mkLbl : "") + " " + list.length + "종목"))
       + " · 평가금 <b class=\"evf\">" + mAmt(sum) + '</b>원<em class="plf">평가손익 <b class="' + (psum.pl ? cls(psum.pl) : "") + '">'
       + mSgn(psum.pl) + "원</b> (" + fp(psum.rt, 2) + ')</em></span><span class="wtnote">비중 = 주식 내 비중(보유주식 '
       + mAmt(S.holdSum) + "원 대비)</span></div>";
@@ -5069,6 +5085,20 @@
     var abt = $id("accBtnTxt");
     if (abt) abt.textContent = S.filter === "all" ? "전체 " + ORD.length + "계좌" : (ACCT[S.filter] || {}).label || "계좌";
   }
+  /* v51 — 보유 시장 필터: 전체 / 국내(!us) / 해외(us). 행·푸터·요약 바·히트맵이 visibleHold() 하나로 같이 움직인다. */
+  function paintMkt() {
+    var bs = document.querySelectorAll("#mktSeg button[data-mkt]");
+    for (var i = 0; i < bs.length; i++) {
+      var on = bs[i].dataset.mkt === S.mkt;
+      bs[i].classList.toggle("on", on);
+      bs[i].setAttribute("aria-pressed", on ? "true" : "false");
+    }
+  }
+  function setMkt(v) {
+    S.mkt = v === "kr" || v === "us" ? v : "all";
+    paintMkt(); paintRows(); paintBar();
+    if (S.insp) setInspPos();   // 필터에 빠진 종목을 보고 있었다면 < N/M > 을 — 로
+  }
   function setFilter(acc) {
     var next = acc || "all";
     if (next !== "all" && next === S.filter) next = "all";
@@ -5133,6 +5163,7 @@
     S.bars = "day";
     S.rng = "today";   // ↺ 는 처음 화면(오늘)으로 — 기간만 남아 있으면 초기화가 반만 된 것처럼 보인다
     S.zoom = null; S.query = ""; S.sort = "base"; S.sortDir = -1; S.keySel = null;
+    S.mkt = "all"; paintMkt();
     S.chartSig = "";
     openFind(false);
     setFilter("all");
@@ -5746,6 +5777,7 @@
   }
   function loadPrefs() {
     try { var hf = JSON.parse(localStorage.getItem("money.hf.v1") || "{}"); if (hf && typeof hf === "object") S.hfilter = hf; } catch (e) {}
+    delete S.hfilter.dom; delete S.hfilter.us;   // v51 — 저장된 옛 국내/해외 토글이 보이지 않는 필터로 남지 않게
     try { var cl = JSON.parse(localStorage.getItem("money.cols.v1") || "null"); if (cl && typeof cl === "object") S.cols = cl; } catch (e) {}
     try {
       if (localStorage.getItem("money.hview.v1") === "hmap") {
@@ -5825,7 +5857,8 @@
     bsheetOpen("action", "빠른 작업", html);
   }
   function settingsHtml() {
-    var hf = [["up", "수익 중"], ["down", "손실 중"], ["dom", "국내"], ["us", "해외"], ["isa", "ISA"], ["pen", "연금(토스·미래)"]];
+    // v51 — 국내/해외는 보유 표의 [전체|국내|해외] 칩으로 옮겼다(여기 있던 같은 필터는 중복이었다)
+    var hf = [["up", "수익 중"], ["down", "손실 중"], ["isa", "ISA"], ["pen", "연금(토스·미래)"]];
     var cols = [["avg", "평단"], ["px", "현재가"], ["pct", "오늘"], ["rt", "수익률"], ["ev", "평가금"], ["wt", "비중"]];
     return '<div class="bs-sec">필터</div><div class="bs-grid">' + hf.map(function (x) {
         return '<button class="bs-btn ' + (S.hfilter[x[0]] ? "on" : "") + '" data-hf="' + x[0] + '">' + x[1] + "</button>";
@@ -6503,6 +6536,11 @@
     var bh = $id("btnHelp"); if (bh) bh.addEventListener("click", openHelp);
     var bl = $id("btnAlertLog"); if (bl) bl.addEventListener("click", function () { openAlertSheet(); });
     var bv = $id("btnView"); if (bv) bv.addEventListener("click", function () { toggleHeatmap(); });
+    var msc = $id("mktSeg");
+    if (msc) msc.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("button[data-mkt]") : null;
+      if (b) setMkt(b.dataset.mkt);
+    });
     var bc = $id("btnCols"); if (bc) bc.addEventListener("click", function () { openSettingsSheet(); });
     var th = document.querySelector(".th");
     if (th) th.addEventListener("click", function (e) {
@@ -6633,6 +6671,7 @@
     setView(_view, true);
     setSeg(_seg, true);
     syncFilterUI();
+    paintMkt();
     paintSkeleton();
     initInspMemo();
     bcInit();
