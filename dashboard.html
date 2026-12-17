@@ -2481,7 +2481,6 @@
     ORD.forEach(function (k) {
       if (!NET_SRC[k] && hold.some(function (h) { return h.acct === k; })) S.base[k] = n0(S.base[k]) - (S.cost0[k] || 0);
     });
-    S.costSum = ORD.reduce(function (s, k) { return s + n0(S.cost0[k]); }, 0);
     // 계좌별 현금 — index.html 계좌 줄과 같은 식(주식 + 현금 − 계좌금액)으로 매도비용 차감액을 보여 준다.
     var kwS = S.liveOn.kiwoom ? ((S.KW || {}).kiwoom || {}) : (((S.payload || {}).latest || {}).kiwoom || {});
     var isaS = S.liveOn.isa ? ((S.KW || {}).kiwoom_isa || {}) : (((S.payload || {}).latest || {}).kiwoom_isa || {});
