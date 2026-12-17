@@ -1091,6 +1091,8 @@
 
   /* M4 · 모바일 종목카드 (데스크톱에선 숨김) */
   .mc1,.mc2,.mc3{display:none}
+  /* v48 · 모바일 '보유' 탭 상단 요약(종목 수·평가금·평가손익) — 데스크톱은 좌측 오늘·푸터가 이미 있어 숨김 */
+  .hsum{display:none}
 
   /* M1 · 홈 (데스크톱 숨김) */
   .home{display:none}
@@ -1266,6 +1268,15 @@
     #q{height:44px;font-size:16px;border-radius:8px}
     #btnQClear{width:44px;height:44px;border-radius:8px;font-size:16px}
     .rows{display:block;flex:1 1 auto;height:auto;min-height:0;overflow-y:auto;background:var(--bg);padding:6px 8px 10px}
+    /* v48 · 보유 탭 진입 즉시 보이는 요약 바 — 툴바 바로 아래, 카드 목록 위 */
+    .app[data-seg="hold"] .hsum{display:flex;align-items:center;gap:6px;padding:5px 10px;flex:0 0 auto;
+      background:var(--panel2);border-bottom:1px solid var(--line);
+      font-size:11.5px;color:var(--tx2);white-space:nowrap;overflow:hidden}
+    .hsum b{font-family:var(--mono);font-weight:700;color:var(--tx)}
+    .hsum .up{color:var(--up)} .hsum .dn{color:var(--dn)}
+    .hsum s{text-decoration:none;font-weight:600;font-size:11px;opacity:.85}
+    .hsum .hsv{margin-left:auto}
+    .hsum .hsp{margin-left:2px}
     .row[data-code]{display:block;height:auto;min-height:92px;padding:8px 11px 7px;margin:0 0 7px;border:1px solid var(--line);
       border-radius:12px;background:var(--elev1);position:relative;box-shadow:var(--sh1);overflow:hidden}
     .row[data-code] .c{display:none!important}
@@ -1292,6 +1303,10 @@
     .mc2 .mtg{font-size:11.5px;color:var(--tx2);font-family:var(--mono);white-space:nowrap}
     .mc3{display:flex;justify-content:space-between;gap:8px;margin-top:5px;font-size:12px;color:var(--tx3);white-space:nowrap;overflow:hidden}
     .mc3 b{color:var(--tx);font-family:var(--mono);font-weight:700}
+    /* v48 · 카드 우측 하단 = 원화 평가손익 + 수익률 (예: +17,000 (+1.20%)) */
+    .mc3 .mrt{flex:0 0 auto;text-align:right}
+    .mc3 .mrt b{font-family:var(--mono);font-weight:700}
+    .mc3 .mrt em{font-style:normal;font-size:11px;font-weight:600;margin-left:3px}
     /* D3 히트맵 모바일 */
     .hmap{height:auto;flex:1 1 auto;min-height:0;border-bottom:0}
     .hcell{padding:4px 5px}
@@ -2102,6 +2117,7 @@
     <div class="th"><span class="thbar" id="thBar"><b id="thName">보유 종목</b><button class="chipbtn rst" id="btnReset" hidden title="전체 초기화 (Esc)">↺ 초기화</button><button class="chipbtn" id="btnView" title="표/히트맵 (B)">히트맵</button><button class="chipbtn" id="btnSort" title="정렬 (헤더 클릭)">기본</button><button class="chipbtn" id="btnCols" title="필터·열 설정">설정</button><button class="icobtn sm" id="btnFind" title="종목 검색 (/)" aria-label="종목 검색">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.6"/><path d="M20 20l-4.4-4.4"/></svg>
       </button><span class="findbox" id="findBox" hidden><input id="q" type="text" placeholder="종목·코드 검색" autocomplete="off" spellcheck="false"><button id="btnQClear" title="검색어 지우기" aria-label="검색어 지우기">×</button></span></span><span data-sort="avg">평단</span><span data-sort="px">현재가</span><span data-sort="pct">오늘</span><span data-sort="rt">수익률</span><span data-sort="ev">평가금</span><span data-sort="wt" id="wtHead" title="비중 = 보유 주식 평가금 대비">비중</span></div>
+    <div class="hsum" id="hSum" aria-label="보유 요약"><b id="hsN">—</b><span class="hsv">평가금 <b id="hsEv">—</b>원</span><span class="hsp" id="hsP">평가손익 <b id="hsPlv">—</b>원 <s id="hsPlr"></s></span></div>
     <div class="hmap" id="hmap" aria-label="내 보유 미니 히트맵"></div>
     <div class="rows" id="rows"></div>
   </section>
@@ -2701,10 +2717,19 @@
     var h = $id("hmTopPl");
     if (h) { setTxt(h, plText(a)); h.className = "hm-pl " + (a.pl ? cls(a.pl) : ""); }
     // 푸터는 검색 중이면 검색 결과 기준 — 같은 줄의 평가금도 5초 틱에 함께 맞춰 두 숫자가 다른 순간을 만들지 않는다
-    var v = plSum(visibleHold()), e = document.querySelector("#rows .row.more .evf");
+    var list = visibleHold(), v = plSum(list), e = document.querySelector("#rows .row.more .evf");
     if (e) setTxt(e, mAmt(v.ev));
     var f = document.querySelector("#rows .row.more .plf");
     if (f) setHtml(f, "평가손익 <b class=\"" + (v.pl ? cls(v.pl) : "") + "\">" + mSgn(v.pl) + "원</b> (" + fp(v.rt, 2) + ")");
+    // v48 — 모바일 보유 탭 상단 요약 바: 푸터와 같은 list·같은 plSum → 두 곳 숫자가 1원까지 같다
+    var sp = $id("hsP");
+    if (sp) {
+      setTxt($id("hsN"), list.length + "종목");
+      setTxt($id("hsEv"), mAmt(v.ev));
+      setTxt($id("hsPlv"), mSgn(v.pl));
+      setTxt($id("hsPlr"), "(" + fp(v.rt, 2) + ")");
+      $id("hsPlv").className = v.pl ? cls(v.pl) : "";   // 부호는 숫자에만 물들인다(라벨은 tx2 — 푸터와 같은 결)
+    }
   }
   function weightBase() {
     if (S.filter === "all") return S.holdSum || 1;
@@ -2828,6 +2853,7 @@
     if (b) b.textContent = S.sort === "base" ? "기본" : (({ avg: "평단", px: "현재가", pct: "오늘", rt: "수익률", pl: "손익", ev: "평가금", wt: "비중" }[S.sort] || "정렬") + (S.sortDir > 0 ? "↑" : "↓"));
   }
   function paintRows() {
+    paintPl();   // v48 — 상단 요약 바도 같은 필터·검색 기준으로 따라간다(빈 결과 포함)
     var list = visibleHold(), tot = weightBase(), html = "";
     S.rows = [];
     var th0 = $id("thName");
@@ -2870,7 +2896,7 @@
         +   '<s style="left:' + at(avg).toFixed(1) + '%"></s><u style="left:' + at(tgt).toFixed(1) + '%"></u></div>'
         +   '<span class="mtg">' + esc(tk.label || ("평단 대비 " + fp(h.rt, 2))) + "</span></div>"
         + '<div class="mc3"><span>평단 <b class="mavg num">' + mAmt(h.avg) + '</b></span><span>평가금 <b class="mev num">' + mAmt(h.evlt)
-        +   '</b></span><span class="mrt ' + cls(h.rt) + '">' + fp(h.rt, 2) + "</span></div>"
+        +   '</b></span><span class="mrt ' + cls(h.rt) + '"><b>' + mSgn(h.pl) + "</b><em>(" + fp(h.rt, 2) + ")</em></span></div>"
         + "</div>";
     });
     var sum = list.reduce(function (a, h) { return a + h.evlt; }, 0);
@@ -2909,7 +2935,7 @@
       if (r.mtd) { setTxt(r.mtd, h.pct == null ? fp(h.rt, 2) : fp(h.pct, 2)); var mdc = "mtd " + cls(h.pct == null ? h.rt : h.pct); if (r.mtd.className !== mdc) r.mtd.className = mdc; }
       if (r.mavg) setTxt(r.mavg, mAmt(h.avg));
       if (r.mev) setTxt(r.mev, mAmt(h.evlt));
-      if (r.mrt) { setTxt(r.mrt, fp(h.rt, 2)); var mrc = "mrt " + cls(h.rt); if (r.mrt.className !== mrc) r.mrt.className = mrc; }
+      if (r.mrt) { setHtml(r.mrt, "<b>" + mSgn(h.pl) + "</b><em>(" + fp(h.rt, 2) + ")</em>"); var mrc = "mrt " + cls(h.rt); if (r.mrt.className !== mrc) r.mrt.className = mrc; }
       var avg = n0(h.avg), px = n0(h.px) || avg, tk = rowTarget(h);
       var tgt = tk.tgt || Math.round(avg * 1.07) || px || 1;
       if (r.mtg) setTxt(r.mtg, tk.label || ("평단 대비 " + fp(h.rt, 2)));
