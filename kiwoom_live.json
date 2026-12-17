@@ -1,5 +1,5 @@
 {
-    "updated_at":  "2026-12-17 15:14",
+    "updated_at":  "2026-12-17 15:16",
     "kw_transfers_isa":  [
                              {
                                  "source":  "키움ISA",
@@ -1044,38 +1044,38 @@
                              "krw":  10000
                          }
                      ],
-    "history_at":  "2026-12-17 15:01",
+    "history_at":  "2026-12-17 15:16",
     "kiwoom_isa":  {
-                       "tot_prft_rt":  -0.61,
+                       "tot_prft_rt":  -0.57,
                        "ord_alow_krw":  0,
-                       "total_est_krw":  99835,
+                       "total_est_krw":  99880,
                        "stocks":  [
                                       {
-                                          "pl":  195,
+                                          "pl":  200,
                                           "name":  "PLUS 글로벌휴머노이드로봇액티브",
                                           "qty":  1,
                                           "avg":  17150,
-                                          "evlt":  17345,
-                                          "cur":  17345,
-                                          "rt":  1.14
+                                          "evlt":  17350,
+                                          "cur":  17350,
+                                          "rt":  1.17
                                       },
                                       {
-                                          "pl":  -185,
+                                          "pl":  -170,
                                           "name":  "TIGER 미국S\u0026P500",
                                           "qty":  1,
                                           "avg":  23600,
-                                          "evlt":  23415,
-                                          "cur":  23415,
-                                          "rt":  -0.78
+                                          "evlt":  23430,
+                                          "cur":  23430,
+                                          "rt":  -0.72
                                       },
                                       {
-                                          "pl":  160,
+                                          "pl":  175,
                                           "name":  "KODEX 미국나스닥100",
                                           "qty":  1,
                                           "avg":  23480,
-                                          "evlt":  23640,
-                                          "cur":  23640,
-                                          "rt":  0.68
+                                          "evlt":  23655,
+                                          "cur":  23655,
+                                          "rt":  0.75
                                       },
                                       {
                                           "pl":  -260,
@@ -1087,22 +1087,22 @@
                                           "rt":  -1.15
                                       },
                                       {
-                                          "pl":  -520,
+                                          "pl":  -515,
                                           "name":  "SOL 미국배당다우존스",
                                           "qty":  1,
                                           "avg":  13530,
-                                          "evlt":  13010,
-                                          "cur":  13010,
-                                          "rt":  -3.84
+                                          "evlt":  13015,
+                                          "cur":  13015,
+                                          "rt":  -3.81
                                       }
                                   ],
                        "cash_krw":  140,
                        "d2_deposit_krw":  140,
                        "tot_pur_krw":  100310,
-                       "tot_evlt_krw":  99700,
+                       "tot_evlt_krw":  99740,
                        "account":  "6689-0572",
                        "deposit_krw":  140,
-                       "tot_pl_krw":  -610
+                       "tot_pl_krw":  -570
                    },
     "kw_isa_total_realized_pl":  -141737,
     "kiwoom_isa_error":  null,
@@ -5718,45 +5718,45 @@
                    ],
     "kw_total_realized_pl":  -1001373,
     "kiwoom":  {
-                   "tot_prft_rt":  0.15,
+                   "tot_prft_rt":  0.31,
                    "ord_alow_krw":  0,
-                   "total_est_krw":  5805213,
+                   "total_est_krw":  5815472,
                    "stocks":  [
                                   {
-                                      "pl":  20585,
+                                      "pl":  23948,
                                       "name":  "SFA반도체",
                                       "qty":  337,
                                       "avg":  9776,
-                                      "evlt":  3322820,
-                                      "cur":  9860,
-                                      "rt":  0.62
+                                      "evlt":  3326190,
+                                      "cur":  9870,
+                                      "rt":  0.73
                                   },
                                   {
-                                      "pl":  -7315,
+                                      "pl":  -3962,
                                       "name":  "웹케시",
                                       "qty":  168,
                                       "avg":  9591,
-                                      "evlt":  1607760,
-                                      "cur":  9570,
-                                      "rt":  -0.45
+                                      "evlt":  1611120,
+                                      "cur":  9590,
+                                      "rt":  -0.25
                                   },
                                   {
-                                      "pl":  -4559,
+                                      "pl":  -1775,
                                       "name":  "영광와이케이엠씨",
                                       "qty":  93,
                                       "avg":  9487,
-                                      "evlt":  879780,
-                                      "cur":  9460,
-                                      "rt":  -0.52
+                                      "evlt":  882570,
+                                      "cur":  9490,
+                                      "rt":  -0.2
                                   }
                               ],
                    "cash_krw":  1519206,
                    "d2_deposit_krw":  7332,
                    "tot_pur_krw":  5788310,
-                   "tot_evlt_krw":  5810360,
+                   "tot_evlt_krw":  5819880,
                    "account":  "5280-4774",
                    "deposit_krw":  1519206,
-                   "tot_pl_krw":  8711
+                   "tot_pl_krw":  18211
                },
     "trades":  [
                    {
@@ -11598,6 +11598,22 @@
                        "instType":  "주식",
                        "date":  "2026-12-17",
                        "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0415884",
+                       "time":  "15:13:22",
+                       "amount":  1725500,
+                       "price":  9860,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "SFA반도체",
+                       "qty":  175,
+                       "instType":  "주식",
+                       "date":  "2026-12-17",
+                       "pnl":  0
                    }
                ],
     "daily_pnl_isa":  [
@@ -12156,8 +12172,8 @@
                           "sell_amt":  11989640
                       },
                       {
-                          "buy_amt":  4211910,
-                          "fee":  650,
+                          "buy_amt":  5937410,
+                          "fee":  910,
                           "realized_pl":  263,
                           "tax":  297,
                           "date":  "2026-12-17",
