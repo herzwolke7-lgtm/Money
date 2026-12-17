@@ -6158,7 +6158,7 @@
     if (!S.payload) { box.innerHTML = ""; return; }
     var dv = ((S.payload.dividends || {}).items) || [];
     var qty = {};
-    S.hold.forEach(function (h) { if (h.acct === "kiwoom") return; qty[h.code] = (qty[h.code] || 0) + h.qty; });
+    S.hold.forEach(function (h) { if (h.acct === "kiwoom") return; if (S.filter !== "all" && h.acct !== S.filter) return; qty[h.code] = (qty[h.code] || 0) + h.qty; });
     var now = kst(), ym = now.getFullYear() + "-" + p2(now.getMonth() + 1);
     var monthEst = 0, next = null;
     dv.forEach(function (it) {
@@ -6167,11 +6167,13 @@
       if (String(it.next.pay_date).slice(0, 7) === ym) monthEst += amt;
       if (!next || String(it.next.pay_date) < String(next.pay_date)) next = { pay_date: it.next.pay_date, amt: amt };
     });
-    var ps = ((S.payload.period_summary || {}).today || {}).all || {};
-    var flow = n0(ps.net_flow_krw);
-    var cash = Math.round(S.tot - S.holdSum - n0(S.byAcct.okx));
-    var cashPct = S.tot ? cash / S.tot * 100 : 0;
-    var dday = "";
+    // 계좌를 고를 땐 현금 비중·오늘 순입금·분배금 수량도 그 계좌 기준 (홈 미니 차트와 같은 화면)
+    var f = S.filter === "all" ? null : S.filter;
+    var flow = n0(psRow("today").net_flow_krw);
+    var tot = accTot(), stock = f ? (f === "okx" ? 0 : acctHoldSum(f)) : S.holdSum;
+    var coin = f ? (f === "okx" ? tot : 0) : n0(S.byAcct.okx);
+    var cash = Math.round(tot - stock - coin);
+    var cashPct = tot ? cash / tot * 100 : 0;    var dday = "";
     if (next) { var dt = new Date(next.pay_date + "T00:00:00"), days = Math.ceil((dt - now) / 86400000); dday = " D-" + Math.max(0, days); }
     var hcd = '<div class="ln"><span>현금 비중</span><b>' + cashPct.toFixed(1) + "% · " + mAmt(cash) + "원</b></div>"
       + '<div class="ln"><span>이번 달 예상 분배금(세전)</span><b>' + mAmt(Math.round(monthEst)) + "원</b></div>"
