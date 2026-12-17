@@ -4131,7 +4131,7 @@
   }
   /* v46 — 작업일지 카테고리: 뮤즈 AI 가 올린 note 는 notes.json 에 category:"stock" 으로
      들어와 피드·시트에서 전부 '주식'으로 보였다. id/title 로 SEO 작업임을 되찾아 표시만 바꾼다. */
-  var NCAT = { stock: "주식", crypto: "코인", seo: "SEO", lottery: "복권", system: "시스템", briefing: "브리핑" };
+  var NCAT = { stock: "주식", crypto: "코인", seo: "SEO", lottery: "복권", system: "시스템", briefing: "브리핑", morning: "아침" };
   function noteCat(n) {
     var id = String((n || {}).id || ""), ti = String((n || {}).title || "");
     if (id.indexOf("_muse") >= 0 || ti.indexOf("[뮤즈 AI]") >= 0) return "seo";
