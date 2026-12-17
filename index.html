@@ -12810,13 +12810,16 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
         });
         const dEvlt = Math.round(evlt - b.evlt);
         const dFee = Math.round(fee - b.fee);
+        const cashOf = k === "toss" ? Number(a.cash_krw || 0) : Number(a.d2_deposit_krw || 0);
         a.tot_evlt_krw = Math.round(evlt);
         a.tot_pl_krw = Math.round((netSrc ? b.totPl : b.totPl - b.fee) + (pl - (netSrc ? b.pl : b.pl - b.fee)));
         a.tot_prft_rt = b.totPur ? +((a.tot_pl_krw / b.totPur) * 100).toFixed(2) : 0;
-        // 원본에 매도비용이 없는 계좌는 기준가분(b.fee)을 빼서 추정자산 = '정산 예상금'으로 맞춘다.
-        a.total_est_krw = b.totalEst
-          ? Math.round(b.totalEst - (netSrc ? 0 : b.fee) + dEvlt - dFee)
-          : Math.round(evlt + Number(a.d2_deposit_krw || 0) - (netSrc ? 0 : fee));
+        // 원본에 매도비용이 없는 계좌는 파일의 계좌 합계 대신 '종목 합 + 현금'을 기준으로 잡는다 —
+        //   캡처 파일의 계좌 합계가 종목 평가금(시세 갱신분)과 어긋나 있으면 두 사이트 합계가 갈라졌다.
+        const base0 = netSrc ? b.totalEst : (b.evlt + cashOf);
+        a.total_est_krw = base0
+          ? Math.round(base0 - (netSrc ? 0 : b.fee) + dEvlt - dFee)
+          : Math.round(evlt + cashOf - (netSrc ? 0 : fee));
         if (k === "toss") a.price_updated_at = qtClock();
         if (got) hit += got;
       });
@@ -12843,12 +12846,14 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
           evlt += s.evlt; pl += s.pl; fee += feeNow;
         });
         const dEvlt = Math.round(evlt - b.evlt), dFee = Math.round(fee - b.fee);
+        const mCash = Number(mr.cash_krw || 0);
         mr.tot_evlt_krw = Math.round(evlt);
         mr.tot_pl_krw = Math.round((netSrc ? b.totPl : b.totPl - b.fee) + (pl - (netSrc ? b.pl : b.pl - b.fee)));
         mr.tot_prft_rt = b.totPur ? +((mr.tot_pl_krw / b.totPur) * 100).toFixed(2) : 0;
-        mr.total_est_krw = b.totalEst
-          ? Math.round(b.totalEst - (netSrc ? 0 : b.fee) + dEvlt - dFee)
-          : Math.round(evlt + Number(mr.cash_krw || 0) - (netSrc ? 0 : fee));
+        const mBase0 = netSrc ? b.totalEst : (b.evlt + mCash);
+        mr.total_est_krw = mBase0
+          ? Math.round(mBase0 - (netSrc ? 0 : b.fee) + dEvlt - dFee)
+          : Math.round(evlt + mCash - (netSrc ? 0 : fee));
         mr.price_updated_at = qtClock();
         if (fx > 0) mr.fx_rate = fx;
         if (got) hit += got;

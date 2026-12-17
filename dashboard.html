@@ -2489,6 +2489,14 @@
       toss: n0((((S.payload || {}).latest || {}).toss || {}).cash_krw),
       mirae: n0((((S.payload || {}).latest || {}).mirae || {}).cash_krw)
     };
+    // 원본에 매도비용이 없는 계좌는 파일의 계좌 합계 대신 '종목 합 + 현금 − 매도비용'으로 기준을 잡는다 —
+    //   캡처 파일의 계좌 합계가 종목 평가금(시세 생신분)과 어긋나 있으면 두 사이트 합계가 갈라졌다.
+    ORD.forEach(function (k) {
+      if (NET_SRC[k]) return;
+      var ev0 = 0, has = false;
+      hold.forEach(function (h) { if (h.acct === k) { ev0 += h.evlt0; has = true; } });
+      if (has) S.base[k] = ev0 + n0(S.cashAcc[k]) - n0(S.cost0[k]);
+    });
     S.totBase = 0;
     ORD.forEach(function (k) { S.totBase += S.base[k]; });
     // B15 — CODES 하드코딩에 없는 종목은 젠포트 표·data.json 코드로 폴백
