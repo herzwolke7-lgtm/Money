@@ -30103,6 +30103,18 @@ html.v50-lock, html.v50-lock body { overflow: hidden !important; overscroll-beha
         else valEl.textContent = tv.toLocaleString() + "원";
       }
     }
+    // 히어로 '오늘 손익' 배지도 같은 틱에서 맞춘다 — period_summary.today 는 qtApply 가 방금 다시 계산했고,
+    //   대시보드 tInv 도 매 틱 갱신하므로 두 사이트가 같은 순간 같은 숫자를 보인다.
+    //   (사용자가 기간을 직접 골랐을 때는 그 기간 문구를 건드리지 않는다)
+    if (typeof customRange === "undefined" || !customRange) {
+      var pkey = currentAcct === "all" ? "all" : currentAcct === "isa" ? "kiwoom_isa" : currentAcct;
+      var pt = ((payload.period_summary || {}).today || {})[pkey];
+      var pillEl = document.getElementById("periodPnl");
+      if (pillEl && pt && typeof setDeltaPill === "function") {
+        var invNow = Math.round(Number(pt.inv_return_krw) || 0), pctNow = Number(pt.inv_pct) || 0;
+        setDeltaPill(pillEl, invNow > 0 ? "up" : invNow < 0 ? "down" : "flat", "오늘 손익", fmtKrwSafe(invNow), fmtPctSafe(pctNow));
+      }
+    }
     // 보유 행 — 숫자/등락만 제자리 갱신
     var rows = qsa("#portfolioView .holding-row.is-stock[data-k]");
     for (var ri = 0; ri < rows.length; ri++) {
