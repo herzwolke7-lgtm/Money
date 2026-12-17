@@ -2843,6 +2843,16 @@
     }
   }
   function weightBase() {
+    // 시장을 골랐으면 그 시장 종목들 안에서의 비중(합 100%) — 해외만 볼 때 0.06% 같은 값이 되지 않게
+    if (S.mkt !== "all") {
+      var s = 0;
+      S.hold.forEach(function (h) {
+        if (S.filter !== "all" && h.acct !== S.filter) return;
+        if (S.mkt === "us" ? !h.us : h.us) return;
+        s += h.evlt;
+      });
+      return s || 1;
+    }
     if (S.filter === "all") return S.holdSum || 1;
     return Math.max(n0(S.byAcct[S.filter]), acctHoldSum(S.filter)) || 1;
   }
@@ -2965,7 +2975,7 @@
   }
   function paintRows() {
     paintPl();   // v48 — 상단 요약 바도 같은 필터·검색 기준으로 따라간다(빈 결과 포함)
-    var list = visibleHold(), tot = weightBase(), html = "";
+    var list = visibleHold(), tot = weightBase(), wbase = tot, html = "";
     S.rows = [];
     var th0 = $id("thName");
     if (th0) th0.textContent = S.query ? "“" + S.query + "” " + list.length + "종목"
@@ -3017,8 +3027,8 @@
     html += '<div class="row more"><span>' + (S.query ? "검색 " + list.length + "종목"
       : (S.filter === "all" ? (mkLbl || "전체") + " " + list.length + "종목" : ACCT[S.filter].label + (mkLbl ? " · " + mkLbl : "") + " " + list.length + "종목"))
       + " · 평가금 <b class=\"evf\">" + mAmt(sum) + '</b>원<em class="plf">평가손익 <b class="' + (psum.pl ? cls(psum.pl) : "") + '">'
-      + mSgn(psum.pl) + "원</b> (" + fp(psum.rt, 2) + ')</em></span><span class="wtnote">비중 = 주식 내 비중(보유주식 '
-      + mAmt(S.holdSum) + "원 대비)</span></div>";
+      + mSgn(psum.pl) + "원</b> (" + fp(psum.rt, 2) + ')</em></span><span class="wtnote">비중 = '
+      + (mkLbl ? mkLbl + " 주식" : "보유주식") + " " + mAmt(wbase) + "원 대비</span></div>";
     box.classList.remove("sk");
     box.innerHTML = html;
     var nodes = box.querySelectorAll(".row[data-code]");
