@@ -1,5 +1,5 @@
 {
-    "updated_at":  "2026-12-18 15:30",
+    "updated_at":  "2026-12-18 15:32",
     "kw_transfers_isa":  [
                              {
                                  "source":  "키움ISA",
@@ -1044,7 +1044,7 @@
                              "krw":  10000
                          }
                      ],
-    "history_at":  "2026-12-18 15:17",
+    "history_at":  "2026-12-18 15:32",
     "kiwoom_isa":  {
                        "tot_prft_rt":  0.35,
                        "ord_alow_krw":  0,
@@ -5716,7 +5716,7 @@
                            "pnl":  0
                        }
                    ],
-    "kw_total_realized_pl":  -947727,
+    "kw_total_realized_pl":  -1019906,
     "kiwoom":  {
                    "tot_prft_rt":  0,
                    "ord_alow_krw":  0,
@@ -11364,6 +11364,38 @@
                        "instType":  "주식",
                        "date":  "2026-12-18",
                        "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0453177",
+                       "time":  "15:22:17",
+                       "amount":  1607760,
+                       "price":  9570,
+                       "currency":  "KRW",
+                       "side":  "매도",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "SFA반도체",
+                       "qty":  168,
+                       "instType":  "주식",
+                       "date":  "2026-12-18",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0453180",
+                       "time":  "15:22:18",
+                       "amount":  773640,
+                       "price":  9210,
+                       "currency":  "KRW",
+                       "side":  "매도",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "웹케시",
+                       "qty":  84,
+                       "instType":  "주식",
+                       "date":  "2026-12-18",
+                       "pnl":  0
                    }
                ],
     "daily_pnl_isa":  [
@@ -11931,11 +11963,11 @@
                       },
                       {
                           "buy_amt":  0,
-                          "fee":  510,
-                          "realized_pl":  53646,
-                          "tax":  6801,
+                          "fee":  860,
+                          "realized_pl":  -18533,
+                          "tax":  11563,
                           "date":  "2026-12-18",
-                          "sell_amt":  3401660
+                          "sell_amt":  5783060
                       },
                       {
                           "buy_amt":  2843290,
