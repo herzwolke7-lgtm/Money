@@ -2614,6 +2614,14 @@
         if (Number.isFinite(a.avg_total_krw) && a.avg_total_krw) a.inv_pct = +((a.inv_return_krw / a.avg_total_krw) * 100).toFixed(2);
       });
     });
+    if (ps.today && S.KW && S.KW.updated_at) {
+      var ld = String(S.KW.updated_at).slice(0, 10);
+      var kwR = Array.isArray(S.KW.daily_pnl) ? S.KW.daily_pnl.find(function (d) { return d && d.date === ld; }) : null;
+      var isaR = Array.isArray(S.KW.daily_pnl_isa) ? S.KW.daily_pnl_isa.find(function (d) { return d && d.date === ld; }) : null;
+      if (kwR && ps.today.kiwoom) ps.today.kiwoom.realized_krw = Math.round(n0(kwR.realized_pl));
+      if (isaR && ps.today.kiwoom_isa) ps.today.kiwoom_isa.realized_krw = Math.round(n0(isaR.realized_pl));
+      if (ps.today.all) ps.today.all.realized_krw = Math.round(n0((ps.today.kiwoom || {}).realized_krw) + n0((ps.today.kiwoom_isa || {}).realized_krw) + n0((ps.today.okx || {}).realized_krw));
+    }
   }
 
   function todayOf(k) {
