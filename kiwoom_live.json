@@ -1,5 +1,5 @@
 {
-    "updated_at":  "2026-12-18 15:29",
+    "updated_at":  "2026-12-18 15:30",
     "kw_transfers_isa":  [
                              {
                                  "source":  "키움ISA",
@@ -1046,9 +1046,9 @@
                      ],
     "history_at":  "2026-12-18 15:17",
     "kiwoom_isa":  {
-                       "tot_prft_rt":  0.46,
+                       "tot_prft_rt":  0.39,
                        "ord_alow_krw":  0,
-                       "total_est_krw":  100907,
+                       "total_est_krw":  100845,
                        "stocks":  [
                                       {
                                           "pl":  375,
@@ -1060,13 +1060,13 @@
                                           "rt":  2.19
                                       },
                                       {
-                                          "pl":  230,
+                                          "pl":  190,
                                           "name":  "TIGER 미국S\u0026P500",
                                           "qty":  1,
                                           "avg":  23600,
-                                          "evlt":  23830,
-                                          "cur":  23830,
-                                          "rt":  0.97
+                                          "evlt":  23790,
+                                          "cur":  23790,
+                                          "rt":  0.81
                                       },
                                       {
                                           "pl":  565,
@@ -1078,31 +1078,31 @@
                                           "rt":  2.41
                                       },
                                       {
-                                          "pl":  -368,
+                                          "pl":  -400,
                                           "name":  "ACE KRX금현물",
                                           "qty":  1,
                                           "avg":  22550,
-                                          "evlt":  22182,
-                                          "cur":  22182,
-                                          "rt":  -1.63
+                                          "evlt":  22150,
+                                          "cur":  22150,
+                                          "rt":  -1.77
                                       },
                                       {
-                                          "pl":  -345,
+                                          "pl":  -335,
                                           "name":  "SOL 미국배당다우존스",
                                           "qty":  1,
                                           "avg":  13530,
-                                          "evlt":  13185,
-                                          "cur":  13185,
-                                          "rt":  -2.55
+                                          "evlt":  13195,
+                                          "cur":  13195,
+                                          "rt":  -2.48
                                       }
                                   ],
                        "cash_krw":  140,
                        "d2_deposit_krw":  140,
                        "tot_pur_krw":  100310,
-                       "tot_evlt_krw":  100767,
+                       "tot_evlt_krw":  100705,
                        "account":  "6689-0572",
                        "deposit_krw":  140,
-                       "tot_pl_krw":  457
+                       "tot_pl_krw":  395
                    },
     "kw_isa_total_realized_pl":  -141737,
     "kiwoom_isa_error":  null,
@@ -5718,19 +5718,10 @@
                    ],
     "kw_total_realized_pl":  -947727,
     "kiwoom":  {
-                   "tot_prft_rt":  -2.95,
+                   "tot_prft_rt":  -4.2,
                    "ord_alow_krw":  0,
                    "total_est_krw":  5777979,
                    "stocks":  [
-                                  {
-                                      "pl":  -38352,
-                                      "name":  "SFA반도체",
-                                      "qty":  168,
-                                      "avg":  9776,
-                                      "evlt":  1607760,
-                                      "cur":  9570,
-                                      "rt":  -2.34
-                                  },
                                   {
                                       "pl":  -33827,
                                       "name":  "웹케시",
@@ -5742,12 +5733,12 @@
                                   }
                               ],
                    "cash_krw":  5796219,
-                   "d2_deposit_krw":  3401691,
-                   "tot_pur_krw":  2448107,
-                   "tot_evlt_krw":  2381400,
+                   "d2_deposit_krw":  5005996,
+                   "tot_pur_krw":  805690,
+                   "tot_evlt_krw":  773640,
                    "account":  "5280-4774",
                    "deposit_krw":  5796219,
-                   "tot_pl_krw":  -72179
+                   "tot_pl_krw":  -33827
                },
     "trades":  [
                    {
