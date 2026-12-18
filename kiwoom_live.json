@@ -1046,9 +1046,9 @@
                      ],
     "history_at":  "2026-12-18 15:17",
     "kiwoom_isa":  {
-                       "tot_prft_rt":  0.39,
+                       "tot_prft_rt":  0.35,
                        "ord_alow_krw":  0,
-                       "total_est_krw":  100845,
+                       "total_est_krw":  100805,
                        "stocks":  [
                                       {
                                           "pl":  375,
@@ -1069,13 +1069,13 @@
                                           "rt":  0.81
                                       },
                                       {
-                                          "pl":  565,
+                                          "pl":  525,
                                           "name":  "KODEX 미국나스닥100",
                                           "qty":  1,
                                           "avg":  23480,
-                                          "evlt":  24045,
-                                          "cur":  24045,
-                                          "rt":  2.41
+                                          "evlt":  24005,
+                                          "cur":  24005,
+                                          "rt":  2.24
                                       },
                                       {
                                           "pl":  -400,
@@ -1099,10 +1099,10 @@
                        "cash_krw":  140,
                        "d2_deposit_krw":  140,
                        "tot_pur_krw":  100310,
-                       "tot_evlt_krw":  100705,
+                       "tot_evlt_krw":  100665,
                        "account":  "6689-0572",
                        "deposit_krw":  140,
-                       "tot_pl_krw":  395
+                       "tot_pl_krw":  355
                    },
     "kw_isa_total_realized_pl":  -141737,
     "kiwoom_isa_error":  null,
@@ -5718,27 +5718,19 @@
                    ],
     "kw_total_realized_pl":  -947727,
     "kiwoom":  {
-                   "tot_prft_rt":  -4.2,
+                   "tot_prft_rt":  0,
                    "ord_alow_krw":  0,
                    "total_est_krw":  5777979,
                    "stocks":  [
-                                  {
-                                      "pl":  -33827,
-                                      "name":  "웹케시",
-                                      "qty":  84,
-                                      "avg":  9591,
-                                      "evlt":  773640,
-                                      "cur":  9210,
-                                      "rt":  -4.2
-                                  }
+
                               ],
                    "cash_krw":  5796219,
-                   "d2_deposit_krw":  5005996,
-                   "tot_pur_krw":  805690,
-                   "tot_evlt_krw":  773640,
+                   "d2_deposit_krw":  5777979,
+                   "tot_pur_krw":  0,
+                   "tot_evlt_krw":  0,
                    "account":  "5280-4774",
                    "deposit_krw":  5796219,
-                   "tot_pl_krw":  -33827
+                   "tot_pl_krw":  0
                },
     "trades":  [
                    {
