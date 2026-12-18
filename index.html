@@ -11525,6 +11525,14 @@ html[data-theme="dark"] .v18-legend i.seo { background: #A9B4FF; }
 
       // 기간 요약의 현재 자산·자산 변화·순수 투자수익은 실제 자산에서 다시 계산한다.
       syncPeriodSummaryNow();
+      if (payload.period_summary && payload.period_summary.today) {
+        const td = payload.period_summary.today;
+        const kwRow = Array.isArray(kl.daily_pnl) ? kl.daily_pnl.find(d => d && d.date === liveDate) : null;
+        const isaRow = Array.isArray(kl.daily_pnl_isa) ? kl.daily_pnl_isa.find(d => d && d.date === liveDate) : null;
+        if (kwRow && td.kiwoom) td.kiwoom.realized_krw = Math.round(Number(kwRow.realized_pl || 0));
+        if (isaRow && td.kiwoom_isa) td.kiwoom_isa.realized_krw = Math.round(Number(isaRow.realized_pl || 0));
+        if (td.all) td.all.realized_krw = Math.round(Number((td.kiwoom || {}).realized_krw || 0) + Number((td.kiwoom_isa || {}).realized_krw || 0) + Number((td.okx || {}).realized_krw || 0));
+      }
 
       // 마지막 기록(오늘)과 오늘 차트의 끝점도 같은 값으로 맞춘다.
       if (last) {
