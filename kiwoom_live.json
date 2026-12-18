@@ -1,5 +1,5 @@
 {
-    "updated_at":  "2026-12-18 09:15",
+    "updated_at":  "2026-12-18 09:17",
     "kw_transfers_isa":  [
                              {
                                  "source":  "키움ISA",
@@ -1044,20 +1044,20 @@
                              "krw":  10000
                          }
                      ],
-    "history_at":  "2026-12-18 09:02",
+    "history_at":  "2026-12-18 09:17",
     "kiwoom_isa":  {
-                       "tot_prft_rt":  0.57,
+                       "tot_prft_rt":  0.6,
                        "ord_alow_krw":  0,
-                       "total_est_krw":  101015,
+                       "total_est_krw":  101050,
                        "stocks":  [
                                       {
-                                          "pl":  585,
+                                          "pl":  615,
                                           "name":  "PLUS 글로벌휴머노이드로봇액티브",
                                           "qty":  1,
                                           "avg":  17150,
-                                          "evlt":  17735,
-                                          "cur":  17735,
-                                          "rt":  3.41
+                                          "evlt":  17765,
+                                          "cur":  17765,
+                                          "rt":  3.59
                                       },
                                       {
                                           "pl":  185,
@@ -1069,13 +1069,13 @@
                                           "rt":  0.78
                                       },
                                       {
-                                          "pl":  535,
+                                          "pl":  530,
                                           "name":  "KODEX 미국나스닥100",
                                           "qty":  1,
                                           "avg":  23480,
-                                          "evlt":  24015,
-                                          "cur":  24015,
-                                          "rt":  2.28
+                                          "evlt":  24010,
+                                          "cur":  24010,
+                                          "rt":  2.26
                                       },
                                       {
                                           "pl":  -340,
@@ -1087,22 +1087,22 @@
                                           "rt":  -1.51
                                       },
                                       {
-                                          "pl":  -395,
+                                          "pl":  -385,
                                           "name":  "SOL 미국배당다우존스",
                                           "qty":  1,
                                           "avg":  13530,
-                                          "evlt":  13135,
-                                          "cur":  13135,
-                                          "rt":  -2.92
+                                          "evlt":  13145,
+                                          "cur":  13145,
+                                          "rt":  -2.85
                                       }
                                   ],
                        "cash_krw":  140,
                        "d2_deposit_krw":  140,
                        "tot_pur_krw":  100310,
-                       "tot_evlt_krw":  100880,
+                       "tot_evlt_krw":  100915,
                        "account":  "6689-0572",
                        "deposit_krw":  140,
-                       "tot_pl_krw":  570
+                       "tot_pl_krw":  605
                    },
     "kw_isa_total_realized_pl":  -141737,
     "kiwoom_isa_error":  null,
@@ -5716,38 +5716,38 @@
                            "pnl":  0
                        }
                    ],
-    "kw_total_realized_pl":  -1001373,
+    "kw_total_realized_pl":  -976585,
     "kiwoom":  {
-                   "tot_prft_rt":  0.2,
+                   "tot_prft_rt":  0.62,
                    "ord_alow_krw":  0,
-                   "total_est_krw":  5827319,
+                   "total_est_krw":  5853317,
                    "stocks":  [
                                   {
-                                      "pl":  20585,
+                                      "pl":  17222,
                                       "name":  "SFA반도체",
                                       "qty":  337,
                                       "avg":  9776,
-                                      "evlt":  3322820,
-                                      "cur":  9860,
-                                      "rt":  0.62
+                                      "evlt":  3319450,
+                                      "cur":  9850,
+                                      "rt":  0.52
                                   },
                                   {
-                                      "pl":  -10668,
+                                      "pl":  8079,
                                       "name":  "웹케시",
-                                      "qty":  168,
+                                      "qty":  84,
                                       "avg":  9591,
-                                      "evlt":  1604400,
-                                      "cur":  9550,
-                                      "rt":  -0.66
+                                      "evlt":  815640,
+                                      "cur":  9710,
+                                      "rt":  1
                                   }
                               ],
                    "cash_krw":  5796219,
-                   "d2_deposit_krw":  907329,
-                   "tot_pur_krw":  4905990,
-                   "tot_evlt_krw":  4927220,
+                   "d2_deposit_krw":  1720380,
+                   "tot_pur_krw":  4100300,
+                   "tot_evlt_krw":  4135090,
                    "account":  "5280-4774",
                    "deposit_krw":  5796219,
-                   "tot_pl_krw":  9917
+                   "tot_pl_krw":  25301
                },
     "trades":  [
                    {
@@ -11301,6 +11301,70 @@
                        "instType":  "주식",
                        "date":  "2026-12-11",
                        "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0062764",
+                       "time":  "09:02:14",
+                       "amount":  814800,
+                       "price":  9700,
+                       "currency":  "KRW",
+                       "side":  "매도",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "웹케시",
+                       "qty":  84,
+                       "instType":  "주식",
+                       "date":  "2026-12-18",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0062837",
+                       "time":  "09:02:15",
+                       "amount":  452610,
+                       "price":  9630,
+                       "currency":  "KRW",
+                       "side":  "매도",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "영광와이케이엠씨",
+                       "qty":  47,
+                       "instType":  "주식",
+                       "date":  "2026-12-18",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0062980",
+                       "time":  "09:02:17",
+                       "amount":  233280,
+                       "price":  9720,
+                       "currency":  "KRW",
+                       "side":  "매도",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "영광와이케이엠씨",
+                       "qty":  24,
+                       "instType":  "주식",
+                       "date":  "2026-12-18",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0063004",
+                       "time":  "09:02:17",
+                       "amount":  216040,
+                       "price":  9820,
+                       "currency":  "KRW",
+                       "side":  "매도",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "영광와이케이엠씨",
+                       "qty":  22,
+                       "instType":  "주식",
+                       "date":  "2026-12-18",
+                       "pnl":  0
                    }
                ],
     "daily_pnl_isa":  [
@@ -11868,11 +11932,11 @@
                       },
                       {
                           "buy_amt":  0,
-                          "fee":  0,
-                          "realized_pl":  0,
-                          "tax":  0,
+                          "fee":  250,
+                          "realized_pl":  24788,
+                          "tax":  3432,
                           "date":  "2026-12-18",
-                          "sell_amt":  0
+                          "sell_amt":  1716730
                       },
                       {
                           "buy_amt":  2843290,
