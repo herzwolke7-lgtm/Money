@@ -172,7 +172,7 @@ const isToday = dv === "all" || dv === today;
 const nowMin = now.getHours() * 60 + now.getMinutes();
       // 허브·리본은 '그날의 24시간' 전체를 그린다 — 아래 카테고리 필터/검색은 목록만 거르고,
       // 리본의 점·진행률·구성은 필터와 무관하게 그날 전체를 유지한다(숫자가 필터에 따라 흔들리면 오해를 부른다).
-const allEntries = wlOpsEntries();
+const allEntries = wlOpsEntries() || [];
 const shown = dv === "all" ? allEntries.filter(function (e) { return e.date === today; }) : allEntries;
 const timed = shown.filter(function (e) { return e.min != null; }).sort(function (a, b) { return a.min - b.min; });
 
@@ -413,6 +413,7 @@ if (nEl) nEl.innerHTML = dayEntries.length
 }
 }
 function wlCatSync(list) {
+if (!list || typeof list.forEach !== "function") return;
 const bar = document.getElementById("wlCatBar");
 const leg = document.getElementById("wlCatLegend");
 if (!bar || !leg) return;

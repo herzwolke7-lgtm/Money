@@ -250,7 +250,7 @@ def check_chunks():
             if not os.path.exists(os.path.join(cdir, pair[1] + ".js")):
                 fails.append(f"chunks/{pair[1]}.js 파일 없음 (MC.CHUNK_FILE)")
     v = re.search(r'const VERSION = "([^"]+)"', read("sw.js"))
-    if v and v.group(1) not in ("money-v61-nocache",):
+    if v and v.group(1) not in ("money-v62-nocache",):
         warns.append(f"sw.js VERSION={v.group(1)} — v61 아님")
     if "sw.js?v=60" in read("chunks/tab-portfolio.js"):
         fails.append("서비스워커 등록이 sw.js?v=60 (구버전)로 남아 있음")

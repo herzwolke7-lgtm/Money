@@ -4123,7 +4123,7 @@ try { w.postMessage({ type: "SKIP_WAITING" }); } catch (e) { MC.warn("tab-portfo
 setTimeout(() => { if (!reloaded) { reloaded = true; location.reload(); } }, 1500);
 });
 };
-navigator.serviceWorker.register("sw.js?v=" + (window.MoneyCore && MC.__VER ? MC.__VER : "61"), { scope: "./", updateViaCache: "none" })
+navigator.serviceWorker.register("sw.js?v=" + (window.MoneyCore && MC.__VER ? MC.__VER : "62"), { scope: "./", updateViaCache: "none" })
 .then(reg => {
 if (reg.waiting) offer(reg.waiting);
 reg.addEventListener("updatefound", () => {

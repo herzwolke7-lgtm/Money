@@ -1,7 +1,7 @@
 const MC = window.MoneyCore;
 
     /* ══ v61 코드 스플리팅 런타임 — 탭·딥 청크를 필요할 때만 받는다 ══════════ */
-MC.__VER = "61";
+MC.__VER = "62";
 MC.CHUNK_FILE = { portfolio: "tab-portfolio", deep: "portfolio-deep", lottery: "tab-lottery", journal: "tab-journal", seo: "tab-seo", worklog: "tab-worklog", ext: "ext-seo-lottery" };
 MC.__impl = MC.__impl || {};
 MC.__chunkP = MC.__chunkP || {};
