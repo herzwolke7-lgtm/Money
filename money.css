@@ -7220,3 +7220,73 @@ html.v50-lock, html.v50-lock body { overflow: hidden; overscroll-behavior: conta
 [data-theme="dark"] .net-notice{background:rgba(226,168,72,.12);border-color:rgba(226,168,72,.35);color:#f0c273}
 .net-notice b{font-weight:700}
 html.no-motion .boot-sk .sk-bar{animation:none}
+
+/* ═══ v60 · 48건 4영역 실전 기능 (25~32) ═══════════════════════════════════ */
+/* 25 · 젠포트 3단 비교 */
+.gp3cmp{margin:10px 0 2px;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.gp3-head{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;padding:9px 12px;border-bottom:1px solid var(--line)}
+.gp3-title{font-size:12.5px;font-weight:700;color:var(--ink)}
+.gp3-cap{font-size:11px;color:var(--ink-4)}
+.gp3-row{padding:9px 12px;display:grid;grid-template-columns:minmax(118px,150px) 1fr;gap:5px 10px;border-top:1px solid var(--line)}
+.gp3-row:first-of-type{border-top:0}
+.gp3-nm b{font-size:12.5px;display:block;color:var(--ink)}
+.gp3-nm em{font-style:normal;font-size:10.5px;color:var(--ink-4)}
+.gp3-cells{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap;min-width:0}
+.gp3-cell{flex:1 1 92px;min-width:0;display:flex;flex-direction:column;gap:1px}
+.gp3-cell i{font-style:normal;font-size:10px;color:var(--ink-4)}
+.gp3-cell b{font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gp3-cell span{font-size:10.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gp3-cell b.buy{color:var(--up)} .gp3-cell b.off{color:var(--ink-3)}
+.gp3-ar{align-self:center;color:var(--ink-4);font-size:11px}
+.gp3-bar{grid-column:2;position:relative;height:14px;border-radius:7px;background:var(--sunken);overflow:hidden}
+.gp3-bar i{display:block;height:100%;background:var(--accent);border-radius:7px}
+.gp3-bar span{position:absolute;right:6px;top:0;font-size:9.5px;line-height:14px;color:var(--ink-3);font-weight:600}
+.gp3-gap{grid-column:2;font-size:11px;color:var(--ink-3)}
+.gp3-gap.ok{color:#2D6A4F} .gp3-gap.warn{color:#9A4A00}
+[data-theme="dark"] .gp3-gap.ok{color:#8FD3B6} [data-theme="dark"] .gp3-gap.warn{color:#F0C273}
+@media (max-width:640px){.gp3-row{grid-template-columns:1fr}.gp3-bar,.gp3-gap{grid-column:1}}
+
+/* 26 · 코인젠포트 진입 여유폭 */
+.gp-cn-head{flex-wrap:wrap}
+.gp-cn-margin{flex:1 1 100%;font-size:11px;line-height:1.4;color:var(--ink-3);font-weight:600}
+.gp-cn-margin.is-ok{color:#2D6A4F} .gp-cn-margin.is-wait{color:#9A4A00}
+[data-theme="dark"] .gp-cn-margin.is-ok{color:#8FD3B6} [data-theme="dark"] .gp-cn-margin.is-wait{color:#F0C273}
+
+/* 27 · 오늘수익↔실현손익 풀이 드로어 */
+.pnl-drill-btn{margin-left:6px;appearance:none;border:1px solid var(--line-2);background:transparent;color:var(--ink-3);border-radius:999px;font-size:11px;font-weight:600;padding:3px 9px;cursor:pointer;line-height:1.3}
+.pnl-drill-btn:hover{color:var(--ink);border-color:var(--ink-3)}
+.pnl-drill-veil{position:fixed;inset:0;z-index:12100;background:rgba(10,12,18,.42);display:none;align-items:flex-end;justify-content:center}
+.pnl-drill-veil.is-open{display:flex}
+.pnl-drill{width:min(560px,100%);max-height:82dvh;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:16px 16px 0 0;padding:16px 16px 22px;box-shadow:0 -8px 28px rgba(0,0,0,.18)}
+@media (min-width:640px){.pnl-drill-veil{align-items:center}.pnl-drill{border-radius:16px}}
+.pd-head{display:flex;align-items:center;justify-content:space-between}
+.pd-title{font-size:14px;font-weight:700;color:var(--ink)}
+.pd-x{appearance:none;border:0;background:transparent;font-size:15px;color:var(--ink-3);cursor:pointer;width:36px;height:36px}
+.pd-sub{font-size:11.5px;color:var(--ink-4);margin:2px 0 10px}
+.pd-rows{display:flex;flex-direction:column;gap:7px}
+.pd-row{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
+.pd-k{font-size:12.5px;font-weight:600;color:var(--ink)}
+.pd-v{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.pd-v.up{color:var(--up)} .pd-v.down{color:var(--down)} .pd-v.flat{color:var(--ink-3)}
+.pd-note{grid-column:1/3;font-size:11px;color:var(--ink-4)}
+.pd-check{margin:10px 0 8px;padding:8px 10px;border-radius:8px;background:var(--sunken);font-size:12px;font-weight:600;color:var(--ink-2, var(--ink))}
+.pd-accts-h{font-size:11.5px;color:var(--ink-3);font-weight:700;margin-bottom:4px}
+.pd-arow{display:grid;grid-template-columns:1fr auto auto;gap:8px;font-size:12px;padding:5px 0;border-bottom:1px solid var(--line)}
+.pd-arow b.up{color:var(--up)} .pd-arow b.down{color:var(--down)} .pd-arow b.flat{color:var(--ink-3)}
+.pd-arow em{font-style:normal;color:var(--ink-4);min-width:96px;text-align:right;font-variant-numeric:tabular-nums}
+.pd-foot{font-size:11.5px;color:var(--ink-3);line-height:1.5;margin-top:10px}
+
+/* 28 · 세후/세전 토글 */
+.tax-toggle.is-on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.tax-view-note{font-size:11.5px;color:var(--ink-3);margin:4px 2px 0}
+
+/* 29 · 배당 세후 실수령 */
+.div-net-note{margin-top:8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.dn-head{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--ink-3);font-weight:600}
+.dn-head b{font-size:14px;color:var(--ink)}
+.dn-sub{font-size:11px;color:var(--ink-4);margin-top:2px}
+.dn-months{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:6px;font-size:11px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+
+/* 32 · 예수금 연동 리밸런싱 */
+.rb-cashline{font-size:11.5px;color:var(--ink-3);margin-top:6px}
+.rb-cashline b{color:var(--ink)}

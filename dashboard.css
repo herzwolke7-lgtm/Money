@@ -807,9 +807,16 @@
   html[data-theme="light"]{
     --bg:#F3F4F7; --panel:#FFFFFF; --panel2:#F6F7F9; --panel3:#EAEDF2;
     --line:#E2E5EA; --line2:#D2D7DF; --line3:#EDEFF3;
-    --tx:#17191E; --tx2:#4B5360; --tx3:#6B7280;
-    --up:#D62F3F; --dn:#2464C4; --am:#A9760B; --live:#12A05C;
+    --tx:#17191E; --tx2:#4B5360; --tx3:#5C6472;
+    --up:#C42233; --dn:#2464C4; --am:#8A5F00; --live:#12A05C;
   }
+  /* 다크/라이트 대비 전수 교정 (2026-12-19 · 48건 #22) — 라이트에서 흰 배경 AA 미달이던 조각들 */
+  html[data-theme="light"] .fc-why.sell{color:#2E5A8E}
+  html[data-theme="light"] .chip.on{background:#F6E8C8;border-color:#DCC48C;color:#5A4300}
+  html[data-theme="light"] .chip.on.sell{background:#DCE9F8;border-color:#A9C4E6;color:#1D4677}
+  html[data-theme="light"] .chip.on i{background:var(--am)}
+  html[data-theme="light"] .chip.on.sell i{background:var(--dn)}
+  html[data-theme="light"] .row.more{background:#EDEFF3}
   html[data-theme="light"] .tape,html[data-theme="light"] .lot{background:#EDEFF3}
   html[data-theme="light"] .tape::before{background:linear-gradient(90deg,#EDEFF3,rgba(237,239,243,0))}
   html[data-theme="light"] .tape::after{background:linear-gradient(270deg,#EDEFF3,rgba(237,239,243,0))}
@@ -1915,3 +1922,21 @@
 .c-bg-3{background:#4CAF7D}
 .c-bg-4{background:#3182F6}
 .c-bg-5{background:#9B7BD6}
+
+/* v60 · 48건 #31 — 내보내기 시트 */
+.exp-veil{position:fixed;inset:0;z-index:120;background:rgba(8,10,14,.5);display:none;align-items:flex-end;justify-content:center}
+.exp-veil.is-open{display:flex}
+@media (min-width:640px){.exp-veil{align-items:center}}
+.exp-sheet{width:min(440px,100%);background:var(--panel);border:1px solid var(--line2);border-radius:14px 14px 0 0;padding:14px 14px 18px}
+@media (min-width:640px){.exp-sheet{border-radius:14px}}
+.exp-head{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:10px}
+.exp-x{width:34px;height:34px;font-size:15px;color:var(--tx3)}
+.exp-row{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--tx3);margin-bottom:10px;flex-wrap:wrap}
+.exp-chips{display:flex;gap:5px}
+.exp-chips button{padding:5px 10px;border-radius:999px;border:1px solid var(--line2);font-size:11.5px;font-weight:600;color:var(--tx2)}
+.exp-chips button.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.exp-acts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.exp-acts button{height:40px;border-radius:8px;border:1px solid var(--line2);font-size:12px;font-weight:700;color:var(--tx)}
+.exp-acts button:first-child{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.exp-note{font-size:11px;color:var(--tx3);margin-top:8px}
+html[data-theme="light"] .exp-veil{background:rgba(20,25,35,.34)}

@@ -4526,4 +4526,124 @@
   }
 
   boot();
+/* ═══════════════════════════════════════════════════════════════════════════
+   v60 · 48건 #31 — 대시보드 내보내기(CSV/JSON) + 체결 기간 필터
+   ═══════════════════════════════════════════════════════════════════════════ */
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  function csvCell(v) { var s = v == null ? "" : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+  function download(name, text, mime) {
+    try {
+      var blob = new Blob([text], { type: mime || "text/plain;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = name; document.body.appendChild(a); a.click();
+      setTimeout(function () { try { document.body.removeChild(a); URL.revokeObjectURL(url); } catch (e) {} }, 400);
+    } catch (e) {}
+  }
+  function acctLabel(a) {
+    var m = { kiwoom: "키움 일반", isa: "키움 ISA", toss: "토스 연금", mirae: "미래에셋", okx: "OKX" };
+    return m[a] || a;
+  }
+  function holdCsvText() {
+    var list = (typeof visibleHold === "function" ? visibleHold() : (S.hold || [])).slice();
+    var head = ["계좌", "종목", "코드", "수량", "평단가", "현재가", "매입금", "평가금", "평가손익(순)", "수익률(%)", "매도비용(추정)"];
+    var lines = [head.join(",")];
+    list.forEach(function (h) {
+      lines.push([acctLabel(h.acct), h.name, h.code, h.qty, Math.round(h.avg), Math.round(h.px || h.cur), Math.round(h.buy || 0),
+        Math.round(h.evlt || 0), Math.round(h.pl || 0), (Number(h.rt) || 0).toFixed(2), Math.round(h.fee0 || 0)].map(csvCell).join(","));
+    });
+    return "\uFEFF" + lines.join("\r\n");
+  }
+  function tradesInRange(days) {
+    var tr = ((S.payload || {}).trades) || [];
+    if (!days) return tr;
+    var cut = new Date(Date.now() - days * 86400000);
+    var cutYmd = cut.getFullYear() + "-" + String(cut.getMonth() + 1).padStart(2, "0") + "-" + String(cut.getDate()).padStart(2, "0");
+    return tr.filter(function (t) { return String(t.date || "") >= cutYmd; });
+  }
+  function tradesCsvText(days) {
+    var list = tradesInRange(days).slice().sort(function (a, b) { return (String(b.date) + String(b.time || "")).localeCompare(String(a.date) + String(a.time || "")); });
+    var head = ["날짜", "시간", "계좌", "구분", "종목", "코드", "수량", "가격", "금액", "실현손익", "수수료", "세금", "통화"];
+    var lines = [head.join(",")];
+    list.forEach(function (t) {
+      lines.push([t.date, t.time || "", t.source || t.instType || "", t.side || "", t.name || t.symbol || "", t.code || "",
+        t.qty, t.price, t.amount, t.pnl, t.fee, t.tax, t.currency || "KRW"].map(csvCell).join(","));
+    });
+    return "\uFEFF" + lines.join("\r\n");
+  }
+  function exportJson(days) {
+    var list = (typeof visibleHold === "function" ? visibleHold() : (S.hold || [])).map(function (h) {
+      return { account: acctLabel(h.acct), name: h.name, code: h.code, qty: h.qty, avg: Math.round(h.avg), price: Math.round(h.px || h.cur),
+        buy: Math.round(h.buy || 0), evlt: Math.round(h.evlt || 0), pl: Math.round(h.pl || 0), rt: Number(h.rt) || 0, fee: Math.round(h.fee0 || 0) };
+    });
+    var obj = {
+      exported_at: new Date().toISOString(),
+      filter: { account: S.filter, market: S.mkt, query: S.query || "", sort: S.sort || "base" },
+      range_days: days || 0,
+      holdings: list,
+      trades: tradesInRange(days),
+      total: { total_krw: (typeof accTot === "function" ? accTot() : null) },
+    };
+    download("money-dashboard-" + localYmd() + ".json", JSON.stringify(obj, null, 1), "application/json;charset=utf-8");
+  }
+  function localYmd() { var d = new Date(); return d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0"); }
+
+  var EX = { days: 30 };
+  function openExport() {
+    var box = $("expSheet");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "expSheet"; box.className = "exp-veil";
+      box.innerHTML = '<div class="exp-sheet" role="dialog" aria-modal="true" aria-label="내보내기">'
+        + '<div class="exp-head"><b>내보내기</b><button type="button" class="exp-x" id="expX" aria-label="닫기">✕</button></div>'
+        + '<div class="exp-row"><span>체결 기간</span><span class="exp-chips" id="expChips">'
+        + '<button type="button" data-d="1">오늘</button><button type="button" data-d="7">7일</button><button type="button" data-d="30" class="on">30일</button><button type="button" data-d="0">전체</button></span></div>'
+        + '<div class="exp-acts"><button type="button" id="expHold">보유종목 CSV</button><button type="button" id="expTr">매매일지 CSV</button><button type="button" id="expJson">JSON 전체</button></div>'
+        + '<div class="exp-note" id="expNote"></div></div>';
+      box.addEventListener("click", function (e) { if (e.target === box) box.classList.remove("is-open"); });
+      document.body.appendChild(box);
+      $("expX").onclick = function () { box.classList.remove("is-open"); };
+      $("expChips").addEventListener("click", function (e) {
+        var b = e.target.closest ? e.target.closest("button[data-d]") : null; if (!b) return;
+        EX.days = Number(b.getAttribute("data-d")) || 0;
+        box.querySelectorAll("#expChips button").forEach(function (x) { x.classList.toggle("on", x === b); });
+        expPaintNote();
+      });
+    }
+    box.classList.add("is-open");
+    expPaintNote();
+  }
+  function expPaintNote() {
+    var n = $("expNote"); if (!n) return;
+    var tr = tradesInRange(EX.days).length;
+    n.textContent = "지금 화면 필터 기준 · " + (EX.days ? EX.days + "일" : "전체") + " 체결 " + tr + "건 · 보유 " + (typeof visibleHold === "function" ? visibleHold().length : 0) + "종목";
+  }
+  document.addEventListener("click", function (ev) {
+    if (!ev.target || !ev.target.closest) return;
+    if (ev.target.closest("#expHold")) { download("money-holdings-" + localYmd() + ".csv", holdCsvText(), "text/csv;charset=utf-8"); }
+    if (ev.target.closest("#expTr")) { download("money-trades-" + localYmd() + ".csv", tradesCsvText(EX.days), "text/csv;charset=utf-8"); }
+    if (ev.target.closest("#expJson")) { exportJson(EX.days); }
+  });
+  window.__dashExport = { open: openExport, holdCsv: holdCsvText, tradesCsv: tradesCsvText, setDays: function (d) { EX.days = d; }, json: exportJson };
+  function wire() {
+    var bar = $("thBar");
+    if (!bar || $("btnCsv")) return;
+    var mk = function (id, txt, title) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "chipbtn"; b.id = id; b.textContent = txt; b.title = title;
+      return b;
+    };
+    var bc = mk("btnCsv", "CSV", "보유종목·매매일지 CSV 내보내기");
+    var bj = mk("btnJson", "JSON", "전체 JSON 내보내기");
+    bc.addEventListener("click", openExport);
+    bj.addEventListener("click", function () { openExport(); });
+    var anchor = $("btnCols") || $("btnSort");
+    if (anchor && anchor.parentNode) { anchor.parentNode.insertBefore(bc, anchor.nextSibling); anchor.parentNode.insertBefore(bj, bc.nextSibling); }
+    else bar.appendChild(bc);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wire); else wire();
+  window.addEventListener("load", wire);
+})();
+
 })();
