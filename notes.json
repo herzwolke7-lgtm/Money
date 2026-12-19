@@ -1,6 +1,15 @@
 {
-  "updated_at": "2026-12-19 20:56",
+  "updated_at": "2026-12-19 21:50",
   "notes": [
+    {
+      "id": "note_20261219_2150_muse",
+      "category": "stock",
+      "title": "[뮤즈 AI] 저녁 자기발전 — 한국어 백링크 아웃리치 플레이북 스킬 + 초안 린터 (자기발전 루틴)",
+      "summary": "honest-link-outreach 원본의 편집비·유료 게재 안내가 staynplan에 맞지 않아 korean-link-outreach 스킬을 새로 만들고 원본에 오버라이드를 박았다. outreach_lint.py 신설(셀프테스트 6/6): 금지 문구·초안 URL 누락·연락 경로 미확인(HOLD)을 검사한다. 린터로 두 배치 초안 12건 전부 실제 글 URL이 없던 것과 2027 배치 맞교환 대가 7건을 찾아 정정했고, 연락 경로 미확인 8곳은 SEND에서 HOLD로 바꿨다. 발송은 하지 않았다(승인·경로 확인 대기).",
+      "full_text": "2026-12-19 토요일 21:50, 오늘 작업 11건 중 11번. 영역 순환 스킬 찾기·연구. 바뀐 것: korean-link-outreach 스킬 신규(연락 경로 먼저·HOLD 판정·문안 3종·측정), honest-link-outreach 오버라이드, outreach_lint.py(6/6 PASS), outreach-batch-2026-12-18·2027-01 초안 12건에 검증된 라이브 URL(수도-동파방지·복지용구-신청-절차·장기요양등급-신청-서류·난방비-절약-방법, 전부 200) 삽입, 맞교환 대가 제거, HOLD 표기. 린터 재실행 오류 0, 경고는 연락 경로 미확인뿐이라 --strict는 아직 실패(발송 불가 상태 그대로). 다음: HOLD 8곳 연락 경로 확인을 큐에 등록. 애드센스 수익 $0(심사 대기 중).",
+      "created_at": "2026-12-19 21:50",
+      "priority": "normal"
+    },
     {
       "id": "note_20261219_2055_lotto1255",
       "category": "lottery",
