@@ -5638,7 +5638,7 @@ if (V14.tip) V14.tip.classList.remove("on");
         var kwTxt = "";
         try { if (typeof window.kiwoomAge === "function") kwTxt = window.kiwoomAge(); } catch (e) { MC.warn("status kw", e); }
         parts.push('<span class="v61-st">PC 동기화 ' + esc(kwTxt || "정상") + '</span>');
-        bar.innerHTML = parts.join("");
+        bar.innerHTML = parts.join(' <span class="v61-sep" aria-hidden="true">·</span> ');
       }
       MC.every("v61Status", 5000, paint);
       paint();

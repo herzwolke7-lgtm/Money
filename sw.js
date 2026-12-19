@@ -8,7 +8,7 @@
  *    'online' 이벤트·다음 요청 때 자동으로 다시 받는다.
  *  - 새 버전은 대기 → 페이지의 원탭 새로고침 배너(SKIP_WAITING) → 한 번만 새로고침.
  */
-const VERSION = "money-v62-nocache";
+const VERSION = "money-v63-nocache";
 const RT_CACHE = "money-rt-" + VERSION;
 const RETRY_KEY = "money-sw-retry-v61";
 
