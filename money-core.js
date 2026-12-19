@@ -1,0 +1,201 @@
+/* ════════════════════════════════════════════════════════════════════════
+   Money 공통 코어 — index.html · dashboard.html 이 함께 쓰는 한 벌의 규칙.
+     · 5계좌 매도비용률(수수료·거래세)과 순손익·수익률 산식
+     · 숫자·금액 포맷 (두 화면이 같은 문자열을 만들게)
+     · 테마·프라이버시 상태 키(한 곳에서 읽고 한 곳에 저장 — 화면 이동에도 유지)
+   두 화면이 같은 파일을 읽으므로 1원 오차가 생길 자리가 없다.
+   ════════════════════════════════════════════════════════════════════════ */
+(function (global) {
+  "use strict";
+  var MC = {};
+
+  /* ── 매도비용(수수료+거래세) 모델 ──────────────────────────────────────
+     평가손익 = '지금 팔면 실현되는 손익' — 매도 수수료·거래세를 뺀 순액.
+       키움 일반 국내주식 : 증권거래세 0.05% + 농특세 0.15% + 매도수수료 0.015% = 0.215%
+       키움 일반 ETF      : 거래세 0%(ETF 면세) + 매도수수료 0.015%
+       키움 ISA·토스 연금 : 국내상장 ETF → 매도수수료 0.015%
+       미래에셋           : 미국주식 온라인 매도 0.25% (SEC Fee·환전 스프레드는 뺀 값)
+       OKX                : 테이커 0.05% (선물 청산 — 지금은 포지션 없음)
+     키움 API 는 평가손익에 매도비용을 이미 넣어 준다(내재 ~0.23%) — 기준가에서는 원본 pl 을 그대로 쓴다. */
+  MC.FEE = { krStock: 0.00215, krEtf: 0.00015, usStock: 0.0025, okx: 0.0005 };
+  MC.ETF_NAME = /^(TIGER|KODEX|ACE|SOL|PLUS|RISE|KB|HANARO|ARIRANG|TIMEFOLIO|TREX|FOCUS|히어로즈|마이다스|파워|WON|SUN|BNK|에스앤피)/;
+  MC.NET_SRC = { kiwoom: true, isa: false, toss: false, mirae: false };   // 원본 pl 에 매도비용이 들어 있는 계좌
+  MC.normAcct = function (k) { return k === "kiwoom_isa" ? "isa" : k; };
+  MC.feeRateOf = function (acct, name) {
+    var a = MC.normAcct(acct);
+    if (a === "kiwoom") return MC.ETF_NAME.test(String(name || "")) ? MC.FEE.krEtf : MC.FEE.krStock;
+    if (a === "isa" || a === "toss") return MC.FEE.krEtf;
+    if (a === "mirae") return MC.FEE.usStock;
+    return MC.FEE.okx;
+  };
+  MC.isNetSrc = function (acct) { return !!MC.NET_SRC[MC.normAcct(acct)]; };
+  /* 지금 팔면 내는 매도비용 (원 단위 반올림) */
+  MC.sellFee = function (px, qty, acct, name) {
+    return Math.round((Number(px) || 0) * (Number(qty) || 0) * MC.feeRateOf(acct, name));
+  };
+  /* 순손익: 기준가(pl0)에서 시세 변동분(evlt-evlt0)을 더하고 매도비용 변동분(fee-fee0)을 뺀다.
+     매도비용이 원본에 이미 들어 있는 계좌(키움 일반)는 비용을 다시 빼지 않는다. */
+  MC.netPlOf = function (o) {
+    var pl0 = Number(o.pl0) || 0, evlt = Number(o.evlt) || 0, evlt0 = Number(o.evlt0) || 0;
+    var fee = Number(o.fee) || 0, fee0 = Number(o.fee0) || 0;
+    return (MC.isNetSrc(o.acct) ? pl0 : pl0 - fee0) + (evlt - evlt0) - (fee - fee0);
+  };
+  /* 수익률 = 손익 ÷ 매입금액 (소수 둘째 자리) — 두 화면이 같은 식을 쓴다. */
+  MC.retPct = function (pl, buy) { return buy ? +(((Number(pl) || 0) / Number(buy)) * 100).toFixed(2) : 0; };
+
+  /* ── 숫자 포맷 ─────────────────────────────────────────────────────── */
+  MC.num = function (v) { var n = Number(v); return isFinite(n) ? n : 0; };
+  MC.loc = function (v) { return Math.round(MC.num(v)).toLocaleString("ko-KR"); };
+  MC.loc2 = function (v) { return MC.num(v).toLocaleString("ko-KR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  MC.f0 = function (v) { return MC.loc(v); };
+  /* 부호 있는 정수 — minusGlyph 를 바꾸면 화면별 기호(−/+/-)를 유지한다 */
+  MC.signedInt = function (v, minusGlyph) {
+    var n = Math.round(MC.num(v));
+    return (n > 0 ? "+" : n < 0 ? (minusGlyph == null ? "-" : minusGlyph) : "") + Math.abs(n).toLocaleString("ko-KR");
+  };
+  MC.fw = function (v) { return MC.signedInt(v, "\u2212"); };
+  MC.fp = function (v, d) {
+    var n = MC.num(v), a = Math.abs(n).toFixed(d == null ? 2 : d);
+    return (n > 0 ? "+" : n < 0 ? "\u2212" : "") + a + "%";
+  };
+  MC.fq = function (v) { return MC.loc2(v); };
+  /* index.html 의 fmtKrw: "+1,234원" · "-1,234원" · "0원" */
+  MC.fmtKrw = function (n) {
+    var v = Number(n) || 0;
+    return (v > 0 ? "+" : "") + Math.round(v).toLocaleString() + "원";
+  };
+  MC.fmtPct = function (p) {
+    var n = Number(p) || 0;
+    return (n > 0 ? "+" : "") + n.toFixed(2) + "%";
+  };
+  MC.fmtUsd = function (n) {
+    var v = Number(n) || 0, sign = v > 0 ? "+" : v < 0 ? "-" : "";
+    return sign + "$" + Math.abs(v).toFixed(2);
+  };
+  MC.fmtQty = function (q) {
+    var n = Number(q) || 0;
+    if (Number.isInteger(n)) return n.toLocaleString();
+    return n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 6 });
+  };
+  MC.fmtPx = function (v, maxSmall) {
+    var n = Number(v) || 0, a = Math.abs(n);
+    if (a >= 1000) return n.toLocaleString(undefined, { maximumFractionDigits: 2 });
+    if (a >= 1) return n.toLocaleString(undefined, { maximumFractionDigits: 3 });
+    if (a >= 0.01) return n.toLocaleString(undefined, { maximumFractionDigits: 4 });
+    return n.toLocaleString(undefined, { maximumFractionDigits: maxSmall == null ? 8 : maxSmall });
+  };
+  MC.fmtAsOf = function (s) {
+    var m = String(s || "").match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+    if (!m) return String(s || "");
+    var d = new Date(+m[1], +m[2] - 1, +m[3]);
+    var wd = ["일", "월", "화", "수", "목", "금", "토"][d.getDay()];
+    return m[1] + ". " + m[2] + ". " + m[3] + " " + wd + " " + m[4] + ":" + m[5];
+  };
+  MC.esc = function (s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+    });
+  };
+
+  /* ── 테마 상태 — 한 키로 통일 (기존 money.theme → money-theme 이전) ──── */
+  MC.THEME_KEY = "money-theme";
+  MC.THEME_LEGACY = ["money.theme"];
+  MC.migrate = function (canon, legacy) {
+    try {
+      var cur = localStorage.getItem(canon);
+      if (cur != null && cur !== "") return cur;
+      for (var i = 0; i < legacy.length; i++) {
+        var old = localStorage.getItem(legacy[i]);
+        if (old != null && old !== "") { localStorage.setItem(canon, old); return old; }
+      }
+    } catch (e) {}
+    return null;
+  };
+  MC.themeGet = function () {
+    var v = MC.migrate(MC.THEME_KEY, MC.THEME_LEGACY);
+    return (v === "light" || v === "dark") ? v : null;
+  };
+  MC.themeSet = function (t) {
+    if (t !== "light" && t !== "dark") return;
+    try {
+      localStorage.setItem(MC.THEME_KEY, t);
+      MC.THEME_LEGACY.forEach(function (k) { try { localStorage.setItem(k, t); } catch (e) {} });
+    } catch (e) {}
+  };
+
+  /* ── 프라이버시(금액 가리기) — 한 키로 통일 (money.pv.v1, "1"/"0") ───── */
+  MC.PV_KEY = "money.pv.v1";
+  MC.PV_LEGACY = ["money.privacy.v1", "money.pv"];
+  MC.pvGet = function () {
+    try {
+      var v = localStorage.getItem(MC.PV_KEY);
+      if (v === "1" || v === "0") return v === "1";
+      if (localStorage.getItem("money.privacy.v1") === "on") return true;
+      if (localStorage.getItem("money.privacy.v1") === "off") return false;
+      if (localStorage.getItem("money.pv") === "1") return true;
+    } catch (e) {}
+    return false;
+  };
+  MC.pvSet = function (on) {
+    try {
+      localStorage.setItem(MC.PV_KEY, on ? "1" : "0");
+      localStorage.setItem("money.privacy.v1", on ? "on" : "off");
+    } catch (e) {}
+  };
+
+
+  /* 조용한 경고 수집 — 콘솔을 더럽히지 않고 window.__jsWarn 에만 남긴다(하네스·진단용). */
+  MC.warn = function () {
+    var g = global;
+    g.__jsWarn = g.__jsWarn || [];
+    if (g.__jsWarn.length >= 100) return;
+    var parts = [];
+    for (var i = 0; i < arguments.length; i++) {
+      var a = arguments[i];
+      parts.push(a && a.message ? a.message : String(a));
+    }
+    g.__jsWarn.push(parts.join(" "));
+  };
+
+  /* ── 부팅 단계 등록 ──────────────────────────────────────────────────
+     화면 곳곳에 흩어져 있던 DOMContentLoaded 리스너·boot() 함수들을 한 스케줄러로 모은다.
+     각 모듈은 자기 준비 단계를 이름·지연(ms)과 함께 등록만 하고, 실제 실행은 여기서 한 번에 한다. */
+  MC.bootSteps = [];
+  MC._booted = false;
+  MC._runStep = function (step) {
+    var run = function () {
+      if (step.done) return;
+      step.done = true;
+      try { step.fn(); } catch (e) { MC.warn("boot " + step.name, e); }
+    };
+    if (step.delay > 0) setTimeout(run, step.delay); else run();
+  };
+  MC.registerBoot = function (name, fn, delay) {
+    var step = { name: name, fn: fn, delay: delay || 0, done: false };
+    MC.bootSteps.push(step);
+    if (MC._booted) MC._runStep(step);
+  };
+  MC.registerLoad = function (name, fn) {
+    var wrap = function () { try { fn(); } catch (e) { MC.warn("load " + name, e); } };
+    if (document.readyState === "complete") setTimeout(wrap, 0);
+    else window.addEventListener("load", wrap, { once: true });
+  };
+  /* 자료 파일(worklog.json 등)을 부팅 전에 기다린다 — 늦어도 2.5초 뒤엔 화면을 띄운다. */
+  MC.bootWaiters = [];
+  MC.waitBoot = function (p) { MC.bootWaiters.push(Promise.resolve(p).catch(function () {})); };
+  MC._runBoot = function () {
+    if (MC._booted) return;
+    MC._booted = true;
+    var start = function () {
+      MC.bootSteps.slice().sort(function (a, b) { return (a.delay || 0) - (b.delay || 0); }).forEach(MC._runStep);
+    };
+    if (!MC.bootWaiters.length) return start();
+    var done = false;
+    var go = function () { if (done) return; done = true; start(); };
+    Promise.all(MC.bootWaiters).then(go, go);
+    setTimeout(go, 2500);
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", MC._runBoot, { once: true });
+  else MC._runBoot();
+  global.MoneyCore = MC;
+})(window);
