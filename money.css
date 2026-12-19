@@ -609,7 +609,7 @@
       .portal-table, .portal-table tbody, .portal-table tr, .portal-table td { display: block; width: 100%; box-sizing: border-box; }
       .portal-table tr { padding: 10px 0; border-bottom: 1px solid var(--line); }
       .portal-table tr:last-child { border-bottom: none; }
-      .portal-table td { border: none; padding: 2px 0; text-align: left !important; white-space: normal !important; }
+      .portal-table td { border: none; padding: 2px 0; text-align: left; white-space: normal; }
       .portal-table td.p-name { font-size: 13.5px; font-weight: 600; margin-bottom: 4px; color: var(--ink); }
       .portal-table td.p-stat { display: inline-block; margin-right: 0; padding-right: 10px; font-size: 12px; color: var(--ink-2); }
       /* 마지막 지표 뒤 여백이 줄 폭을 넘지 않게 — inline-block 의 margin 은 스크롤 폭을 만들었다 */
@@ -1252,7 +1252,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      * { transition-duration: 0.01ms !important; }
+      * { transition-duration: 0.01ms; }
     }
 
     /* ══════════════════════════════════════════════════════════════
@@ -3242,7 +3242,7 @@
     }
     .odo-s > i { display: flex; align-items: center; justify-content: center; height: 5%; line-height: 1.2em; font-style: normal; }
     .odo-c { display: inline-flex; align-items: center; justify-content: center; height: 1.2em; line-height: 1.2em; }
-    html.no-motion .odo-s { transition: none !important; }
+    html.no-motion .odo-s { transition: none; }
 
     /* ── 알림 토스트 ─────────────────────────────────────────── */
     .toast-wrap {
@@ -5002,7 +5002,7 @@
     @media (max-width: 768px) {
       .v17-dock { display: flex; }
       body { padding-bottom: calc(var(--v17-dock) + 42px + env(safe-area-inset-bottom)); }
-      .to-top { bottom: calc(var(--v17-dock) + 62px + env(safe-area-inset-bottom)) !important; }
+      .to-top { bottom: calc(var(--v17-dock) + 62px + env(safe-area-inset-bottom)); }
       .toast-wrap { padding-bottom: calc(var(--v17-dock) + 54px); }
     }
 
@@ -5021,7 +5021,7 @@
         content: ""; position: absolute; top: 7px; left: 50%; transform: translateX(-50%);
         width: 38px; height: 4px; border-radius: 4px; background: var(--line-2);
       }
-      .v17-dragging { transition: none !important; }
+      .v17-dragging { transition: none; }
     }
 
     /* 4 · 카운트업 — 숫자 폭이 흔들리지 않게 tabular */
@@ -5063,7 +5063,7 @@
 
     /* 9 — 테마 크로스페이드 */
     html.v17-fade body, html.v17-fade body *:not(.v17-dock):not(.odo) {
-      transition: background-color 250ms ease, color 250ms ease, border-color 250ms ease, fill 250ms ease, stroke 250ms ease !important;
+      transition: background-color 250ms ease, color 250ms ease, border-color 250ms ease, fill 250ms ease, stroke 250ms ease;
     }
 
     /* 10 — 스마트 툴팁 */
@@ -6443,7 +6443,7 @@ html.js-reveal .v18-hub { opacity: 1; transform: none; }
 /* ── ③-3. 중복 카드 정리 · v18 허브 탭 슬림 ─────────────── */
 .v21-merged { display: none !important; }
 #v18LotLab .v18-seg { display: inline-flex; width: auto; max-width: 100%; }
-#v18LotLab { opacity: 1 !important; transform: none !important; }
+#v18LotLab { opacity: 1; transform: none; }
 .v17-tagbar { gap: 5px; margin: 0 0 14px; }
 .v17-tagbar .v17-chip {
   height: 24px; padding: 0 9px; border-radius: 999px; font-size: 10.5px; font-weight: 550;
@@ -6733,8 +6733,8 @@ body.v21-lock { overflow: hidden; }
 
 /* ── PC 레이아웃 U1: 0종목 빈 카드 2,403px 제거 ─────────────────── */
 .hold-grid { align-items: start; }
-.hold-grid > .panel { height: auto !important; align-self: start; }
-.hold-grid #kwRows, .hold-grid #isaRows, .hold-grid #tossRows, .hold-grid #miraeRows, .hold-grid #okxRows { flex: 0 0 auto !important; }
+.hold-grid > .panel { height: auto; align-self: start; }
+.hold-grid #kwRows, .hold-grid #isaRows, .hold-grid #tossRows, .hold-grid #miraeRows, .hold-grid #okxRows { flex: 0 0 auto; }
 
 /* ── F7: 작업일지 모바일 가로 넘침(+76px) 완전 수리 ──────────────── */
 .wl-num { white-space: normal; overflow-wrap: anywhere; word-break: break-word; max-width: 100%; }
@@ -6749,23 +6749,23 @@ body.v21-lock { overflow: hidden; }
 .dv-grow-badge em { color: #2D6A4F !important; }
 [data-theme="dark"] .dv-grow-badge em { color: #8FD3B6 !important; }
 .dv-tag, .v17-tag, .v17-note, .meta-time, .sec-meta, .card-meta { font-size: 11.5px; }
-.hold-grid .h-sub, .hold-grid .h-pnl, .hold-grid .h-div { font-size: 11.5px !important; }
-.hold-grid .sec-meta { font-size: 11.5px !important; }
+.hold-grid .h-sub, .hold-grid .h-pnl, .hold-grid .h-div { font-size: 11.5px; }
+.hold-grid .sec-meta { font-size: 11.5px; }
 .h-sub, .h-div, .dr-sub, .dr-rate, .dv-key .s, .dv-key .k, .ins-row .gap,
 .v17-hitrow .cnt, .pnl-comp-sub, .stat-item .k, .sc-k, .sc-s { font-size: max(11px, 0.6875rem); }
 @media (max-width: 640px) {
   .sec-meta, .card-meta, .meta-time, .v17-note, .h-sub, .dr-sub, .dr-rate,
   .stat-item .k, .sc-s, .pnl-comp-sub, .v17-hitrow .cnt, .ins-row .gap { font-size: 12px; }
-  .hold-grid .h-sub, .hold-grid .h-pnl, .hold-grid .h-div { font-size: 12px !important; }
-  #acctTabs .pill-btn { min-height: 44px !important; height: 44px !important; }
-  #dvPaneHold .v17-hitrow .cnt { font-size: 12px !important; }
+  .hold-grid .h-sub, .hold-grid .h-pnl, .hold-grid .h-div { font-size: 12px; }
+  #acctTabs .pill-btn { min-height: 44px; height: 44px; }
+  #dvPaneHold .v17-hitrow .cnt { font-size: 12px; }
   body { font-size: 13px; }
 }
 
 /* ── M1: 배당 '종목 구성' 11건 잘림 — 인라인 max-width 제거 + 2행 ── */
 .v17-hitrow { flex-wrap: wrap; row-gap: 4px; }
 .v17-hitrow .rk.v17-ellip {
-  max-width: 100% !important; flex: 1 1 auto; min-width: 0;
+  max-width: 100%; flex: 1 1 auto; min-width: 0;
   white-space: normal; overflow: visible; text-overflow: clip;
   overflow-wrap: anywhere; line-height: 1.4;
 }
@@ -6790,24 +6790,24 @@ body.v21-lock { overflow: hidden; }
 
 /* ── M3: 플로팅 ↑ 버튼 — 우측 엣지 반폭 + 스크롤 정지 시 페이드아웃 ── */
 .to-top {
-  right: 0 !important; width: 30px !important; height: 48px !important;
-  border-radius: 14px 0 0 14px !important; border-right: 0 !important;
-  bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important;
+  right: 0; width: 30px; height: 48px;
+  border-radius: 14px 0 0 14px; border-right: 0;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
   opacity: 0.9; transition: opacity 240ms ease, transform 180ms var(--ease-out);
 }
 .to-top.is-idle { opacity: 0.22; }
 .to-top:active, .to-top:focus-visible { opacity: 1; }
 @media (max-width: 640px) {
-  .to-top { bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important; }
+  .to-top { bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
   .to-top.is-idle { opacity: 0.16; }
 }
 
 /* ── M6: 터치 기기 입력/셀렉트 16px + 44px ─────────────────────── */
 @media (pointer: coarse) {
-  input, select, textarea { font-size: 16px !important; }
+  input, select, textarea { font-size: 16px; }
   input.search-box, select.mini-select, .wl-tool-row .search-box, #wlDateSel, #wlSearch,
   .v21-nsearch-in, #noteSearch, #searchInput, .lt-in, .rb-input, .cs-in, .v17-input {
-    min-height: 44px !important; height: 44px !important; font-size: 16px !important;
+    min-height: 44px; height: 44px; font-size: 16px;
   }
   .rb-chip, .p-btn, .hv-btn, .pill-btn, .seg-btn, .btn-ghost, .rp-btn, .v17-btn, .v17-chip,
   .dv-seg-btn, .sh-x, .sh-star, .icon-btn, .jcal-nav button, .ll-mode button, .cs-chip,
@@ -6834,13 +6834,13 @@ body.v21-lock { overflow: hidden; }
 #notesView .pill-row::-webkit-scrollbar, .routine-strip::-webkit-scrollbar { display: none; }
 #notesView .pill-row .pill-btn, .routine-strip .routine-chip { min-height: 34px; height: 34px; flex: 0 0 auto; }
 .v17-tagbar {
-  overflow-x: auto; flex-wrap: nowrap !important; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; -webkit-overflow-scrolling: touch;
   padding: 2px 24px 4px 2px; scroll-snap-type: x proximity;
   -webkit-mask-image: linear-gradient(90deg, #000 86%, transparent 100%);
   mask-image: linear-gradient(90deg, #000 86%, transparent 100%);
 }
 .v17-tagbar::-webkit-scrollbar { display: none; }
-.v17-tagbar .v17-chip { flex: 0 0 auto; min-height: 34px !important; height: 34px; scroll-snap-align: start; font-size: 12px; }
+.v17-tagbar .v17-chip { flex: 0 0 auto; min-height: 34px; height: 34px; scroll-snap-align: start; font-size: 12px; }
 .v50-tag-more { flex: 0 0 auto; min-height: 34px; border: 1px dashed var(--line-2); border-radius: 999px; background: transparent; color: var(--ink-2); font: inherit; font-size: 12px; font-weight: 600; padding: 0 12px; cursor: pointer; }
 
 /* ── M10: 매매일지 sticky 검색/정렬 바 + 24장씩 점진 렌더 ─────────── */
@@ -6870,19 +6870,19 @@ body.v21-lock { overflow: hidden; }
 /* ── M11: 매매일지 캘린더 — 모바일 바텀시트 1개 + 44px 이동 ───────── */
 @media (max-width: 640px) {
   #jCalDetail { display: none !important; }
-  .jcal-nav button { min-width: 44px !important; min-height: 44px !important; height: 44px !important; width: 44px !important; font-size: 18px; }
+  .jcal-nav button { min-width: 44px; min-height: 44px; height: 44px; width: 44px; font-size: 18px; }
   .jcal-grid button, #jCalGrid > * { min-height: 46px; }
 }
 
 /* ── M12: 복권 30번호 레이더 — 모바일 5열 44px+ ─────────────────── */
 @media (max-width: 640px) {
-  .v21-radar-grid { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 6px !important; }
+  .v21-radar-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
   .v21-radar-grid > button, .v21-radar-grid > .v21-rcell {
-    min-height: 46px !important; height: 46px !important; min-width: 0 !important; font-size: 12px !important;
+    min-height: 46px; height: 46px; min-width: 0; font-size: 12px;
   }
-  .v21-radar-grid > button * { font-size: 10.5px !important; }
+  .v21-radar-grid > button * { font-size: 10.5px; }
   .v21-radar-detail {
-    position: sticky !important; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); z-index: 20;
+    position: sticky; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); z-index: 20;
     background: var(--surface); border: 1px solid var(--line-2); border-radius: 12px;
     box-shadow: 0 8px 22px -12px rgba(0,0,0,.28); padding: 10px 12px; margin-top: 10px;
   }
@@ -6890,8 +6890,8 @@ body.v21-lock { overflow: hidden; }
 
 /* ── M13: SEO 색인 매트릭스 — 모바일 6열 44px+ ──────────────────── */
 @media (max-width: 640px) {
-  .smx { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; gap: 5px !important; }
-  .smx-t { width: 100% !important; height: 44px !important; min-height: 44px !important; border-radius: 8px; }
+  .smx { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
+  .smx-t { width: 100%; height: 44px; min-height: 44px; border-radius: 8px; }
   .smx-t:hover, .smx-t:focus-visible { transform: none; }
   .smx-filter { overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; padding-right: 16px; }
   .smx-filter .pill-btn { min-height: 36px; flex: 0 0 auto; }
@@ -6909,51 +6909,51 @@ body.v21-lock { overflow: hidden; }
 
 /* ── M15: 작업일지 24h 레일 히트영역 44px + 보조 버튼 44px ───────── */
 .wl-dot { touch-action: manipulation; }
-.wl-dot::before { inset: -17px !important; }
-.wl-dot.is-cluster::before { inset: -15px !important; }
-.wl-plan::before { inset: -18px !important; }
+.wl-dot::before { inset: -17px; }
+.wl-dot.is-cluster::before { inset: -15px; }
+.wl-plan::before { inset: -18px; }
 @media (max-width: 640px) {
   #worklogView .btn-ghost, #worklogView .pill-btn, #worklogView .wl-tool-row button,
-  #worklogView #wlDateSel, #worklogView #wlSearch { min-height: 44px !important; height: 44px !important; }
+  #worklogView #wlDateSel, #worklogView #wlSearch { min-height: 44px; height: 44px; }
   .wl-rail { height: 68px; }
 }
 
 /* ── M16/M17: 히어로 스파크라인 탭 → 자산추이, 차트 Y축은 JS에서 만원 축약 ── */
 #heroSparkBox { cursor: pointer; }
 #heroSparkBox:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
-#chartSvg text { fill: var(--ink-3) !important; }
+#chartSvg text { fill: var(--ink-3); }
 
 /* ── M21: 종목 시트 — 핸들 32px, 탭 44px, 배경 스크롤 잠금 ────────── */
 @media (max-width: 859px) {
-  .sh-handle { height: 32px !important; min-height: 32px !important; flex: 0 0 32px !important; padding-top: 10px !important; }
+  .sh-handle { height: 32px; min-height: 32px; flex: 0 0 32px; padding-top: 10px; }
   .sh-handle::before { width: 42px; height: 4.5px; }
   .v17-sheet-tabs .v17-tab, .v17-tab, .cs-tab, .sh-actions button, .sh-star, .sh-x {
-    min-height: 44px !important; height: 44px !important;
+    min-height: 44px; height: 44px;
   }
-  .sh-star, .sh-x { min-width: 44px !important; width: 44px !important; }
+  .sh-star, .sh-x { min-width: 44px; width: 44px; }
   .stock-sheet { overscroll-behavior: contain; }
 }
-html.v50-lock, html.v50-lock body { overflow: hidden !important; overscroll-behavior: contain; }
+html.v50-lock, html.v50-lock body { overflow: hidden; overscroll-behavior: contain; }
 
 /* ── M20: 280px 폴드 브레이크포인트 ─────────────────────────────── */
 @media (max-width: 340px) {
   .brand-clock { display: none !important; }
   .brand-sub { display: none !important; }
-  .topbar { flex-wrap: wrap !important; height: auto !important; min-height: 50px; row-gap: 4px; padding-top: 4px; padding-bottom: 4px; }
+  .topbar { flex-wrap: wrap; height: auto; min-height: 50px; row-gap: 4px; padding-top: 4px; padding-bottom: 4px; }
   .topbar .seg-nav { order: 3; flex: 1 1 100%; width: 100%; justify-content: space-between; }
   .topbar-right #installBtn, .topbar-right #themeBtn, .topbar-right #cmdBtn, .topbar-right .dash-link { display: none !important; }
   .topbar-right { margin-left: auto; }
-  .topbar { padding-left: 8px !important; padding-right: 8px !important; }
-  .topbar-right { gap: 3px !important; }
-  .dash-link { padding: 0 6px !important; font-size: 11px !important; }
+  .topbar { padding-left: 8px; padding-right: 8px; }
+  .topbar-right { gap: 3px; }
+  .dash-link { padding: 0 6px; font-size: 11px; }
   .meta-time#asOf { display: none !important; }
-  .mk-tl { grid-template-columns: minmax(0, 1fr) !important; }
-  .mk-i + .mk-i { border-left: 0 !important; border-top: 1px solid var(--line); }
-  .ls-row, #liveStrip .ls-row { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
-  .h-name, .tm-rn, .ls-s { overflow-wrap: anywhere; white-space: normal !important; }
-  #acctTabs { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
-  #dvSeg { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
-  #dvSeg .dv-seg-btn, #dvSeg .dv-seg-btn:nth-child(n) { grid-column: auto !important; }
+  .mk-tl { grid-template-columns: minmax(0, 1fr); }
+  .mk-i + .mk-i { border-left: 0; border-top: 1px solid var(--line); }
+  .ls-row, #liveStrip .ls-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .h-name, .tm-rn, .ls-s { overflow-wrap: anywhere; white-space: normal; }
+  #acctTabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #dvSeg { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #dvSeg .dv-seg-btn, #dvSeg .dv-seg-btn:nth-child(n) { grid-column: auto; }
   .seg-nav .seg-btn { padding: 0 7px; font-size: 11.5px; }
 }
 
@@ -6992,10 +6992,10 @@ html.v50-lock, html.v50-lock body { overflow: hidden !important; overscroll-beha
 }
 .v50-sec-folded > :not(.sec-head):not(.card-head):not(.tm-head):not(.v50-fold-note) { display: none !important; }
 @media (max-width: 860px) {
-  #portfolioView .panel.v50-sec-folded, #portfolioView .panel:has(> .v50-sec-folded) { padding-top: 12px !important; padding-bottom: 12px !important; }
+  #portfolioView .panel.v50-sec-folded, #portfolioView .panel:has(> .v50-sec-folded) { padding-top: 12px; padding-bottom: 12px; }
   #portfolioView .panel.v50-sec-folded > .sec-head,
   #portfolioView .panel.v50-sec-folded > .card-head,
-  #portfolioView .panel.v50-sec-folded > .tm-head { margin-bottom: 0 !important; align-items: center; }
+  #portfolioView .panel.v50-sec-folded > .tm-head { margin-bottom: 0; align-items: center; }
 }
 #v50SegNav { display: none; position: sticky; top: 0; z-index: 46; gap: 6px; overflow-x: auto; scrollbar-width: none;
   padding: 6px 10px; margin: 0 -2px 10px; background: color-mix(in srgb, var(--bg) 92%, transparent);
@@ -7113,9 +7113,9 @@ html.v50-lock, html.v50-lock body { overflow: hidden !important; overscroll-beha
 #periodCompRows .pnl-comp-row.is-cur { background: color-mix(in srgb, var(--accent) 7%, transparent); border-radius: 8px; }
 
 /* ── D6: 오늘 체결 0건일 때 1줄 배지로 ───────────────────────────── */
-#v17TradeFeed.v50-feed-empty .v17-body { display: block !important; padding: 4px 0 0 !important; }
+#v17TradeFeed.v50-feed-empty .v17-body { display: block !important; padding: 4px 0 0; }
 #v17TradeFeed.v50-feed-empty #v17FeedList, #v17TradeFeed.v50-feed-empty #v17FeedNote { display: none !important; }
-#v17TradeFeed.v50-feed-empty .v17-row { padding: 0 !important; }
+#v17TradeFeed.v50-feed-empty .v17-row { padding: 0; }
 #v17TradeFeed.v50-feed-empty .v17-btn { min-height: 32px; }
 #v17TradeFeed.v50-feed-empty { margin-bottom: 0; }
 
@@ -7129,13 +7129,13 @@ html.v50-lock, html.v50-lock body { overflow: hidden !important; overscroll-beha
 
 /* ── M11: 매매일지 날짜 상세 — 모바일 바텀시트 ───────────────────── */
 @media (max-width: 640px) {
-  .v17-modal { display: flex !important; flex-direction: column !important; justify-content: flex-end !important; align-items: stretch !important; padding: 10px 8px calc(8px + env(safe-area-inset-bottom, 0px)) !important; }
-  .v17-modal-card { margin-top: auto !important; }
+  .v17-modal { display: flex !important; flex-direction: column; justify-content: flex-end; align-items: stretch; padding: 10px 8px calc(8px + env(safe-area-inset-bottom, 0px)); }
+  .v17-modal-card { margin-top: auto; }
   .v17-modal-card {
-    width: 100% !important; max-width: 100% !important; max-height: 82dvh !important;
-    border-radius: 18px 18px 12px 12px !important; padding: 16px 16px 18px !important;
+    width: 100%; max-width: 100%; max-height: 82dvh;
+    border-radius: 18px 18px 12px 12px; padding: 16px 16px 18px;
   }
-  .v17-modal-h .x { width: 44px !important; height: 44px !important; }
+  .v17-modal-h .x { width: 44px; height: 44px; }
 }
 
   
@@ -7148,3 +7148,41 @@ html.v50-lock, html.v50-lock body { overflow: hidden !important; overscroll-beha
 .isa-stale-badge.is-error{background:rgba(191,59,47,.08);border:1px solid rgba(191,59,47,.32);color:#8f2a21}
 [data-theme="dark"] .isa-stale-badge.is-stale{background:rgba(226,168,72,.12);border-color:rgba(226,168,72,.35);color:#f0c273}
 [data-theme="dark"] .isa-stale-badge.is-error{background:rgba(255,107,107,.12);border-color:rgba(255,107,107,.35);color:#ff9a9a}
+
+/* ── PWA 새 버전 알림 배너 (원탭 새로고침) ─────────────────────────────── */
+.sw-reload-bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:12050;display:flex;align-items:center;gap:10px;padding:9px 12px 9px 14px;border-radius:12px;background:#232B4A;color:#fff;font-size:12.5px;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+.sw-reload-bar button{appearance:none;border:0;border-radius:8px;padding:6px 11px;font-size:12.5px;font-weight:600;cursor:pointer;background:#fff;color:#232B4A}
+.sw-reload-bar button.x{background:transparent;color:rgba(255,255,255,.75);padding:4px 6px}
+@media (max-width:560px){.sw-reload-bar{bottom:72px;max-width:calc(100vw - 24px)}}
+
+/* ── 인라인 style → 유틸리티 클래스 (2026-12-19 · 48건 #20) ─────────────
+   index.html 안에 박혀 있던 고정 인라인 스타일을 클래스로 옮긴 것. 파일 맨 끝에 두어
+   같은 특이도의 기존 규칙을 인라인처럼 덮는다(JS가 매 틱 바꾸는 width/left/display 는 인라인 유지). */
+.u-m0{margin:0}
+.u-flex1-min0{min-width:0;flex:1}
+.u-mt16{margin-top:16px}
+.u-svg-block-150{width:100%;height:150px;display:block}
+.u-svg-block-auto{width:100%;height:auto;display:block;touch-action:none}
+.u-fs11-muted{font-size:11px;color:var(--ink-3)}
+.u-flush-top{margin-top:0;padding-top:0;border-top:none}
+.u-mt8{margin-top:8px}
+.u-mt10{margin-top:10px}
+.u-mt10-mb0{margin-top:10px;margin-bottom:0}
+.u-row-wrap-between{display:flex;gap:6px;margin-top:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.u-mt0{margin-top:0}
+.u-mb10{margin-bottom:10px}
+.u-mlauto{margin-left:auto}
+.u-ml10{margin-left:10px}
+.u-op18{opacity:.18}
+.u-op55{opacity:.55}
+.u-empty-note{padding:12px 0;color:var(--ink-3);font-size:13px}
+.u-row-wrap{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.u-w76-h36{width:76px;height:36px}
+.u-flex1-h36-180{flex:1;min-width:180px;height:36px}
+.u-h36{height:36px}
+.u-fs9{font-size:9px}
+.u-mb8{margin-bottom:8px}
+.u-oxauto{overflow-x:auto}
+.u-oxauto-touch{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.u-row-wrap-mb10{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.u-flex1-h32-160{flex:1;min-width:160px;height:32px}

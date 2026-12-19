@@ -421,7 +421,7 @@
     .app[data-seg="seo"] .bottom{display:flex;flex-direction:column;height:100%;overflow:hidden}
     .app[data-seg="seo"] .feed{flex:1 1 auto;min-height:0;overflow:hidden}
     .app[data-seg="seo"] .flist{flex:1 1 auto;height:auto;min-height:0;overflow:auto}
-    .app[data-seg="seo"] .fitems{position:static;transform:none!important}
+    .app[data-seg="seo"] .fitems{position:static;transform:none}
     .pf{display:none}
     /* ── 차트 헤더 (M27: 기간 탭 2행 분리 + 우측 페이드) ── */
     .ch-head{padding:6px 10px 5px;gap:2px 8px;flex-wrap:wrap;flex:0 0 auto}
@@ -686,8 +686,8 @@
 
   /* ── M26: 모바일 차트 HUD → 차트 상단 1줄 스트립(손가락 밑에 깔리지 않게) ── */
   @media (max-width:900px){
-    .tip{position:absolute!important;left:6px!important;right:6px!important;top:4px!important;bottom:auto!important;
-      transform:none!important;min-width:0;max-width:none;display:flex;align-items:center;gap:10px;
+    .tip{position:absolute;left:6px;right:6px;top:4px;bottom:auto;
+      transform:none;min-width:0;max-width:none;display:flex;align-items:center;gap:10px;
       overflow:hidden;padding:4px 8px;border-radius:6px;background:rgba(11,13,17,.94);
       box-shadow:0 6px 18px rgba(0,0,0,.45)}
     .tip b{display:inline;margin:0;font-size:11.5px;color:var(--am);white-space:nowrap}
@@ -722,7 +722,7 @@
     .app.view-all .bottom{display:block;border-top:1px solid var(--line);margin-top:8px;background:var(--panel)}
     .app.view-all .feed{display:flex}
     .app.view-all .flist{flex:0 0 auto;height:auto}
-    .app.view-all .fitems{position:static;transform:none!important}
+    .app.view-all .fitems{position:static;transform:none}
     .app.view-all .fitem{height:34px}
     .app.view-all .kpis{grid-template-columns:1fr 1fr;gap:10px}
     .app.view-all .kpi{min-height:58px}
@@ -880,7 +880,7 @@
     --sh1:0 1px 2px rgba(15,20,30,.06); --sh2:0 8px 24px rgba(15,20,30,.12);
   }
   @media (prefers-reduced-motion: reduce){
-    *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+    *,*::before,*::after{animation-duration:.001ms;animation-iteration-count:1;transition-duration:.001ms;scroll-behavior:auto}
   }
   .tick .rg{background:var(--track2)} .tick .rg s{background:var(--marker)}
   .rp .trk .rail{background:var(--track)} .rp .trk .fill{background:var(--fillc)}
@@ -1137,9 +1137,9 @@
   /* ══ 모바일 v43 — 44px 통합바 · 홈/차트/보유/젠포트 · 카드 · 시트 ══ */
   @media (max-width:900px){
     html,body{overflow:hidden;height:100%}
-    html.view-all,html.view-all body{overflow-y:auto!important;height:auto!important;min-height:100%}
+    html.view-all,html.view-all body{overflow-y:auto;height:auto;min-height:100%}
     html.view-all body{overscroll-behavior:auto}
-    .app{grid-template-columns:minmax(0,1fr)!important;
+    .app{grid-template-columns:minmax(0,1fr);
       grid-template-rows:calc(44px + env(safe-area-inset-top)) 20px auto 44px minmax(0,1fr) calc(48px + env(safe-area-inset-bottom));
       grid-template-areas:"top" "tape" "total" "seg" "center" "thumb";}
     .top{padding:env(safe-area-inset-top) 8px 0;gap:5px;height:calc(44px + env(safe-area-inset-top));display:flex;align-items:center}
@@ -1397,34 +1397,34 @@
     .seo .sh,.feed .sh{font-size:12.5px}
     .sh s{font-size:11.5px}
     /* view-all */
-    .app.view-all{display:block!important;height:auto!important;min-height:100dvh;overflow:visible!important;
+    .app.view-all{display:block!important;height:auto;min-height:100dvh;overflow:visible;
       padding-bottom:calc(60px + env(safe-area-inset-bottom))}
     .app.view-all .segtabs{display:none!important}
     .app.view-all .top{position:sticky;top:0;z-index:30;background:var(--panel);height:calc(44px + env(safe-area-inset-top))}
     .app.view-all #home{display:none!important}
-    .app.view-all .center{display:block!important;overflow:visible!important;height:auto!important}
+    .app.view-all .center{display:block!important;overflow:visible;height:auto}
     .app.view-all .ch-head{display:grid!important}
-    .app.view-all .chart-wrap{display:block!important;height:250px!important;min-height:0;flex:none}
+    .app.view-all .chart-wrap{display:block!important;height:250px;min-height:0;flex:none}
     .app.view-all .pf{display:flex!important}
     .app.view-all .cashbar{display:flex!important}
     .app.view-all .th{display:flex!important;position:sticky;top:calc(44px + env(safe-area-inset-top));z-index:12;background:var(--panel)}
-    .app.view-all .rows{display:block!important;height:auto!important;min-height:0;overflow:visible!important;padding:6px 8px 10px}
-    .app.view-all .row[data-code]{display:block!important;height:auto!important;min-height:92px}
-    .app.view-all .row.more{display:flex!important;height:34px!important}
+    .app.view-all .rows{display:block!important;height:auto;min-height:0;overflow:visible;padding:6px 8px 10px}
+    .app.view-all .row[data-code]{display:block!important;height:auto;min-height:92px}
+    .app.view-all .row.more{display:flex!important;height:34px}
     .app.view-all .rail-l{display:block!important}
     .app.view-all .rail-l .book{display:block!important;overflow:visible;background:var(--panel);border-top:1px solid var(--line);padding:12px 14px}
     .app.view-all .rail-l .today{display:flex!important;flex-direction:column;gap:6px;background:var(--panel);border-top:1px solid var(--line);padding:12px 14px}
     .app.view-all .rail-l .total{display:block!important}
     .app.view-all .rail-r{display:block!important}
     .app.view-all .rail-r .icard{display:block!important;border-top:1px solid var(--line);background:var(--panel)}
-    .app.view-all .gpz{display:flex!important;flex-direction:column;overflow:visible!important;border-top:1px solid var(--line);background:var(--panel)}
+    .app.view-all .gpz{display:flex!important;flex-direction:column;overflow:visible;border-top:1px solid var(--line);background:var(--panel)}
     .app.view-all .gz-sep,.app.view-all .gz-foot,.app.view-all .coin{display:block!important}
     .app.view-all #gpList{display:flex;flex-direction:column}
     .app.view-all .bottom{display:block!important;border-top:1px solid var(--line);background:var(--panel);margin-top:0}
     .app.view-all .seo{display:block;padding:10px 14px}
     .app.view-all .feed{display:flex;padding:10px 14px}
-    .app.view-all .flist{height:auto!important;flex:0 0 auto;overflow:visible}
-    .app.view-all .fitems{position:static!important;transform:none!important}
+    .app.view-all .flist{height:auto;flex:0 0 auto;overflow:visible}
+    .app.view-all .fitems{position:static;transform:none}
     .app.view-all .fitem{height:40px;font-size:12.5px}
     .app.view-all .kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
     .app.view-all .kpi{min-height:58px}
@@ -1469,11 +1469,11 @@
   /* B12 · 가로모드 */
   @media (orientation:landscape) and (max-height:520px){
     .thumb{display:none!important}
-    .app:not(.view-all){padding-bottom:0!important;grid-template-rows:calc(44px + env(safe-area-inset-top)) 0 56px auto auto 20px}
+    .app:not(.view-all){padding-bottom:0;grid-template-rows:calc(44px + env(safe-area-inset-top)) 0 56px auto auto 20px}
     .tape{display:none!important}
     .tabs.mob{display:none!important}
-    .chart-wrap{height:200px!important}
-    .gpz{max-height:none;overflow:auto!important}
+    .chart-wrap{height:200px}
+    .gpz{max-height:none;overflow:auto}
     #btcMini{height:82px}
     .cp s{margin-left:auto}
     .lot{display:flex!important;grid-area:lot}
@@ -1534,9 +1534,9 @@
   }
   @media (max-width:900px){
     .row.skrow{height:92px;min-height:92px}
-    .row.more{display:flex!important;height:auto!important;min-height:30px!important;font-size:12px;padding:4px 4px 0}
+    .row.more{display:flex!important;height:auto;min-height:30px;font-size:12px;padding:4px 4px 0}
     .row.more .wtnote{font-size:11px;flex:1 1 100%}
-    .app.view-all .row.more{display:flex!important;height:auto!important;min-height:30px!important}
+    .app.view-all .row.more{display:flex!important;height:auto;min-height:30px}
     .hm-card .hm-h{flex-wrap:nowrap}
     .hm-seg button{padding:0 7px;font-size:11.5px}
     .top .brand{letter-spacing:-.02em}
@@ -1630,10 +1630,10 @@
     .mktseg button:hover{color:var(--tx);border-color:#4A4A56}
   }
   @media (max-width:900px){
-    .total .lbl #dataBadge{font-size:12px!important}
-    .hm-lot .ball{font-size:12px!important}
-    .hm-lot .balls .ball{font-size:12px!important}
-    .row .more .wtnote{font-size:12px!important}
+    .total .lbl #dataBadge{font-size:12px}
+    .hm-lot .ball{font-size:12px}
+    .hm-lot .balls .ball{font-size:12px}
+    .row .more .wtnote{font-size:12px}
   }
 
 
@@ -1643,31 +1643,31 @@
 
   /* B12 · 가로모드 강제 레이아웃(세그 상태와 무관하게 차트·보유·젠포트·하단 표시) */
   @media (orientation:landscape) and (max-height:520px){
-    html,body{overflow-y:auto!important;height:auto!important}
+    html,body{overflow-y:auto;height:auto}
     .app:not(.view-all) #home{display:none!important}
-    .app:not(.view-all) .center{display:flex!important;overflow:visible!important;height:auto!important}
-    .app:not(.view-all) .ch-head{display:flex!important;flex-wrap:wrap!important}
-    .app:not(.view-all) .chart-wrap{display:block!important;height:200px!important;min-height:0!important;flex:none!important}
+    .app:not(.view-all) .center{display:flex!important;overflow:visible;height:auto}
+    .app:not(.view-all) .ch-head{display:flex!important;flex-wrap:wrap}
+    .app:not(.view-all) .chart-wrap{display:block!important;height:200px;min-height:0;flex:none}
     .app:not(.view-all) .cashbar{display:flex!important}
     .app:not(.view-all) .th{display:flex!important}
-    .app:not(.view-all) .rows{display:block!important;height:auto!important;overflow:visible!important;flex:none!important}
+    .app:not(.view-all) .rows{display:block!important;height:auto;overflow:visible;flex:none}
     .app:not(.view-all) .hmap{display:none!important}
     .app:not(.view-all) .pf{display:none!important}
     .app:not(.view-all) .rail-r{display:contents!important}
     .app:not(.view-all) .icard{display:none!important}
-    .app:not(.view-all) .gpz{display:flex!important;overflow:auto!important;grid-area:gpz!important}
-    .app:not(.view-all) .bottom{display:block!important;grid-area:bott!important}
+    .app:not(.view-all) .gpz{display:flex!important;overflow:auto;grid-area:gpz}
+    .app:not(.view-all) .bottom{display:block!important;grid-area:bott}
     .app:not(.view-all) .seo,.app:not(.view-all) .feed{display:block!important}
-    .app:not(.view-all) .kpis{display:grid!important;grid-template-columns:repeat(4,1fr)!important}
-    .app:not(.view-all) .flist{height:auto!important;flex:0 0 auto!important}
-    .app:not(.view-all) .fitems{position:static!important;transform:none!important}
+    .app:not(.view-all) .kpis{display:grid!important;grid-template-columns:repeat(4,1fr)}
+    .app:not(.view-all) .flist{height:auto;flex:0 0 auto}
+    .app:not(.view-all) .fitems{position:static;transform:none}
     .app:not(.view-all) .lot{display:flex!important}
   }
 
 
   @media (min-width:901px){
-    .app.hmap-on .chart-wrap{flex:0 0 44%!important;min-height:180px;max-height:340px}
-    .app.hmap-on .hmap{flex:1 1 56%!important;min-height:220px}
+    .app.hmap-on .chart-wrap{flex:0 0 44%;min-height:180px;max-height:340px}
+    .app.hmap-on .hmap{flex:1 1 56%;min-height:220px}
   }
 
 
@@ -1740,14 +1740,14 @@
   }
   /* 5) 모바일 전체 모드: 실제 문서 스크롤(고정 헤더 동작) · 기간 성과 줄바꿈 · 복권 줄바꿈 */
   @media (max-width:900px){
-    html.view-all{overflow-x:hidden!important;overflow-y:auto!important;height:auto!important}
-    html.view-all body{overflow:visible!important;height:auto!important;min-height:100%}
+    html.view-all{overflow-x:hidden;overflow-y:auto;height:auto}
+    html.view-all body{overflow:visible;height:auto;min-height:100%}
     .app.view-all .pf{display:block!important;padding:8px 14px 10px}
     .app.view-all .pf .bh{margin-bottom:4px}
     .app.view-all .pfr{display:flex!important;flex-direction:column;align-items:stretch;gap:5px;overflow:visible;padding:0;grid-template-columns:none}
     .app.view-all .pfr .r{display:flex;justify-content:space-between;gap:8px;overflow:visible;font-size:12.5px}
     .app.view-all .pfr .r b{flex:0 0 auto;overflow:visible;text-overflow:clip}
-    .app.view-all .lot{height:auto!important;min-height:28px;flex-wrap:wrap;row-gap:2px;padding:4px 10px;white-space:normal}
+    .app.view-all .lot{height:auto;min-height:28px;flex-wrap:wrap;row-gap:2px;padding:4px 10px;white-space:normal}
     .app.view-all .wctog button{min-height:44px;min-width:44px;padding:0 8px;font-size:12px}
     .app.view-all #bkReset{min-height:44px;padding:0 10px}
   }
@@ -1773,8 +1773,8 @@
 
     /* 보유 히트맵: 작은 셀 대신 2열 타일(터치 64px+) */
     .hmap.grid,.app[data-seg="hold"] .hmap.grid.on,.app.view-all .hmap.grid.on{display:grid!important;grid-template-columns:1fr 1fr;gap:6px;padding:6px 8px 10px;overflow-y:auto;align-content:start;height:auto;flex:1 1 auto;min-height:0;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-    .app.view-all .hmap.grid.on{flex:none;height:auto!important}
-    .hmap.grid .hcell{position:static;width:auto!important;height:auto!important;min-height:64px;padding:8px 10px;border-radius:10px;display:flex;flex-direction:column;justify-content:space-between;gap:4px;cursor:pointer}
+    .app.view-all .hmap.grid.on{flex:none;height:auto}
+    .hmap.grid .hcell{position:static;width:auto;height:auto;min-height:64px;padding:8px 10px;border-radius:10px;display:flex;flex-direction:column;justify-content:space-between;gap:4px;cursor:pointer}
     .hmap.grid .hcell .hn{font-size:12px;font-weight:700;line-height:1.3;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
     .hmap.grid .hcell .hp{font-family:var(--mono);font-size:13px;font-weight:800}
     .hmap.grid .hcell .hv{font-family:var(--mono);font-size:12px;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1790,9 +1790,9 @@
     .rows,.gpz,.insp-p{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 
     /* 모바일 가독성: 보조 텍스트 12px 이상 */
-    .ch-title .sub,.pf .r s,.pfr .r s,#pfBasis,.today .r s,.total .src{font-size:12px!important}
-    .bk-h,.bk-h s,.bk-h button,.bkHint,.bkfoot{font-size:12px!important}
-    .fitem time,.fitem .cat{font-size:12px!important}
+    .ch-title .sub,.pf .r s,.pfr .r s,#pfBasis,.today .r s,.total .src{font-size:12px}
+    .bk-h,.bk-h s,.bk-h button,.bkHint,.bkfoot{font-size:12px}
+    .fitem time,.fitem .cat{font-size:12px}
     .lot,.lot b,.lot span,.lot .cd{font-size:12px}
     .mc1 .mnm em,.mc1 .mnm s{font-size:12px}
     .hm-note,.hm-legend b,.hmtop .tnm em{font-size:12px}
@@ -1804,8 +1804,8 @@
     .cashbar b,.cashbar span{font-size:12px}
     .gpz .up,.gpz .dn,.gz-sep .up,.gz-sep .dn{font-size:12px}
     .arow .ap,.arow .aw,.today .lbl,.pf .bh s,.pfRng{font-size:12px}
-    .icard-b .ln{font-size:12px!important}
-    .icard .bh,.icard .bh s,.icard .bh span{font-size:12px!important}
+    .icard-b .ln{font-size:12px}
+    .icard .bh,.icard .bh s,.icard .bh span{font-size:12px}
     .gate-row,.gate-mt,.gate-pins,.icard-b .gate-note,.lamp,.pfr .r,.lg,.pf .bh{font-size:12px}
     .gate-pin::after{font-size:11px}
     .rd .rn,.rd .rday,.rd .rmeta,.wl-row,.wl-row b,.wl-row s,.wf,.wf .wfv{font-size:12px}
@@ -1907,3 +1907,11 @@
     #q{height:26px;font-size:12px;padding:0 7px}
     #btnQClear{width:26px;height:26px}
   }
+
+/* ── 인라인 style → 유틸리티 클래스 (2026-12-19 · 48건 #20) ───────────── */
+.u-mb2{margin-bottom:2px}
+.c-bg-1{background:#F04452}
+.c-bg-2{background:#E8B34B}
+.c-bg-3{background:#4CAF7D}
+.c-bg-4{background:#3182F6}
+.c-bg-5{background:#9B7BD6}

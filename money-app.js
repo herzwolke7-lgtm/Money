@@ -10294,15 +10294,48 @@
         caches.keys().then(keys => keys.forEach(k => caches.delete(k))).catch(() => {});
       }
       if ("serviceWorker" in navigator && okProto) {
-        const hadCtrl = !!navigator.serviceWorker.controller;
-        let reloaded = false;
+        let reloaded = false, wantReload = false;
         navigator.serviceWorker.addEventListener("controllerchange", () => {
-          if (hadCtrl && !reloaded) { reloaded = true; location.reload(); }
+          // 배너에서 새로고침을 눌렀을 때만 한 번 새로고침한다(첫 설치의 clients.claim 과 구분).
+          if (wantReload && !reloaded) { reloaded = true; location.reload(); }
         });
-        navigator.serviceWorker.register("sw.js?v=7", { scope: "./", updateViaCache: "none" })
-          .then(r => r.update().catch(() => {}))
+        const offer = (w) => {
+          if (!w || document.getElementById("swReloadBar")) return;
+          swBannerShow(() => {
+            wantReload = true;
+            try { w.postMessage({ type: "SKIP_WAITING" }); } catch (e) {}
+            // 워커가 응답 없이 끝나도 1.5초 뒤에는 새로고침으로 빠져나간다.
+            setTimeout(() => { if (!reloaded) { reloaded = true; location.reload(); } }, 1500);
+          });
+        };
+        navigator.serviceWorker.register("sw.js?v=60", { scope: "./", updateViaCache: "none" })
+          .then(reg => {
+            if (reg.waiting) offer(reg.waiting);
+            reg.addEventListener("updatefound", () => {
+              const nw = reg.installing;
+              if (!nw) return;
+              nw.addEventListener("statechange", () => {
+                if (nw.state === "installed" && navigator.serviceWorker.controller) offer(nw);
+              });
+            });
+            // 탭으로 돌아오면 새 배포를 확인한다(새 버전이면 위 statechange→배너).
+            document.addEventListener("visibilitychange", () => { if (!document.hidden) reg.update().catch(() => {}); });
+            reg.update().catch(() => {});
+          })
           .catch(() => {});
       }
+    }
+    // 새 버전 배포 감지 배너 — 원탭 새로고침. (스타일: money.css .sw-reload-bar)
+    function swBannerShow(onReload) {
+      if (document.getElementById("swReloadBar")) return;
+      const el = document.createElement("div");
+      el.id = "swReloadBar";
+      el.className = "sw-reload-bar";
+      el.setAttribute("role", "status");
+      el.innerHTML = '<span>새 버전이 준비됐습니다</span><button type="button">지금 새로고침</button><button type="button" class="x" aria-label="닫기">✕</button>';
+      el.querySelector("button").addEventListener("click", () => { el.remove(); onReload(); });
+      el.querySelector(".x").addEventListener("click", () => el.remove());
+      (document.body || document.documentElement).appendChild(el);
     }
 
     // ── 3. 토스트 — 상단 중앙, 최대 3개 ──────────────────────────

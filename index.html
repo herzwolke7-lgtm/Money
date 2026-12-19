@@ -132,7 +132,7 @@
   </header>
 
   <div class="nav-row">
-    <div class="pill-row" id="investSubNav" style="margin:0;">
+    <div class="pill-row u-m0" id="investSubNav">
       <button class="pill-btn active" onclick="setMode('portfolio', this)">자산 현황</button>
       <button class="pill-btn" onclick="setMode('journal', this)">매매일지</button>
     </div>
@@ -262,7 +262,7 @@
   <div class="ins-veil" id="insVeil" onclick="insClose()"></div>
   <aside class="ins-sheet" id="insSheet" role="dialog" aria-modal="true" aria-labelledby="insTitle" aria-hidden="true">
     <div class="ins-shead">
-      <div style="min-width:0;flex:1;">
+      <div class="u-flex1-min0">
         <div class="k" id="insKick">BRIEFING</div>
         <div class="ins-stitle" id="insTitle">—</div>
         <div class="ins-smeta" id="insMetaLine"></div>
@@ -454,7 +454,7 @@
             <div class="spot-h">연간 납입 한도 <em>연 2,000만원</em></div>
             <div class="spot-bar"><i id="spIsaDepFill" style="width:0%"></i></div>
             <div class="spot-scale"><span id="spIsaDep">—</span><span id="spIsaDepRest">—</span></div>
-            <div class="spot-h" style="margin-top:16px">의무가입 3년 · 만기</div>
+            <div class="spot-h u-mt16">의무가입 3년 · 만기</div>
             <div class="spot-date-row">
               <label>개설일 <input type="date" id="spIsaDate" class="spot-datein" aria-label="ISA 개설일" onchange="spotSetIsaDate(this.value)"></label>
               <span class="spot-dday" id="spIsaDday">—</span>
@@ -560,7 +560,7 @@
               <div class="sp-kpi"><span class="k">펀딩비</span><span class="v" id="spOkxFund">—</span><span class="s" id="spOkxFundS">불러오는 중</span></div>
               <div class="sp-kpi"><span class="k">선물 미결제약정(OI)</span><span class="v" id="spOkxOi">—</span><span class="s" id="spOkxOiS">불러오는 중</span></div>
             </div>
-            <div class="spot-h" style="margin-top:16px">시드 · 배율 시뮬레이터 <em>청산 거리 미리보기</em></div>
+            <div class="spot-h u-mt16">시드 · 배율 시뮬레이터 <em>청산 거리 미리보기</em></div>
             <div class="sim">
               <div class="sim-row">
                 <div class="spot-seg" id="spOkxSide" role="group" aria-label="포지션 방향">
@@ -810,7 +810,7 @@
               <span class="dv-fact">예상</span>
             </div>
             <div class="dv-chart">
-              <svg id="divMonthChart" viewBox="0 0 720 168" style="width:100%;height:150px;display:block;" aria-label="월별 배당 막대그래프"></svg>
+              <svg id="divMonthChart" viewBox="0 0 720 168" aria-label="월별 배당 막대그래프" class="u-svg-block-150"></svg>
             </div>
             <div class="dv-legend" id="divMonthLegend"></div>
           </div>
@@ -965,7 +965,7 @@
               <span class="chart-date" id="hoverDate">-</span>
               <span class="chart-val" id="hoverVal">-</span>
             </div>
-            <svg id="chartSvg" viewBox="0 0 340 150" style="width:100%;height:auto;display:block;touch-action:none;"></svg>
+            <svg id="chartSvg" viewBox="0 0 340 150" class="u-svg-block-auto"></svg>
             <div class="chart-axis" id="chartAxis">
               <span id="axisStart">-</span>
               <span id="axisMid">-</span>
@@ -990,7 +990,7 @@
               <label>기간 조회</label>
               <div class="date-inputs">
                 <input type="date" id="startDate" onchange="pickRange()" />
-                <span style="font-size:11px;color:var(--ink-3);">~</span>
+                <span class="u-fs11-muted">~</span>
                 <input type="date" id="endDate" onchange="pickRange()" />
               </div>
             </div>
@@ -1013,8 +1013,8 @@
             <span class="sec-title">누적 입출금 현황<span class="sec-title-k"> 수익에서 제외</span></span>
             <span class="sec-meta" id="transferSummarySub">-</span>
           </div>
-          <div class="stat-grid" id="transferSummaryGrid" style="margin-top:0;padding-top:0;border-top:none;"></div>
-          <div class="meta-time" id="transferSyncNote" style="margin-top:8px;"></div>
+          <div class="stat-grid u-flush-top" id="transferSummaryGrid"></div>
+          <div class="meta-time u-mt8" id="transferSyncNote"></div>
           <button class="sec-link" onclick="openJournalTransfers()">입출금 내역 전체 보기 ›</button>
         </section>
 
@@ -1153,10 +1153,10 @@
         <span class="sec-title" id="journalSummaryTitle">전체 손익 · 승률 요약</span>
         <button class="btn-ghost" onclick="exportCsv()">CSV 저장</button>
       </div>
-      <div class="stat-grid stat-grid--wide" id="journalKpi" style="margin-top:0;padding-top:0;border-top:none;"></div>
+      <div class="stat-grid stat-grid--wide u-flush-top" id="journalKpi"></div>
       <!-- v18 — 매매일지에서도 CAGR · MDD · 승률 · 손익비 · 평균 보유일을 바로 본다 -->
       <div class="jr-sc" id="journalSc"></div>
-      <div class="meta-time" id="journalNote" style="margin-top:10px;"></div>
+      <div class="meta-time u-mt10" id="journalNote"></div>
     </section>
 
     <section class="panel" id="jFlowPanel">
@@ -1205,14 +1205,14 @@
         <span class="meta-time" id="tradeCountBadge">0종목</span>
       </div>
       <input type="text" class="search-box" id="searchInput" placeholder="종목명 입력 (예: 센서뷰, 파수AI, XRP)" oninput="renderJournal()" />
-      <div class="pill-row tab-scroll" style="margin-top:10px;margin-bottom:0;">
+      <div class="pill-row tab-scroll u-mt10-mb0">
         <button class="pill-btn active" onclick="setJTab('symbols', this)">종목별 손익</button>
         <button class="pill-btn" onclick="setJTab('daily', this)">일별 손익</button>
         <button class="pill-btn" id="tabFillsBtn" onclick="setJTab('fills', this)">전체 체결</button>
         <button class="pill-btn" id="tabTransfersBtn" onclick="setJTab('transfers', this)">입출금 내역</button>
       </div>
-      <div style="display:flex;gap:6px;margin-top:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;">
-        <div class="period-row" id="outcomeRow" style="margin-top:0;">
+      <div class="u-row-wrap-between">
+        <div class="period-row u-mt0" id="outcomeRow">
           <button class="p-btn active" onclick="setJOutcome('all', this)">전체</button>
           <button class="p-btn" onclick="setJOutcome('win', this)">수익만</button>
           <button class="p-btn" onclick="setJOutcome('loss', this)">손실만</button>
@@ -1307,13 +1307,13 @@
         <span class="sec-title">내 복권 손익 · 승률 요약</span>
         <span class="meta-time" id="lotLatestMeta">불러오는 중</span>
       </div>
-      <div class="pill-row lot-scope-row" id="lotScopeRow" style="margin-bottom:10px;">
+      <div class="pill-row lot-scope-row u-mb10" id="lotScopeRow">
         <button class="pill-btn active" onclick="setLotScope('all', this)">전체</button>
         <button class="pill-btn" onclick="setLotScope('real', this)">실전만</button>
         <button class="pill-btn" onclick="setLotScope('sim', this)">모의만</button>
-        <span class="wl-tools-meta" id="lotScopeMeta" style="margin-left:auto;"></span>
+        <span class="wl-tools-meta u-mlauto" id="lotScopeMeta"></span>
       </div>
-      <div class="stat-grid stat-grid--lot stat-grid--wide" id="lotKpiGrid" style="margin-top:0;padding-top:0;border-top:none;"></div>
+      <div class="stat-grid stat-grid--lot stat-grid--wide u-flush-top" id="lotKpiGrid"></div>
     </section>
 
     <section class="panel">
@@ -1351,7 +1351,7 @@
     <section class="panel" id="lotHeatPanel">
       <div class="sec-head">
         <span class="sec-title">1~45번 출현 빈도 히트맵</span>
-        <span class="meta-time"><span id="lotHeatMeta">-</span><span class="lot-heat-legend" style="margin-left:10px;">적음<i style="opacity:.18"></i><i style="opacity:.55"></i><i></i>많음</span></span>
+        <span class="meta-time"><span id="lotHeatMeta">-</span><span class="lot-heat-legend u-ml10">적음<i class="u-op18"></i><i class="u-op55"></i><i></i>많음</span></span>
       </div>
       <div class="lot-heat" id="lotHeatGrid"></div>
       <div class="lot-heat-detail" id="lotHeatDetail">번호를 누르면 역대 출현·최근 20회·미출현을 보여줍니다.</div>
@@ -1407,7 +1407,7 @@
         <span class="meta-time" id="lotPickModel">최적화 모델 자동 추출</span>
       </div>
       <div id="lotGenRows">
-        <div style="padding:12px 0;color:var(--ink-3);font-size:13px;">추천 번호를 불러오는 중입니다</div>
+        <div class="u-empty-note">추천 번호를 불러오는 중입니다</div>
       </div>
     </section>
 
@@ -1415,10 +1415,10 @@
       <div class="sec-head">
         <span class="sec-title">직접 구매 번호 등록</span>
       </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-        <input type="number" id="manualRound" class="search-box" placeholder="회차" style="width:76px;height:36px;" />
-        <input type="text" id="manualNums" class="search-box" placeholder="로또 6개 번호 / 연금 1조" title="로또: 3,12,18,27,34,45 · 연금: 4-051131" style="flex:1;min-width:180px;height:36px;" />
-        <button class="pill-btn active" style="height:36px;" onclick="saveManualTicket()">저장</button>
+      <div class="u-row-wrap">
+        <input type="number" id="manualRound" class="search-box u-w76-h36" placeholder="회차" />
+        <input type="text" id="manualNums" class="search-box u-flex1-h36-180" placeholder="로또 6개 번호 / 연금 1조" title="로또: 3,12,18,27,34,45 · 연금: 4-051131" />
+        <button class="pill-btn active u-h36" onclick="saveManualTicket()">저장</button>
       </div>
     </section>
 
@@ -1473,7 +1473,7 @@
       </div>
       <div class="v21-pen-top">
         <div class="v21-pen-sum">
-          <div class="v21-dial" id="v21PenGauge" style="--p:50"><span class="v21-dial-b"><b>50<small style="font-size:9px;">%</small></b><span>7등 이상</span></span></div>
+          <div class="v21-dial" id="v21PenGauge" style="--p:50"><span class="v21-dial-b"><b>50<small class="u-fs9">%</small></b><span>7등 이상</span></span></div>
           <div class="v21-digits" id="v21DigitSlots" role="img" aria-label="끝자리 0~9 중 추천 5개"></div>
         </div>
         <div class="v21-pen-bars" id="v21PenBars"></div>
@@ -1530,7 +1530,7 @@
       <button class="pill-btn" onclick="setNoteCat('lottery', this)">로또·연금</button>
     </div>
     <section class="panel">
-      <div class="sec-head" style="margin-bottom:8px;">
+      <div class="sec-head u-mb8">
         <span class="sec-title">루틴별 알림 메모장</span>
         <span class="meta-time" id="notesUpdated">불러오는 중</span>
       </div>
@@ -1573,7 +1573,7 @@
         <span class="sec-title">스테이앤플랜 3포털 성장 · 색인 요약</span>
         <span class="meta-time" id="seoUpdated">불러오는 중</span>
       </div>
-      <div class="stat-grid stat-grid--wide" id="seoKpiGrid" style="margin-top:0;padding-top:0;border-top:none;"></div>
+      <div class="stat-grid stat-grid--wide u-flush-top" id="seoKpiGrid"></div>
     </section>
 
     <!-- v13 — 3포털 색인률을 같은 자로 비교하고, 30일 클릭·노출·CTR을 큰 숫자로 본다. -->
@@ -1610,7 +1610,7 @@
         <span class="sec-title">3포털 색인 · 미색인 비교표</span>
         <span class="meta-time">Google · Naver · Daum</span>
       </div>
-      <div style="overflow-x:auto;">
+      <div class="u-oxauto">
         <table class="data-table portal-table">
           <thead><tr><th>포털</th><th class="num">색인</th><th class="num">미색인</th><th class="num">색인율/지표</th><th>비고</th></tr></thead>
           <tbody id="seoPortalTbody"></tbody>
@@ -1667,7 +1667,7 @@
         <span class="meta-time" id="seoHistCount">-</span>
       </div>
       <div class="tbl-hint">좌우로 밀면 발행글 · 구글 · 네이버 · 다음 지표를 모두 볼 수 있습니다</div>
-      <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;">
+      <div class="u-oxauto-touch">
         <table class="data-table scroll-table">
           <thead><tr><th>비교 기준</th><th class="num">발행글</th><th class="num">구글 클릭</th><th class="num">구글 색인</th><th class="num">네이버 클릭</th><th class="num">네이버 노출</th><th class="num">다음 노출</th></tr></thead>
           <tbody id="seoGrowthTbody"></tbody>
@@ -1733,8 +1733,8 @@
         <span class="sec-title">전체 발행 글 3포털 색인 추적</span>
         <span class="meta-time" id="seoPostCount">-</span>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-        <input id="seoPostSearch" class="search-box" type="text" placeholder="검색" oninput="renderSeoPosts()" style="flex:1;min-width:160px;height:32px;">
+      <div class="u-row-wrap-mb10">
+        <input id="seoPostSearch" class="search-box u-flex1-h32-160" type="text" placeholder="검색" oninput="renderSeoPosts()">
         <select id="seoPostFilter" class="mini-select" onchange="renderSeoPosts()">
           <option value="all">전체 글</option>
           <option value="unindexed">미색인 포함만</option>
