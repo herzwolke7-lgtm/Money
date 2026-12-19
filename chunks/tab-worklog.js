@@ -1,6 +1,6 @@
 /* Money v61 chunk: worklog (자동 생성 — build_split.py) */
 (function (MC) {
-MC.__register("worklog", { wlClassify: wlClassify, wlSections: wlSections, wlBuildBars: wlBuildBars, wlToolsStart: wlToolsStart, wlSetFilter: wlSetFilter, wlApplyFilters: wlApplyFilters, wlJump: wlJump, wlHHMM: wlHHMM, wlTodayEntries: wlTodayEntries, wlRoutineItems: wlRoutineItems, wlOpsSync: wlOpsSync, wlTlSync: wlTlSync, wlCatSync: wlCatSync, wlOpsStart: wlOpsStart });
+MC.__register("worklog", { wlClassify: wlClassify, wlSections: wlSections, wlBuildBars: wlBuildBars, wlToolsStart: wlToolsStart, wlSetFilter: wlSetFilter, wlApplyFilters: wlApplyFilters, wlOpsEntries: wlOpsEntries, wlJump: wlJump, wlHHMM: wlHHMM, wlTodayEntries: wlTodayEntries, wlRoutineItems: wlRoutineItems, wlOpsSync: wlOpsSync, wlTlSync: wlTlSync, wlCatSync: wlCatSync, wlOpsStart: wlOpsStart });
 
 function wlClassify(title, body) {
 const T = String(title || ""), B = String(body || "").slice(0, 160);
@@ -93,6 +93,35 @@ shown += vis;
 const meta = document.getElementById("wlFilterMeta");
 if (meta) meta.textContent = `표시 ${shown} / 전체 ${total}건`;
 }
+
+    /* ══════════════════════════════════════════════════════════════
+       4. 방글이 작업일지 — 에이전트 라이브 오퍼레이션 (24h 리본 · 비중)
+       ══════════════════════════════════════════════════════════════ */
+
+function wlOpsEntries() {
+const sel = document.getElementById("wlDateSel");
+const dv = sel ? sel.value : "all";
+const out = [];
+Array.prototype.forEach.call(document.querySelectorAll("#worklogView [data-wl-date]"), function (sec) {
+const entries = sec.querySelectorAll(".wl-entry");
+if (!entries.length) return;
+const d = sec.getAttribute("data-wl-date");
+if (dv !== "all" && d !== dv) return;
+Array.prototype.forEach.call(entries, function (en) {
+const t = ((en.querySelector(".wl-time") || {}).textContent || "").trim();
+const m = t.match(/(\d{1,2}):(\d{2})/);
+const title = ((en.querySelector(".wl-title") || {}).textContent || "").trim();
+const sum = ((en.querySelector(".wl-sum") || {}).textContent || "").trim();
+out.push({
+el: en, date: d, time: t,
+min: m ? (+m[1]) * 60 + (+m[2]) : null,
+title: title, cat: wlClassify(title, sum),
+off: en.style.display === "none",
+});
+});
+});
+return out;
+}
 function wlJump(en) {
 if (!en) return;
 if (en.style.display === "none") {
@@ -102,7 +131,7 @@ const all = document.querySelector("#wlTools .wl-tool-row .pill-btn");
 if (typeof wlSetFilter === "function" && all) wlSetFilter("all", all);
 const q = document.getElementById("wlSearch");
 if (q && q.value) { q.value = ""; if (typeof wlApplyFilters === "function") wlApplyFilters(); }
-} catch (e) { MC.warn("tab-worklog.js:105 wlJump", e); }
+} catch (e) { MC.warn("tab-worklog.js:134 wlJump", e); }
 }
 en.scrollIntoView({ behavior: v14Motion() ? "smooth" : "auto", block: "center" });
 en.classList.remove("is-flash2");
@@ -416,12 +445,12 @@ const rt = document.getElementById("wlRt");
 if (tgl && rt && !tgl.__wlBound) {
 tgl.__wlBound = true;
 const KEY = "money.wl.routine";
-try { if (MC.store.get(KEY) === "1") { rt.hidden = false; tgl.setAttribute("aria-expanded", "true"); } } catch (e) { MC.warn("tab-worklog.js:419 wlOpsStart", e); }
+try { if (MC.store.get(KEY) === "1") { rt.hidden = false; tgl.setAttribute("aria-expanded", "true"); } } catch (e) { MC.warn("tab-worklog.js:448 wlOpsStart", e); }
 tgl.addEventListener("click", function () {
 const open = tgl.getAttribute("aria-expanded") === "true";
 tgl.setAttribute("aria-expanded", open ? "false" : "true");
 rt.hidden = open;
-try { MC.store.set(KEY, open ? "0" : "1"); } catch (e) { MC.warn("tab-worklog.js:424 wlOpsStart", e); }
+try { MC.store.set(KEY, open ? "0" : "1"); } catch (e) { MC.warn("tab-worklog.js:453 wlOpsStart", e); }
 });
 }
 const cnt = document.getElementById("wlRtCount");
@@ -842,7 +871,7 @@ var ul = en.querySelector(".wl-ul");   // 본문을 옮기기 전에 잡아 둔�
 var cat = "improve";
 try {
 if (typeof wlClassify === "function") cat = wlClassify(title ? title.textContent : "", sum ? sum.textContent : "");
-} catch (e) { MC.warn("tab-worklog.js:845 twOne", e); }
+} catch (e) { MC.warn("tab-worklog.js:874 twOne", e); }
 
 var rail = doc.createElement("div");
 rail.className = "tw-rail";

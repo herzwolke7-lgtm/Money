@@ -175,7 +175,7 @@ document.getElementById("lotKpiGrid").innerHTML = `
         <div class="stat-item"><div class="stat-k">순수익</div><div class="stat-v ${net > 0 ? 'c-up' : net < 0 ? 'c-down' : ''}">${fmtKrw(net)}</div><div class="stat-s">추첨 완료 ${settled}게임 · 투자 ${settledSpent.toLocaleString()}원 기준</div></div>
         <div class="stat-item"><div class="stat-k">당첨률 (승률)</div><div class="stat-v">${winRate}% (${wins}/${settled}건)</div><div class="stat-s">추첨 완료 ${settled}게임 기준</div></div>
         <div class="stat-item stat-line"><div class="stat-k">역대 최고 당첨금</div><div class="stat-v">${bestText}</div></div>
-        <div class="stat-item stat-note" style="grid-column:1 / -1;"><div class="stat-s" style="font-size:11px;line-height:1.6;">집계는 <strong style="font-weight:600;color:var(--ink-2);">${scopeTxt}</strong> 기준(실전 ${realCnt}건 · 모의 ${simCnt}건)입니다. 순수익·당첨률은 <strong style="font-weight:600;color:var(--ink-2);">추첨이 끝난 게임만</strong> 계산하며, 아직 추첨 전인 ${(spent - settledSpent) / 1000}게임(${(spent - settledSpent).toLocaleString()}원)은 총 투자금에만 넣고 손익에서는 빼두었습니다.</div></div>
+        <div class="stat-item stat-note" style="grid-column:1 / -1;"><div class="stat-s u-font-size-11px-line-height-1-6" >집계는 <strong style="font-weight:600;color:var(--ink-2);">${scopeTxt}</strong> 기준(실전 ${realCnt}건 · 모의 ${simCnt}건)입니다. 순수익·당첨률은 <strong style="font-weight:600;color:var(--ink-2);">추첨이 끝난 게임만</strong> 계산하며, 아직 추첨 전인 ${(spent - settledSpent) / 1000}게임(${(spent - settledSpent).toLocaleString()}원)은 총 투자금에만 넣고 손익에서는 빼두었습니다.</div></div>
       `;
 
 if (lotType === "lotto") {
@@ -184,9 +184,9 @@ document.getElementById("lotLatestMeta").textContent = `최신 #${st.latest_roun
 document.getElementById("lotTotalDraws").textContent = `총 ${st.total_draws.toLocaleString()}회 분석`;
 document.getElementById("manualRound").value = st.latest_round + 1;
 document.getElementById("lotPatternBody").innerHTML = `
-          <div style="margin-bottom:10px;"><div class="panel-label" style="margin-bottom:6px;">역대 최다 출현 TOP 6</div>${renderLottoBalls(st.hot_top10.slice(0, 6))}</div>
-          <div style="margin-bottom:12px;"><div class="panel-label" style="margin-bottom:6px;">최근 장기 미출현 TOP 6 (반등 후보)</div>${renderLottoBalls(st.cold_top10.slice(0, 6))}</div>
-          <div class="stat-grid" style="margin-top:10px;">
+          <div class="u-margin-bottom-10px"><div class="panel-label u-margin-bottom-6px" >역대 최다 출현 TOP 6</div>${renderLottoBalls(st.hot_top10.slice(0, 6))}</div>
+          <div class="u-margin-bottom-12px"><div class="panel-label u-margin-bottom-6px" >최근 장기 미출현 TOP 6 (반등 후보)</div>${renderLottoBalls(st.cold_top10.slice(0, 6))}</div>
+          <div class="stat-grid u-margin-top-10px" >
             <div class="stat-item"><div class="stat-k">총합 100~175 비중</div><div class="stat-v">${st.sum_zone_pct}%</div></div>
             <div class="stat-item"><div class="stat-k">홀짝 균형(2:4~4:2)</div><div class="stat-v">${st.odd_33_24_42_pct}%</div></div>
           </div>
@@ -206,8 +206,8 @@ document.getElementById("lotLatestMeta").textContent = `최신 #${st.latest_roun
 document.getElementById("lotTotalDraws").textContent = `총 ${st.total_draws.toLocaleString()}회 분석`;
 document.getElementById("manualRound").value = st.latest_round + 1;
 document.getElementById("lotPatternBody").innerHTML = `
-          <div style="margin-bottom:10px;"><div class="panel-label" style="margin-bottom:6px;">역대 최빈 조 · 자리별 최다 숫자</div>${renderPensionBalls(st.best_group, st.best_digits.join(""))}</div>
-          <div class="stat-grid" style="margin-top:10px;">
+          <div class="u-margin-bottom-10px"><div class="panel-label u-margin-bottom-6px" >역대 최빈 조 · 자리별 최다 숫자</div>${renderPensionBalls(st.best_group, st.best_digits.join(""))}</div>
+          <div class="stat-grid u-margin-top-10px" >
             <div class="stat-item"><div class="stat-k">최다 당첨 조</div><div class="stat-v">${st.best_group}조 (${st.group_freq[st.best_group]}회)</div></div>
             <div class="stat-item"><div class="stat-k">끝자리(1의 자리) 최빈</div><div class="stat-v">${st.best_digits[5]}</div></div>
           </div>
@@ -262,7 +262,7 @@ const isSim = !isBought && savedTickets.some(tk => tk.simulated && samePick(tk))
 return `
         <div class="gen-row">
           ${p.nums ? renderLottoBalls(p.nums) : renderPensionBalls(p.group, p.num)}
-          <div style="display:flex;align-items:center;gap:6px;">
+          <div class="u-display-flex-align-items-center">
             ${isBought ? `<span class="badge c-up" style="background:var(--up-bg);">구매완료</span>` : isSim ? `<span class="badge c-flat" style="background:var(--surface-2);" title="실전 구매 없이 기록만 남긴 모의 구매">모의구매</span>` : `<button type="button" class="btn-ghost" onclick="savePick(${i})">구매 저장</button>`}
           </div>
         </div>
@@ -321,13 +321,13 @@ const badge = tk.simulated
 ? `<span class="badge c-flat" style="background:var(--surface-2);" title="실전 구매 없이 기록만 남긴 모의 구매 — 실전과 합산해 투자·수익률 집계에 포함">모의구매</span>`
 : (tk.purchased ? `<span class="badge c-up" style="background:var(--up-bg);">구매완료</span>` : "");
 return `
-          <div class="holding-row" style="flex-direction:column;align-items:stretch;gap:6px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <div style="display:flex;align-items:center;gap:6px;">
+          <div class="holding-row u-flex-direction-column-align-item" >
+            <div class="u-display-flex-justify-content-spa">
+              <div class="u-display-flex-align-items-center">
                 <span style="font-size:12px;color:var(--ink-2);font-weight:600;">${tk.type === "lotto" ? "로또" : "연금"} 제 ${tk.round}회</span>
                 ${badge}
               </div>
-              <div style="display:flex;align-items:center;gap:8px;">
+              <div class="u-display-flex-align-items-center">
                 <span class="${cls}" style="font-size:12px;font-weight: 500;">${g.status}</span>
                 <button type="button" class="btn-ghost" style="height:30px;padding:0 8px;font-size:11.5px;" onclick="deleteTicket('${tk.id}')">삭제</button>
               </div>
@@ -1145,7 +1145,7 @@ var rows = [
 ["6등", "5천원 (끝 2자리)", 5000, 1],
 ["7등", "1천원 (끝 1자리)", 1000, 1]
 ];
-body.innerHTML = '<div class="lt-tbl"><div class="lt-hd"><span>등수</span><span>당첨금</span><span>세율</span><span style="text-align:right">실수령</span></div>' +
+body.innerHTML = '<div class="lt-tbl"><div class="lt-hd"><span>등수</span><span>당첨금</span><span>세율</span><span class="u-text-align-right">실수령</span></div>' +
 rows.map(function (r) {
 var tax = lotPenTax(r[2], r[3]), net = r[2] - tax, total = net * r[3];
 var rate = tax === 0 ? "비과세" : "22%";
@@ -1166,7 +1166,7 @@ return '<div class="lt-row"><span class="lt-rank">' + r + '등</span>' +
           '<span class="lt-rate' + (v > 0 && lotTaxOf(v) === 0 ? " is-free" : "") + '" id="ltRate' + r + '">' + lotTaxRateLabel(v) + '</span>' +
           '<span class="lt-net" id="ltNet' + r + '">' + (v > 0 ? lotTaxNetHtml(v) : '<span style="color:var(--ink-4);">—</span>') + "</span></div>";
 }).join("");
-body.innerHTML = '<div class="lt-tbl"><div class="lt-hd"><span>등수</span><span>세전 당첨금</span><span>세율</span><span style="text-align:right">세후 실수령</span></div>' +
+body.innerHTML = '<div class="lt-tbl"><div class="lt-hd"><span>등수</span><span>세전 당첨금</span><span>세율</span><span class="u-text-align-right">세후 실수령</span></div>' +
         '<div class="lt-row"><span class="lt-rank">1등</span>' +
         '<input class="lt-in" type="text" inputmode="numeric" data-tk="1" value="' + (amt1 > 0 ? amt1.toLocaleString() : "") + '" placeholder="금액 입력" aria-label="1등 세전 당첨금" oninput="lotTaxEdit(this)">' +
         '<span class="lt-rate' + (amt1 > 0 && lotTaxOf(amt1) === 0 ? " is-free" : "") + '" id="ltRate1">' + lotTaxRateLabel(amt1) + '</span>' +

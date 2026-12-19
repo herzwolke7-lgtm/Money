@@ -1,6 +1,6 @@
 /* Money v61 chunk: seo (자동 생성 — build_split.py) */
 (function (MC) {
-MC.__register("seo", { setNoteCat: setNoteCat, notesMergeArchive: notesMergeArchive, loadNotes: loadNotes, noteToggleGroup: noteToggleGroup, noteSearchClear: noteSearchClear, noteJump: noteJump, renderNoteTimeline: renderNoteTimeline, renderNotes: renderNotes, seoLoadReports: seoLoadReports, loadSeo: loadSeo, parseNaverLive: parseNaverLive, naverDocTitle: naverDocTitle, renderSeo: renderSeo, renderInternalLinks: renderInternalLinks, renderSeoGauge: renderSeoGauge, renderSeoGa4: renderSeoGa4, renderAdsenseGate: renderAdsenseGate, renderCompAudit: renderCompAudit, renderSeoGrowth: renderSeoGrowth, initSeoReports: initSeoReports, renderSeoReport: renderSeoReport, copyHermesPrompt: copyHermesPrompt, renderSeoPosts: renderSeoPosts, nrdList: nrdList, nrdTitle: nrdTitle, v14HlKind: v14HlKind, v14HlNumbers: v14HlNumbers, v14HlQuery: v14HlQuery, v14Odo: v14Odo, nrdPaint: nrdPaint, noteReaderOpen: noteReaderOpen, noteReaderClose: noteReaderClose, noteReaderStep: noteReaderStep, noteReaderJump: noteReaderJump, v14NotesAfter: v14NotesAfter, smxOk: smxOk, smxRows: smxRows, smxFilterSet: smxFilterSet, smxMatch: smxMatch, smxPaintFilter: smxPaintFilter, smxInsp: smxInsp, smxRender: smxRender, smxBind: smxBind, seoGaugeAnim: seoGaugeAnim, wlOpsEntries: wlOpsEntries });
+MC.__register("seo", { setNoteCat: setNoteCat, notesMergeArchive: notesMergeArchive, loadNotes: loadNotes, noteToggleGroup: noteToggleGroup, noteSearchClear: noteSearchClear, noteJump: noteJump, renderNoteTimeline: renderNoteTimeline, renderNotes: renderNotes, seoLoadReports: seoLoadReports, loadSeo: loadSeo, parseNaverLive: parseNaverLive, naverDocTitle: naverDocTitle, renderSeo: renderSeo, renderInternalLinks: renderInternalLinks, renderSeoGauge: renderSeoGauge, renderSeoGa4: renderSeoGa4, renderAdsenseGate: renderAdsenseGate, renderCompAudit: renderCompAudit, renderSeoGrowth: renderSeoGrowth, initSeoReports: initSeoReports, renderSeoReport: renderSeoReport, copyHermesPrompt: copyHermesPrompt, renderSeoPosts: renderSeoPosts, nrdList: nrdList, nrdTitle: nrdTitle, v14HlKind: v14HlKind, v14HlNumbers: v14HlNumbers, v14HlQuery: v14HlQuery, v14Odo: v14Odo, nrdPaint: nrdPaint, noteReaderOpen: noteReaderOpen, noteReaderClose: noteReaderClose, noteReaderStep: noteReaderStep, noteReaderJump: noteReaderJump, v14NotesAfter: v14NotesAfter, smxOk: smxOk, smxRows: smxRows, smxFilterSet: smxFilterSet, smxMatch: smxMatch, smxPaintFilter: smxPaintFilter, smxInsp: smxInsp, smxRender: smxRender, smxBind: smxBind, seoGaugeAnim: seoGaugeAnim });
 
 function setNoteCat(cat, btn) {
 noteCat = cat;
@@ -233,8 +233,8 @@ document.getElementById("seoGoogleIndexRate").textContent = gIndexed
 : "색인 데이터 없음";
 const reasons = g.reasons || [];
 document.getElementById("seoGoogleReasons").innerHTML = reasons.length ? reasons.map(r => `
-        <div class="holding-row" style="flex-direction:column;align-items:stretch;gap:4px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div class="holding-row u-flex-direction-column-align-item" >
+          <div class="u-display-flex-justify-content-spa">
             <span style="font-size:13px;font-weight:600;color:var(--ink);">${escHtml(r.reason)}</span>
             <span class="badge ${String(r.status || "").includes('복구') || String(r.status || "").includes('수리') ? 'c-down' : 'c-flat'}" style="background:var(--surface-2);">${dash(r.count)}개 · ${dash(r.status)}</span>
           </div>
@@ -243,7 +243,7 @@ document.getElementById("seoGoogleReasons").innerHTML = reasons.length ? reasons
       `).join("") : emptyState("구글 미색인 원인 분석 데이터가 없습니다.");
 
 document.getElementById("seoPage1Blockers").innerHTML = (seoData.why_not_page1 || []).map(b => `
-        <div class="holding-row" style="flex-direction:column;align-items:stretch;gap:4px;">
+        <div class="holding-row u-flex-direction-column-align-item" >
           <strong style="font-size:13px;color:var(--ink);">${escHtml(b.factor)}</strong>
           <div style="font-size:12px;color:var(--ink-2);line-height:1.45;">${escHtml(b.detail)}</div>
         </div>
@@ -260,8 +260,8 @@ const opps = live.documents
 document.getElementById("seoNaverOpps").innerHTML = opps.length ? opps.map(o => {
 const gain = Math.round(o.impressions * 0.03) - o.clicks;
 return `
-        <div class="holding-row" style="flex-direction:column;align-items:stretch;gap:4px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div class="holding-row u-flex-direction-column-align-item" >
+          <div class="u-display-flex-justify-content-spa">
             <strong style="font-size:13px;color:var(--ink);word-break:keep-all;">${naverDocTitle(o.name)}</strong>
             <span class="badge" style="background:var(--surface-2);white-space:nowrap;">노출 ${o.impressions.toLocaleString()} · CTR ${o.ctr}%</span>
           </div>
@@ -278,25 +278,25 @@ const docTop = live.documents.slice().sort((a, b) => b.clicks - a.clicks).slice(
 let topHtml = "";
 if (kwTop.length) {
 topHtml += `<div class="seo-sub-h">네이버 검색 키워드 TOP 5</div>` + kwTop.map(k => `
-          <div class="holding-row"><span style="font-size:13px;">${escHtml(k.name)}</span><span class="t-num" style="font-size:12px;color:var(--ink-2);white-space:nowrap;">${k.clicks}클릭 / ${k.impressions.toLocaleString()}노출 (${k.ctr}%)</span></div>
+          <div class="holding-row"><span class="u-font-size-13px">${escHtml(k.name)}</span><span class="t-num" style="font-size:12px;color:var(--ink-2);white-space:nowrap;">${k.clicks}클릭 / ${k.impressions.toLocaleString()}노출 (${k.ctr}%)</span></div>
         `).join("");
 }
 if (docTop.length) {
 topHtml += `<div class="seo-sub-h">네이버 인기 문서 TOP 5</div>` + docTop.map(k => `
-          <div class="holding-row"><span style="font-size:13px;word-break:keep-all;">${naverDocTitle(k.name)}</span><span class="t-num" style="font-size:12px;color:var(--ink-2);white-space:nowrap;">${k.clicks}클릭 / ${k.impressions.toLocaleString()}노출 (${k.ctr}%)</span></div>
+          <div class="holding-row"><span class="u-font-size-13px-word-break-keep-a">${naverDocTitle(k.name)}</span><span class="t-num" style="font-size:12px;color:var(--ink-2);white-space:nowrap;">${k.clicks}클릭 / ${k.impressions.toLocaleString()}노출 (${k.ctr}%)</span></div>
         `).join("");
 }
 const gaPages = (seoData.ga4?.top_pages_7d || seoData.ga4?.top_pages || []).slice(0, 5);
 if (gaPages.length) {
 topHtml += `<div class="seo-sub-h">GA4 7일 조회수 TOP 5</div>` + gaPages.map(p => `
-          <div class="holding-row"><span style="font-size:13px;word-break:keep-all;">${escHtml(p.page || p.title || "-")}</span><span class="t-num" style="font-size:12px;color:var(--ink-2);white-space:nowrap;">${Number(p.views || 0).toLocaleString()}뷰${p.change ? ` (${p.change})` : ""}</span></div>
+          <div class="holding-row"><span class="u-font-size-13px-word-break-keep-a">${escHtml(p.page || p.title || "-")}</span><span class="t-num" style="font-size:12px;color:var(--ink-2);white-space:nowrap;">${Number(p.views || 0).toLocaleString()}뷰${p.change ? ` (${p.change})` : ""}</span></div>
         `).join("");
 }
 document.getElementById("seoTopKeywords").innerHTML = topHtml || emptyState("키워드·문서 데이터를 아직 읽지 못했습니다.");
 
 document.getElementById("seoClusters").innerHTML = (seoData.clusters || []).map(c => `
-        <div class="holding-row" style="flex-direction:column;align-items:stretch;gap:4px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div class="holding-row u-flex-direction-column-align-item" >
+          <div class="u-display-flex-justify-content-spa">
             <strong style="font-size:13px;color:var(--ink);">${escHtml(c.name)}</strong>
             <span class="t-num" style="font-size:12px;font-weight: 500;color:var(--ink);">${c.count}개 (${c.pct}%)</span>
           </div>
@@ -309,7 +309,7 @@ document.getElementById("seoClusters").innerHTML = (seoData.clusters || []).map(
 document.getElementById("seoTotalPostsMeta").textContent = `글 ${seoData.total_posts || 0}개 · 페이지 ${seoData.total_pages || 0}개`;
 document.getElementById("seoPortalTbody").innerHTML = (seoData.portal_index_table || []).map(row => `
         <tr>
-          <td class="p-name" style="font-weight: 500;white-space:nowrap;">${escHtml(row.portal)}</td>
+          <td class="p-name u-font-weight-500-white-space-nowr" >${escHtml(row.portal)}</td>
           <td class="p-stat num t-num"><span class="m-only">색인 </span>${row.indexed}</td>
           <td class="p-stat num t-num"><span class="m-only">미색인 </span>${row.not_indexed}</td>
           <td class="p-stat num t-num" style="font-weight: 600; color: var(--ink);"><span class="m-only">색인율 </span>${row.rate}</td>
@@ -334,7 +334,7 @@ const miss = (il.priority_missing_calc || []).map(s => `<a href="https://staynpl
 el.innerHTML = `
         <div class="nf-kv"><span class="nf-k">계산기 연결 글 비율 (전체 ${il.total_calculators}종)</span><span class="nf-v c-up">${il.calc_connected_posts} / ${il.total_posts}개 (${il.calc_connected_pct}%)</span></div>
         <div class="nf-kv"><span class="nf-k">고립 글 (타 글에서 내부링크 0개)</span><span class="nf-v">${il.orphan_posts_count}개</span></div>
-        <div class="bento" style="margin-top:12px;">
+        <div class="bento u-margin-top-12px" >
           <div>
             <div style="font-size:12px;font-weight:500;color:var(--ink);margin-bottom:6px;">내부링크 최다 유입 계산기 TOP 5</div>
             ${topC}
@@ -345,7 +345,7 @@ el.innerHTML = `
           </div>
         </div>
         <div style="margin-top:12px;font-size:12px;font-weight:500;color:var(--ink);margin-bottom:8px;">계산기 링크 0개인 고단가 핵심 글 (${(il.priority_missing_calc||[]).length}건)</div>
-        <div style="display:flex;flex-wrap:wrap;gap:6px;">${miss}</div>
+        <div class="u-display-flex-flex-wrap-wrap-gap">${miss}</div>
       `;
 }
 
@@ -400,7 +400,7 @@ el.innerHTML = `
         <div style="margin:10px 0 6px;font-size:12px;font-weight:500;color:var(--ink);">유입 소스 비중</div>
         ${srcs.length ? srcs.map(s => `<div class="nf-kv"><span class="nf-k">${escHtml(s.source)}</span><span class="nf-v">${Number(s.sessions || 0).toLocaleString()}세션${s.change ? ` (${s.change})` : ""}</span></div>`).join("") : emptyState("유입 소스 데이터가 없습니다.")}
         <div style="margin:12px 0 6px;font-size:12px;font-weight:500;color:var(--ink);">7일 급상승 인기 글</div>
-        ${pages.length ? pages.map(p => `<div class="nf-kv"><span class="nf-k" style="flex:1;min-width:0;white-space:normal;line-height:1.4;">${escHtml(p.page || p.title || "-")}</span><span class="nf-v c-up" style="flex-shrink:0;white-space:nowrap;">${Number(p.views || 0).toLocaleString()}뷰${p.change ? ` (${p.change})` : ""}</span></div>`).join("") : emptyState("7일 인기 글 데이터가 없습니다.")}
+        ${pages.length ? pages.map(p => `<div class="nf-kv"><span class="nf-k u-flex-1-min-width-0-white-space-n" >${escHtml(p.page || p.title || "-")}</span><span class="nf-v c-up u-flex-shrink-0-white-space-nowrap" >${Number(p.views || 0).toLocaleString()}뷰${p.change ? ` (${p.change})` : ""}</span></div>`).join("") : emptyState("7일 인기 글 데이터가 없습니다.")}
       `;
 }
 
@@ -411,8 +411,8 @@ if (!el) return;
 el.innerHTML = list.map(x => {
 const cls = x.status === '통과' ? 'c-up' : x.status === '미흡' ? 'c-down' : '';
 return `
-          <div class="holding-row" style="flex-direction:column;align-items:stretch;gap:4px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <div class="holding-row u-flex-direction-column-align-item" >
+            <div class="u-display-flex-justify-content-spa">
               <span style="font-size:13px;font-weight:500;color:var(--ink);">${x.item}</span>
               <span class="note-cat-tag ${cls}" style="flex-shrink:0;">${x.status}</span>
             </div>
@@ -430,8 +430,8 @@ if (!el) return;
 el.innerHTML = list.map((c, idx) => {
 const pCls = c.priority === '긴급' ? 'c-down' : c.priority === '높음' ? '' : 'c-up';
 return `
-          <div class="holding-row" style="flex-direction:column;align-items:stretch;gap:6px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div class="holding-row u-flex-direction-column-align-item" >
+            <div class="u-display-flex-justify-content-spa">
               <span style="font-size:14px;font-weight:500;color:var(--ink);">${idx + 1}. ${c.keyword}</span>
               <span class="note-cat-tag ${pCls}" style="flex-shrink:0;">${c.priority}</span>
             </div>
@@ -469,17 +469,17 @@ const ms = new Date(hist[i].date + "T00:00:00").getTime();
 if (ms <= targetMs) { match = hist[i]; break; }
 }
 if (!match) {
-return `<tr><td style="font-weight:600;">${h.label}</td><td colspan="6" style="text-align:center;color:var(--ink-3);font-size:11px;">데이터 누적 중 (${hist[0].date}부터 기록 시작)</td></tr>`;
+return `<tr><td class="u-font-weight-600">${h.label}</td><td colspan="6" style="text-align:center;color:var(--ink-3);font-size:11px;">데이터 누적 중 (${hist[0].date}부터 기록 시작)</td></tr>`;
 }
 return `
           <tr>
-            <td style="font-weight:600;">${h.label}<div style="font-size:11px;color:var(--ink-3);">${match.date}</div></td>
-            <td class="t-num" style="text-align:right;">${fmtDiff(cur.posts, match.posts)}</td>
-            <td class="t-num" style="text-align:right;">${fmtDiff(cur.g_clicks, match.g_clicks)}</td>
-            <td class="t-num" style="text-align:right;">${fmtDiff(cur.g_indexed, match.g_indexed)}</td>
-            <td class="t-num" style="text-align:right;">${fmtDiff(cur.n_clicks, match.n_clicks)}</td>
-            <td class="t-num" style="text-align:right;">${fmtDiff(cur.n_impr, match.n_impr)}</td>
-            <td class="t-num" style="text-align:right;">${fmtDiff(cur.d_impr, match.d_impr)}</td>
+            <td class="u-font-weight-600">${h.label}<div style="font-size:11px;color:var(--ink-3);">${match.date}</div></td>
+            <td class="t-num u-text-align-right" >${fmtDiff(cur.posts, match.posts)}</td>
+            <td class="t-num u-text-align-right" >${fmtDiff(cur.g_clicks, match.g_clicks)}</td>
+            <td class="t-num u-text-align-right" >${fmtDiff(cur.g_indexed, match.g_indexed)}</td>
+            <td class="t-num u-text-align-right" >${fmtDiff(cur.n_clicks, match.n_clicks)}</td>
+            <td class="t-num u-text-align-right" >${fmtDiff(cur.n_impr, match.n_impr)}</td>
+            <td class="t-num u-text-align-right" >${fmtDiff(cur.d_impr, match.d_impr)}</td>
           </tr>
         `;
 }).join("");
@@ -512,7 +512,7 @@ return;
 const sections = r.sections || [];
 document.getElementById("seoDailyReportBody").innerHTML = `
         <div style="font-size:15px;font-weight:500;color:var(--ink);margin-bottom:6px;line-height:1.4;">${escHtml(r.headline)}</div>
-        <div class="seo-sec-p" style="margin-bottom:8px;">${escHtml(r.summary)}</div>
+        <div class="seo-sec-p u-margin-bottom-8px" >${escHtml(r.summary)}</div>
         ${sections.map(s => `
           <div class="seo-sec">
             <div class="seo-sec-h">${escHtml(s.title)}</div>
@@ -532,9 +532,9 @@ document.getElementById("seoDailyReportBody").innerHTML = `
         ` : ''}
         ${r.hermes_prompt ? `
           <div class="seo-sec">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
-              <div class="seo-sec-h" style="margin-bottom:0;">7. 헤르메스 AI 복붙용 실행 지시서</div>
-              <button type="button" class="pill-btn" onclick="copyHermesPrompt(this)" style="height:32px;padding:0 10px;font-size:11.5px;">지시서 복사</button>
+            <div class="u-display-flex-justify-content-spa">
+              <div class="seo-sec-h u-margin-bottom-0" >7. 헤르메스 AI 복붙용 실행 지시서</div>
+              <button type="button" class="pill-btn u-height-32px-padding-010px-font-s" onclick="copyHermesPrompt(this)" >지시서 복사</button>
             </div>
             <pre id="hermesPromptText" style="margin:0;padding:12px;background:var(--surface-2);border:1px solid var(--hairline);border-radius:8px;font-size:12px;line-height:1.6;color:var(--ink);white-space:pre-wrap;word-break:break-word;font-family:inherit;">${escHtml(r.hermes_prompt)}</pre>
           </div>
@@ -567,12 +567,12 @@ return true;
 });
 document.getElementById("seoPostCount").textContent = `${filtered.length} / ${all.length}개 글`;
 document.getElementById("seoPostsList").innerHTML = filtered.slice(0, 60).map(p => `
-        <div class="holding-row" style="flex-direction:column;align-items:stretch;gap:6px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div class="holding-row u-flex-direction-column-align-item" >
+          <div class="u-display-flex-justify-content-spa">
             <a href="${safeHref(p.url)}" target="_blank" rel="noopener noreferrer" style="font-size:13px;font-weight: 500;color:var(--ink);text-decoration:none;">${escHtml(p.title)}</a>
             <span class="t-num" style="font-size:11px;color:var(--ink-3);">${escHtml(p.lastmod)}</span>
           </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;font-size:11px;">
+          <div class="u-display-flex-gap-6px-flex-wrap-w">
             <span class="badge" style="background:var(--surface-2);">G: ${p.google}${p.google_reason && p.google_reason !== '-' ? ' (' + escHtml(p.google_reason) + ')' : ''}</span>
             <span class="badge" style="background:var(--surface-2);">N: ${p.naver}</span>
             <span class="badge" style="background:var(--surface-2);">D: ${p.daum}</span>
@@ -827,7 +827,7 @@ leg.innerHTML =
           '<span class="it"><i style="background:var(--smx-ok)"></i>3포털 모두 색인 <b>' + ok + "</b></span>" +
           '<span class="it"><i style="background:var(--smx-one)"></i>1곳 미색인 <b>' + one + "</b></span>" +
           '<span class="it"><i style="background:var(--smx-two)"></i>2곳 이상 미색인 <b>' + two + "</b></span>" +
-          '<span class="it" style="margin-left:auto">미색인 누계 <b>' + unidx + "</b></span>";
+          '<span class="it u-margin-left-auto" >미색인 누계 <b>' + unidx + "</b></span>";
 }
 smxPaintFilter();
 smxInsp(V14.smx.lock >= 0 ? V14.smx.lock : null);
@@ -886,35 +886,6 @@ n.textContent = (String(target).indexOf(".") >= 0 ? v.toFixed(1) : String(Math.r
 });
 if (k < 1) requestAnimationFrame(step);
 })(t0);
-}
-
-    /* ══════════════════════════════════════════════════════════════
-       4. 방글이 작업일지 — 에이전트 라이브 오퍼레이션 (24h 리본 · 비중)
-       ══════════════════════════════════════════════════════════════ */
-
-function wlOpsEntries() {
-const sel = document.getElementById("wlDateSel");
-const dv = sel ? sel.value : "all";
-const out = [];
-Array.prototype.forEach.call(document.querySelectorAll("#worklogView [data-wl-date]"), function (sec) {
-const entries = sec.querySelectorAll(".wl-entry");
-if (!entries.length) return;
-const d = sec.getAttribute("data-wl-date");
-if (dv !== "all" && d !== dv) return;
-Array.prototype.forEach.call(entries, function (en) {
-const t = ((en.querySelector(".wl-time") || {}).textContent || "").trim();
-const m = t.match(/(\d{1,2}):(\d{2})/);
-const title = ((en.querySelector(".wl-title") || {}).textContent || "").trim();
-const sum = ((en.querySelector(".wl-sum") || {}).textContent || "").trim();
-out.push({
-el: en, date: d, time: t,
-min: m ? (+m[1]) * 60 + (+m[2]) : null,
-title: title, cat: wlClassify(title, sum),
-off: en.style.display === "none",
-});
-});
-});
-return out;
 }
 
   /* v61 청크 시작 — 메모·SEO 탭 진입 시 */

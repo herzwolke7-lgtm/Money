@@ -30,7 +30,7 @@ if (document.getElementById("v17MyNum")) return;
 const ref = document.getElementById("lotInsPanel") || document.getElementById("lotLabPanel");
 const sec = V.section("v17MyNum", "내 번호 즉시 체커", "이번 주 · 역대 전 회차", "—");
 sec.innerHTML += `<div class="v17-body">
-          <div class="v17-row" style="justify-content:space-between;">
+          <div class="v17-row u-justify-content-space-between" >
             <span class="v17-note" id="v17PickMeta">번호 6개를 고르면 이번 주와 역대 전 회차를 한 번에 대조합니다.</span>
             <button class="v17-btn" type="button" data-pick-clear>지우기</button>
           </div>
@@ -111,9 +111,9 @@ out.innerHTML = `<div class="v17-grid2">
             <div class="v17-kpi"><span class="k">역대 ${draws.length}회 최고 성적</span><span class="v">${best ? RANK_NAME[best.rk] : "낙첨"}</span><span class="s">${best ? `${best.round}회 (${esc(best.date)}) · ${best.hits}개` : "5등(3개) 이상 일치 없음"}</span></div>
             <div class="v17-kpi"><span class="k">당첨 횟수</span><span class="v">${hitsList.length}<small>회</small></span><span class="s">전 회차 ${draws.length}회 대조</span></div>
           </div>
-          <div class="v17-k" style="margin-top:4px;">등수별 일치 횟수</div>
+          <div class="v17-k u-margin-top-4px" >등수별 일치 횟수</div>
           ${[1, 2, 3, 4, 5].map(r => `<div class="v17-hitrow"><span class="rk">${RANK_NAME[r]}</span><span class="cnt">${counts[r]}회</span></div>`).join("")}
-          ${hitsList.length ? `<div class="v17-k" style="margin-top:8px;">당첨된 회차</div>` + hitsList.slice(0, 10).map(h => `<div class="v17-hitrow"><span class="rk">${h.round}회 <span class="v17-tag ${h.rk <= 3 ? "live" : ""}">${RANK_NAME[h.rk]}</span></span><span class="cnt">${esc(h.date)} · ${h.hits}개${h.bonusHit ? " +보너스" : ""}</span></div>`).join("") : ""}
+          ${hitsList.length ? `<div class="v17-k u-margin-top-8px" >당첨된 회차</div>` + hitsList.slice(0, 10).map(h => `<div class="v17-hitrow"><span class="rk">${h.round}회 <span class="v17-tag ${h.rk <= 3 ? "live" : ""}">${RANK_NAME[h.rk]}</span></span><span class="cnt">${esc(h.date)} · ${h.hits}개${h.bonusHit ? " +보너스" : ""}</span></div>`).join("") : ""}
           <div class="v17-note">로또 6/45 실제 당첨번호 ${draws.length}회 전수와 대조한 결과입니다. 2등은 5개 + 보너스, 3등은 5개입니다.</div>`;
 }
 
@@ -196,14 +196,14 @@ box.innerHTML = `<div class="v17-zones">${zsum.map(z => `<div class="v17-zone">
             <span class="z">${z.lab}번대</span>
             <span class="v17-track"><i style="width:${Math.max(2, (z.c / z.n / maxZ) * 100).toFixed(1)}%"></i></span>
             <span class="v">${((z.c / allC) * 100).toFixed(1)}%</span></div>`).join("")}</div>
-          <div class="v17-grid3" style="margin-top:10px;">
+          <div class="v17-grid3 u-margin-top-10px" >
             <div class="v17-kpi"><span class="k">홀수 비중</span><span class="v">${((odd / (odd + even || 1)) * 100).toFixed(1)}<small>%</small></span><span class="s">최근 20회 ${((rOdd / rTot) * 100).toFixed(1)}%</span></div>
             <div class="v17-kpi"><span class="k">평균 총합</span><span class="v">${Math.round(avgSum)}</span><span class="s">6개 합 · ${sums2.length}회 평균</span></div>
             <div class="v17-kpi"><span class="k">가장 흔한 총합대</span><span class="v">${bcnt.slice().sort((a, b) => b.c - a.c)[0].lab}</span><span class="s">${bcnt.slice().sort((a, b) => b.c - a.c)[0].c}회</span></div>
           </div>
-          <div class="v17-bars" style="margin-top:12px;">${bcnt.map(b => `<i style="height:${Math.max(3, (b.c / Math.max(1, ...bcnt.map(x => x.c))) * 100)}%" title="${b.lab} · ${b.c}회"></i>`).join("")}</div>
+          <div class="v17-bars u-margin-top-12px" >${bcnt.map(b => `<i style="height:${Math.max(3, (b.c / Math.max(1, ...bcnt.map(x => x.c))) * 100)}%" title="${b.lab} · ${b.c}회"></i>`).join("")}</div>
           <div class="v17-bars-x">${bcnt.map(b => `<span>${b.lab}</span>`).join("")}</div>
-          <div class="v17-note" style="margin-top:4px;">총합 분포 · 각 막대는 해당 총합 구간이 나온 횟수입니다.</div>`;
+          <div class="v17-note u-margin-top-4px" >총합 분포 · 각 막대는 해당 총합 구간이 나온 횟수입니다.</div>`;
 }
 
       /* ── 41 — 연금복권 720+ 조·끝자리 분포 ─────────────────── */
@@ -233,10 +233,10 @@ box.innerHTML = `<div class="v17-zones">${groups.map(x => `<div class="v17-zone"
             <span class="z">${x.n}조</span>
             <span class="v17-track"><i style="width:${Math.max(2, (x.c / maxG) * 100).toFixed(1)}%"></i></span>
             <span class="v">${x.c}회</span></div>`).join("")}</div>
-          <div class="v17-k" style="margin-top:12px;">끝자리(1의 자리) 출현</div>
-          <div class="v17-bars" style="margin-top:6px;">${lastArr.map(x => `<i class="${x.c === Math.max(...lastArr.map(y => y.c)) ? "hot" : ""}" style="height:${Math.max(3, (x.c / maxL) * 100)}%" title="${x.d} · ${x.c}회"></i>`).join("")}</div>
+          <div class="v17-k u-margin-top-12px" >끝자리(1의 자리) 출현</div>
+          <div class="v17-bars u-margin-top-6px" >${lastArr.map(x => `<i class="${x.c === Math.max(...lastArr.map(y => y.c)) ? "hot" : ""}" style="height:${Math.max(3, (x.c / maxL) * 100)}%" title="${x.d} · ${x.c}회"></i>`).join("")}</div>
           <div class="v17-bars-x">${lastArr.map(x => `<span>${x.d}</span>`).join("")}</div>
-          <div class="v17-note" style="margin-top:6px;">가장 많이 나온 끝자리 <b>${lastArr.slice().sort((a, b) => b.c - a.c)[0].d}</b> · 가장 적은 끝자리 <b>${lastArr.slice().sort((a, b) => a.c - b.c)[0].d}</b> (${total}회 기준). 조별 1등은 조+번호 전부 일치입니다.</div>`;
+          <div class="v17-note u-margin-top-6px" >가장 많이 나온 끝자리 <b>${lastArr.slice().sort((a, b) => b.c - a.c)[0].d}</b> · 가장 적은 끝자리 <b>${lastArr.slice().sort((a, b) => a.c - b.c)[0].d}</b> (${total}회 기준). 조별 1등은 조+번호 전부 일치입니다.</div>`;
 }
 
 V.lotteryPanels = function () {
@@ -441,11 +441,11 @@ box.innerHTML = `<div class="v17-ai-grid">
             <div class="v17-kpi"><span class="k">우리 글 인용</span><span class="v">${cites}<small>건</small></span><span class="s">키워드 ${kw}개 중 ${kw ? ((cites / kw) * 100).toFixed(0) : 0}%</span></div>
             <div class="v17-kpi"><span class="k">기록 일수</span><span class="v">${hist.length}<small>일</small></span><span class="s">${esc(hist[0].date)} ~ ${esc(last.date)}</span></div>
           </div>
-          <div class="v17-bars" style="margin-top:10px;">${hist.slice(-14).map(h => `<i title="${esc(h.date)} · 키워드 ${h.ai_briefing_keywords} · 인용 ${h.ai_briefing_our_citations || 0}" style="height:${Math.max(4, ((Number(h.ai_briefing_keywords) || 0) / maxK) * 100)}%"></i>`).join("")}</div>
-          <div class="v17-note" style="margin-top:4px;">최근 ${Math.min(14, hist.length)}회 기록 · 막대 높이 = 타깃 키워드 수</div>
-          <div class="v17-k" style="margin-top:12px;">인용 후보 상위 문서 (네이버 실측 클릭·노출)</div>
+          <div class="v17-bars u-margin-top-10px" >${hist.slice(-14).map(h => `<i title="${esc(h.date)} · 키워드 ${h.ai_briefing_keywords} · 인용 ${h.ai_briefing_our_citations || 0}" style="height:${Math.max(4, ((Number(h.ai_briefing_keywords) || 0) / maxK) * 100)}%"></i>`).join("")}</div>
+          <div class="v17-note u-margin-top-4px" >최근 ${Math.min(14, hist.length)}회 기록 · 막대 높이 = 타깃 키워드 수</div>
+          <div class="v17-k u-margin-top-12px" >인용 후보 상위 문서 (네이버 실측 클릭·노출)</div>
           ${docs.length ? docs.slice(0, 6).map(d => `<div class="v17-seo-row"><div class="t"><b class="v17-ellip" title="${esc(d.name || d.title || "")}">${esc(d.name || d.title || "")}</b><span>클릭 ${num(d.clicks)} · 노출 ${num(d.impr || d.impressions)} · CTR ${d.ctr != null ? d.ctr + "%" : "-"}</span></div></div>`).join("") : `<div class="v17-note">상위 문서 자료가 없습니다.</div>`}
-          <div class="v17-note" style="margin-top:8px;">네이버는 어떤 글이 인용됐는지 목록을 공개하지 않습니다 — <b>건수는 저장된 실측값</b>, 위 문서는 실제 클릭·노출 상위 글입니다. 인용 목록을 지어내지 않습니다.</div>`;
+          <div class="v17-note u-margin-top-8px" >네이버는 어떤 글이 인용됐는지 목록을 공개하지 않습니다 — <b>건수는 저장된 실측값</b>, 위 문서는 실제 클릭·노출 상위 글입니다. 인용 목록을 지어내지 않습니다.</div>`;
 }
 
       /* ── 46 — 뮤즈 AI 활동 타임라인 ────────────────────────── */
@@ -679,19 +679,19 @@ const sim = pane.querySelector(".sim");
 if (!sim) return;
 const box = V.el("div", "v17");
 box.id = "v17OkxSim";
-box.innerHTML = `<div class="spot-h" style="margin-top:16px">정밀 청산 시뮬레이터 <em>유지증거금 · 수수료 반영</em></div>
+box.innerHTML = `<div class="spot-h u-margin-top-16px" >정밀 청산 시뮬레이터 <em>유지증거금 · 수수료 반영</em></div>
           <div class="v17-lev-chips" id="v17LevChips">
             ${[1, 3, 5, 10, 20, 25, 50, 75, 100, 125].map(n => `<button type="button" data-vlev="${n}"${n === 10 ? ' class="on"' : ""}>${n}x</button>`).join("")}
           </div>
           <input class="v17-slider" type="range" id="v17Lev" min="1" max="125" step="1" value="10" aria-label="레버리지">
-          <div class="v17-row" style="gap:8px;margin-top:2px;">
+          <div class="v17-row u-gap-8px-margin-top-2px" >
             <label class="v17-note" for="v17Mmr">유지증거금</label>
-            <input class="v17-in" id="v17Mmr" type="number" min="0.1" max="5" step="0.1" value="0.4" style="width:70px;" inputmode="decimal"><span class="v17-note">%</span>
+            <input class="v17-in u-width-70px" id="v17Mmr" type="number" min="0.1" max="5" step="0.1" value="0.4"  inputmode="decimal"><span class="v17-note">%</span>
             <label class="v17-note" for="v17Fee">수수료</label>
-            <input class="v17-in" id="v17Fee" type="number" min="0" max="0.2" step="0.01" value="0.05" style="width:70px;" inputmode="decimal"><span class="v17-note">%</span>
+            <input class="v17-in u-width-70px" id="v17Fee" type="number" min="0" max="0.2" step="0.01" value="0.05"  inputmode="decimal"><span class="v17-note">%</span>
           </div>
           <div class="v17-liq" id="v17LiqOut"></div>
-          <div class="v17-note" id="v17LiqNote" style="margin-top:6px;"></div>`;
+          <div class="v17-note u-margin-top-6px" id="v17LiqNote" ></div>`;
 sim.insertAdjacentElement("afterend", box);
 V.reveal(box);
 const range = box.querySelector("#v17Lev");
@@ -1369,7 +1369,7 @@ body.innerHTML =
         "</div>" +
         '<div class="v21-tax-r">' +
           '<div class="v21-dial" style="--p:' + Math.max(0, Math.min(100, share)).toFixed(1) + '">' +
-            '<span class="v21-dial-b"><b>' + (Math.round(share * 10) / 10).toFixed(1) + '<small style="font-size:9px;">%</small></b><span>실수령 비중</span></span>' +
+            '<span class="v21-dial-b"><b>' + (Math.round(share * 10) / 10).toFixed(1) + '<small class="u-font-size-9px">%</small></b><span>실수령 비중</span></span>' +
           "</div>" +
           '<div class="v21-tax-sum">' +
             '<div class="k">세후 실수령</div>' +
@@ -1444,7 +1444,7 @@ var dial = document.querySelector("#lotTaxBody .v21-dial");
 if (dial) {
 dial.style.setProperty("--p", Math.max(0, Math.min(100, share)).toFixed(1));
 var b = dial.querySelector("b");
-if (b) b.innerHTML = (Math.round(share * 10) / 10).toFixed(1) + '<small style="font-size:9px;">%</small>';
+if (b) b.innerHTML = (Math.round(share * 10) / 10).toFixed(1) + '<small class="u-font-size-9px">%</small>';
 }
 var netEl = $("v21TaxNet");
 if (netEl) netEl.textContent = amt > 0 ? won(net) : "—";
@@ -1671,7 +1671,7 @@ return '<div class="note-row v21-card" data-nid="' + esc(n.id) + '" role="button
       ' onclick="V21.noteOpen(\'' + id + '\')"' +
       ' onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();V21.noteOpen(\'' + id + '\')}">' +
       '<div class="note-top v21-card-top">' +
-        '<span class="note-meta" style="display:inline-flex;align-items:center;gap:6px;">' +
+        '<span class="note-meta u-display-inline-flex-align-items" >' +
           '<span class="v21-time">' + esc(n._when.time || "-") + "</span>" +
           '<span class="note-cat-tag">' + esc(catOf(n)) + "</span>" +
         "</span>" +

@@ -627,7 +627,7 @@ btn.innerHTML = open ? "<b>전체 지표</b> 접기 <span aria-hidden=\"true\">�
 function skeletonRows(n) {
 let h = "";
 for (let i = 0; i < (n || 5); i++) {
-h += `<div class="sk-row" aria-hidden="true"><span class="sk-bar w40" style="height:9px;"></span><span class="sk-bar w80"></span><span class="sk-bar" style="width:100%"></span><span class="sk-bar" style="width:100%"></span></div>`;
+h += `<div class="sk-row" aria-hidden="true"><span class="sk-bar w40 u-height-9px" ></span><span class="sk-bar w80"></span><span class="sk-bar u-width-100" ></span><span class="sk-bar u-width-100" ></span></div>`;
 }
 return `<div class="sk-wrap" aria-label="불러오는 중">${h}</div>`;
 }
@@ -979,7 +979,7 @@ const perShare = fx > 0 ? Math.round(usd * fx) : 0;
 const canBuy = perShare > 0 ? Math.floor(cashAvail / perShare) : 0;
 return `
         <div class="sh-price">
-          <span class="v"><b class="sh-px" data-px="${d2(usd)}">${d2(usd)}</b><span class="won" style="font-size:0.5em;font-weight:500;margin-left:1px;">$</span></span>
+          <span class="v"><b class="sh-px" data-px="${d2(usd)}">${d2(usd)}</b><span class="won u-font-size-0-5em-font-weight-500" >$</span></span>
           ${Number.isFinite(pct) ? `<span class="d ${pct > 0 ? "c-up" : pct < 0 ? "c-down" : "c-flat"}">${(pct > 0 ? "+" : "") + pct.toFixed(2)}%${diff != null ? `<span style="font-weight:500;color:var(--ink-3);margin-left:4px;">${diff > 0 ? "+$" : "-$"}${d2(Math.abs(diff))}</span>` : ""}</span>` : ""}
         </div>
         <div class="sh-usnote">원화 환산 <b>${krw.toLocaleString()}원</b> · 1$ = ${fx ? Math.round(fx).toLocaleString() + "원" : "확인 중"} · ${escHtml(sess)}${regPx && q && q.status !== "REGULAR" && q.status !== "CLOSED" ? ` · 정규장 종가 $${d2(regPx)}` : ""}</div>
@@ -1032,7 +1032,7 @@ if (!d || !(Number(d.high52) > 0) || !(Number(d.low52) > 0) || Number(d.high52) 
 if (code) shInfoLoad(code);
 return `<div class="sh-52"><div class="sh-52-top"><span class="k">52주 최고 · 최저 위치</span>` +
           `<span class="sh-52-ext">${d ? "52주 범위를 받지 못했습니다" : "불러오는 중…"}</span></div>` +
-          `<div class="sh-52-bar"><i class="sh-52-fill" style="width:0%"></i></div></div>`;
+          `<div class="sh-52-bar"><i class="sh-52-fill u-width-0" ></i></div></div>`;
 }
 const lo = Number(d.low52), hi = Number(d.high52), px = Number(curPx) || 0;
 const raw = ((px - lo) / (hi - lo)) * 100;
@@ -1102,8 +1102,8 @@ if (codeEl) codeEl.textContent = code + (us
 ? " · 미국 · " + ((q && q.exchange) || (row && row.exchange) || "NASDAQ") + (sess ? " · " + sess : "")
 : " · " + (LEADV.market === "kosdaq" ? "코스닥" : "코스피") + " · " + (q && q.marketStatus ? qtStatusTxt(q.marketStatus) : "시세 확인 중"));
 const priceHtml = us
-? `<span class="won" style="font-size:0.5em;font-weight:600;margin-right:1px;">$</span><b class="sh-px" data-px="${d2(px)}">${d2(px)}</b>`
-: `<b class="sh-px" data-px="${Math.round(px)}">${Math.round(px).toLocaleString()}</b><span class="won" style="font-size:0.5em;font-weight:500;margin-left:1px;">원</span>`;
+? `<span class="won u-font-size-0-5em-font-weight-600" >$</span><b class="sh-px" data-px="${d2(px)}">${d2(px)}</b>`
+: `<b class="sh-px" data-px="${Math.round(px)}">${Math.round(px).toLocaleString()}</b><span class="won u-font-size-0-5em-font-weight-500" >원</span>`;
 const diffTxt = us
 ? (diff != null ? `<span style="font-weight:500;color:var(--ink-3);margin-left:4px;">${diff > 0 ? "+$" : diff < 0 ? "-$" : "$"}${d2(Math.abs(diff))}</span>` : "")
 : (diff != null ? `<span style="font-weight:500;color:var(--ink-3);margin-left:4px;">${diff > 0 ? "+" : diff < 0 ? "-" : ""}${Math.round(Math.abs(diff)).toLocaleString()}원</span>` : "");
@@ -1223,7 +1223,7 @@ const canBuy = curPx > 0 ? Math.floor(cashAvail / curPx) : 0;
 const cell = (k, v, c) => `<div class="sh-cell"><div class="k">${escHtml(k)}</div><div class="v ${c || ""}">${v}</div></div>`;
 const bodyHtml = `
         <div class="sh-price">
-          <span class="v"><b class="sh-px" data-px="${Number(s.cur) || 0}">${Number(s.cur || 0).toLocaleString()}</b><span class="won" style="font-size:0.5em;font-weight:500;margin-left:1px;">원</span></span>
+          <span class="v"><b class="sh-px" data-px="${Number(s.cur) || 0}">${Number(s.cur || 0).toLocaleString()}</b><span class="won u-font-size-0-5em-font-weight-500" >원</span></span>
           ${diffTxt ? `<span class="d ${pct > 0 ? "c-up" : pct < 0 ? "c-down" : "c-flat"}">${diffTxt}${diffAmtTxt ? `<span style="font-weight:500;color:var(--ink-3);margin-left:4px;">${diffAmtTxt}</span>` : ""}</span>` : ""}
         </div>
         ${shPosHtml(name, Number(s.avg) || 0, Number(curPx) || 0, false, code)}
@@ -2272,7 +2272,7 @@ return `<div class="yoy-row">
 });
 rows.push(`<div class="yoy-row">
         <div class="yoy-year">${lastY + 1}<em>기록 대기</em></div>
-        <div class="yoy-bar"><i style="width:0%"></i></div>
+        <div class="yoy-bar"><i class="u-width-0"></i></div>
         <div class="yoy-val"><span style="color:var(--ink-4)">—</span><small>내년 이맘때</small></div>
         <span class="yoy-badge none">자동 집계</span>
       </div>`);
@@ -2649,8 +2649,8 @@ return `<div class="rb-row rb-buy">
 }
 if (sumEl) {
 sumEl.innerHTML = `<div><span class="k">예상 매수 합계</span><span class="v accent">${wonText(plan.totalBuy)}</span></div>
-          <div style="text-align:center"><span class="k">입금 후 예수금</span><span class="v">${wonText(plan.rem)}</span></div>
-          <div style="text-align:right"><span class="k">지금 예수금</span><span class="v">${wonText(m.cash)}</span></div>`;
+          <div class="u-text-align-center"><span class="k">입금 후 예수금</span><span class="v">${wonText(plan.rem)}</span></div>
+          <div class="u-text-align-right"><span class="k">지금 예수금</span><span class="v">${wonText(m.cash)}</span></div>`;
 }
       // ── 물타기(평단·수익률) → 배당 변화 순서로, 둘 다 '예상' ─────────
 const posEl = document.getElementById("rbPos");
@@ -3705,10 +3705,10 @@ if (footLeft) footLeft.textContent = isIntraday
 ? `오늘 분 단위 기록 · ${modeTxt} 기준`
 : `${cleanPts.length}일 기록 · ${modeTxt} 기준`;
 document.getElementById("chartNote").innerHTML = isTodayView
-? `<span style="white-space:nowrap">${modeTxt} · 수익률 ÷ 기간 평균자산 ${avgAssetLabel(avgAsset)}</span>` +
-          `<span style="white-space:nowrap">· 시간을 짚으면 그 분의 자산</span>`
-: `<span style="white-space:nowrap">${modeTxt} · 수익률 ÷ 기간 평균자산 ${avgAssetLabel(avgAsset)}</span>` +
-          `<span style="white-space:nowrap">· 선을 짚으면 그 날 자산</span>`;
+? `<span class="u-white-space-nowrap">${modeTxt} · 수익률 ÷ 기간 평균자산 ${avgAssetLabel(avgAsset)}</span>` +
+          `<span class="u-white-space-nowrap">· 시간을 짚으면 그 분의 자산</span>`
+: `<span class="u-white-space-nowrap">${modeTxt} · 수익률 ÷ 기간 평균자산 ${avgAssetLabel(avgAsset)}</span>` +
+          `<span class="u-white-space-nowrap">· 선을 짚으면 그 날 자산</span>`;
 paintIntraSummary(cleanPts, Object.assign({}, statSummary || {}, { inv_return_krw: totalInv, inv_pct: totalPct }), { intraday: isTodayView });
 window.__lastChart = { points, label, isIntraday, multiDayAxis, stat: statSummary };
 
@@ -4929,7 +4929,7 @@ const grid = document.querySelector("#portfolioView .hold-grid");
 if (!grid) return;
 const sec = V.section("v17TradeFeed", "오늘 체결 영수증", "키움 · ISA · OKX 실체결", "오늘 0건");
 sec.innerHTML += `<div class="v17-body"><div id="v17FeedList" class="v17-feed"></div>
-          <div class="v17-row" style="justify-content:space-between;">
+          <div class="v17-row u-justify-content-space-between" >
             <span class="v17-note" id="v17FeedNote"></span>
             <button class="v17-btn" type="button" data-feed-more>매매일지 전체 보기 ›</button>
           </div></div>`;
@@ -5039,7 +5039,7 @@ return `<div class="v17-calc" id="v17AvgCalc" data-qty="${qty}" data-avg="${avg}
             <div><span class="k">추가 투입</span><span class="v" data-ac-out="cost">—</span></div>
             <div><span class="k">본전까지</span><span class="v" data-ac-out="be">—</span></div>
           </div>
-          <div class="v17-note" data-ac-out="note" style="margin-top:7px;"></div>
+          <div class="v17-note u-margin-top-7px" data-ac-out="note" ></div>
         </div>`;
 }
 function calcPaint(box) {
@@ -5115,9 +5115,9 @@ const ref = document.getElementById("rebalCard");
 if (!ref) return;
 const sec = V.section("v17Rebal5", "계좌 통합 리밸런싱", "목표 배분 · 1원 단위 괴리", "—");
 sec.innerHTML += `<div class="v17-body">
-          <div class="v17-row" style="justify-content:space-between;gap:10px;">
-            <div class="v17-row" style="gap:6px;">
-              <input class="v17-in" id="v17RbDep" type="number" inputmode="numeric" min="0" step="10000" placeholder="추가 입금액(선택)" style="width:150px;" aria-label="추가 입금액">
+          <div class="v17-row u-justify-content-space-between-ga" >
+            <div class="v17-row u-gap-6px" >
+              <input class="v17-in u-width-150px" id="v17RbDep" type="number" inputmode="numeric" min="0" step="10000" placeholder="추가 입금액(선택)"  aria-label="추가 입금액">
               <button class="v17-btn" type="button" data-rb-add="100000">+10만</button>
               <button class="v17-btn" type="button" data-rb-reset>초기화</button>
             </div>
@@ -5297,7 +5297,7 @@ pop.innerHTML = `<h4><span>${esc(code)} 뉴스·공시</span><span class="v17-no
 const href = typeof safeHref === "function" ? safeHref(x.link) : "#";
 const at = String(x.at || "").slice(5, 16).replace("T", " ");
 return `<a href="${href}" target="_blank" rel="noopener noreferrer">${esc(x.title || "")}<em>${kind}${x.office ? " · " + esc(x.office) : ""}${at ? " · " + esc(at) : ""}</em></a>`;
-}).join("") : `<div class="v17-note" style="padding:8px 0;">최근 뉴스가 없습니다.</div>`);
+}).join("") : `<div class="v17-note u-padding-8px0" >최근 뉴스가 없습니다.</div>`);
 document.body.appendChild(pop);
 const r = anchor.getBoundingClientRect();
 const w = Math.min(330, window.innerWidth - 24);
@@ -5373,18 +5373,18 @@ const wd = ["일", "월", "화", "수", "목", "금", "토"][new Date(date + "T0
 body.innerHTML = `<div class="v17-modal-h"><div><b id="v17DayT">${Number(date.slice(5, 7))}월 ${Number(date.slice(8, 10))}일 (${wd})</b>
             <div class="v17-note">체결 ${rows.length}건 · 실현손익 ${realized >= 0 ? "+" : ""}${realized.toLocaleString()}원</div></div>
             <button class="x" type="button" data-day-close aria-label="닫기">✕</button></div>
-          <div class="v17-grid3" style="margin-bottom:12px;">
+          <div class="v17-grid3 u-margin-bottom-12px" >
             <div class="v17-kpi"><span class="k">총자산</span><span class="v">${curRow ? val(curRow).toLocaleString() : "—"}<small>원</small></span><span class="s">${curRow ? esc(String(curRow.label || "")) : "기록 없음"}</span></div>
             <div class="v17-kpi"><span class="k">전일 대비 자산</span><span class="v ${dAsset == null ? "" : V.cls(dAsset)}">${dAsset == null ? "—" : (dAsset > 0 ? "+" : "") + Math.round(dAsset).toLocaleString()}<small>원</small></span><span class="s">${prevRow ? esc(dates[i - 1]) + " 기록 대비" : "이전 기록 없음"}</span></div>
             <div class="v17-kpi"><span class="k">순수 투자수익</span><span class="v">${curRow ? Number(curRow.inv_krw || 0).toLocaleString() : "—"}<small>원</small></span><span class="s">입출금 제외 누적</span></div>
           </div>
           <div class="v17-k">체결 내역</div>
-          <div style="margin-top:4px;">${rows.length ? rows.map(t => {
+          <div class="u-margin-top-4px">${rows.length ? rows.map(t => {
             const krw = String(t.currency || "KRW") === "KRW";
             return `<div class="v17-hitrow"><span class="rk">${esc(t.symbol)} <span class="v17-tag ${String(t.side).indexOf("매수") >= 0 ? "up" : "down"}">${esc(t.side)}</span></span>
               <span class="cnt">${krw ? Math.round(Number(t.qty) || 0).toLocaleString() + "주 · " + (Number(t.amount) || 0).toLocaleString() + "원" : Number(t.qty).toFixed(2) + " · $" + Number(t.amount || 0).toFixed(2)}</span></div>`;
-          }).join("") : `<div class="v17-note" style="padding:6px 0;">이 날의 체결 기록이 없습니다.</div>`}</div>
-          <div class="v17-note" style="margin-top:10px;">지수 등락은 일별로 저장하지 않아 표시하지 않습니다 — 자산·체결은 저장된 실제 기록입니다.</div>`;
+          }).join("") : `<div class="v17-note u-padding-6px0" >이 날의 체결 기록이 없습니다.</div>`}</div>
+          <div class="v17-note u-margin-top-10px" >지수 등락은 일별로 저장하지 않아 표시하지 않습니다 — 자산·체결은 저장된 실제 기록입니다.</div>`;
 m.hidden = false;
 V.haptic();
 }

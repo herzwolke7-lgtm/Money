@@ -86,7 +86,7 @@ if (fn) { try { fn(); } catch (e) { MC.warn("vis " + id, e); } }
 
     /* ── v61 지연 청크 stub — 실제 구현은 chunks/*.js 가 레지스트리에 등록한다 ── */
 (function () {
-var G = [["portfolio", "wlHydrate setChartMode fmtKrw fmtQty fmtUsd fmtPct fmtAsOf fmtPx assetVal getVal invOf invOfAcct acctKeyOf periodStat periodBasis acctNameOf basisLineHtml setDeltaPill setBasisLine basisSuffix avgAssetOf avgAssetOfRows pctOf avgAssetLabel usdKrwRate buildRealizedSeries kwDailyRows periodRows metricSeries qtMinuteCurve todayIntradayPoints computeMetrics avgHoldDays curAssetOf winRateOf scCell renderScoreboard renderRiskCard setGroup setMode wlPickDate noteWhen nfInline nfIsNumCell nfTable formatNoteFull bootLastOk bootSkeletonShow bootSkeletonHide bootLastOkSave netNoticeShow netNoticeHide loadData dataArchiveMerge loadDataArchive stampMs syncPeriodSummaryNow liveStocksOf applyLiveAccount applyKiwoomLive gpNum gpWhenLabel gpRows gpSumHtml gpGroupHtml gpStateHtml gpBarHtml gpRowHtml prettyPortName gpSetHtml gpPanel renderGenportPanels renderCoinGenport gpCoinPaint tickFlash lsSetState lsUsd lsApplyTicker loadOkxMa lsRestOnce lsStartRest lsStopRest lsScheduleConnect lsConnect lsNoteSync lsTickSync lsTickQuote usSessionNow qtPaintUsMkt lsClock startMarketStrip lsFlashAfterRender lsResetFlashBaseline qtNorm qtNum qtClock qtStatusTxt qtCodeClean qtBuildMap qtSyncCodes qtCodeOf qtIsUS qtUsOf qtFxRate qtPxOf qtQuoteOf qtPctOf qtPxCodeOf feeRateOf qtCaptureBase qtGet qtApply qtInterval qtPaintStrip qtRepaint qtCodesForCharts qtPollQuotes qtPollCharts qtCycle qtStart qtSparkSvg qtRangeHtml qtFootHtml qtUsDayHtml qtDayHtml shortUsName fdGet fdShortQty fdCls fdSupOf fdDayLabel hSupHtml tradeHM mergedTradeList startLiveRefresh okxJson okxContractSize okxPosDir okxPosLabel okxOpenPositions okxClockLabel okxMarkPrice refreshOkxLive startOkxRefresh renderOkxLiveNote renderOkxPositions padStatGrids setHeroVal neVal nwJoin feeLine acctRowHtml isaStatus isaErrLine isaBadgePaint setHeroAcct dividendItems dividendOf dvPayKey todayKey dvDateLabel moHoldList moVol moPace moWorstRatio moTreemap moSetHoldView moRenderHeat moRankPairs moRankRows moRenderRanking moUpdateHoldBar holdSellMap holdDayPct holdArrange holdSort assetSplitNow holdingsCashNow renderAssetSplit newsBadgeHtml setRowsHtml renderAll spotClamp idxEntryQuery dashHref syncDashLink applyEntryState setAcct setPeriod renderPeriodComparison localYmdStr shortTsLabel rebasePoints mdLabel setText applyPeriod pickSingleDate pickRange setAxisLabels kstNow ymd themeNow themePaint themeToggle themeStart pwaPaint pwaInstall pwaStart swBannerShow toast toastClose alPaintBtn alStart alToggle alOnce alScan alBtc odoStr odoMarkup insStampOf insDayOf insPlain insLatestNote insMorningNote insGenportNote insGpPorts insPxOf insNoteCard insGapInfo insPaintGaps insGpList insGpAmt insGpCard insRender insLoadNotes insStart insPlace insGpBlockHtml insOpen insClose odoDigitsOf odoLoop shDragStart ptrStart toTopGo mkTzParts mkClockTxt mkNextOpen mkKr mkUs mkBtc mkTick holdGaugeMove stgWant stgRun leadMvInfo privIsOn privPaintBtn privStart privToggle privApply privRestore privWatch palActions palScrollTo scrollTop0 palOpen palClose palInputChange palSearch palRowHtml palRender palHover palPick palKey palHeldOf palOpenStock uaStart uaOf uaAlertRefs uaSave uaBoxHtml uaScan uaPaintBadges fxPopHide fxPopToggle fxPopPaint tkHeldList tkQuoteOf tkPctTxt tkItems tkItemHtml tkPaint tkOpenTape tkApply tkToggleTape tkStart hpSeries hpSparkUpdate hpSparkDraw chartReplay uaNotifState uaNotifLabel uaNotify uaNotifAsk xrSetWf spotlightStart revealStart v14TipShow v14TipHide"], ["deep", "gpfKstNow gpfIsTd gpfNextTd gpfTdGap gpfMonthEnd gpfSmaLast gpfHistStore gpfHistKeep gpfBars gpfJudge gpfLoad gpfStampText gpfChip gpfVerdict gpfWhy gpfPaint gpfTick wlLoad wlSave wlHas wlItemOf wlMarketArg wlAdd wlRemove wlPriceHtml wlPctInfo wlRender wlLabelName wlQuickAdd wlOpen wlRowKey wlOnInput wlSearch wlRenderSug wlPick wlFocus wlCloseSug wlClearInput wlKey wlPoll wlStart sheetStarTarget wlPaintStar wlToggleFromSheet krSessionNow leadAutoMarket leadFocusInfo paintSessionFocus lsToggleRows skeletonRows fdMarketOpen fdPollSupply fdPollLeaders fdLoadSupply fdLoadNews fdStart leadRowsHtml renderLeaders setLead leadRowOf sheetCodeOf leadQuoteFetch openLeadFromRow leadRowKey openLeadSheet shFlowCell shSupHtml shPosHtml shNewsHtml usSheetHtml shInfoOf shInfoLoad shInfoHtml renderLeadSheet shSetBody renderSheet openStockSheet closeStockSheet dvShortName dvBasisShort renderDividends divMoneyShort divDaysUntil divDDay divGrowthModel renderDivHero renderDivNext renderDivComp setDivTab selectDivMonth renderDivMonthDetail renderDivYoc divMilestoneModel renderDivMile divSimProject divMonthsTo divSimActiveChip setDivSim onDivSimInput refreshDivHero renderDivSim divGoalModel divMonthsLabel divGoalActiveChip setDivGoal onDivGoalInput renderDivGoal loadDivPlan saveDivPlan setDivPlan onDivPlanInput divPlanDeposits renderDivPlan renderAcctDivFeet divColorFor wonText divMonthKeys divItemMonthPerShare divStackModel renderDivMonth renderDivGrowth divYearRows renderDivYoY renderDivTax rbModel rbPlan rbDpsOf rbDivModel rbWonDelta rbPctpDelta rbPctText rbYieldOf rbPxText rbPxYieldHtml rb2 rbPct1 rbChgRow rbPctSigned rbPosModel rbPosHtml rbDivHtml rbSyncChips setRbDeposit onRbInput renderRebalance spotBoot spotSave spotNum spotWon spotMoney spotPct1 spotWD spotRender spotGpTargets spotKwStats spotNextTrade spotKw spotIsaMaturity spotIsa spotToss spotMirae spotSim spotOkx spotOkxFeedPaint spotOiRemember spotLoadOkxFeed spotBtcTick spotSetStop spotSetIsa spotSetIsaDate spotSetRate spotSetLev spotSetSeed spotSetCur spotSetSide chartDrawIn smoothPath paintIntraSummary paintPeriodSummary renderAssetChart csGet csLoad csSeries csMa csLabel csLabelLong csVolume csNum csWinOf csClamp csBBands csEma csMacd csRsiSeries csTradesFor csBarIndex csMarkGroups csMarkTip csHtml csOhlcHtml csSetTf csToggleInd csSetWin csZoomAt csBind csRefresh mktCapTxt mktPollHeat setMktHeat mktRows mktRender mktOpen mktKey xrClassOf xrNow xrRender xrWaterfall xrWhatIf obNum obGaugeOf obRowsHtml obMidHtml obGaugeHtml obHeadHtml obBoxHtml obPatch obRender obLoad"], ["lottery", "getTickets setTickets ballColor renderLottoBalls renderPensionBalls lotMergeArchive loadLottery seedRecommendedTickets setLotType gradeTicket renderLottery renderGeneratedPicks savePick saveManualTicket deleteTicket renderTickets nextDrawAt lotNextRound ddayStart ddayTick ddayMark lotPickFromDday lotHeatRender lotHeatPick lotHeatDetail lotAnaParsed lotAnaPicksRender lotAnaPick lotAnaClear lotAnaRun setLotScope renderLotFlow llRound llRandom6 llBallEl llPaint llMetaPaint llHeatPaint llSyncInput llSet llClear llRemove llToggle llPushBall llDrawOne llDrawFive llSave llRefresh llBindPickRows pyMt v15Lotto llV15Note llSetMode llV15Five lotInsDraws lotInsCurrent lotInsSet lotInsStep lotInsFromInput curRoundOf lotBallsHit lotPenBallsHit lotInsMine liCell lotInsRender lotTaxOf lotTaxRateLabel lotPenTax wonKr lotTaxPills lotTaxSetType lotTaxNetHtml lotTaxEdit lotTaxRender lfBind"], ["journal", "openJournalTransfers openJournalRanking setJTab setJSource setJOutcome jCalMonthInit jCalAmt jCalTrades jCalMap jCalMove jCalPick jFlowMonths jPlByDate jFlowPick jFlowRender jCalRender jCalOpenSymbol renderJournal exportCsv"], ["seo", "setNoteCat notesMergeArchive loadNotes noteToggleGroup noteSearchClear noteJump renderNoteTimeline renderNotes seoLoadReports loadSeo parseNaverLive naverDocTitle renderSeo renderInternalLinks renderSeoGauge renderSeoGa4 renderAdsenseGate renderCompAudit renderSeoGrowth initSeoReports renderSeoReport copyHermesPrompt renderSeoPosts nrdList nrdTitle v14HlKind v14HlNumbers v14HlQuery v14Odo nrdPaint noteReaderOpen noteReaderClose noteReaderStep noteReaderJump v14NotesAfter smxOk smxRows smxFilterSet smxMatch smxPaintFilter smxInsp smxRender smxBind seoGaugeAnim wlOpsEntries"], ["worklog", "wlClassify wlSections wlBuildBars wlToolsStart wlSetFilter wlApplyFilters wlJump wlHHMM wlTodayEntries wlRoutineItems wlOpsSync wlTlSync wlCatSync wlOpsStart"]];
+var G = [["portfolio", "wlHydrate setChartMode fmtKrw fmtQty fmtUsd fmtPct fmtAsOf fmtPx assetVal getVal invOf invOfAcct acctKeyOf periodStat periodBasis acctNameOf basisLineHtml setDeltaPill setBasisLine basisSuffix avgAssetOf avgAssetOfRows pctOf avgAssetLabel usdKrwRate buildRealizedSeries kwDailyRows periodRows metricSeries qtMinuteCurve todayIntradayPoints computeMetrics avgHoldDays curAssetOf winRateOf scCell renderScoreboard renderRiskCard setGroup setMode wlPickDate noteWhen nfInline nfIsNumCell nfTable formatNoteFull bootLastOk bootSkeletonShow bootSkeletonHide bootLastOkSave netNoticeShow netNoticeHide loadData dataArchiveMerge loadDataArchive stampMs syncPeriodSummaryNow liveStocksOf applyLiveAccount applyKiwoomLive gpNum gpWhenLabel gpRows gpSumHtml gpGroupHtml gpStateHtml gpBarHtml gpRowHtml prettyPortName gpSetHtml gpPanel renderGenportPanels renderCoinGenport gpCoinPaint tickFlash lsSetState lsUsd lsApplyTicker loadOkxMa lsRestOnce lsStartRest lsStopRest lsScheduleConnect lsConnect lsNoteSync lsTickSync lsTickQuote usSessionNow qtPaintUsMkt lsClock startMarketStrip lsFlashAfterRender lsResetFlashBaseline qtNorm qtNum qtClock qtStatusTxt qtCodeClean qtBuildMap qtSyncCodes qtCodeOf qtIsUS qtUsOf qtFxRate qtPxOf qtQuoteOf qtPctOf qtPxCodeOf feeRateOf qtCaptureBase qtGet qtApply qtInterval qtPaintStrip qtRepaint qtCodesForCharts qtPollQuotes qtPollCharts qtCycle qtStart qtSparkSvg qtRangeHtml qtFootHtml qtUsDayHtml qtDayHtml shortUsName fdGet fdShortQty fdCls fdSupOf fdDayLabel hSupHtml tradeHM mergedTradeList startLiveRefresh okxJson okxContractSize okxPosDir okxPosLabel okxOpenPositions okxClockLabel okxMarkPrice refreshOkxLive startOkxRefresh renderOkxLiveNote renderOkxPositions padStatGrids setHeroVal neVal nwJoin feeLine acctRowHtml isaStatus isaErrLine isaBadgePaint setHeroAcct dividendItems dividendOf dvPayKey todayKey dvDateLabel moHoldList moVol moPace moWorstRatio moTreemap moSetHoldView moRenderHeat moRankPairs moRankRows moRenderRanking moUpdateHoldBar holdSellMap holdDayPct holdArrange holdSort assetSplitNow holdingsCashNow renderAssetSplit newsBadgeHtml setRowsHtml renderAll spotClamp idxEntryQuery dashHref syncDashLink applyEntryState setAcct setPeriod renderPeriodComparison localYmdStr shortTsLabel rebasePoints mdLabel setText applyPeriod pickSingleDate pickRange setAxisLabels kstNow ymd themeNow themePaint themeToggle themeStart pwaPaint pwaInstall pwaStart swBannerShow toast toastClose alPaintBtn alStart alToggle alOnce alScan alBtc odoStr odoMarkup insStampOf insDayOf insPlain insLatestNote insMorningNote insGenportNote insGpPorts insPxOf insNoteCard insGapInfo insPaintGaps insGpList insGpAmt insGpCard insRender insLoadNotes insStart insPlace insGpBlockHtml insOpen insClose odoDigitsOf odoLoop shDragStart ptrStart toTopGo mkTzParts mkClockTxt mkNextOpen mkKr mkUs mkBtc mkTick holdGaugeMove stgWant stgRun leadMvInfo privIsOn privPaintBtn privStart privToggle privApply privRestore privWatch palActions palScrollTo scrollTop0 palOpen palClose palInputChange palSearch palRowHtml palRender palHover palPick palKey palHeldOf palOpenStock uaStart uaOf uaAlertRefs uaSave uaBoxHtml uaScan uaPaintBadges fxPopHide fxPopToggle fxPopPaint tkHeldList tkQuoteOf tkPctTxt tkItems tkItemHtml tkPaint tkOpenTape tkApply tkToggleTape tkStart hpSeries hpSparkUpdate hpSparkDraw chartReplay uaNotifState uaNotifLabel uaNotify uaNotifAsk xrSetWf spotlightStart revealStart v14TipShow v14TipHide"], ["deep", "gpfKstNow gpfIsTd gpfNextTd gpfTdGap gpfMonthEnd gpfSmaLast gpfHistStore gpfHistKeep gpfBars gpfJudge gpfLoad gpfStampText gpfChip gpfVerdict gpfWhy gpfPaint gpfTick wlLoad wlSave wlHas wlItemOf wlMarketArg wlAdd wlRemove wlPriceHtml wlPctInfo wlRender wlLabelName wlQuickAdd wlOpen wlRowKey wlOnInput wlSearch wlRenderSug wlPick wlFocus wlCloseSug wlClearInput wlKey wlPoll wlStart sheetStarTarget wlPaintStar wlToggleFromSheet krSessionNow leadAutoMarket leadFocusInfo paintSessionFocus lsToggleRows skeletonRows fdMarketOpen fdPollSupply fdPollLeaders fdLoadSupply fdLoadNews fdStart leadRowsHtml renderLeaders setLead leadRowOf sheetCodeOf leadQuoteFetch openLeadFromRow leadRowKey openLeadSheet shFlowCell shSupHtml shPosHtml shNewsHtml usSheetHtml shInfoOf shInfoLoad shInfoHtml renderLeadSheet shSetBody renderSheet openStockSheet closeStockSheet dvShortName dvBasisShort renderDividends divMoneyShort divDaysUntil divDDay divGrowthModel renderDivHero renderDivNext renderDivComp setDivTab selectDivMonth renderDivMonthDetail renderDivYoc divMilestoneModel renderDivMile divSimProject divMonthsTo divSimActiveChip setDivSim onDivSimInput refreshDivHero renderDivSim divGoalModel divMonthsLabel divGoalActiveChip setDivGoal onDivGoalInput renderDivGoal loadDivPlan saveDivPlan setDivPlan onDivPlanInput divPlanDeposits renderDivPlan renderAcctDivFeet divColorFor wonText divMonthKeys divItemMonthPerShare divStackModel renderDivMonth renderDivGrowth divYearRows renderDivYoY renderDivTax rbModel rbPlan rbDpsOf rbDivModel rbWonDelta rbPctpDelta rbPctText rbYieldOf rbPxText rbPxYieldHtml rb2 rbPct1 rbChgRow rbPctSigned rbPosModel rbPosHtml rbDivHtml rbSyncChips setRbDeposit onRbInput renderRebalance spotBoot spotSave spotNum spotWon spotMoney spotPct1 spotWD spotRender spotGpTargets spotKwStats spotNextTrade spotKw spotIsaMaturity spotIsa spotToss spotMirae spotSim spotOkx spotOkxFeedPaint spotOiRemember spotLoadOkxFeed spotBtcTick spotSetStop spotSetIsa spotSetIsaDate spotSetRate spotSetLev spotSetSeed spotSetCur spotSetSide chartDrawIn smoothPath paintIntraSummary paintPeriodSummary renderAssetChart csGet csLoad csSeries csMa csLabel csLabelLong csVolume csNum csWinOf csClamp csBBands csEma csMacd csRsiSeries csTradesFor csBarIndex csMarkGroups csMarkTip csHtml csOhlcHtml csSetTf csToggleInd csSetWin csZoomAt csBind csRefresh mktCapTxt mktPollHeat setMktHeat mktRows mktRender mktOpen mktKey xrClassOf xrNow xrRender xrWaterfall xrWhatIf obNum obGaugeOf obRowsHtml obMidHtml obGaugeHtml obHeadHtml obBoxHtml obPatch obRender obLoad"], ["lottery", "getTickets setTickets ballColor renderLottoBalls renderPensionBalls lotMergeArchive loadLottery seedRecommendedTickets setLotType gradeTicket renderLottery renderGeneratedPicks savePick saveManualTicket deleteTicket renderTickets nextDrawAt lotNextRound ddayStart ddayTick ddayMark lotPickFromDday lotHeatRender lotHeatPick lotHeatDetail lotAnaParsed lotAnaPicksRender lotAnaPick lotAnaClear lotAnaRun setLotScope renderLotFlow llRound llRandom6 llBallEl llPaint llMetaPaint llHeatPaint llSyncInput llSet llClear llRemove llToggle llPushBall llDrawOne llDrawFive llSave llRefresh llBindPickRows pyMt v15Lotto llV15Note llSetMode llV15Five lotInsDraws lotInsCurrent lotInsSet lotInsStep lotInsFromInput curRoundOf lotBallsHit lotPenBallsHit lotInsMine liCell lotInsRender lotTaxOf lotTaxRateLabel lotPenTax wonKr lotTaxPills lotTaxSetType lotTaxNetHtml lotTaxEdit lotTaxRender lfBind"], ["journal", "openJournalTransfers openJournalRanking setJTab setJSource setJOutcome jCalMonthInit jCalAmt jCalTrades jCalMap jCalMove jCalPick jFlowMonths jPlByDate jFlowPick jFlowRender jCalRender jCalOpenSymbol renderJournal exportCsv"], ["seo", "setNoteCat notesMergeArchive loadNotes noteToggleGroup noteSearchClear noteJump renderNoteTimeline renderNotes seoLoadReports loadSeo parseNaverLive naverDocTitle renderSeo renderInternalLinks renderSeoGauge renderSeoGa4 renderAdsenseGate renderCompAudit renderSeoGrowth initSeoReports renderSeoReport copyHermesPrompt renderSeoPosts nrdList nrdTitle v14HlKind v14HlNumbers v14HlQuery v14Odo nrdPaint noteReaderOpen noteReaderClose noteReaderStep noteReaderJump v14NotesAfter smxOk smxRows smxFilterSet smxMatch smxPaintFilter smxInsp smxRender smxBind seoGaugeAnim"], ["worklog", "wlClassify wlSections wlBuildBars wlToolsStart wlSetFilter wlApplyFilters wlOpsEntries wlJump wlHHMM wlTodayEntries wlRoutineItems wlOpsSync wlTlSync wlCatSync wlOpsStart"]];
 G.forEach(function (g) { g[1].split(" ").forEach(function (n) {
 window[n] = function () { return MC.__lazy(g[0], n, this, arguments); };
 }); });
@@ -747,9 +747,9 @@ const sumKrw = arr => arr.reduce((a, f) => a + Math.abs(Number(f.krw) || 0), 0);
 const infDepSum = sumKrw(infDep), infWdSum = sumKrw(infWd);
 if ((infDep.length || infWd.length) && key !== "okx") {
 const parts = [];
-if (infDep.length) parts.push(`입금 추정 ${infDep.length}건 <span style="white-space:nowrap">${infDepSum.toLocaleString()}원</span>`);
-if (infWd.length) parts.push(`출금 추정 ${infWd.length}건 <span style="white-space:nowrap">${infWdSum.toLocaleString()}원</span>`);
-noteEl.innerHTML += ` · 계좌 거래내역 미반영 ${infDep.length + infWd.length}건은 예수금 변동으로 ${parts.join(" · ")}으로 잡아 순수 투자수익에서 제외했습니다(순 <span style="white-space:nowrap">${fmtKrw(infDepSum - infWdSum)}</span>).`;
+if (infDep.length) parts.push(`입금 추정 ${infDep.length}건 <span class="u-white-space-nowrap">${infDepSum.toLocaleString()}원</span>`);
+if (infWd.length) parts.push(`출금 추정 ${infWd.length}건 <span class="u-white-space-nowrap">${infWdSum.toLocaleString()}원</span>`);
+noteEl.innerHTML += ` · 계좌 거래내역 미반영 ${infDep.length + infWd.length}건은 예수금 변동으로 ${parts.join(" · ")}으로 잡아 순수 투자수익에서 제외했습니다(순 <span class="u-white-space-nowrap">${fmtKrw(infDepSum - infWdSum)}</span>).`;
 } else if (inferCnt > 0 && key !== "okx") {
 noteEl.textContent += ` · 계좌 거래내역 미반영 ${inferCnt}건 ${inferKrw.toLocaleString()}원은 예수금 변동으로 입금 추정해 순수 투자수익에서 차감했습니다.`;
 }
@@ -1617,7 +1617,7 @@ const d = V17.el("div", "v17-help");
 d.id = "v17Help";
 d.hidden = true;
 d.innerHTML = `<div class="v17-help-card" role="dialog" aria-modal="true" aria-labelledby="v17HelpT">
-          <div class="v17-modal-h"><div><b id="v17HelpT">단축키</b><div class="v17-note" style="margin-top:3px;">PC에서 마우스 없이도 화면을 넘길 수 있습니다.</div></div>
+          <div class="v17-modal-h"><div><b id="v17HelpT">단축키</b><div class="v17-note u-margin-top-3px" >PC에서 마우스 없이도 화면을 넘길 수 있습니다.</div></div>
             <button class="x" type="button" data-help-close aria-label="닫기">✕</button></div>
           <div class="v17-help-row"><span>종목 · 메뉴 검색</span><span class="v17-kbd">⌘K / Ctrl K</span></div>
           <div class="v17-help-row"><span>자산 현황</span><span class="v17-kbd">1</span></div>
@@ -2064,10 +2064,10 @@ if (first) first.insertAdjacentElement("afterend", btn); else segBar.appendChild
 const pane = document.createElement("div");
 pane.className = "dv-pane"; pane.id = "dvPaneDcal"; pane.hidden = true;
 pane.setAttribute("role", "tabpanel"); pane.setAttribute("aria-labelledby", "dvTabDcal");
-pane.innerHTML = `<div class="v17-row" style="justify-content:space-between;">
-        <div class="v17-row" style="gap:6px;">
+pane.innerHTML = `<div class="v17-row u-justify-content-space-between" >
+        <div class="v17-row u-gap-6px" >
           <button class="v17-btn" type="button" data-dv-nav="-1" aria-label="이전 달">‹</button>
-          <b id="v17DvMonth" style="font-size:13px;min-width:88px;text-align:center;font-variant-numeric:tabular-nums;">—</b>
+          <b id="v17DvMonth" class="u-font-size-13px-min-width-88px-te">—</b>
           <button class="v17-btn" type="button" data-dv-nav="1" aria-label="다음 달">›</button>
         </div>
         <span class="v17-note" id="v17DvSum"></span>
@@ -2464,7 +2464,7 @@ return '<div class="v50-cashwait">'
 + '<div class="v50-cashwait-top"><span class="v50-cashwait-tag"><i></i>예수금 대기 · 현금 100%<em>보유 주식 0종목</em></span></div>'
 + '<div class="v50-cashwait-grid">'
 + '<div class="v50-cashwait-cell"><div class="k">매수가능금액 (D+2 기준)</div><div class="v">' + fm(buyable) + '<small>원</small></div></div>'
-+ '<div class="v50-cashwait-cell"><div class="k">예수금 · D+2 추정예수금</div><div class="v">' + fm(deposit) + '<small>원</small></div><div class="k" style="margin-top:2px;">D+2 ' + fm(d2) + '원</div></div>'
++ '<div class="v50-cashwait-cell"><div class="k">예수금 · D+2 추정예수금</div><div class="v">' + fm(deposit) + '<small>원</small></div><div class="k u-margin-top-2px" >D+2 ' + fm(d2) + '원</div></div>'
 + '<div class="v50-cashwait-cell"><div class="k">현금 비중</div><div class="v">' + cashRatio + '<small>%</small></div></div>'
 + '<div class="v50-cashwait-cell"><div class="k">현금 손익</div><div class="v">0<small>원</small></div></div>'
 + '</div>'
@@ -3018,7 +3018,7 @@ return '<div class="v50-jb-rev"><span class="nm">' + esc(s.symbol) + '<em>' + es
 }).join("") + '</div>';
 }
 if (stocks === 0) {
-html += '<div class="v50-jb-top" style="margin-top:8px;"><span>매수 전 체크리스트</span><em>현재 보유 주식 0종목 · 전액 현금</em></div>'
+html += '<div class="v50-jb-top u-margin-top-8px" ><span>매수 전 체크리스트</span><em>현재 보유 주식 0종목 · 전액 현금</em></div>'
 + '<ul class="v50-jb-check"><li>현금 비중과 분할 매수 계획(1차·2차 비중)을 먼저 정했는지 확인</li>'
 + '<li>젠포트 게이트 · 다음 매수 예정일 ' + esc(V50.nextGpDate()) + '의 종목·타점 확인</li>'
 + '<li>손절선(-7%)과 종목당 최대 비중(10%)을 정한 뒤 주문</li></ul>';
@@ -3692,3 +3692,91 @@ window.addEventListener("online", function () { try { if (document.getElementByI
   MC.every("skewCheck", 60000, skew);
   MC.registerBoot("skewCheck", skew, 800);
 })();
+
+/* ═══ v61 extras · 공통 접근성 보강 — 36 포커스 트랩/ESC · 37 aria-live · 38 아이콘 버튼 aria-label · 39 차트 SVG role=img ═══ */
+(function () {
+  var MC = window.MoneyCore; if (!MC || window.__v61A11y) return; window.__v61A11y = true;
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* #37 실시간 시세·총자산 낭독용 aria-live 영역 */
+  if (!$("v61LiveAnn")) {
+    var ann = document.createElement("div"); ann.id = "v61LiveAnn"; ann.className = "sr-only";
+    ann.setAttribute("aria-live", "polite"); ann.setAttribute("aria-atomic", "true");
+    ann.style.cssText = "position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap";
+    document.body.appendChild(ann);
+  }
+  var lastAnn = "";
+  setInterval(function () {
+    try {
+      var tv = $("totalVal"), pp = $("periodPnl"), ann = $("v61LiveAnn");
+      if (!tv || !ann) return;
+      var total = tv.getAttribute("data-v") || tv.textContent || "";
+      var txt = "총자산 " + Number(total).toLocaleString("ko-KR") + "원" + (pp ? " · " + (pp.textContent || "").replace(/\s+/g, " ").trim() : "");
+      if (txt !== lastAnn && total) { lastAnn = txt; ann.textContent = txt; }
+    } catch (e) { MC.warn("v61 aria live", e); }
+  }, 15000);
+  // 토스트 컨테이너는 두 화면 모두 aria-live 유지
+  ["toastWrap", "dashToast"].forEach(function (id) { var el = $(id); if (el && !el.getAttribute("aria-live")) el.setAttribute("aria-live", "polite"); });
+
+  /* #36 모달·드로어 포커스 트랩 + ESC 닫기 (열림 감지) */
+  var trapStack = [];
+  function attachTraps() {
+    var map = [["palVeil", function () { if (typeof palClose === "function") palClose(); }],
+               ["fxPop", null],
+               ["mcUiVeil", null], ["mcScVeil", null], ["mcDiagPanel", null], ["v61GoalVeil", null]];
+    map.forEach(function (pair) {
+      var el = $(pair[0]); if (!el || el.__trap) return; el.__trap = true;
+      var close = function () { if (pair[1]) pair[1](); else if (el.id === "mcDiagPanel" || el.id === "mcScVeil") el.remove(); else if (el.id === "fxPop") { if (typeof fxPopHide === "function") fxPopHide(); } else MC.ui.close(); };
+      MC.trapFocus(el, close);
+    });
+    // 역할 기반 다이얼로그(주식 상세 시트 등) — 처음 열릴 때 트랩 부착
+    document.querySelectorAll('[role="dialog"], .sheet, .drawer').forEach(function (el) {
+      if (el.__trap) return; el.__trap = true;
+      MC.trapFocus(el, function () {
+        var x = el.querySelector("[data-close], .sh-x, .sheet-x, .close, button[aria-label*='닫기']");
+        if (x) x.click(); else if (typeof closeStockSheet === "function") closeStockSheet();
+      });
+    });
+  }
+
+  /* #38 아이콘 전용 버튼 aria-label 누락 점검 + 툴팁 통일 */
+  function labelIconButtons(root) {
+    (root || document).querySelectorAll("button").forEach(function (b) {
+      var txt = (b.textContent || "").replace(/\s+/g, " ").trim();
+      var has = b.getAttribute("aria-label");
+      if (txt || has) { if (has && !b.getAttribute("title")) b.setAttribute("title", has); return; }
+      var lbl = b.getAttribute("title") || (b.querySelector("[aria-label]") || {}).getAttribute && b.querySelector("[aria-label]").getAttribute("aria-label") || "";
+      if (!lbl) { var svg = b.querySelector("svg"); lbl = svg ? (svg.getAttribute("aria-label") || "") : ""; }
+      if (!lbl && b.id) lbl = ({ hvList: "목록 보기", hvHeat: "히트맵 보기", cmdBtn: "검색 열기", themeBtn: "테마 전환", privBtn: "금액 가리기", installBtn: "앱 설치", toTop: "맨 위로" })[b.id] || b.id;
+      if (!lbl) lbl = "버튼";
+      b.setAttribute("aria-label", lbl); if (!b.getAttribute("title")) b.setAttribute("title", lbl);
+    });
+  }
+
+  /* #39 차트 SVG role="img" + 동적 aria-label */
+  function labelCharts() {
+    document.querySelectorAll("svg").forEach(function (s) {
+      if (s.getAttribute("aria-hidden") === "true") return;
+      if (!s.getAttribute("role")) s.setAttribute("role", "img");
+      if (s.getAttribute("aria-label")) return;
+      var parent = s.parentElement || {};
+      var lbl = (parent.getAttribute && (parent.getAttribute("aria-label") || parent.getAttribute("title"))) || s.id || "차트";
+      s.setAttribute("aria-label", String(lbl).slice(0, 120));
+    });
+    try {
+      var L = window.__lastChart;
+      var big = document.querySelector("#assetChartSvg, #chartSvg, svg.chart-svg, #perfCard svg");
+      if (big && L && L.points && L.points.length) {
+        var first = L.points[0], last = L.points[L.points.length - 1];
+        var a = last ? (last.asset != null ? last.asset : last.total) : null, b0 = first ? (first.asset != null ? first.asset : first.total) : null;
+        big.setAttribute("aria-label", "자산 추이 차트 — " + String(L.label || "") + " · " + (b0 != null && a != null ? "시작 " + Number(b0).toLocaleString("ko-KR") + "원 → 현재 " + Number(a).toLocaleString("ko-KR") + "원" : "데이터 " + L.points.length + "개"));
+      }
+    } catch (e) { MC.warn("v61 chart aria", e); }
+  }
+
+  function sweep() { try { attachTraps(); labelIconButtons(); labelCharts(); } catch (e) { MC.warn("v61 a11y", e); } }
+  MC.registerBoot("v61a11y", sweep, 700);
+  MC.every("v61a11ySync", 2500, sweep);
+  ["money:series", "money:archive", "notes:full", "worklog:full"].forEach(function (ev) { document.addEventListener(ev, function () { try { labelCharts(); } catch (e) { MC.warn("a11y ev", e); } }); });
+})();
+

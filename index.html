@@ -140,7 +140,7 @@
       <button type="button" class="pill-btn active" onclick="setMode('portfolio', this)">자산 현황</button>
       <button type="button" class="pill-btn" onclick="setMode('journal', this)">매매일지</button>
     </div>
-    <div class="pill-row" id="opsSubNav" style="display:none;margin:0;">
+    <div class="pill-row u-display-none-margin-0" id="opsSubNav" >
       <button type="button" class="pill-btn active" onclick="setMode('notes', this)">알림 메모장</button>
       <button type="button" class="pill-btn" onclick="setMode('seo', this)">스테이앤플랜 SEO</button>
     </div>
@@ -341,7 +341,7 @@
             <span class="hero-acct" id="heroAcct">키움 일반 · ISA · 토스 연금 · 미래에셋 · OKX</span>
           </div>
           <div class="hero-figure" id="totalVal">-</div>
-          <div class="hero-sub" id="heroSub" style="display:none;"></div>
+          <div class="hero-sub u-display-none" id="heroSub" ></div>
           <div class="hero-row">
             <span class="delta-tag flat" id="periodPnl">-</span>
             <span class="muted" id="periodPnlLabel">오늘 손익</span>
@@ -373,11 +373,11 @@
               <span class="sum" id="allocSum">불러오는 중</span>
             </div>
             <div class="alloc-track" id="allocTrack">
-              <i class="alloc-a" id="allocKwBar" style="width: 50%;"></i>
-              <i class="alloc-c" id="allocIsaBar" style="width: 0%;"></i>
-              <i class="alloc-d" id="allocTossBar" style="width: 0%;"></i>
-              <i class="alloc-e" id="allocMiraeBar" style="width: 0%;"></i>
-              <i class="alloc-b" id="allocOkxBar" style="width: 50%;"></i>
+              <i class="alloc-a u-width-50" id="allocKwBar" ></i>
+              <i class="alloc-c u-width-0" id="allocIsaBar" ></i>
+              <i class="alloc-d u-width-0" id="allocTossBar" ></i>
+              <i class="alloc-e u-width-0" id="allocMiraeBar" ></i>
+              <i class="alloc-b u-width-50" id="allocOkxBar" ></i>
             </div>
             <div class="alloc-legend">
               <span class="lg"><i></i>키움 일반<b id="allocKwLabel">-%</b></span>
@@ -386,7 +386,7 @@
               <span class="lg l5"><i></i>미래에셋<b id="allocMiraeLabel">-%</b></span>
               <span class="lg l3"><i></i>OKX<b id="allocOkxLabel">-%</b></span>
             </div>
-            <div class="hero-fills" id="allocNote" style="display:none;"></div>
+            <div class="hero-fills u-display-none" id="allocNote" ></div>
           </div>
 
           <!-- 국내 상장 vs 해외 직구 — 상장 시장 기준(주식 평가금액이 100%) -->
@@ -396,8 +396,8 @@
               <span class="sum" id="splitSum">불러오는 중</span>
             </div>
             <div class="alloc-track split-track">
-              <i class="split-a" id="splitDomBar" style="width: 100%;"></i>
-              <i class="split-b" id="splitOvBar" style="width: 0%;"></i>
+              <i class="split-a u-width-100" id="splitDomBar" ></i>
+              <i class="split-b u-width-0" id="splitOvBar" ></i>
             </div>
             <div class="alloc-legend split-legend">
               <span class="lg sp-dom"><i></i>국내 상장<b id="splitDomLabel">-%</b><em id="splitDomAmt"></em></span>
@@ -408,7 +408,7 @@
         </section>
 
     <!-- v11 — 계좌 탭별 스포트라이트 보드: 개별 계좌 탭에서만 히어로 바로 아래에 열린다 -->
-    <section class="panel spot" id="spotBoard" data-spot="kiwoom" aria-label="계좌 스포트라이트" style="display:none;">
+    <section class="panel spot u-display-none" id="spotBoard" data-spot="kiwoom" aria-label="계좌 스포트라이트" >
 
       <!-- ① 키움 일반 — 단타 · 젠포트 -->
       <div class="spot-pane" data-pane="kiwoom">
@@ -450,14 +450,14 @@
         <div class="spot-grid">
           <div class="spot-col">
             <div class="spot-h">비과세 한도 소진 <em id="spIsaCap">한도 200만원</em></div>
-            <div class="spot-bar"><i id="spIsaFill" style="width:0%"></i></div>
+            <div class="spot-bar"><i id="spIsaFill" class="u-width-0"></i></div>
             <div class="spot-scale"><span>0원</span><span id="spIsaUsed">—</span><span id="spIsaLimit">—</span></div>
             <div class="spot-kpis" id="spIsaKpis"></div>
             <div class="spot-foot" id="spIsaFoot"></div>
           </div>
           <div class="spot-col">
             <div class="spot-h">연간 납입 한도 <em>연 2,000만원</em></div>
-            <div class="spot-bar"><i id="spIsaDepFill" style="width:0%"></i></div>
+            <div class="spot-bar"><i id="spIsaDepFill" class="u-width-0"></i></div>
             <div class="spot-scale"><span id="spIsaDep">—</span><span id="spIsaDepRest">—</span></div>
             <div class="spot-h u-mt16">의무가입 3년 · 만기</div>
             <div class="spot-date-row">
@@ -484,7 +484,7 @@
         <div class="spot-grid">
           <div class="spot-col">
             <div class="spot-h">세액공제 한도 <em>연 600만원 (연금저축)</em></div>
-            <div class="spot-bar"><i id="spTossFill" style="width:0%"></i></div>
+            <div class="spot-bar"><i id="spTossFill" class="u-width-0"></i></div>
             <div class="spot-scale"><span id="spTossNet">—</span><span id="spTossRest">—</span></div>
             <div class="spot-kpis" id="spTossKpis"></div>
             <div class="spot-foot" id="spTossFoot"></div>
@@ -515,7 +515,7 @@
         <div class="spot-grid">
           <div class="spot-col">
             <div class="spot-h">해외주식 양도소득세 기본공제 <em>연 250만원</em></div>
-            <div class="spot-bar"><i id="spMiraeFill" style="width:0%"></i></div>
+            <div class="spot-bar"><i id="spMiraeFill" class="u-width-0"></i></div>
             <div class="spot-scale"><span id="spMiraeGain">0원</span><span>2,500,000원</span></div>
             <div class="spot-kpis" id="spMiraeKpis"></div>
             <div class="spot-tax" id="spMiraeTax"></div>
@@ -543,17 +543,17 @@
             <div class="spot-h">15 · 28 · 38일선 이격 <em id="spOkxBtcSub">BTC 현물</em></div>
             <div class="sg" id="spMa15">
               <div class="sg-row"><span class="sg-name">15일선<em>단기 추세</em></span><span class="sg-rt" id="spMa15D">—</span></div>
-              <div class="sg-track"><i class="sg-zero" style="left:50%"></i><i class="sg-pin" id="spMa15Pin"></i></div>
+              <div class="sg-track"><i class="sg-zero u-left-50" ></i><i class="sg-pin" id="spMa15Pin"></i></div>
               <div class="sg-scale"><span>−10% 아래</span><span class="mid" id="spMa15Px">—</span><span>+10% 위</span></div>
             </div>
             <div class="sg" id="spMa28">
               <div class="sg-row"><span class="sg-name">28일선<em>중기 추세</em></span><span class="sg-rt" id="spMa28D">—</span></div>
-              <div class="sg-track"><i class="sg-zero" style="left:50%"></i><i class="sg-pin" id="spMa28Pin"></i></div>
+              <div class="sg-track"><i class="sg-zero u-left-50" ></i><i class="sg-pin" id="spMa28Pin"></i></div>
               <div class="sg-scale"><span>−10% 아래</span><span class="mid" id="spMa28Px">—</span><span>+10% 위</span></div>
             </div>
             <div class="sg" id="spMa38">
               <div class="sg-row"><span class="sg-name">38일선<em>터틀오리 게이트</em></span><span class="sg-rt" id="spMa38D">—</span></div>
-              <div class="sg-track"><i class="sg-zero" style="left:50%"></i><i class="sg-pin" id="spMa38Pin"></i></div>
+              <div class="sg-track"><i class="sg-zero u-left-50" ></i><i class="sg-pin" id="spMa38Pin"></i></div>
               <div class="sg-scale"><span>−10% 아래</span><span class="mid" id="spMa38Px">—</span><span>+10% 위</span></div>
             </div>
             <div class="spot-foot" id="spOkxLinesFoot"></div>
@@ -619,25 +619,25 @@
           <span class="sec-title"><i class="acct-dot isa"></i>키움 ISA <span class="acct-no">6689-0572</span><span class="sec-title-k"> 보유 종목</span></span>
           <span class="sec-meta" id="isaCardSub">-</span>
         </div>
-        <div class="isa-status" id="isaStatusLine" style="display:none;"></div>
+        <div class="isa-status u-display-none" id="isaStatusLine" ></div>
         <div id="isaRows"></div>
-        <div class="acct-div-foot" id="isaDivFoot" style="display:none;"></div>
+        <div class="acct-div-foot u-display-none" id="isaDivFoot" ></div>
       </section>
       <section class="panel" id="tossCard">
         <div class="sec-head">
           <span class="sec-title"><i class="acct-dot toss"></i>토스 연금저축<span class="sec-title-k"> 보유 종목</span></span>
           <span class="sec-meta" id="tossCardSub">-</span>
         </div>
-        <div class="live-line" id="tossPriceLine" style="display:none;"></div>
+        <div class="live-line u-display-none" id="tossPriceLine" ></div>
         <div id="tossRows"></div>
-        <div class="acct-div-foot" id="tossDivFoot" style="display:none;"></div>
+        <div class="acct-div-foot u-display-none" id="tossDivFoot" ></div>
       </section>
       <section class="panel" id="miraeCard">
         <div class="sec-head">
           <span class="sec-title"><i class="acct-dot mirae"></i>미래에셋 웰스테크<span class="sec-title-k"> 보유 종목</span></span>
           <span class="sec-meta" id="miraeCardSub">-</span>
         </div>
-        <div class="live-line" id="miraeFxLine" style="display:none;"></div>
+        <div class="live-line u-display-none" id="miraeFxLine" ></div>
         <div id="miraeRows"></div>
       </section>
       <section class="panel" id="okxCard">
@@ -645,8 +645,8 @@
           <span class="sec-title"><i class="acct-dot okx"></i>OKX<span class="sec-title-k"> 보유 현황</span></span>
           <span class="sec-meta" id="okxCardSub">-</span>
         </div>
-        <div class="live-line" id="okxLiveLine" style="display:none;"></div>
-        <div class="pos-block" id="okxPosBlock" style="display:none;">
+        <div class="live-line u-display-none" id="okxLiveLine" ></div>
+        <div class="pos-block u-display-none" id="okxPosBlock" >
           <div class="pos-block-head"><span class="pos-block-title">선물 포지션</span><span class="meta-time" id="okxPosMeta"></span></div>
           <div id="okxPosRows"></div>
         </div>
@@ -664,7 +664,7 @@
       <div class="xr-grid">
         <div>
           <div class="xr-h"><span class="k">종목 집중도 · 최대 종목 비중</span><span class="v" id="xrConcTop">—</span></div>
-          <div class="xr-gauge"><i id="xrConcDot" style="left:0%"></i></div>
+          <div class="xr-gauge"><i id="xrConcDot" class="u-left-0"></i></div>
           <div class="xr-ticks"><span>0%</span><span>30%</span><span>60% 이상</span></div>
           <div class="xr-diag" id="xrConcNote">—</div>
         </div>
@@ -1148,15 +1148,15 @@
   </main>
 
   <!-- TRADE JOURNAL VIEW -->
-  <main id="journalView" style="display:none;">
+  <main id="journalView" class="u-display-none">
   </main>
 
   <!-- LOTTERY VIEW -->
-  <main id="lotteryView" style="display:none;">
+  <main id="lotteryView" class="u-display-none">
   </main>
 
   <!-- NOTES VIEW -->
-  <main id="notesView" style="display:none;">
+  <main id="notesView" class="u-display-none">
   </main>
 
 
@@ -1167,11 +1167,11 @@
     </div>
     <!-- /v21:v21DHost -->
   <!-- SEO VIEW -->
-  <main id="seoView" style="display:none;">
+  <main id="seoView" class="u-display-none">
   </main>
 
   <!-- 방글이 작업일지 VIEW -->
-  <main id="worklogView" style="display:none;">
+  <main id="worklogView" class="u-display-none">
   </main>
 
 

@@ -328,7 +328,7 @@ const dayPl = map[sel] ? map[sel].pl : 0;
 const wd = new Date(sel + "T00:00:00").getDay();
 detEl.hidden = false;
 detEl.innerHTML = `<div class="jcal-dh"><b>${Number(sel.slice(5, 7))}월 ${Number(sel.slice(8, 10))}일 (${dow[wd]}) · ${rows.length}건</b>` +
-        `<span style="display:flex;align-items:center;gap:8px;"><span class="sec-meta ${dayPl > 0 ? "up" : dayPl < 0 ? "down" : "flat"}">${fmtKrw(dayPl)}</span><button type="button" onclick="jCalPick('')">닫기 ✕</button></span></div>` +
+        `<span class="u-display-flex-align-items-center"><span class="sec-meta ${dayPl > 0 ? "up" : dayPl < 0 ? "down" : "flat"}">${fmtKrw(dayPl)}</span><button type="button" onclick="jCalPick('')">닫기 ✕</button></span></div>` +
 (rows.length ? rows.map(t => {
 const isKrw = String(t.currency || "KRW") === "KRW";
 const sCls = t.side === "매수" ? "side-buy" : "side-sell";
@@ -507,7 +507,7 @@ const px = isKrw ? t.price.toLocaleString() + "원" : "$" + fmtPx(t.price);
 return `
             <div class="fill-line">
               <div><span class="side-tag ${sCls}">${t.side}</span>${t.date} ${tradeHM(t)}</div>
-              <div style="text-align:right;">${qty} × ${px} = <strong>${amt}</strong></div>
+              <div class="u-text-align-right">${qty} × ${px} = <strong>${amt}</strong></div>
             </div>`;
 }).join("");
 
@@ -563,7 +563,7 @@ const fillShown = Math.min(showAllFills ? filteredTrades.length : 120, filteredT
 const fillBadgeEl = document.getElementById("fillCountBadge");
 if (fillBadgeEl) fillBadgeEl.textContent = !filteredTrades.length ? "0건" : (filteredTrades.length > 120 ? (showAllFills ? `전체 ${filteredTrades.length.toLocaleString()}건` : `최근 ${fillShown.toLocaleString()}건 / 전체 ${filteredTrades.length.toLocaleString()}건`) : `${filteredTrades.length.toLocaleString()}건`);
 if (filteredTrades.length > 120) {
-document.getElementById("tradeRows").innerHTML += `<button type="button" class="date-toggle" style="margin-top:8px;" onclick="showAllFills=!showAllFills;renderJournal()">${showAllFills ? "접기 (최근 120건)" : "전체 " + filteredTrades.length.toLocaleString() + "건 보기"}</button>`;
+document.getElementById("tradeRows").innerHTML += `<button type="button" class="date-toggle u-margin-top-8px"  onclick="showAllFills=!showAllFills;renderJournal()">${showAllFills ? "접기 (최근 120건)" : "전체 " + filteredTrades.length.toLocaleString() + "건 보기"}</button>`;
 }
 
 const okxDailyMap = {};

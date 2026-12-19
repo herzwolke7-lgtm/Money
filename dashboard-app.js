@@ -3705,8 +3705,8 @@
     if (idx == null || !all[idx]) {
       var cats = [["all", "전체"], ["stock", "주식"], ["crypto", "코인"], ["seo", "SEO"], ["lottery", "복권"], ["system", "시스템"], ["briefing", "브리핑"]];
       var catName = NCAT;
-      var html = '<div class="bs-sec" style="display:flex;gap:5px;flex-wrap:wrap">' + cats.map(function (c) {
-        return '<button type="button" class="bs-btn ' + (S.jFilter === c[0] ? "on" : "") + '" style="min-height:38px;padding:0 9px;font-size:12px" data-jcat="' + c[0] + '">' + c[1] + "</button>";
+      var html = '<div class="bs-sec u-display-flex-gap-5px-flex-wrap-w" >' + cats.map(function (c) {
+        return '<button type="button" class="bs-btn ' + (S.jFilter === c[0] ? u-min-height-38px-padding-09px-fon"on" : "") + '"  data-jcat="' + c[0] + '">' + c[1] + "</button>";
       }).join("") + "</div>";
       var filtered = [];
       all.forEach(function (n, i) { if (S.jFilter === "all" || noteCat(n) === S.jFilter) filtered.push({ n: n, i: i }); });
@@ -3722,7 +3722,7 @@
     var n2 = all[idx], t2 = String(n2.created_at || "");
     var title2 = maskMoney(String(n2.title || "").replace(/^\s*\[[^\]]*\]\s*/, ""));
     var body = String(n2.full_text || n2.body || n2.text || "").replace(/^\s*\[[^\]]*\]\s*/, "");
-    var html2 = '<div class="bs-detail"><h4>' + esc(title2) + '</h4><div class="bm">' + esc(t2.replace("T", " ").slice(0, 16)) + " · " + esc(NCAT[noteCat(n2)] || noteCat(n2)) + "</div><p>" + esc(maskMoney(body)) + '</p><div class="tags"><button type="button" class="bs-btn" data-jidx="list" style="min-height:40px">← 목록으로</button></div></div>';
+    var html2 = '<div class="bs-detail"><h4>' + esc(title2) + '</h4><div class="bm">' + esc(t2.replace("T", " ").slice(0, 16)) + " · " + esc(NCAT[noteCat(n2)] || noteCat(n2)) + "</div><p>" + esc(maskMoney(body)) + '</p><div class="tags"><button type="button" class="bs-btn u-min-height-40px" data-jidx="list" >← 목록으로</button></div></div>';
     bsheetOpen("journal", "작업일지 상세", html2, null, S.sheet === "journal");
   }
   function openSeoSheet() {
@@ -3731,11 +3731,11 @@
     var clicks = h.map(function (x) { return n0(x.g_clicks); });
     var idxr = n0(g.index_rate);
     var html = '<div class="bs-sec">구글 클릭 추이 · 최근 ' + h.length + "일</div>"
-      + '<div style="padding:4px 0">' + sparkSvg(clicks, 320, 56, "#E8B34B") + "</div>"
+      + '<div class="u-padding-4px0">' + sparkSvg(clicks, 320, 56, "#E8B34B") + "</div>"
       + '<div class="bs-kv"><span>구글 클릭(3개월)</span><b>' + f0(g.clicks) + "</b></div>"
       + '<div class="bs-kv"><span>노출(3개월)</span><b>' + f0(g.impressions) + "</b></div>"
       + '<div class="bs-kv"><span>CTR</span><b>' + n0(g.ctr).toFixed(1) + "%</b></div>"
-      + '<div class="bs-sec">구글 색인율</div><div class="idbar" style="height:8px;border-radius:4px"><i style="width:' + Math.min(100, idxr).toFixed(1) + '%;border-radius:4px"></i></div>'
+      + '<div class="bs-sec">구글 색인율</div><div class="idbar u-height-8px-border-radius-4px" ><i style="width:' + Math.min(100, idxr).toFixed(1) + '%;border-radius:4px"></i></div>'
       + '<div class="bs-kv"><span>색인 / 전체</span><b>' + f0(g.indexed) + " / " + f0(n0(g.indexed) + n0(g.not_indexed)) + " (" + idxr.toFixed(1) + "%)</b></div>"
       + '<div class="bs-kv"><span>네이버 노출(30일)</span><b>' + f0(nv.impressions) + " · 클릭 " + f0(nv.clicks) + "</b></div>"
       + '<div class="bs-kv"><span>GA4 사용자(7일)</span><b>' + f0(ga.active_users_kr) + " · 세션 " + f0(ga.total_sessions) + "</b></div>"
@@ -3761,7 +3761,7 @@
     var my = hist.filter(function (x) { return x.round === maxR; }).slice(0, 5);
     if (!my.length) my = hist.slice(0, 5);
     var html = '<div class="bs-sec">로또 ' + f0(ld.round) + "회 당첨번호 · " + esc(ld.date || "") + "</div>"
-      + '<div class="hm-lot" style="min-height:0;cursor:default">' + (ld.nums || []).map(ballHtml).join("") + '<span style="font-size:12px">+ 보너스</span><span class="ball bx">' + p2(ld.bonus) + "</span></div>"
+      + '<div class="hm-lot u-min-height-0-cursor-default" >' + (ld.nums || []).map(ballHtml).join("") + '<span class="u-font-size-12px">+ 보너스</span><span class="ball bx">' + p2(ld.bonus) + "</span></div>"
       + '<div class="bs-kv"><span>1등</span><b>' + (ld.first_cnt ? f0(ld.first_cnt) + "명 · " + (S.pv ? "•••" : (n0(ld.first_amt) / 1e8).toFixed(1)) + "억" : "—") + "</b></div>";
     if (my.length) {
       html += '<div class="bs-sec">내 픽 · ' + f0(maxR) + "회 (" + my.length + "게임)</div>";
@@ -3791,9 +3791,9 @@
       var a = S.calert[code], g = null;
       S.hold.forEach(function (h) { if (h.code === code && !g) g = h; });
       var nm = g ? g.name : code, px = Math.abs(n0(a.px));
-      html += '<div class="bs-kv"><span>' + esc(nm) + " · " + mAmt(px) + "원 " + (n0(a.px) >= 0 ? "이상" : "이하") + (a.done ? " (완료)" : "") + '</span><button type="button" class="bs-btn" style="min-height:36px" data-ca="' + esc(code) + '">해제</button></div>';
+      html += '<div class="bs-kv"><span>' + esc(nm) + " · " + mAmt(px) + "원 " + (n0(a.px) >= 0 ? "이상" : "이하") + (a.done ? " (완료)" : "") + '</span><button type="button" class="bs-btn u-min-height-36px"  data-ca="' + esc(code) + '">해제</button></div>';
     });
-    html += '<div class="bs-sec">알림 기록 (' + logs.length + ")" + (logs.length ? ' <button type="button" class="bs-btn" style="min-height:30px;padding:0 8px;font-size:11px" data-act="nRead">모두 읽음</button>' : "") + "</div>";
+    html += '<div class="bs-sec">알림 기록 (' + logs.length + ")" + (logs.length ? ' <button type="button" class="bs-btn u-min-height-30px-padding-08px-fon"  data-act="nRead">모두 읽음</button>' : "") + "</div>";
     if (!logs.length) html += '<div class="bs-note">아직 기록이 없습니다. 매수·매도 체결, 목표 +7% 도달, 가격 알림이 여기에 쌓입니다.</div>';
     logs.slice(0, 30).forEach(function (x) {
       var d = new Date(x.a), hm = p2(d.getHours()) + ":" + p2(d.getMinutes());
@@ -3850,8 +3850,8 @@
     var hasLo = glo.some(function (x) { return !!x; });
     var html = '<div class="gate-row"><div class="gate-lamps">' + lamp("MA3", C) + lamp("MA5", A) + lamp("MA10", B) + lamp("S", Sf, "s") + "</div>"
       + '<span class="gate-mt' + (out.mt.sell ? " open" : "") + '">MT ' + out.mt.sum + " · " + (out.mt.sell ? "매도 열림" : "매도 닫힘") + "</span></div>"
-      + '<div class="gate-scale' + (hasLo ? " has-lo" : "") + '"><div class="gate-track"></div><div class="gate-zero" style="left:50%"></div>'
-      + '<div class="gate-thr" style="left:60%"></div><div class="gate-thr" style="left:65%"></div>'
+      + '<div class="gate-scale' + (hasLo ? " has-lo" : "") + '"><div class="gate-track"></div><div class="gate-zero u-left-50" ></div>'
+      + '<div class="gate-thr u-left-60" ></div><div class="gate-thr u-left-65" ></div>'
       + '<div class="gate-pin' + glo[0] + '" data-l="3" style="left:' + gp3.toFixed(1) + '%;background:#C58AF9"></div>'
       + '<div class="gate-pin' + glo[1] + '" data-l="5" style="left:' + gp5.toFixed(1) + '%;background:#E8B34B"></div>'
       + '<div class="gate-pin' + glo[2] + '" data-l="10" style="left:' + gp10.toFixed(1) + '%;background:#6CB4FF"></div></div>'
@@ -3898,7 +3898,7 @@
       var toGo = it.tgt && it.px ? "목표까지 " + fp((it.tgt / it.px - 1) * 100, 1) : (it.isa ? "만기 " + String(it.mh).slice(2) : "");
       return '<div class="rd" data-code="' + esc(it.code) + '">'
         + '<span class="rn">' + esc(it.nm) + '</span><span class="' + dayCls + '">' + dayTxt + "</span>"
-        + '<div class="rbar"><i style="left:' + left + "%;width:" + wid + '%"></i><s style="left:' + at(it.avg).toFixed(1) + '%"></s>' + (it.tgt ? '<u style="left:' + at(it.tgt).toFixed(1) + '%"></u>' : "") + "</div>"
+        + '<div class="rbar"><i class="u-left-left"%;width:" + wid + '%"></i><s style="left:' + at(it.avg).toFixed(1) + '%"></s>' + (it.tgt ? '<u style="left:' + at(it.tgt).toFixed(1) + '%"></u>' : "") + "</div>"
         + '<div class="rmeta"><span>' + esc(toGo) + '</span><b class="' + cls(it.px - it.avg) + '">' + fp(it.avg ? (it.px / it.avg - 1) * 100 : 0, 2) + "</b></div></div>";
     }).join(""));
   }
@@ -4049,7 +4049,7 @@
     svg.innerHTML = s;
     if (lg) lg.innerHTML = parts.map(function (p) {
       var pct = n0(p.v) / tot * 100;
-      return '<span><i style="background:' + p.c + '"></i>' + esc(p.l) + "<b>" + pct.toFixed(1) + "%</b></span>";
+      return '<span><i class="u-background-p-c"></i>' + esc(p.l) + "<b>" + pct.toFixed(1) + "%</b></span>";
     }).join("");
     var segs = document.querySelectorAll("#hmSeg button");
     for (var i = 0; i < segs.length; i++) segs[i].classList.toggle("on", segs[i].dataset.hs === S.homeSeg);
@@ -4067,7 +4067,7 @@
     if (sells) {
       var sn = [];
       (g.sell_targets || []).forEach(function (t) { sn.push(String(t["종목명"] || "") + " " + f0(String(t["수량(주)"] || "0")) + "주"); });
-      lines += '<div class="ln"><span title="매도 신호">매도</span><b style="font-weight:600;font-size:12px">' + esc(sn.join(" · ")) + "</b></div>";
+      lines += '<div class="ln"><span title="매도 신호">매도</span><b class="u-font-weight-600-font-size-12px">' + esc(sn.join(" · ")) + "</b></div>";
     }
     box.innerHTML = lines;
   }
@@ -4086,7 +4086,7 @@
     if (!S.LOT) { box.innerHTML = "<span>불러오는 중…</span>"; return; }
     var L = S.LOT, draw = ((L.lotto || {}).draws || [])[0] || {}, rec = ((L.recommended || {}).lotto || [])[0] || {};
     var balls = (draw.nums || []).map(function (n) { return '<span class="ball ' + ballCls(n) + '">' + p2(n) + "</span>"; }).join("");
-    box.innerHTML = "<span><b>로또 " + f0(draw.round) + '회</b></span><span class="balls" style="display:flex;gap:3px;align-items:center">' + balls + '<span style="font-size:12px;margin-left:2px">보너스</span><span class="ball bx">' + p2(draw.bonus) + '</span></span><span class="cd" data-cd="lot">—</span><span>다음 ' + f0(rec.round) + "회</span>";
+    box.innerHTML = "<span><b>로또 " + f0(draw.round) + '회</b></span><span class="balls u-display-flex-gap-3px-align-items" >' + balls + '<span class="u-font-size-12px-margin-left-2px">보너스</span><span class="ball bx">' + p2(draw.bonus) + '</span></span><span class="cd" data-cd="lot">—</span><span>다음 ' + f0(rec.round) + "회</span>";
     paintCd();
   }
   function paintHomeCashDiv() {

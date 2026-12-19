@@ -95,7 +95,7 @@ function basisLineHtml(label, totalKrw, curKrw, extra) {
 if (!label) return "기간 기준 시점 기록이 없습니다";
 const total = Number(totalKrw || 0).toLocaleString();
 const cur = Number(curKrw || 0).toLocaleString();
-return `기준 <b>${label}</b> · <b style="white-space:nowrap">${total}원</b> <span style="white-space:nowrap">→ 현재 ${cur}원</span>${extra || ""}`;
+return `기준 <b>${label}</b> · <b class="u-white-space-nowrap">${total}원</b> <span class="u-white-space-nowrap">→ 현재 ${cur}원</span>${extra || ""}`;
 }
 
     // 히어로 오른쪽 작은 스파크라인 — 최근 기록의 자산 흐름(시안 B).
@@ -444,7 +444,7 @@ cagrSub = `${days}일차 누적 · 30일부터 연환산`;
 const cagr = (1 + totalRet) > 0 ? (Math.pow(1 + totalRet, 365 / days) - 1) * 100 : -100;
 cagrStr = fmtPct(cagr);
 cagrPct = cagr;
-cagrSub = `${days}일 연환산 · 수익 <span style="white-space:nowrap">${fmtPct(totalRet * 100)}</span>`;
+cagrSub = `${days}일 연환산 · 수익 <span class="u-white-space-nowrap">${fmtPct(totalRet * 100)}</span>`;
 }
 }
 
@@ -480,7 +480,7 @@ cagrStr,
 cagrSub,
 cagrPct,
 mddStr: `${mddPct.toFixed(2)}%`,
-mddSub: `고점 대비 <span style="white-space:nowrap">${fmtKrw(mddAmt)}</span>`,
+mddSub: `고점 대비 <span class="u-white-space-nowrap">${fmtKrw(mddAmt)}</span>`,
 mddPct: -Math.abs(mddPct),
 pfStr: pfTxt,
 pfSub,
@@ -811,11 +811,11 @@ const view = document.getElementById("portfolioView");
 if (!view) return;
 const el = document.createElement("div");
 el.id = "bootSkeleton"; el.className = "boot-sk"; el.setAttribute("aria-busy", "true"); el.setAttribute("aria-label", "불러오는 중");
-const cards = Array.from({ length: 3 }, () => '<div class="boot-sk-card"><i class="sk-bar" style="width:46%;height:10px"></i><i class="sk-bar" style="width:80%;height:22px;margin-top:8px"></i></div>').join("");
+const cards = Array.from({ length: 3 }, () => '<div class="boot-sk-card"><i class="sk-bar u-width-46-height-10px" ></i><i class="sk-bar u-width-80-height-22px-margin-top" ></i></div>').join("");
 const last = bootLastOk();
 el.innerHTML = '<div class="boot-sk-note">최신 자산을 불러오는 중…' + (last ? ' <span>마지막 정상 ' + last + '</span>' : '') + '</div>'
-+ '<div class="boot-sk-card"><i class="sk-bar" style="width:34%;height:11px"></i><i class="sk-bar" style="width:58%;height:38px;margin-top:10px"></i>'
-+ '<i class="sk-bar" style="width:28%;height:14px;margin-top:10px"></i></div>' + cards;
++ '<div class="boot-sk-card"><i class="sk-bar u-width-34-height-11px" ></i><i class="sk-bar u-width-58-height-38px-margin-top" ></i>'
++ '<i class="sk-bar u-width-28-height-14px-margin-top" ></i></div>' + cards;
 const anchor = document.getElementById("acctTabs");
 if (anchor && anchor.parentElement) anchor.insertAdjacentElement("afterend", el); else view.insertBefore(el, view.firstChild);
 BOOTSK.el = el;
@@ -1422,7 +1422,7 @@ return `<div class="gp-row">
 const grp = (key, label, list) => list.length
 ? `<div class="gp-group"><div class="gp-group-head"><span class="gp-group-k ${key}">${label}</span><span class="gp-group-n">${list.length}종목</span></div>${list.map(r => coinRow(r, key)).join("")}</div>`
 : "";
-gpSetHtml(listEl, `<div class="gp-cn-sub" style="margin-top:11px">${head}</div>`
+gpSetHtml(listEl, `<div class="gp-cn-sub u-margin-top-11px" >${head}</div>`
 + grp("buy", "코인 매수 예정", buys) + grp("sell", "코인 매도 예정", sells) + grp("hold", "보유 코인", holds)
 + (!buys.length && !sells.length && !holds.length ? `<div class="gp-none">매수·매도 예정 없음</div>` : ""));
 return { buy: buys.length, sell: sells.length };
@@ -3774,8 +3774,8 @@ rows.push(r);
 
 let html = `<div class="pnl-comp-row pnl-comp-head">
         <div>기간</div>
-        <div style="text-align:right;">순수 투자수익<span class="pc-only"> (입출금 제외)</span></div>
-        <div style="text-align:right;">총 자산 변화</div>
+        <div class="u-text-align-right">순수 투자수익<span class="pc-only"> (입출금 제외)</span></div>
+        <div class="u-text-align-right">총 자산 변화</div>
       </div>`;
 
 rows.forEach(r => {
@@ -3793,10 +3793,10 @@ const flow = a.net_flow_krw;
 const invPct = a.avg_total_krw ? pctOf(inv, a.avg_total_krw) : (a.inv_pct || 0);
 const cls = inv > 0 ? "up" : inv < 0 ? "down" : "flat";
 const chgCls = chg > 0 ? "up" : chg < 0 ? "down" : "flat";
-const flowTxt = flow === 0 ? "순입금 0원" : `순입금 <span style="white-space:nowrap">${fmtKrw(flow)}</span>`;
+const flowTxt = flow === 0 ? "순입금 0원" : `순입금 <span class="u-white-space-nowrap">${fmtKrw(flow)}</span>`;
 html += `<div class="pnl-comp-row" data-p="${r.key}">
           <div class="pnl-comp-k">${label}<span class="pnl-comp-sub">${r.from || "-"} 기준</span></div>
-          <div class="pnl-comp-v ${cls}">${fmtKrw(inv)}<span class="pnl-comp-sub">${fmtPct(invPct)} · 실현 <span style="white-space:nowrap">${fmtKrw(a.realized_krw || 0)}</span></span></div>
+          <div class="pnl-comp-v ${cls}">${fmtKrw(inv)}<span class="pnl-comp-sub">${fmtPct(invPct)} · 실현 <span class="u-white-space-nowrap">${fmtKrw(a.realized_krw || 0)}</span></span></div>
           <div class="pnl-comp-v ${chgCls}">${fmtKrw(chg)}<span class="pnl-comp-sub">${flowTxt}</span></div>
         </div>`;
 });
@@ -3807,7 +3807,7 @@ const baseKrw = currentAcct === "all" ? (base.total_krw || 0) : (base[baseMap[cu
 const baseNote = currentAcct === "mirae"
 ? "미래에셋은 아직 기간 기록이 없습니다 · 잔고가 하루씩 쌓이면 이 표가 채워집니다"
 : `수익률 = 순수 투자수익 ÷ 기간 평균자산 · 입출금 제외 · ${acctNameOf(currentAcct)} 기준자산 ${baseKrw.toLocaleString()}원 (${base.label || "-"})부터 누적`;
-html += `<div class="meta-time" style="margin-top:8px;">${baseNote}</div>`;
+html += `<div class="meta-time u-margin-top-8px" >${baseNote}</div>`;
 box.innerHTML = html;
 }
 
@@ -3867,14 +3867,14 @@ const tbasis = periodBasis("today");
 if (currentAcct === "mirae" && !periodStat("today")) {
 const mrNow = Number(((payload.latest.mirae || {}).total_est_krw) || 0);
 setBasisLine(mrNow > 0
-? `미래에셋은 기간 기준 기록이 없습니다 · 현재 <b style="white-space:nowrap">${mrNow.toLocaleString()}원</b>`
+? `미래에셋은 기간 기준 기록이 없습니다 · 현재 <b class="u-white-space-nowrap">${mrNow.toLocaleString()}원</b>`
 : "미래에셋은 아직 잔고 기록이 없습니다 · 캡처를 연동하면 기준 자산부터 쌓입니다");
 } else if (currentAcct === "isa" && !tbasis.total) {
 const isaEr = isaStatus();
 if (isaEr.kind === "error") {
 setBasisLine("ISA 잔고 기록 없음 · 조회가 실패해 기준 자산을 잡을 수 없습니다");
 } else {
-setBasisLine(`ISA 계좌는 아직 잔고 기록이 없습니다 · 현재 <b style="white-space:nowrap">${Number(tbasis.cur || 0).toLocaleString()}원</b>`);
+setBasisLine(`ISA 계좌는 아직 잔고 기록이 없습니다 · 현재 <b class="u-white-space-nowrap">${Number(tbasis.cur || 0).toLocaleString()}원</b>`);
 }
 } else {
 setBasisLine(basisLineHtml(tbasis.label, tbasis.total, tbasis.cur,
@@ -3957,7 +3957,7 @@ MC.whenVisible("perfCard", function () { try { renderAssetChart(rebasePoints(row
 const spanDays = { "6m": 180, "1y": 365 }[period];
 if (spanDays && hist.length && new Date(latestDateStr + "T00:00:00").getTime() - new Date(hist[0].date + "T00:00:00").getTime() < spanDays * 86400000) {
 const note = document.getElementById("chartNote");
-if (note) note.innerHTML += ` <span style="white-space:nowrap">· 기록 ${hist.length}일(전체 구간과 같은 곡선)</span>`;
+if (note) note.innerHTML += ` <span class="u-white-space-nowrap">· 기록 ${hist.length}일(전체 구간과 같은 곡선)</span>`;
 }
 }
 
@@ -4461,7 +4461,7 @@ const line = (r, side) => {
 const px = insPxOf(r);
 const gap = (px > 0 && r.target > 0) ? ((r.target - px) / px) * 100 : null;
 return `<div class="nf-tr" style="grid-template-columns:minmax(0,1fr) 76px 78px">`
-+ `<span class="nf-td">${side ? `<span class="badge" style="margin-right:5px;">${side}</span>` : ""}${escHtml(r.name)}</span>`
++ `<span class="nf-td">${side ? `<span class="badge u-margin-right-5px" >${side}</span>` : ""}${escHtml(r.name)}</span>`
 + `<span class="nf-td">${px > 0 ? px.toLocaleString() + "원" : "—"}</span>`
 + `<span class="nf-td">${gap == null ? (r.target > 0 ? r.target.toLocaleString() : "—") : (gap > 0 ? "+" : "") + gap.toFixed(1) + "%"}</span></div>`;
 };
@@ -5649,5 +5649,94 @@ if (V14.tip) V14.tip.classList.remove("on");
     MC.registerBoot("v61core", init, 900);
     MC.every("v61CurSync", 5000, function () { if (cur === "USD") applyCur(); });
   })();
+})();
+
+/* ═══ v61 extras · 커맨드 팔레트 고도화(#82) + 동기화 헬스 위젯(#83) ═══ */
+(function () {
+  var MC = window.MoneyCore; if (!MC) return;
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return MC.esc(s); };
+  var RK = "money.v61.palRecent";
+
+  function recent() { return MC.store.json(RK, []) || []; }
+  function pushRecent(q) { q = String(q || "").trim(); if (q.length < 1) return; var r = recent().filter(function (x) { return x !== q; }); r.unshift(q); MC.store.set(RK, JSON.stringify(r.slice(0, 6))); }
+
+  var origRender = window.palRender;
+  if (typeof origRender === "function" && !origRender.__v61) {
+    var wrapped = function () {
+      origRender.apply(this, arguments);
+      try {
+        var list = $("palList"); if (!list) return;
+        var items = (window.PAL && PAL.items) || [];
+        var cat = MC.store.get("money.v61.palCat", "전체") || "전체";
+        // 카테고리 칩
+        var foot = document.querySelector(".pal-foot");
+        if (foot && !$("v61PalCats")) {
+          var bar = document.createElement("span"); bar.id = "v61PalCats"; bar.style.cssText = "display:inline-flex;gap:4px;flex-wrap:wrap";
+          ["전체", "이동", "동작", "종목", "글", "회차", "메모"].forEach(function (c) {
+            var b = document.createElement("button"); b.type = "button"; b.textContent = c; b.className = "v61-pc"; b.setAttribute("data-cat", c);
+            b.style.cssText = "font-size:11px;padding:2px 7px;border-radius:999px;border:1px solid var(--line-2);background:transparent;color:inherit;cursor:pointer";
+            b.onclick = function (e) { e.stopPropagation(); MC.store.set("money.v61.palCat", c); wrapped(); };
+            bar.appendChild(b);
+          });
+          foot.insertBefore(bar, foot.firstChild);
+        }
+        if ($("v61PalCats")) $("v61PalCats").querySelectorAll("button").forEach(function (b) { b.style.background = (b.getAttribute("data-cat") === cat) ? "var(--accent,#232B4A)" : "transparent"; b.style.color = (b.getAttribute("data-cat") === cat) ? "#fff" : "inherit"; });
+        // 필터 적용
+        if (cat !== "전체") {
+          var rows = list.querySelectorAll(".pal-row");
+          Array.prototype.forEach.call(rows, function (row) {
+            var it = items[+row.getAttribute("data-i")] || {};
+            var g = it.grp || it.kind || it.type || "";
+            var ok = String(g).indexOf(cat) >= 0 || (cat === "종목" && it.stock) || (cat === "글" && /seo|글/i.test(String(g) + String(it.nm || "")));
+            row.style.display = ok ? "" : "none";
+          });
+        }
+        // 최근 검색어
+        if ((!window.PAL || !PAL.q) && !$("v61PalRecent")) {
+          var r = recent(); if (!r.length) return;
+          var box = document.createElement("div"); box.id = "v61PalRecent"; box.className = "pal-empty"; box.style.cssText = "text-align:left;padding:6px 12px";
+          box.innerHTML = '<b class="u-font-size-11px">최근 검색</b> ' + r.map(function (x) { return '<button type="button" class="v61-pc" data-q="' + esc(x) + '" style="font-size:11px;margin:2px;padding:2px 7px;border-radius:999px;border:1px solid var(--line-2);background:transparent;cursor:pointer">' + esc(x) + '</button>'; }).join("");
+          box.querySelectorAll("button").forEach(function (b) { b.onclick = function () { var inp = $("palInput"); if (inp) { inp.value = b.getAttribute("data-q"); if (typeof palInputChange === "function") palInputChange(inp.value); } }; });
+          list.insertBefore(box, list.firstChild);
+        }
+      } catch (e) { MC.warn("v61 palette", e); }
+    };
+    wrapped.__v61 = true; window.palRender = wrapped;
+  }
+  var origPick = window.palPick;
+  if (typeof origPick === "function" && !origPick.__v61) {
+    var wp = function (i) { try { if (window.PAL && PAL.q) pushRecent(PAL.q); } catch (e) { MC.warn("pal recent", e); } return origPick.apply(this, arguments); };
+    wp.__v61 = true; window.palPick = wp;
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && document.activeElement && document.activeElement.id === "palInput") { var v = document.activeElement.value; if (v) pushRecent(v); }
+  });
+
+  /* #83 GitHub 토큰(pikkle) · PC 동기화 헬스 위젯 */
+  var lastSum = null;
+  function fetchSummary() {
+    fetch("./kiwoom_live_summary.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { lastSum = j; paintHealth(); }).catch(function (e) { MC.warn("health fetch", e); });
+  }
+  function ageMin(ts) { var m = String(ts || "").match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/); if (!m) return null; return Math.round((Date.now() - new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]).getTime()) / 60000); }
+  function paintHealth() {
+    var view = $("portfolioView"); if (!view) return;
+    var el = $("v61Health");
+    if (!el) { el = document.createElement("section"); el.className = "panel v61-card"; el.id = "v61Health"; el.innerHTML = '<div class="sec-head"><span class="sec-title">PC 동기화 · GitHub 헬스 <span class="sec-title-k">게이트</span></span></div><div class="v61-body" id="v61HealthBody"></div>'; var h = $("v61DeepHost") || view; h.appendChild(el); }
+    var b = $("v61HealthBody"); if (!b) return;
+    var kw = lastSum ? ageMin(lastSum.updated_at) : null;
+    var gp = null; try { gp = (typeof genportLive !== "undefined" && genportLive) ? ageMin(genportLive.updated_at || genportLive.synced_at) : null; } catch (e) { MC.warn("health gp", e); }
+    var isaErr = lastSum && lastSum.kiwoom_isa_error;
+    var stale = kw != null && kw > 5;
+    var rows = [
+      ["키움 PC 동기화", kw == null ? "파일 없음" : (kw <= 5 ? kw + "분 전 정상" : kw + "분 전 지연"), kw != null && kw <= 5],
+      ["젠포트 동기화", gp == null ? "—" : (gp <= 30 ? gp + "분 전 정상" : gp + "분 전 지연"), gp != null && gp <= 30],
+      ["ISA 조회", isaErr ? "오류: " + String(isaErr).slice(0, 40) : "정상", !isaErr]
+    ].map(function (r) { return '<tr><td>' + r[0] + '</td><td class="' + (r[2] ? "c-up" : "c-down") + '">' + esc(r[1]) + '</td></tr>'; }).join("");
+    var tip = stale ? '<div class="v61-b bad">수신 지연 — 자동매매 PC에서 kiwoom_sync.bat(또는 통합 .bat)이 돌고 있는지 확인하고, GitHub 토큰(pikkle)이 만료되지 않았는지 점검하세요. 토큰 교체 .bat 실행 후 1분 안에 다시 올라옵니다.</div>' : '<div class="v61-b ok">동기화 정상 — 1분 주기로 kiwoom_live.json 수신 중</div>';
+    b.innerHTML = '<table class="v61-table"><tbody>' + rows + '</tbody></table>' + tip + '<div class="v61-note">GitHub 토큰(pikkle) 만료 시 자동매매 PC 동기화가 멈춥니다 · 새 토큰은 PC의 토큰 교체 .bat으로 적용</div>';
+  }
+  MC.registerBoot("v61health", function () { fetchSummary(); }, 1500);
+  MC.every("v61healthPoll", 60000, fetchSummary);
 })();
 
