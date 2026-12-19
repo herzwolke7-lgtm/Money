@@ -5647,7 +5647,7 @@ if (V14.tip) V14.tip.classList.remove("on");
 
     function init() { ensureCurBtn(); ensureReset(); holidayNote(); ensureStatus(); label(); applyCur(); }
     MC.registerBoot("v61core", init, 900);
-    MC.every("v61CurSync", 5000, function () { if (cur === "USD") applyCur(); });
+    MC.every("v61CurSync", 150, function () { if (cur === "USD") applyCur(); });
   })();
 })();
 
@@ -5713,30 +5713,5 @@ if (V14.tip) V14.tip.classList.remove("on");
     if (e.key === "Enter" && document.activeElement && document.activeElement.id === "palInput") { var v = document.activeElement.value; if (v) pushRecent(v); }
   });
 
-  /* #83 GitHub 토큰(pikkle) · PC 동기화 헬스 위젯 */
-  var lastSum = null;
-  function fetchSummary() {
-    fetch("./kiwoom_live_summary.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { lastSum = j; paintHealth(); }).catch(function (e) { MC.warn("health fetch", e); });
-  }
-  function ageMin(ts) { var m = String(ts || "").match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/); if (!m) return null; return Math.round((Date.now() - new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]).getTime()) / 60000); }
-  function paintHealth() {
-    var view = $("portfolioView"); if (!view) return;
-    var el = $("v61Health");
-    if (!el) { el = document.createElement("section"); el.className = "panel v61-card"; el.id = "v61Health"; el.innerHTML = '<div class="sec-head"><span class="sec-title">PC 동기화 · GitHub 헬스 <span class="sec-title-k">게이트</span></span></div><div class="v61-body" id="v61HealthBody"></div>'; var h = $("v61DeepHost") || view; h.appendChild(el); }
-    var b = $("v61HealthBody"); if (!b) return;
-    var kw = lastSum ? ageMin(lastSum.updated_at) : null;
-    var gp = null; try { gp = (typeof genportLive !== "undefined" && genportLive) ? ageMin(genportLive.updated_at || genportLive.synced_at) : null; } catch (e) { MC.warn("health gp", e); }
-    var isaErr = lastSum && lastSum.kiwoom_isa_error;
-    var stale = kw != null && kw > 5;
-    var rows = [
-      ["키움 PC 동기화", kw == null ? "파일 없음" : (kw <= 5 ? kw + "분 전 정상" : kw + "분 전 지연"), kw != null && kw <= 5],
-      ["젠포트 동기화", gp == null ? "—" : (gp <= 30 ? gp + "분 전 정상" : gp + "분 전 지연"), gp != null && gp <= 30],
-      ["ISA 조회", isaErr ? "오류: " + String(isaErr).slice(0, 40) : "정상", !isaErr]
-    ].map(function (r) { return '<tr><td>' + r[0] + '</td><td class="' + (r[2] ? "c-up" : "c-down") + '">' + esc(r[1]) + '</td></tr>'; }).join("");
-    var tip = stale ? '<div class="v61-b bad">수신 지연 — 자동매매 PC에서 kiwoom_sync.bat(또는 통합 .bat)이 돌고 있는지 확인하고, GitHub 토큰(pikkle)이 만료되지 않았는지 점검하세요. 토큰 교체 .bat 실행 후 1분 안에 다시 올라옵니다.</div>' : '<div class="v61-b ok">동기화 정상 — 1분 주기로 kiwoom_live.json 수신 중</div>';
-    b.innerHTML = '<table class="v61-table"><tbody>' + rows + '</tbody></table>' + tip + '<div class="v61-note">GitHub 토큰(pikkle) 만료 시 자동매매 PC 동기화가 멈춥니다 · 새 토큰은 PC의 토큰 교체 .bat으로 적용</div>';
-  }
-  MC.registerBoot("v61health", function () { fetchSummary(); }, 1500);
-  MC.every("v61healthPoll", 60000, fetchSummary);
 })();
 

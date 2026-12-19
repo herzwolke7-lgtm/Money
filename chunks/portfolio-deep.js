@@ -5917,16 +5917,17 @@ try { wlPoll(true); } catch (e) { MC.warn("deep render wl", e); }
     });
     return out;
   }
-  function realizedList() { return trades().filter(function (t) { return t && t.side === "매도" && Number(t.pnl) !== 0 && t.date; }); }
+  function pnlKrw(t) { var v = Number(t.pnl) || 0; return (t.currency === "USD") ? v * fx() : v; }
+  function realizedList() { return trades().filter(function (t) { return t && t.side === "매도" && Number(t.pnl) !== 0 && t.date; }).map(function (t) { t.__pk = pnlKrw(t); return t; }); }
 
   /* #52 자동(젠포트) vs 수동 손매매 성과 분리 — 자동 추정: 07:30~09:10 체결(젠포트 07:40 확정 직후) */
   function r52() {
     var sells = realizedList();
-    function isAuto(t) { var hm = String(t.time || "").slice(0, 5); return hm >= "07:30" && hm <= "09:10"; }
+    function isAuto(t) { var hm = String(t.time || "").slice(0, 5); return /키움/.test(String(t.source || "")) && hm >= "07:30" && hm <= "09:10"; }
     function stat(arr) {
-      var wins = arr.filter(function (t) { return Number(t.pnl) > 0; }), loss = arr.filter(function (t) { return Number(t.pnl) < 0; });
-      var g = wins.reduce(function (a, t) { return a + Number(t.pnl); }, 0), l = loss.reduce(function (a, t) { return a - Math.abs(Number(t.pnl)); }, 0);
-      var sum = arr.reduce(function (a, t) { return a + Number(t.pnl); }, 0);
+      var wins = arr.filter(function (t) { return t.__pk > 0; }), loss = arr.filter(function (t) { return t.__pk < 0; });
+      var g = wins.reduce(function (a, t) { return a + t.__pk; }, 0), l = loss.reduce(function (a, t) { return a + Math.abs(t.__pk); }, 0);
+      var sum = arr.reduce(function (a, t) { return a + t.__pk; }, 0);
       var n = wins.length + loss.length;
       return { n: n, win: n ? Math.round(wins.length / n * 100) : null, pf: l > 0 ? g / l : (g > 0 ? Infinity : null), sum: sum, gross: g, loss: l };
     }
@@ -5963,7 +5964,7 @@ try { wlPoll(true); } catch (e) { MC.warn("deep render wl", e); }
     sells.forEach(function (t) {
       var wd = new Date(t.date + "T00:00:00").getDay(); var hd = holdDays(t); if (hd == null) { noHold++; return; }
       var bi = buckets.findIndex(function (b) { return hd >= b[0] && hd <= b[1]; }); if (bi < 0) bi = 4;
-      grid[wd] = grid[wd] || {}; grid[wd][bi] = (grid[wd][bi] || 0) + Number(t.pnl);
+      grid[wd] = grid[wd] || {}; grid[wd][bi] = (grid[wd][bi] || 0) + t.__pk;
     });
     var maxAbs = 1; Object.keys(grid).forEach(function (w) { Object.keys(grid[w]).forEach(function (b) { maxAbs = Math.max(maxAbs, Math.abs(grid[w][b])); }); });
     var html = '<table class="v61-table v61-heat"><thead><tr><th></th>' + buckets.map(function (b) { return '<th class="num">' + b[2] + '</th>'; }).join("") + '</tr></thead><tbody>';
@@ -6163,11 +6164,11 @@ try { wlPoll(true); } catch (e) { MC.warn("deep render wl", e); }
   /* #62 월별/분기별 실현손익 + 양도세·배당세 추정 */
   function r62() {
     var sells = realizedList(); var byM = {}, byQ = {};
-    sells.forEach(function (t) { var ym = String(t.date).slice(0, 7); var q = String(t.date).slice(0, 4) + " Q" + (Math.floor((+String(t.date).slice(5, 7) - 1) / 3) + 1); byM[ym] = (byM[ym] || 0) + Number(t.pnl); byQ[q] = (byQ[q] || 0) + Number(t.pnl); });
+    sells.forEach(function (t) { var ym = String(t.date).slice(0, 7); var q = String(t.date).slice(0, 4) + " Q" + (Math.floor((+String(t.date).slice(5, 7) - 1) / 3) + 1); byM[ym] = (byM[ym] || 0) + t.__pk; byQ[q] = (byQ[q] || 0) + t.__pk; });
     var mks = Object.keys(byM).sort().slice(-8);
     var maxA = 1; mks.forEach(function (k) { maxA = Math.max(maxA, Math.abs(byM[k])); });
     var bars = mks.map(function (k) { var v = byM[k]; var h = Math.max(4, Math.round(Math.abs(v) / maxA * 44)); return '<div class="v61-bar-item" title="' + esc(k + " " + won(v)) + '"><i class="' + (v >= 0 ? "up" : "off") + '" style="height:' + h + 'px"></i><span>' + esc(k.slice(5)) + '월</span></div>'; }).join("");
-    var foreign = sells.filter(function (t) { return /미래|해외|토스/.test(t.source || ""); }).reduce(function (a, t) { return a + Number(t.pnl); }, 0);
+    var foreign = sells.filter(function (t) { return /미래|해외|토스/.test(t.source || ""); }).reduce(function (a, t) { return a + t.__pk; }, 0);
     var capTax = Math.max(0, foreign - 2500000) * 0.22;
     var dv = ((typeof payload!=="undefined"?payload:null) && payload.dividends) || {}; var divAnnual = Number(dv.annual_expected_krw) || 0;
     var divTax = divAnnual * 0.154;
@@ -6317,10 +6318,49 @@ try { wlPoll(true); } catch (e) { MC.warn("deep render wl", e); }
     [r52, r53, r54, r56, r58, r59, r60, r61, r62, r63, r64, r65, r66, r67, r69, r70, r71].forEach(function (f) { try { f(); } catch (e) { MC.warn("v61deep " + f.name, e); } });
     try { r68(); } catch (e) { MC.warn("r68", e); }
   }
-  function boot() { renderAllDeep(); scanAlerts(); watchSheet(); }
+  function boot() {
+    try {
+      if (typeof loadDataSeries === "function") loadDataSeries().then(function () { if (typeof payload !== "undefined" && payload && payload.archive && typeof loadDataArchive === "function") loadDataArchive(); });
+    } catch (e) { MC.warn("v61 deep series", e); }
+    renderAllDeep(); scanAlerts(); watchSheet();
+  }
   MC.registerBoot("v61deep", boot, 600);
-  MC.every("v61deepRefresh", 6000, function () { if ((window.__lazyLog || []).length >= 0) renderAllDeep(); scanAlerts(); });
+  var __v61TrN = -1, __v61SnN = -1;
+  MC.every("v61deepRefresh", 2500, function () {
+    var tn = trades().length, sn = 0;
+    try { sn = (payload.snapshots || []).length + (payload.series ? 1 : 0) + (payload.archive ? 1 : 0); } catch (e) { sn = 0; }
+    if (tn !== __v61TrN || sn !== __v61SnN) { __v61TrN = tn; __v61SnN = sn; renderAllDeep(); }
+    scanAlerts();
+  });
   document.addEventListener("money:series", function () { try { renderAllDeep(); } catch (e) { MC.warn("v61deep series", e); } });
   document.addEventListener("money:archive", function () { try { renderAllDeep(); } catch (e) { MC.warn("v61deep archive", e); } });
+
+  /* #83 GitHub 토큰(pikkle) · PC 동기화 헬스 위젯 (deep 로드 시) */
+  /* #83 GitHub 토큰(pikkle) · PC 동기화 헬스 위젯 */
+  var lastSum = null;
+  function fetchSummary() {
+    fetch("./kiwoom_live_summary.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { lastSum = j; paintHealth(); }).catch(function (e) { MC.warn("health fetch", e); });
+  }
+  function ageMin(ts) { var m = String(ts || "").match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/); if (!m) return null; return Math.round((Date.now() - new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]).getTime()) / 60000); }
+  function paintHealth() {
+    var view = $("portfolioView"); if (!view) return;
+    var el = $("v61Health");
+    if (!el) { el = document.createElement("section"); el.className = "panel v61-card"; el.id = "v61Health"; el.innerHTML = '<div class="sec-head"><span class="sec-title">PC 동기화 · GitHub 헬스 <span class="sec-title-k">게이트</span></span></div><div class="v61-body" id="v61HealthBody"></div>'; var h = $("v61DeepHost") || view; h.appendChild(el); }
+    var b = $("v61HealthBody"); if (!b) return;
+    var kw = lastSum ? ageMin(lastSum.updated_at) : null;
+    var gp = null; try { gp = (typeof genportLive !== "undefined" && genportLive) ? ageMin(genportLive.updated_at || genportLive.synced_at) : null; } catch (e) { MC.warn("health gp", e); }
+    var isaErr = lastSum && lastSum.kiwoom_isa_error;
+    var stale = kw != null && kw > 5;
+    var rows = [
+      ["키움 PC 동기화", kw == null ? "파일 없음" : (kw <= 5 ? kw + "분 전 정상" : kw + "분 전 지연"), kw != null && kw <= 5],
+      ["젠포트 동기화", gp == null ? "—" : (gp <= 30 ? gp + "분 전 정상" : gp + "분 전 지연"), gp != null && gp <= 30],
+      ["ISA 조회", isaErr ? "오류: " + String(isaErr).slice(0, 40) : "정상", !isaErr]
+    ].map(function (r) { return '<tr><td>' + r[0] + '</td><td class="' + (r[2] ? "c-up" : "c-down") + '">' + esc(r[1]) + '</td></tr>'; }).join("");
+    var tip = stale ? '<div class="v61-b bad">수신 지연 — 자동매매 PC에서 kiwoom_sync.bat(또는 통합 .bat)이 돌고 있는지 확인하고, GitHub 토큰(pikkle)이 만료되지 않았는지 점검하세요. 토큰 교체 .bat 실행 후 1분 안에 다시 올라옵니다.</div>' : '<div class="v61-b ok">동기화 정상 — 1분 주기로 kiwoom_live.json 수신 중</div>';
+    b.innerHTML = '<table class="v61-table"><tbody>' + rows + '</tbody></table>' + tip + '<div class="v61-note">GitHub 토큰(pikkle) 만료 시 자동매매 PC 동기화가 멈춥니다 · 새 토큰은 PC의 토큰 교체 .bat으로 적용</div>';
+  }
+  MC.registerBoot("v61health", function () { fetchSummary(); }, 1500);
+  MC.every("v61healthPoll", 60000, fetchSummary);
+
 })();
 

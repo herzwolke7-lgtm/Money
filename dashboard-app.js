@@ -121,15 +121,21 @@
   function setTxt(el, t) { if (el && el.textContent !== t) el.textContent = t; }
   /* 같은 그림이면 DOM을 다시 만들지 않는다 — 5초 틱마다 innerHTML 재구성하던 곳에 쓴다 */
   function setHtml(el, h) { if (el && el.innerHTML !== h) el.innerHTML = h; }
+  var _inflight = {};
   function getJSON(f) {
+    if (_inflight[f]) return _inflight[f];
+    _inflight[f] = (function(){
     return fetch(f + "?ts=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    })(); return _inflight[f];
   }
   /* B14 — 큰 파일은 HTTP 재검증(ETag/If-None-Match)으로 받는다. 서버가 304 면 본문이 0 이라
      매분 새로 읽어도 487KB(kiwoom_live)+1.2MB(data)를 다시 받지 않는다. */
   function getJSONReval(f) {
-    return fetch(f, { cache: "no-cache" })
+    if (_inflight[f]) return _inflight[f];
+    _inflight[f] = fetch(f, { cache: "no-cache" })
       .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    return _inflight[f];
   }
 
   /* ── 시계 · 장 상태 ─────────────────────────────────── */
@@ -2547,7 +2553,7 @@
     NT.kwAt = Date.now();
     D.nt = D.nt || { kw: 0, tick: 0, fire: 0 };
     D.nt.kw++;
-    fetch("kiwoom_live.json?nt=" + Date.now(), { cache: "no-store" })
+    fetch("kiwoom_live_summary.json?nt=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) { if (j) ntApplyKw(j); })
       .catch(function (er) { MC.warn("promise catch", er); });
@@ -3140,12 +3146,14 @@
       })
       .catch(function () { ARC.state = 0; });
   }
+  document.addEventListener("click", function (e) { var b = e.target && e.target.closest ? e.target.closest("#segTabs button, [data-seg]") : null; if (b && typeof window.__v61LoadArc === "function") { window.__v61LoadArc(); } }, true); /* v61ArcBind */
   function scheduleArchive() {
     if (ARC.state || !S.payload || !S.payload.archive) return;
+    window.__v61LoadArc = loadArchive;
     setTimeout(function () {
       if (window.requestIdleCallback) requestIdleCallback(loadArchive, { timeout: 2500 });
       else loadArchive();
-    }, 400);
+    }, 6000);
   }
   /* ── 상세보기 ↔ 한눈에 스위처 (48건 #23) — 지금 고른 계좌·종목을 쿼리로 실어 보낸다 ── */
   function detailHref() {
@@ -3176,7 +3184,7 @@
     }
     // B14 — 487KB 잔고·1.2MB 자산 파일은 HTTP 재검증(ETag)으로 받는다: 바뀌지 않았으면 서버가 304,
     //        본문은 오지 않는다(매분 새로 읽어도 트래픽 거의 0). 부분 수신은 partialKw 가 막는다.
-    Promise.all([getJSONReval("data.json"), getJSONReval("kiwoom_live.json"), getJSON("genport_live.json")])
+    Promise.all([getJSONReval("data.json"), getJSONReval("kiwoom_live_summary.json"), getJSON("genport_live.json")])
       .then(function (r) {
         if (r[0]) S.payload = r[0];
         if (r[1] && !partialKw(r[1])) S.KW = r[1];
@@ -3706,7 +3714,7 @@
       var cats = [["all", "전체"], ["stock", "주식"], ["crypto", "코인"], ["seo", "SEO"], ["lottery", "복권"], ["system", "시스템"], ["briefing", "브리핑"]];
       var catName = NCAT;
       var html = '<div class="bs-sec u-display-flex-gap-5px-flex-wrap-w" >' + cats.map(function (c) {
-        return '<button type="button" class="bs-btn ' + (S.jFilter === c[0] ? u-min-height-38px-padding-09px-fon"on" : "") + '"  data-jcat="' + c[0] + '">' + c[1] + "</button>";
+        return '<button type="button" class="bs-btn ' + (S.jFilter === c[0] ? "on" : "") + '" style="min-height:38px;padding:0 9px;font-size:12px" data-jcat="' + c[0] + '">' + c[1] + "</button>";
       }).join("") + "</div>";
       var filtered = [];
       all.forEach(function (n, i) { if (S.jFilter === "all" || noteCat(n) === S.jFilter) filtered.push({ n: n, i: i }); });
@@ -3791,7 +3799,7 @@
       var a = S.calert[code], g = null;
       S.hold.forEach(function (h) { if (h.code === code && !g) g = h; });
       var nm = g ? g.name : code, px = Math.abs(n0(a.px));
-      html += '<div class="bs-kv"><span>' + esc(nm) + " · " + mAmt(px) + "원 " + (n0(a.px) >= 0 ? "이상" : "이하") + (a.done ? " (완료)" : "") + '</span><button type="button" class="bs-btn u-min-height-36px"  data-ca="' + esc(code) + '">해제</button></div>';
+      html += '<div class="bs-kv"><span>' + esc(nm) + " · " + mAmt(px) + "원 " + (n0(a.px) >= 0 ? "이상" : "이하") + (a.done ? " (완료)" : "") + '</span><button type="button" class="bs-btn" style="min-height:36px" data-ca="' + esc(code) + '">해제</button></div>';
     });
     html += '<div class="bs-sec">알림 기록 (' + logs.length + ")" + (logs.length ? ' <button type="button" class="bs-btn u-min-height-30px-padding-08px-fon"  data-act="nRead">모두 읽음</button>' : "") + "</div>";
     if (!logs.length) html += '<div class="bs-note">아직 기록이 없습니다. 매수·매도 체결, 목표 +7% 도달, 가격 알림이 여기에 쌓입니다.</div>';
@@ -3898,7 +3906,7 @@
       var toGo = it.tgt && it.px ? "목표까지 " + fp((it.tgt / it.px - 1) * 100, 1) : (it.isa ? "만기 " + String(it.mh).slice(2) : "");
       return '<div class="rd" data-code="' + esc(it.code) + '">'
         + '<span class="rn">' + esc(it.nm) + '</span><span class="' + dayCls + '">' + dayTxt + "</span>"
-        + '<div class="rbar"><i class="u-left-left"%;width:" + wid + '%"></i><s style="left:' + at(it.avg).toFixed(1) + '%"></s>' + (it.tgt ? '<u style="left:' + at(it.tgt).toFixed(1) + '%"></u>' : "") + "</div>"
+        + '<div class="rbar"><i style="left:' + left + "%;width:" + wid + '%"></i><s style="left:' + at(it.avg).toFixed(1) + '%"></s>' + (it.tgt ? '<u style="left:' + at(it.tgt).toFixed(1) + '%"></u>' : "") + "</div>"
         + '<div class="rmeta"><span>' + esc(toGo) + '</span><b class="' + cls(it.px - it.avg) + '">' + fp(it.avg ? (it.px / it.avg - 1) * 100 : 0, 2) + "</b></div></div>";
     }).join(""));
   }
@@ -4049,7 +4057,7 @@
     svg.innerHTML = s;
     if (lg) lg.innerHTML = parts.map(function (p) {
       var pct = n0(p.v) / tot * 100;
-      return '<span><i class="u-background-p-c"></i>' + esc(p.l) + "<b>" + pct.toFixed(1) + "%</b></span>";
+      return '<span><i style="background:' + p.c + '"></i>' + esc(p.l) + "<b>" + pct.toFixed(1) + "%</b></span>";
     }).join("");
     var segs = document.querySelectorAll("#hmSeg button");
     for (var i = 0; i < segs.length; i++) segs[i].classList.toggle("on", segs[i].dataset.hs === S.homeSeg);
@@ -4459,7 +4467,7 @@
   }
   function loadDeferred() {
     if (S._defBusy) return; S._defBusy = true;
-    Promise.all([getJSON("seo.json"), getJSON("notes.json"), getJSON("lottery.json")]).then(function (r) {
+    Promise.all([getJSON("seo.json"), getJSON("notes-recent.json"), getJSON("lottery.json")]).then(function (r) {
       S._defBusy = false;
       if (r[0]) S.SEO = r[0];
       if (r[1]) S.NOTES = r[1];
@@ -4509,7 +4517,7 @@
     bindPull();
     bindInspSwipe();
     // B17 — 첫 페인트엔 핵심 3파일만(약 1.75MB). seo/notes/lottery(1.5MB)는 렌더 뒤 지연 로드.
-    Promise.all([getJSONReval("data.json"), getJSONReval("kiwoom_live.json"), getJSON("genport_live.json")])
+    Promise.all([getJSONReval("data.json"), getJSONReval("kiwoom_live_summary.json"), getJSON("genport_live.json")])
       .then(function (r) {
         S.payload = r[0]; S.KW = r[1]; S.GP = r[2];
         if (r[1] && partialKw(r[1])) S.KW = null;
@@ -4699,5 +4707,33 @@
   window.v61DashReset = reset;
   MC.registerBoot("v61dash", function () { try { apply(); } catch (e) { MC.warn("v61dash", e); } }, 1500);
   MC.every("v61dashSync", 4000, function () { if (document.querySelector(".rail-r")) { var n = document.querySelectorAll(".v61-ptools").length; if (!n) apply(); } });
+})();
+
+/* ═══ v61 extras · dashboard 접근성 — #39 차트 SVG role/aria-label · #38 아이콘 버튼 · #37 aria-live ═══ */
+(function () {
+  var MC = window.MoneyCore; if (!MC) return;
+  var $ = function (id) { return document.getElementById(id); };
+  function labelCharts() {
+    document.querySelectorAll("svg").forEach(function (s) {
+      if (s.getAttribute("aria-hidden") === "true") return;
+      if (!s.getAttribute("role")) s.setAttribute("role", "img");
+      if (!s.getAttribute("aria-label")) {
+        var p = s.parentElement || {};
+        var lbl = (p.getAttribute && (p.getAttribute("aria-label") || p.getAttribute("title"))) || s.id || "대시보드 차트";
+        s.setAttribute("aria-label", String(lbl).slice(0, 120));
+      }
+    });
+    document.querySelectorAll("button").forEach(function (b) {
+      var txt = (b.textContent || "").trim();
+      if (!txt && !b.getAttribute("aria-label")) { var l = b.getAttribute("title") || b.id || "버튼"; b.setAttribute("aria-label", l); }
+    });
+  }
+  function liveAnnounce() {
+    var ann = $("v61DashAnn");
+    if (!ann) { ann = document.createElement("div"); ann.id = "v61DashAnn"; ann.style.cssText = "position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"; ann.setAttribute("aria-live", "polite"); ann.setAttribute("aria-atomic", "true"); document.body.appendChild(ann); }
+    var tot = $("tot"); if (tot && tot.textContent && ann.textContent !== "총자산 " + tot.textContent.replace(/[^\d,]/g, "") + "원") ann.textContent = "총자산 " + tot.textContent.replace(/[^\d,]/g, "") + "원";
+  }
+  MC.every("v61dashA11y", 2500, function () { try { labelCharts(); liveAnnounce(); } catch (e) { MC.warn("v61dashA11y", e); } });
+  MC.registerBoot("v61dashA11y", function () { try { labelCharts(); liveAnnounce(); } catch (e) { MC.warn("v61dashA11y boot", e); } }, 1800);
 })();
 
