@@ -20,9 +20,9 @@ const older = j.notes.filter(n => !have.has(n.id));
 notesData.notes = (notesData.notes || []).concat(older);
 notesData.archiveLoaded = true;
 if (currentMode === "notes") renderNotes();
-try { insRender(); } catch (e) {}
+try { insRender(); } catch (e) { MC.warn("tab-seo.js:23 notesMergeArchive", e); }
 document.dispatchEvent(new Event("notes:full"));
-}).catch(() => {});
+}).catch(function (er) { MC.warn("promise catch", er); });
 return notesArchiveBusy;
 }
 async function loadNotes() {
@@ -80,7 +80,7 @@ return;
 }
 if (meta) meta.textContent = `오늘 ${todayList.length}건 · ${todayList[0]._when.time || ""}~${todayList[todayList.length - 1]._when.time || ""}`;
 el.innerHTML = todayList.map(n => `
-        <button class="ntl-item" onclick="noteJump(this.dataset.nid)" data-nid="${escHtml(n.id)}" title="${escHtml(n.title)}">
+        <button type="button" class="ntl-item" onclick="noteJump(this.dataset.nid)" data-nid="${escHtml(n.id)}" title="${escHtml(n.title)}">
           <span class="ntl-top"><span class="ntl-time">${n._when.time || "-"}</span><span class="ntl-cat">${catLabel[n.category] || n.category || "메모"}</span></span>
           <span class="ntl-t">${escHtml(n.title.replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF]\s*/u, ""))}</span>
         </button>`).join("");
@@ -141,9 +141,9 @@ seoReportsBusy = fetch("./seo-reports.json?t=" + Date.now())
 .then(j => {
 if (!j || !seoData) return;
 seoData.daily_reports = j.daily_reports || [];
-try { initSeoReports(); } catch (e) {}
+try { initSeoReports(); } catch (e) { MC.warn("tab-seo.js:144 seoLoadReports", e); }
 document.dispatchEvent(new Event("seo:reports"));
-}).catch(() => {});
+}).catch(function (er) { MC.warn("promise catch", er); });
 return seoReportsBusy;
 }
 async function loadSeo() {
@@ -156,7 +156,7 @@ fetch("./seo-posts.json?t=" + Date.now()).catch(() => null),
 ]);
 seoData = await res.json();
 if (pr && pr.ok) {
-try { const pj = await pr.json(); seoData.posts = pj.posts || []; } catch (e) {}
+try { const pj = await pr.json(); seoData.posts = pj.posts || []; } catch (e) { MC.warn("tab-seo.js:159 loadSeo", e); }
 }
 if (seoData.posts == null) seoData.posts = [];
         // 네이버 웹마스터 '검색 키워드·웹문서 TOP'은 seo.json에 없고 이 파일에만 있어서 같이 읽는다.
@@ -201,7 +201,7 @@ function naverDocTitle(u) {
 const dec = (() => { try { return decodeURIComponent(String(u || "")); } catch (e) { return String(u || ""); } })();
 const hit = (seoData?.posts || []).find(p => {
 let pu = p.url || "";
-try { pu = decodeURIComponent(pu); } catch (e) {}
+try { pu = decodeURIComponent(pu); } catch (e) { MC.warn("tab-seo.js:204 naverDocTitle", e); }
 return pu === dec;
 });
 if (hit && hit.title) return escHtml(hit.title);   // 호출부가 innerHTML 이다
@@ -330,7 +330,7 @@ if (!il || !el) return;
 document.getElementById("seoLinkMeta").textContent = `${il.calc_connected_posts}/${il.total_posts}글 연결 (${il.calc_connected_pct}%)`;
 const topC = (il.top_calculators || []).map(c => `<div class="nf-kv"><span class="nf-k">${c.slug}</span><span class="nf-v c-up">${c.inbound}개 글 유입</span></div>`).join("");
 const lowC = (il.low_calculators || []).map(c => `<div class="nf-kv"><span class="nf-k">${c.slug}</span><span class="nf-v c-down">${c.inbound}개 (보강 필요)</span></div>`).join("");
-const miss = (il.priority_missing_calc || []).map(s => `<a href="https://staynplan.com/${encodeURIComponent(s)}/" target="_blank" class="note-cat-tag" style="text-decoration:none;">${s}</a>`).join("");
+const miss = (il.priority_missing_calc || []).map(s => `<a href="https://staynplan.com/${encodeURIComponent(s)}/" target="_blank" class="note-cat-tag" style="text-decoration:none;" rel="noopener noreferrer">${s}</a>`).join("");
 el.innerHTML = `
         <div class="nf-kv"><span class="nf-k">계산기 연결 글 비율 (전체 ${il.total_calculators}종)</span><span class="nf-v c-up">${il.calc_connected_posts} / ${il.total_posts}개 (${il.calc_connected_pct}%)</span></div>
         <div class="nf-kv"><span class="nf-k">고립 글 (타 글에서 내부링크 0개)</span><span class="nf-v">${il.orphan_posts_count}개</span></div>
@@ -534,7 +534,7 @@ document.getElementById("seoDailyReportBody").innerHTML = `
           <div class="seo-sec">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
               <div class="seo-sec-h" style="margin-bottom:0;">7. 헤르메스 AI 복붙용 실행 지시서</div>
-              <button class="pill-btn" onclick="copyHermesPrompt(this)" style="height:32px;padding:0 10px;font-size:11.5px;">지시서 복사</button>
+              <button type="button" class="pill-btn" onclick="copyHermesPrompt(this)" style="height:32px;padding:0 10px;font-size:11.5px;">지시서 복사</button>
             </div>
             <pre id="hermesPromptText" style="margin:0;padding:12px;background:var(--surface-2);border:1px solid var(--hairline);border-radius:8px;font-size:12px;line-height:1.6;color:var(--ink);white-space:pre-wrap;word-break:break-word;font-family:inherit;">${escHtml(r.hermes_prompt)}</pre>
           </div>

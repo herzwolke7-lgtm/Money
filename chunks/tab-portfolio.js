@@ -799,7 +799,7 @@ return html;
 
 function bootLastOk() {
 try {
-const raw = localStorage.getItem("money.lastok") || "";
+const raw = MC.store.get("money.lastok") || "";
 const at = raw.split("|")[0] || "";
 const m = String(at).match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
 return m ? `${m[2]}/${m[3]} ${m[4]}:${m[5]}` : "";
@@ -827,7 +827,7 @@ el.classList.add("is-out");
 setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 260);
 }
 function bootLastOkSave() {
-try { if (payload && payload.updated_at) localStorage.setItem("money.lastok", payload.updated_at + "|" + Date.now()); } catch (e) {}
+try { if (payload && payload.updated_at) MC.store.set("money.lastok", payload.updated_at + "|" + Date.now()); } catch (e) { MC.warn("tab-portfolio.js:830 bootLastOkSave", e); }
 }
 function netNoticeShow(msg) {
 let el = document.getElementById("netNoticeBar");
@@ -1375,7 +1375,7 @@ meta.textContent = when ? (narrow ? "3계좌" : `3계좌 · ${when} 동기화`) 
 }
       // 복사 버튼을 같은 렌더 안에서 붙인다. 예전에는 렌더 90ms 뒤에 붙였는데,
       // 그 사이 행이 버튼 없는 상태로 페인트되면서 카드가 230px 줄었다 늘어 5초마다 화면이 들썩였다(CLS).
-try { if (window.V17 && V17.genportCopy) V17.genportCopy(); } catch (e) {}
+try { if (window.V17 && V17.genportCopy) V17.genportCopy(); } catch (e) { MC.warn("tab-portfolio.js:1378 renderGenportPanels", e); }
 }
    // 코인젠포트가 지금 들고 있는 코인 수 — 게이트 문구를 매수/보유/청산으로 가른다
 function renderCoinGenport() {
@@ -1494,7 +1494,7 @@ st.className = "gp-cn-state " + (n === 3 ? "is-live" : n === 0 ? "is-warn" : "")
       // 보유 중에 세 선을 다 잃으면 전략의 청산 기준에 닿은 것이다(관망으로 적지 않는다).
 st.textContent = (CN_HOLD > 0 && n === 0) ? "청산 기준 · 3선 아래"
 : n === 3 ? "매수 신호 · 3선 위" : n === 0 ? "관망 · 3선 아래" : `관망 · ${n}선 위`;
-if (MC.__impl.deep) { try { gpfTick(); } catch (e) {} }   // 같은 틱(0.8초)에 내일 판정도 다시 계산한다
+if (MC.__impl.deep) { try { gpfTick(); } catch (e) { MC.warn("tab-portfolio.js:1497 gpCoinPaint", e); } }   // 같은 틱(0.8초)에 내일 판정도 다시 계산한다
 }
    // 검증용(하네스에서 실제 수신값·MA를 읽는다)
 
@@ -1566,9 +1566,9 @@ const range = (MKT.low24h && MKT.high24h)
 subEl.textContent = range;
 subEl.title = `24h 저가 ${lsUsd(MKT.low24h, 1)} · 고가 ${lsUsd(MKT.high24h, 1)}`;
 }
-try { gpCoinPaint(); } catch (e) {}   // 코인젠포트 15·28·38봉 게이지도 같은 틱에 (0.8초 스로틀)
-if (MC.__impl.deep) { try { spotBtcTick(); } catch (e) {} }
-try { alBtc(); } catch (e) {}
+try { gpCoinPaint(); } catch (e) { MC.warn("tab-portfolio.js:1569 lsApplyTicker", e); }   // 코인젠포트 15·28·38봉 게이지도 같은 틱에 (0.8초 스로틀)
+if (MC.__impl.deep) { try { spotBtcTick(); } catch (e) { MC.warn("tab-portfolio.js:1570 lsApplyTicker", e); } }
+try { alBtc(); } catch (e) { MC.warn("tab-portfolio.js:1571 lsApplyTicker", e); }
 hpSparkDraw();                              // v13.1 — BTC 1초 틱에도 끝점 좌표를 다시 맞춘다
 if (Date.now() - TKT.at > 900) tkPaint();   // 1초마다 DOM을 훑지 않게 0.9초에 한 번만
 }
@@ -1577,7 +1577,7 @@ async function loadOkxMa() {
 if (MKT.maBusy) return;
 MKT.maBusy = true;
 try {
-const r = await fetch("https://www.okx.com/api/v5/market/candles?instId=BTC-USDT&bar=1Dutc&limit=40", { cache: "no-store" });
+const r = await MC.apiFetch("https://www.okx.com/api/v5/market/candles?instId=BTC-USDT&bar=1Dutc&limit=40", { cache: "no-store" });
 if (!r.ok) throw new Error("candles " + r.status);
 const j = await r.json();
         // confirm=1(확정 종가)만 쓴다 — 오늘 만들어지는 중인 봉은 38일선을 흔든다.
@@ -1603,7 +1603,7 @@ asOf: new Date(Number(rows[0][0])).toISOString().slice(0, 10),   // 확정 봉 �
 };
 MKT.maErr = "";
 MKT.maAt = Date.now();
-try { gpCoinPaint(true); } catch (e) {}
+try { gpCoinPaint(true); } catch (e) { MC.warn("tab-portfolio.js:1606 loadOkxMa", e); }
 } catch (e) {
 MKT.maErr = String(e);
         // 60초 뒤 다시 시도 (매초 재요청하지 않게)
@@ -1615,7 +1615,7 @@ MKT.maBusy = false;
 
 async function lsRestOnce() {
 try {
-const r = await fetch("https://www.okx.com/api/v5/market/ticker?instId=BTC-USDT", { cache: "no-store" });
+const r = await MC.apiFetch("https://www.okx.com/api/v5/market/ticker?instId=BTC-USDT", { cache: "no-store" });
 if (!r.ok) throw new Error("ticker " + r.status);
 const j = await r.json();
 const d = (j.data || [])[0];
@@ -1671,12 +1671,12 @@ MKT.fail = 0;
 MKT.good = MKT.track % MKT_TRACKS.length;   // 이 엔드포인트를 기억한다
 MKT.track = MKT.good;
 MKT.lastOpenAt = Date.now();
-try { ws.send(JSON.stringify({ op: "subscribe", args: [{ channel: "tickers", instId: "BTC-USDT" }] })); } catch (e) {}
+try { ws.send(JSON.stringify({ op: "subscribe", args: [{ channel: "tickers", instId: "BTC-USDT" }] })); } catch (e) { MC.warn("tab-portfolio.js:1674 lsConnect", e); }
 lsSetState("live");
 lsStopRest();   // WS가 살아나면 REST 5초 폴링은 멈춘다
 };
 ws.onmessage = ev => {
-if (ev.data === "ping") { try { ws.send("pong"); } catch (e) {} return; }
+if (ev.data === "ping") { try { ws.send("pong"); } catch (e) { MC.warn("tab-portfolio.js:1679 lsConnect", e); } return; }
 if (ev.data === "pong") return;
 let j;
 try { j = JSON.parse(ev.data); } catch (e) { return; }
@@ -1832,8 +1832,8 @@ const now = Date.now();
 if (MKT.ws) {
 const rs = MKT.ws.readyState;
 if (rs > 1) { MKT.ws = null; MKT.wsOpen = false; }
-else if (rs === 0 && now - MKT.lastTry > 12000) { try { MKT.ws.close(); } catch (e) {} }
-else if (rs === 1 && MKT.tickAt && now - MKT.tickAt > 35000) { try { MKT.ws.close(); } catch (e) {} }
+else if (rs === 0 && now - MKT.lastTry > 12000) { try { MKT.ws.close(); } catch (e) { MC.warn("tab-portfolio.js:1835 lsClock", e); } }
+else if (rs === 1 && MKT.tickAt && now - MKT.tickAt > 35000) { try { MKT.ws.close(); } catch (e) { MC.warn("tab-portfolio.js:1836 lsClock", e); } }
 }
 if (!MKT.ws && !MKT.connectTimer && now - MKT.lastTry > 15000) lsConnect();
 if (!MKT.ma || now - MKT.maAt > 10 * 60 * 1000) loadOkxMa();
@@ -1848,10 +1848,10 @@ loadOkxMa();
 lsConnect();
 if (!MKT.clockTimer) MKT.clockTimer = MC.every("lsClock", 1000, lsClock);
 mkTick();
-document.addEventListener("visibilitychange", () => {
+MC.onVisible(() => {
 if (document.hidden) {
           // 탭을 떠나면 연결을 닫아 두고(배터리·요금), 돌아오면 바로 다시 붙는다.
-try { if (MKT.ws) MKT.ws.close(); } catch (e) {}
+try { if (MKT.ws) MKT.ws.close(); } catch (e) { MC.warn("tab-portfolio.js:1854 startMarketStrip", e); }
 MKT.ws = null; MKT.wsOpen = false;
 lsStopRest();
 if (MKT.connectTimer) { clearTimeout(MKT.connectTimer); MKT.connectTimer = null; }
@@ -1860,7 +1860,7 @@ lsRestOnce();
 if (!MKT.ma || Date.now() - MKT.maAt > 10 * 60 * 1000) loadOkxMa();
 lsConnect();
 }
-});
+})
 }
 
 function lsFlashAfterRender() {
@@ -1997,7 +1997,7 @@ QT.usCodes = usList;
 function qtSyncCodes() {
 const before = QT.codes.join(",") + "|" + QT.usCodes.join(",");
 qtBuildMap();
-if (QT.codes.join(",") + "|" + QT.usCodes.join(",") !== before && QT.lastOk) qtPollQuotes().catch(() => {});
+if (QT.codes.join(",") + "|" + QT.usCodes.join(",") !== before && QT.lastOk) qtPollQuotes().catch(function (er) { MC.warn("promise catch", er); });
 }
 function qtCodeOf(name) { return QT.nameCode[qtNorm(name)] || ""; }
     // 미국 티커인가 — 6자리 국내 코드가 아니면서 티커 모양(AAPL · QQQM · BRK-B)
@@ -2067,7 +2067,7 @@ QT.base = b;
     // 워커 호출 한 번 — 실패는 null로 돌려주고 조용히 물러난다(다음 시도는 점점 늦게).
 async function qtGet(qs) {
 try {
-const r = await fetch(QT.url + "/" + qs, { cache: "no-store" });
+const r = await MC.apiFetch(QT.url + "/" + qs, { cache: "no-store" });
 if (!r.ok) throw new Error("http " + r.status);
 const j = await r.json();
 if (!j || j.ok !== true) throw new Error("payload");
@@ -2263,7 +2263,7 @@ qtPaintStrip();
       // 첫 시세가 들어오면 장중 1분봉도 바로 한 번 받아 스파크라인을 채운다(30초 타이머를 기다리지 않게).
 if (!QT.chartsStarted) {
 QT.chartsStarted = true;
-qtPollCharts().then(() => { if (currentMode === "portfolio") renderAll(); }).catch(() => {});
+qtPollCharts().then(() => { if (currentMode === "portfolio") renderAll(); }).catch(function (er) { MC.warn("promise catch", er); });
 }
 }
 
@@ -2302,23 +2302,23 @@ function qtStart() {
 qtBuildMap();
 qtCaptureBase();
       // 파일 원본 기준으로 손익·수익률을 한 번 정리한다(매도 수수료·거래세 반영) — 첫 시세까지 기다리지 않게.
-try { qtApply(); if (currentMode === "portfolio") renderAll(); } catch (e) {}
+try { qtApply(); if (currentMode === "portfolio") renderAll(); } catch (e) { MC.warn("tab-portfolio.js:2305 qtStart", e); }
 if (!QT.pollTimer) qtCycle();
 if (!QT.chartTimer) {
 QT.chartTimer = MC.every("qtCharts", 30000, () => {
 if (!QT.lastOk) return;
-qtPollCharts().then(() => { if (sheetKey) { renderSheet(); csRefresh(); } }).catch(() => {});
+qtPollCharts().then(() => { if (sheetKey) { renderSheet(); csRefresh(); } }).catch(function (er) { MC.warn("promise catch", er); });
 });
 }
 if (!QT.visBound) {
 QT.visBound = true;
-document.addEventListener("visibilitychange", () => {
+MC.onVisible(() => {
 if (document.hidden) return;
           // 탭으로 돌아오면 다음 주기를 기다리지 않고 바로 한 번 맞춘다.
 clearTimeout(QT.pollTimer);
 qtCycle();
-qtPollCharts().then(() => { if (sheetKey) renderSheet(); }).catch(() => {});
-});
+qtPollCharts().then(() => { if (sheetKey) renderSheet(); }).catch(function (er) { MC.warn("promise catch", er); });
+})
 }
 qtPaintStrip();
 if (MC.__impl.deep) fdStart();   // 수급·주도주·뉴스 — 딥 청크가 로드되면 그 안에서 시작한다
@@ -2431,7 +2431,7 @@ return t.length > 22 ? t.slice(0, 21).trim() + "…" : t;
 
 async function fdGet(qs) {
 try {
-const r = await fetch(QT.url + "/" + qs, { cache: "no-store" });
+const r = await MC.apiFetch(QT.url + "/" + qs, { cache: "no-store" });
 if (!r.ok) return null;
 const j = await r.json();
 return j && j.ok === true ? j : null;
@@ -2507,7 +2507,7 @@ if (g.ok) {
 const gj = await g.json();
 if (gj) { genportLive = gj; renderGenportPanels(); qtSyncCodes(); }
 }
-} catch (e) { /* 다음 주기에 다시 시도 */ }
+} catch (e) { MC.warn("tab-portfolio.js:2510 startLiveRefresh", e); }
 try {
 let r = await fetch("./kiwoom_live_summary.json?t=" + Date.now(), { cache: "no-store" });
 if (!r.ok) r = await fetch("./kiwoom_live.json?t=" + Date.now(), { cache: "no-store" });
@@ -2519,7 +2519,7 @@ qtBuildMap(); qtCaptureBase(); qtApply();
 if (!customRange) renderAll();
 if (document.getElementById("journalView").style.display !== "none") renderJournal();
 }
-} catch (e) { /* 다음 주기에 다시 시도 */ }
+} catch (e) { MC.warn("tab-portfolio.js:2522 startLiveRefresh", e); }
 });   // 30초마다 — 키움 동기화 간격에 맞춰 라이브 카운터와 같이 움직인다.
 if (liveTimer) liveTimer.last = Date.now();
 startOkxRefresh();
@@ -2527,7 +2527,7 @@ startOkxRefresh();
      // instId → 계약 1장의 기초자산 수량
 
 async function okxJson(url) {
-const r = await fetch(url, { cache: "no-store" });
+const r = await MC.apiFetch(url, { cache: "no-store" });
 if (!r.ok) throw new Error("okx " + r.status);
 return r.json();
 }
@@ -3664,13 +3664,13 @@ padStatGrids();
 lsFlashAfterRender();
 holdGaugeMove();
 stgRun();
-try { alScan(); } catch (e) {}
+try { alScan(); } catch (e) { MC.warn("tab-portfolio.js:3667 renderAll", e); }
       // v9 — 같은 렌더 주기 안에서 X-Ray·내 목표 배지를 함께 맞춘다.
 MC.whenVisible("xrayCard", function () { try { xrRender(); } catch (e) { MC.warn("xr", e); } });
-try { uaPaintBadges(); } catch (e) {}
-try { insRender(); } catch (e) {}
-try { isaBadgePaint(); } catch (e) {}
-if (privIsOn()) { try { privApply(); } catch (e) {} }
+try { uaPaintBadges(); } catch (e) { MC.warn("tab-portfolio.js:3670 renderAll", e); }
+try { insRender(); } catch (e) { MC.warn("tab-portfolio.js:3671 renderAll", e); }
+try { isaBadgePaint(); } catch (e) { MC.warn("tab-portfolio.js:3672 renderAll", e); }
+if (privIsOn()) { try { privApply(); } catch (e) { MC.warn("tab-portfolio.js:3673 renderAll", e); } }
 }
 function spotClamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 
@@ -3703,7 +3703,7 @@ function applyEntryState() {
 let q = null;
 try { q = new URLSearchParams(location.search); } catch (e) { q = null; }
 let acc = q ? (q.get("acc") || "") : "";
-if (!acc) { try { acc = sessionStorage.getItem("money.acc") || ""; } catch (e) {} }
+if (!acc) { try { acc = sessionStorage.getItem("money.acc") || ""; } catch (e) { MC.warn("tab-portfolio.js:3706 applyEntryState", e); } }
 if (["kiwoom", "isa", "toss", "mirae", "okx", "all"].indexOf(acc) >= 0 && acc !== currentAcct) {
 const btn = [...document.querySelectorAll("#acctTabs .pill-btn")].find(b => (b.getAttribute("onclick") || "").indexOf("'" + acc + "'") >= 0);
 if (btn) setAcct(acc, btn);
@@ -3720,7 +3720,7 @@ const cd = (typeof qtCodeOf === "function" ? qtCodeOf(st.name) : "") || "";
 if (c === code || cd === code) hit = [k === "kiwoom_isa" ? "isa" : k, st.name];
 });
 });
-if (hit) setTimeout(() => { try { openStockSheet(hit[0], hit[1]); } catch (e) {} }, 350);
+if (hit) setTimeout(() => { try { openStockSheet(hit[0], hit[1]); } catch (e) { MC.warn("tab-portfolio.js:3723 applyEntryState", e); } }, 350);
 }
 syncDashLink();
 }
@@ -3733,7 +3733,7 @@ if (btn && btn.parentElement) {
 btn.parentElement.querySelectorAll(".pill-btn").forEach(b => b.classList.remove("active"));
 btn.classList.add("active");
 }
-try { sessionStorage.setItem("money.acc", acct); } catch (e) {}   // 대시보드와 계좌 필터 공유
+try { sessionStorage.setItem("money.acc", acct); } catch (e) { MC.warn("tab-portfolio.js:3736 setAcct", e); }   // 대시보드와 계좌 필터 공유
 syncDashLink();
 stgWant();
 renderAll();
@@ -4091,8 +4091,8 @@ const d = PWA.deferred;
 if (!d) return;
 PWA.deferred = null;
 pwaPaint();
-try { d.prompt(); } catch (e) {}
-if (d.userChoice && d.userChoice.then) d.userChoice.then(() => {}).catch(() => {});
+try { d.prompt(); } catch (e) { MC.warn("tab-portfolio.js:4094 pwaInstall", e); }
+if (d.userChoice && d.userChoice.then) d.userChoice.then(() => {}).catch(function (er) { MC.warn("promise catch", er); });
 }
 function pwaStart() {
 PWA.standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches)
@@ -4106,7 +4106,7 @@ window.addEventListener("appinstalled", () => { PWA.deferred = null; pwaPaint();
 pwaPaint();
 const okProto = location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 if (window.caches) {
-caches.keys().then(keys => keys.forEach(k => caches.delete(k))).catch(() => {});
+caches.keys().then(keys => keys.forEach(k => caches.delete(k))).catch(function (er) { MC.warn("promise catch", er); });
 }
 if ("serviceWorker" in navigator && okProto) {
 let reloaded = false, wantReload = false;
@@ -4118,12 +4118,12 @@ const offer = (w) => {
 if (!w || document.getElementById("swReloadBar")) return;
 swBannerShow(() => {
 wantReload = true;
-try { w.postMessage({ type: "SKIP_WAITING" }); } catch (e) {}
+try { w.postMessage({ type: "SKIP_WAITING" }); } catch (e) { MC.warn("tab-portfolio.js:4121 pwaStart", e); }
             // 워커가 응답 없이 끝나도 1.5초 뒤에는 새로고침으로 빠져나간다.
 setTimeout(() => { if (!reloaded) { reloaded = true; location.reload(); } }, 1500);
 });
 };
-navigator.serviceWorker.register("sw.js?v=60", { scope: "./", updateViaCache: "none" })
+navigator.serviceWorker.register("sw.js?v=" + (window.MoneyCore && MC.__VER ? MC.__VER : "61"), { scope: "./", updateViaCache: "none" })
 .then(reg => {
 if (reg.waiting) offer(reg.waiting);
 reg.addEventListener("updatefound", () => {
@@ -4134,10 +4134,10 @@ if (nw.state === "installed" && navigator.serviceWorker.controller) offer(nw);
 });
 });
             // 탭으로 돌아오면 새 배포를 확인한다(새 버전이면 위 statechange→배너).
-document.addEventListener("visibilitychange", () => { if (!document.hidden) reg.update().catch(() => {}); });
-reg.update().catch(() => {});
+MC.onVisible(() => { if (!document.hidden) reg.update().catch(function (er) { MC.warn("promise catch", er); }); })
+reg.update().catch(function (er) { MC.warn("promise catch", er); });
 })
-.catch(() => {});
+.catch(function (er) { MC.warn("promise catch", er); });
 }
 }
     // 새 버전 배포 감지 배너 — 원탭 새로고침. (스타일: money.css .sw-reload-bar)
@@ -4161,7 +4161,7 @@ while (wrap.children.length >= 3) wrap.removeChild(wrap.firstChild);
 const el = document.createElement("div");
 el.className = "toast k-" + (kind || "info");
 el.innerHTML = `<i class="t-dot"></i><div class="t-body"><div class="t-k">${escHtml(title)}</div>` +
-        `<div class="t-m">${escHtml(msg)}</div></div><button class="t-x" aria-label="닫기">✕</button>`;
+        `<div class="t-m">${escHtml(msg)}</div></div><button type="button" class="t-x" aria-label="닫기">✕</button>`;
 const x = el.querySelector(".t-x");
 if (x) x.onclick = () => toastClose(el);
 wrap.appendChild(el);
@@ -4185,13 +4185,13 @@ b.title = AL.on ? "목표가·38일선 알림 켜짐" : "목표가·38일선 알
 b.setAttribute("aria-label", b.title);
 }
 function alStart() {
-try { if (localStorage.getItem(AL.key) === "off") AL.on = false; } catch (e) {}
+try { if (MC.store.get(AL.key) === "off") AL.on = false; } catch (e) { MC.warn("tab-portfolio.js:4188 alStart", e); }
 try { AL.seen = JSON.parse(sessionStorage.getItem(AL.seenKey) || "{}") || {}; } catch (e) { AL.seen = {}; }
 alPaintBtn();
 }
 function alToggle() {
 AL.on = !AL.on;
-try { localStorage.setItem(AL.key, AL.on ? "on" : "off"); } catch (e) {}
+try { MC.store.set(AL.key, AL.on ? "on" : "off"); } catch (e) { MC.warn("tab-portfolio.js:4194 alToggle", e); }
 alPaintBtn();
 if (AL.on) toast("알림 켜짐", "젠포트 목표가 1.5% 근접·도달, BTC 38일선 돌파를 알려드립니다.", "info", 4200);
 else toast("알림 꺼짐", "화면 위 알림을 더 이상 띄우지 않습니다.", "info", 3200);
@@ -4201,7 +4201,7 @@ const COOL = 30 * 60 * 1000;
 const t = Number(AL.seen[id] || 0);
 if (t && Date.now() - t < COOL) return false;
 AL.seen[id] = Date.now();
-try { sessionStorage.setItem(AL.seenKey, JSON.stringify(AL.seen)); } catch (e) {}
+try { sessionStorage.setItem(AL.seenKey, JSON.stringify(AL.seen)); } catch (e) { MC.warn("tab-portfolio.js:4204 alOnce", e); }
 return true;
 }
 function alScan() {
@@ -4230,7 +4230,7 @@ toast("젠포트 목표가 근접", `${s.name} ${gap.toFixed(1)}% 남음 · ${cu
 }
 });
 });
-try { uaScan(); } catch (e) {}
+try { uaScan(); } catch (e) { MC.warn("tab-portfolio.js:4233 alScan", e); }
 alBtc();
 }
 function alBtc() {
@@ -4437,7 +4437,7 @@ insRender();
 insPlace();
       // 폰에서는 히어로(총자산) 바로 아래로 옮긴다 — 큰 숫자를 먼저 보게.
 let t = null;
-window.addEventListener("resize", () => { clearTimeout(t); t = setTimeout(insPlace, 200); });
+MC.onResize(() => { clearTimeout(t); t = setTimeout(insPlace, 200); })
       // 첫 화면(히어로·차트)이 그려진 뒤에 570KB 메모를 받는다.
       // v50 P4 — 첫 화면을 막지 않게 유휴 시간에 읽는다(탭 진입 시 지연 로드).
 setTimeout(() => {
@@ -4580,7 +4580,7 @@ if (!isMobile() || !sheet.classList.contains("on")) return;
 if (e.target && e.target.closest && e.target.closest("button.sh-star, button.sh-x")) return;
 on = true; y0 = e.clientY; dy = 0;
 sheet.classList.add("is-dragging");
-try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) { MC.warn("tab-portfolio.js:4583 shDragStart", err); }
 };
 const move = e => {
 if (!on) return;
@@ -4632,7 +4632,7 @@ if (typeof qtPollQuotes === "function") qtPollQuotes();
 if (typeof wlPoll === "function") wlPoll(true);
 if (currentMode === "journal") renderJournal();
 if (typeof toast === "function") toast("새로고침 완료", "시세와 자산을 다시 받았습니다 · " + qtClock(), "ok", 2400);
-} catch (e) {}
+} catch (e) { MC.warn("tab-portfolio.js:4635 ptrStart", e); }
 setTimeout(() => { busy = false; reset(); }, 520);
 };
 window.addEventListener("touchstart", e => {
@@ -4800,7 +4800,7 @@ const at = FD.leadersAt || 0;
 const m = LDS.mem[k];
 if (m && m.at === at) return m.mv;
 let store = {};
-try { store = JSON.parse(localStorage.getItem(LDS.key) || "{}") || {}; } catch (e) { store = {}; }
+try { store = JSON.parse(MC.store.get(LDS.key) || "{}") || {}; } catch (e) { store = {}; }
 const today = localYmdStr(Date.now());
 const prev = store.d === today && store.s ? store.s[k] : null;
 const mv = rows.map((r, i) => {
@@ -4814,7 +4814,7 @@ LDS.mem[k] = { at, mv };
 if (at) {
 store.d = today; store.s = store.s || {}; store.s[k] = {};
 rows.forEach((r, i) => { if (r.code) store.s[k][r.code] = i + 1; });
-try { localStorage.setItem(LDS.key, JSON.stringify(store)); } catch (e) {}
+try { MC.store.set(LDS.key, JSON.stringify(store)); } catch (e) { MC.warn("tab-portfolio.js:4817 leadMvInfo", e); }
 }
 return mv;
 }
@@ -4994,7 +4994,7 @@ function palPick(i) {
 const a = PAL.items[i];
 if (!a) return;
 palClose();
-setTimeout(() => { try { a.run(); } catch (e) {} }, 40);
+setTimeout(() => { try { a.run(); } catch (e) { MC.warn("tab-portfolio.js:4997 palPick", e); } }, 40);
 }
 function palKey(e) {
 if (e.key === "Escape") { e.preventDefault(); palClose(); return; }
@@ -5029,7 +5029,7 @@ else openLeadSheet(it.code, it.name, it.region === "US" ? "us" : (String(it.mark
 }
 
 function uaStart() {
-try { UA.map = JSON.parse(localStorage.getItem(UA.key) || "{}") || {}; } catch (e) { UA.map = {}; }
+try { UA.map = JSON.parse(MC.store.get(UA.key) || "{}") || {}; } catch (e) { UA.map = {}; }
 try { UA.seen = JSON.parse(sessionStorage.getItem(UA.key + ".seen") || "{}") || {}; } catch (e) { UA.seen = {}; }
 }
 function uaOf(code) { return code ? (UA.map[String(code).toUpperCase()] || null) : null; }
@@ -5047,7 +5047,7 @@ const tgt = numOf(t), stop = numOf(s2);
 const k = String(code).toUpperCase();
 if (!tgt && !stop) delete UA.map[k];
 else UA.map[k] = { tgt: tgt || 0, stop: stop || 0, at: Date.now() };
-try { localStorage.setItem(UA.key, JSON.stringify(UA.map)); } catch (e) {}
+try { MC.store.set(UA.key, JSON.stringify(UA.map)); } catch (e) { MC.warn("tab-portfolio.js:5050 uaSave", e); }
 if (sheetKey) renderSheet();
 if (payload && currentMode === "portfolio") uaPaintBadges();
 toast(tgt || stop ? "목표가를 저장했습니다" : "목표가를 지웠습니다",
@@ -5304,13 +5304,13 @@ if (lab) lab.textContent = TKT.off ? "전광판 꺼짐" : "전광판";
 }
 function tkToggleTape() {
 TKT.off = !TKT.off;
-try { localStorage.setItem("money.ticker", TKT.off ? "off" : "on"); } catch (e) {}
+try { MC.store.set("money.ticker", TKT.off ? "off" : "on"); } catch (e) { MC.warn("tab-portfolio.js:5307 tkToggleTape", e); }
 tkApply();
 if (!TKT.off) { TKT.sig = ""; tkPaint(); }
 toast(TKT.off ? "전광판을 껐습니다" : "전광판을 켰습니다", TKT.off ? "오른쪽 위 버튼을 누르면 다시 흐릅니다." : "지수·환율·내 보유·주도주가 다시 흐릅니다.", "info", 2600);
 }
 function tkStart() {
-try { TKT.off = localStorage.getItem("money.ticker") === "off"; } catch (e) { TKT.off = false; }
+try { TKT.off = MC.store.get("money.ticker") === "off"; } catch (e) { TKT.off = false; }
 tkApply();
 const view = document.getElementById("tkView");
 if (view) {
@@ -5417,7 +5417,7 @@ function uaNotify(title, body, tag) {
 try {
 if (uaNotifState() !== "granted") return;
 new Notification(title, { body: body, icon: "icon-192.png", tag: tag || "money-alert" });
-} catch (e) { /* 미설치 PWA 등에서는 조용히 넘어간다 */ }
+} catch (e) { MC.warn("tab-portfolio.js:5420 uaNotify", e); }
 }
 async function uaNotifAsk() {
 let s = uaNotifState();

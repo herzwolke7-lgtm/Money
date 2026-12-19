@@ -4,7 +4,7 @@
         <span class="sec-title">오늘의 브리핑 타임라인</span>
         <span class="nrd-head">
           <span class="meta-time" id="noteTlMeta">-</span>
-          <button class="btn-ghost nrd-play" onclick="noteReaderOpen()">▶ 순차 보기</button>
+          <button type="button" class="btn-ghost nrd-play" onclick="noteReaderOpen()">▶ 순차 보기</button>
         </span>
       </div>
       <div class="ntl" id="noteTimeline"></div>
@@ -17,11 +17,11 @@
       </div>
       <div class="nrd-stage" id="nrdStage"></div>
       <div class="nrd-nav">
-        <button class="btn-ghost" id="nrdPrev" onclick="noteReaderStep(-1)">◀ 이전</button>
-        <button class="btn-ghost" id="nrdNext" onclick="noteReaderStep(1)">다음 ▶</button>
+        <button type="button" class="btn-ghost" id="nrdPrev" onclick="noteReaderStep(-1)">◀ 이전</button>
+        <button type="button" class="btn-ghost" id="nrdNext" onclick="noteReaderStep(1)">다음 ▶</button>
         <span class="nrd-idx" id="nrdIdx">-</span>
-        <button class="btn-ghost" id="nrdJump" onclick="noteReaderJump()">원문으로 ↓</button>
-        <button class="btn-ghost" onclick="noteReaderClose()">닫기</button>
+        <button type="button" class="btn-ghost" id="nrdJump" onclick="noteReaderJump()">원문으로 ↓</button>
+        <button type="button" class="btn-ghost" onclick="noteReaderClose()">닫기</button>
       </div>
     </section>
     <div class="routine-strip">
@@ -32,13 +32,13 @@
       <div class="routine-chip"><span class="rc-time">월 · 금 10:30</span><span class="rc-name">로또 · 연금 구매</span></div>
     </div>
     <div class="pill-row">
-      <button class="pill-btn active" onclick="setNoteCat('all', this)">전체</button>
-      <button class="pill-btn" onclick="setNoteCat('high', this)">중요</button>
-      <button class="pill-btn" onclick="setNoteCat('morning', this)">아침브리핑</button>
-      <button class="pill-btn" onclick="setNoteCat('stock', this)">주식</button>
-      <button class="pill-btn" onclick="setNoteCat('crypto', this)">코인</button>
-      <button class="pill-btn" onclick="setNoteCat('seo', this)">SEO·블로그</button>
-      <button class="pill-btn" onclick="setNoteCat('lottery', this)">로또·연금</button>
+      <button type="button" class="pill-btn active" onclick="setNoteCat('all', this)">전체</button>
+      <button type="button" class="pill-btn" onclick="setNoteCat('high', this)">중요</button>
+      <button type="button" class="pill-btn" onclick="setNoteCat('morning', this)">아침브리핑</button>
+      <button type="button" class="pill-btn" onclick="setNoteCat('stock', this)">주식</button>
+      <button type="button" class="pill-btn" onclick="setNoteCat('crypto', this)">코인</button>
+      <button type="button" class="pill-btn" onclick="setNoteCat('seo', this)">SEO·블로그</button>
+      <button type="button" class="pill-btn" onclick="setNoteCat('lottery', this)">로또·연금</button>
     </div>
     <section class="panel">
       <div class="sec-head u-mb8">
@@ -51,7 +51,7 @@
           <input id="noteSearch" class="v21-nsearch-in" type="text" placeholder="제목·본문 검색 — 예: OKX, 색인, 퇴직연금" oninput="renderNotes()" aria-label="메모 검색">
           <kbd class="v21-kbd">⌘K</kbd>
         </div>
-        <button class="btn-ghost v21-nclear" onclick="noteSearchClear()">지우기</button>
+        <button type="button" class="btn-ghost v21-nclear" onclick="noteSearchClear()">지우기</button>
         <span id="notesCount" class="v21-ncount">-</span>
       </div>
       <div id="notesList"></div>

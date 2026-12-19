@@ -41,8 +41,8 @@
     </section>
 
     <div class="pill-row">
-      <button class="pill-btn active" onclick="setLotType('lotto', this)">로또 6/45</button>
-      <button class="pill-btn" onclick="setLotType('pension', this)">연금복권 720+</button>
+      <button type="button" class="pill-btn active" onclick="setLotType('lotto', this)">로또 6/45</button>
+      <button type="button" class="pill-btn" onclick="setLotType('pension', this)">연금복권 720+</button>
     </div>
 
     <section class="panel">
@@ -51,9 +51,9 @@
         <span class="meta-time" id="lotLatestMeta">불러오는 중</span>
       </div>
       <div class="pill-row lot-scope-row u-mb10" id="lotScopeRow">
-        <button class="pill-btn active" onclick="setLotScope('all', this)">전체</button>
-        <button class="pill-btn" onclick="setLotScope('real', this)">실전만</button>
-        <button class="pill-btn" onclick="setLotScope('sim', this)">모의만</button>
+        <button type="button" class="pill-btn active" onclick="setLotScope('all', this)">전체</button>
+        <button type="button" class="pill-btn" onclick="setLotScope('real', this)">실전만</button>
+        <button type="button" class="pill-btn" onclick="setLotScope('sim', this)">모의만</button>
         <span class="wl-tools-meta u-mlauto" id="lotScopeMeta"></span>
       </div>
       <div class="stat-grid stat-grid--lot stat-grid--wide u-flush-top" id="lotKpiGrid"></div>
@@ -108,14 +108,14 @@
       </div>
       <div class="ll-slots" id="lotSlots" role="group" aria-label="내 조합 슬롯"></div>
       <div class="ll-mode" id="llModeRow" role="group" aria-label="볼 머신 모드">
-        <button class="on" id="llModeRnd" onclick="llSetMode('rnd', this)">무작위</button>
-        <button id="llModeV15" onclick="llSetMode('v15', this)">v15 30번호</button>
+        <button type="button" class="on" id="llModeRnd" onclick="llSetMode('rnd', this)">무작위</button>
+        <button type="button" id="llModeV15" onclick="llSetMode('v15', this)">v15 30번호</button>
       </div>
       <div class="ll-acts">
-        <button class="ll-cta" id="llDrawBtn" onclick="llDrawOne()">🎲 지금 1게임 뽑기</button>
-        <button class="btn-ghost" id="llFiveBtn" onclick="llDrawFive()">5게임 다시 뽑기</button>
-        <button class="btn-ghost" onclick="llClear()">비우기</button>
-        <button class="btn-ghost" id="llSaveBtn" onclick="llSave()" disabled>이 조합 구매 저장</button>
+        <button type="button" class="ll-cta" id="llDrawBtn" onclick="llDrawOne()">🎲 지금 1게임 뽑기</button>
+        <button type="button" class="btn-ghost" id="llFiveBtn" onclick="llDrawFive()">5게임 다시 뽑기</button>
+        <button type="button" class="btn-ghost" onclick="llClear()">비우기</button>
+        <button type="button" class="btn-ghost" id="llSaveBtn" onclick="llSave()" disabled>이 조합 구매 저장</button>
       </div>
       <p class="ll-pool" id="llPoolNote" hidden></p>
       <p class="ll-hint" id="llHint">히트맵 번호를 눌러 슬롯에 담으면 <b>6개가 차는 순간</b> 아래 분석기가 역대 회차와 바로 대조합니다.</p>
@@ -128,7 +128,7 @@
       </div>
       <div class="ana-row">
         <input id="lotAnaInput" class="search-box" type="text" inputmode="numeric" placeholder="번호 6개 — 예: 3, 12, 18, 27, 34, 45" oninput="lotAnaRun()" />
-        <button class="btn-ghost" onclick="lotAnaClear()">지우기</button>
+        <button type="button" class="btn-ghost" onclick="lotAnaClear()">지우기</button>
       </div>
       <div class="ana-picks" id="lotAnaPicks"></div>
       <div class="ana-grid" id="lotAnaStats"></div>
@@ -161,7 +161,7 @@
       <div class="u-row-wrap">
         <input type="number" id="manualRound" class="search-box u-w76-h36" placeholder="회차" />
         <input type="text" id="manualNums" class="search-box u-flex1-h36-180" placeholder="로또 6개 번호 / 연금 1조" title="로또: 3,12,18,27,34,45 · 연금: 4-051131" />
-        <button class="pill-btn active u-h36" onclick="saveManualTicket()">저장</button>
+        <button type="button" class="pill-btn active u-h36" onclick="saveManualTicket()">저장</button>
       </div>
     </section>
 
@@ -202,8 +202,8 @@
         <span class="meta-time" id="lotTaxMeta">기타소득세 기준</span>
       </div>
       <div class="pill-row" role="group" aria-label="계산기 복권 종류">
-        <button class="pill-btn active" id="lotTaxBtnLotto" onclick="lotTaxSetType('lotto', this)">로또 6/45</button>
-        <button class="pill-btn" id="lotTaxBtnPension" onclick="lotTaxSetType('pension', this)">연금복권 720+</button>
+        <button type="button" class="pill-btn active" id="lotTaxBtnLotto" onclick="lotTaxSetType('lotto', this)">로또 6/45</button>
+        <button type="button" class="pill-btn" id="lotTaxBtnPension" onclick="lotTaxSetType('pension', this)">연금복권 720+</button>
       </div>
       <div id="lotTaxBody"></div>
       <p class="lt-note" id="lotTaxNote"></p>

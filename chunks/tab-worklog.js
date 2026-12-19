@@ -43,10 +43,10 @@ box.innerHTML = `
         <div class="wl-bars" id="wlBars"></div>
         <div class="wl-tool-row">
           <div class="pill-row wl-filter-row">
-            <button class="pill-btn active" onclick="wlSetFilter('all', this)">전체</button>
-            <button class="pill-btn" onclick="wlSetFilter('publish', this)">신규 발행</button>
-            <button class="pill-btn" onclick="wlSetFilter('improve', this)">수정·개선</button>
-            <button class="pill-btn" onclick="wlSetFilter('seo', this)">SEO·점검</button>
+            <button type="button" class="pill-btn active" onclick="wlSetFilter('all', this)">전체</button>
+            <button type="button" class="pill-btn" onclick="wlSetFilter('publish', this)">신규 발행</button>
+            <button type="button" class="pill-btn" onclick="wlSetFilter('improve', this)">수정·개선</button>
+            <button type="button" class="pill-btn" onclick="wlSetFilter('seo', this)">SEO·점검</button>
           </div>
           <input id="wlSearch" class="search-box" type="text" placeholder="작업 제목·내용 검색" oninput="wlApplyFilters()" />
           <span class="wl-tools-meta" id="wlFilterMeta"></span>
@@ -102,7 +102,7 @@ const all = document.querySelector("#wlTools .wl-tool-row .pill-btn");
 if (typeof wlSetFilter === "function" && all) wlSetFilter("all", all);
 const q = document.getElementById("wlSearch");
 if (q && q.value) { q.value = ""; if (typeof wlApplyFilters === "function") wlApplyFilters(); }
-} catch (e) {}
+} catch (e) { MC.warn("tab-worklog.js:105 wlJump", e); }
 }
 en.scrollIntoView({ behavior: v14Motion() ? "smooth" : "auto", block: "center" });
 en.classList.remove("is-flash2");
@@ -416,12 +416,12 @@ const rt = document.getElementById("wlRt");
 if (tgl && rt && !tgl.__wlBound) {
 tgl.__wlBound = true;
 const KEY = "money.wl.routine";
-try { if (localStorage.getItem(KEY) === "1") { rt.hidden = false; tgl.setAttribute("aria-expanded", "true"); } } catch (e) {}
+try { if (MC.store.get(KEY) === "1") { rt.hidden = false; tgl.setAttribute("aria-expanded", "true"); } } catch (e) { MC.warn("tab-worklog.js:419 wlOpsStart", e); }
 tgl.addEventListener("click", function () {
 const open = tgl.getAttribute("aria-expanded") === "true";
 tgl.setAttribute("aria-expanded", open ? "false" : "true");
 rt.hidden = open;
-try { localStorage.setItem(KEY, open ? "0" : "1"); } catch (e) {}
+try { MC.store.set(KEY, open ? "0" : "1"); } catch (e) { MC.warn("tab-worklog.js:424 wlOpsStart", e); }
 });
 }
 const cnt = document.getElementById("wlRtCount");
@@ -842,7 +842,7 @@ var ul = en.querySelector(".wl-ul");   // 본문을 옮기기 전에 잡아 둔�
 var cat = "improve";
 try {
 if (typeof wlClassify === "function") cat = wlClassify(title ? title.textContent : "", sum ? sum.textContent : "");
-} catch (e) {}
+} catch (e) { MC.warn("tab-worklog.js:845 twOne", e); }
 
 var rail = doc.createElement("div");
 rail.className = "tw-rail";
@@ -1060,7 +1060,7 @@ MC.registerBoot("v20", bootV20, 60);
 var run = function () {
 try { wlToolsStart(); } catch (e) { MC.warn("wl init tools", e); }
 try { wlOpsStart(); } catch (e) { MC.warn("wl init ops", e); }
-try { wlCatSync(); } catch (e) { MC.warn("wl init cat", e); }
+try { wlCatSync(wlOpsEntries()); } catch (e) { MC.warn("wl init cat", e); }
 };
 if (typeof loadWorklog === "function") Promise.resolve(loadWorklog()).then(run, run); else run();
 })();

@@ -7,7 +7,7 @@
     new PerformanceObserver(function (l) {
       l.getEntries().forEach(function (e) { if (!e.hadRecentInput) D.cls += e.value; });
     }).observe({ type: "layout-shift", buffered: true });
-  } catch (e) {}
+  } catch (e) { MC.warn("dashboard-app.js:10 global", e); }
 
   var W = "https://kr-stock-quote.money-quotes.workers.dev";
   var CODES = {
@@ -28,7 +28,7 @@
   var ORD = ["kiwoom", "isa", "toss", "okx", "mirae"];
   // 계좌 키 ↔ data.json latest·period_summary 키
   var PSKEY = { kiwoom: "kiwoom", isa: "kiwoom_isa", toss: "toss", okx: "okx", mirae: "mirae" };
-  var REDUCED = false; try { REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  var REDUCED = false; try { REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { MC.warn("dashboard-app.js:31 global", e); }
   function calm() { return REDUCED; }
   function sMask(t) { return (S.pv && /[0-9]/.test(String(t))) ? "\u2022\u2022\u2022" : t; }
   function pulse(el) { if (!el || calm()) return; el.classList.remove("valpulse"); void el.offsetWidth; el.classList.add("valpulse"); }
@@ -1574,7 +1574,7 @@
     if (!code) return;
     S.sel = code;
     S.mode = "stock";
-    try { syncDetailLinks(); } catch (e) {}
+    try { syncDetailLinks(); } catch (e) { MC.warn("dashboard-app.js:1577 selectStock", e); }
     paintSelRows();
     S.chartSig = "";
     drawChart(true);
@@ -1625,12 +1625,12 @@
   function openChartPicker() {
     var list = chartList(), n = list.length;
     var assetOn = !(S.mode === "stock" && S.sel);
-    var html = '<button class="bs-item cpk' + (assetOn ? " on" : "") + '" data-pick=""><span class="bi-chk">' + (assetOn ? "✓" : "") + '</span><span class="bi-l"><span class="bi-t">' + esc(assetTitle()) + '</span><span class="bi-s">' + (S.filter === "all" ? "전체 계좌 합산" : esc(ACCT[S.filter].label) + " 기준") + ' · 오늘 장중</span></span><span class="bi-v">' + mAmt(accTot()) + '원</span></button>';
+    var html = '<button type="button" class="bs-item cpk' + (assetOn ? " on" : "") + '" data-pick=""><span class="bi-chk">' + (assetOn ? "✓" : "") + '</span><span class="bi-l"><span class="bi-t">' + esc(assetTitle()) + '</span><span class="bi-s">' + (S.filter === "all" ? "전체 계좌 합산" : esc(ACCT[S.filter].label) + " 기준") + ' · 오늘 장중</span></span><span class="bi-v">' + mAmt(accTot()) + '원</span></button>';
     if (!n) html += '<div class="bs-note">보유 종목이 없습니다.</div>';
     list.forEach(function (h, i) {
       var on = S.mode === "stock" && S.sel === h.code;
       var g = selGroup(h.code), nm = g ? g.name : String(h.name).replace(/^\*/, "");
-      html += '<button class="bs-item cpk' + (on ? " on" : "") + '" data-pick="' + esc(h.code) + '"><span class="bi-chk">' + (on ? "✓" : "") + '</span><span class="bi-l"><span class="bi-t">' + esc(nm) + '</span><span class="bi-s">' + (i + 1) + ' / ' + n + ' · ' + esc(ACCT[h.acct].short) + ' · ' + esc(h.code || "") + '</span></span><span class="bi-v ' + cls(h.pct == null ? h.rt : h.pct) + '">' + (h.pct == null ? fp(h.rt, 2) : fp(h.pct, 2)) + '</span></button>';
+      html += '<button type="button" class="bs-item cpk' + (on ? " on" : "") + '" data-pick="' + esc(h.code) + '"><span class="bi-chk">' + (on ? "✓" : "") + '</span><span class="bi-l"><span class="bi-t">' + esc(nm) + '</span><span class="bi-s">' + (i + 1) + ' / ' + n + ' · ' + esc(ACCT[h.acct].short) + ' · ' + esc(h.code || "") + '</span></span><span class="bi-v ' + cls(h.pct == null ? h.rt : h.pct) + '">' + (h.pct == null ? fp(h.rt, 2) : fp(h.pct, 2)) + '</span></button>';
     });
     bsheetOpen("picker", "차트 종목 선택", html);
   }
@@ -1638,7 +1638,7 @@
     if (!code) return;
     // 60초 TTL — 한 번 받고 영원히 쓰지 않는다(장중 일봉·MA가 최신으로 유지된다)
     if (!force && S.candleCache[code] && Date.now() - (S.candleAt[code] || 0) < 60000) return;
-    fetch(W + "/?candles=" + encodeURIComponent(code), { cache: "no-store" })
+    MC.apiFetch(W + "/?candles=" + encodeURIComponent(code), { cache: "no-store" })
       .then(function (r) { if (!r.ok) throw new Error("candles " + r.status); return r.json(); })
       .then(function (j) {
         var c = j && j.candles ? j.candles[code] : null;
@@ -1658,7 +1658,7 @@
   function loadIntraday(code, force) {
     if (!code) return;
     if (!force && Date.now() - (S.intraAt[code] || 0) < 30000) return;
-    fetch(W + "/?chart=" + encodeURIComponent(code) + "&bars=1m", { cache: "no-store" })
+    MC.apiFetch(W + "/?chart=" + encodeURIComponent(code) + "&bars=1m", { cache: "no-store" })
       .then(function (r) { if (!r.ok) throw new Error("chart " + r.status); return r.json(); })
       .then(function (j) {
         S.intra[code] = (j && j.charts ? j.charts[code] : null) || null;
@@ -1856,7 +1856,7 @@
     }
   }
   function loadOkx() {
-    fetch("https://www.okx.com/api/v5/market/candles?instId=BTC-USDT&bar=1Dutc&limit=40", { cache: "no-store" })
+    MC.apiFetch("https://www.okx.com/api/v5/market/candles?instId=BTC-USDT&bar=1Dutc&limit=40", { cache: "no-store" })
       .then(function (r) { if (!r.ok) throw new Error("okx " + r.status); return r.json(); })
       .then(function (j) {
         var rows = (j.data || []).filter(function (x) { return Array.isArray(x) && String(x[8]) === "1"; });
@@ -1881,7 +1881,7 @@
   }
   function pollBtc() {
     if (document.hidden) return;
-    fetch("https://www.okx.com/api/v5/market/ticker?instId=BTC-USDT", { cache: "no-store" })
+    MC.apiFetch("https://www.okx.com/api/v5/market/ticker?instId=BTC-USDT", { cache: "no-store" })
       .then(function (r) { return r.json(); })
       .then(function (j) {
         var d = (j.data || [])[0];
@@ -1893,7 +1893,7 @@
         paintCoin(); btcLive(); gpfTick();
         tapeBtc();
       })
-      .catch(function () {});
+      .catch(function (er) { MC.warn("promise catch", er); });
   }
   function tapeBtc() {
     if (!S.okx.px) return;
@@ -2153,7 +2153,7 @@
   function gpfMd(ymd) { return String(ymd || "").slice(5).replace("-", "/"); }
   function gpfHistStore() {
     if (!GPF.store) {
-      try { GPF.store = JSON.parse(localStorage.getItem(GPF.key) || "{}") || {}; } catch (e) { GPF.store = {}; }
+      try { GPF.store = JSON.parse(MC.store.get(GPF.key) || "{}") || {}; } catch (e) { GPF.store = {}; }
     }
     return GPF.store;
   }
@@ -2162,7 +2162,7 @@
     st[key] = st[key] || {};
     var dirty = false;
     rows.forEach(function (r) { if (st[key][r.d] !== r.c) { st[key][r.d] = r.c; dirty = true; } });
-    if (dirty) { try { localStorage.setItem(GPF.key, JSON.stringify(st)); } catch (e) {} }
+    if (dirty) { try { MC.store.set(GPF.key, JSON.stringify(st)); } catch (e) { MC.warn("dashboard-app.js:2165 gpfHistKeep", e); } }
   }
   function gpfBars(key, now) {
     var hol = (GPF.seed && Array.isArray(GPF.seed.holidays) && GPF.seed.holidays.length) ? GPF.seed.holidays.slice() : GPF_HOL;
@@ -2414,8 +2414,8 @@
   var NT = { on: false, primed: false, timer: null, kw: null, kwAt: 0, hit: {}, actx: null, icon: null, tmr: null };
   var NTK = "money.noti.v1", NTH = "money.noti.hit.v1";
 
-  function ntSave() { try { localStorage.setItem(NTK, NT.on ? "1" : "0"); } catch (e) {} }
-  function ntSaveHit() { try { localStorage.setItem(NTH, JSON.stringify(NT.hit)); } catch (e) {} }
+  function ntSave() { try { MC.store.set(NTK, NT.on ? "1" : "0"); } catch (e) { MC.warn("dashboard-app.js:2417 ntSave", e); } }
+  function ntSaveHit() { try { MC.store.set(NTH, JSON.stringify(NT.hit)); } catch (e) { MC.warn("dashboard-app.js:2418 ntSaveHit", e); } }
   function ntDenied() { return ("Notification" in window) && Notification.permission === "denied"; }
   function ntBtn() {
     var b = $id("alertBtn"), l = $id("alertLbl");
@@ -2477,7 +2477,7 @@
         o.connect(g); g.connect(a.destination);
         o.start(t0 + n[1]); o.stop(t0 + n[1] + 0.38);
       });
-    } catch (e) {}
+    } catch (e) { MC.warn("dashboard-app.js:2480 ntDing", e); }
   }
   function ntToast(kind, title, body) {
     var el = $id("ntoast");
@@ -2497,15 +2497,15 @@
   function ntFire(kind, title, body, tag) {
     ntToast(kind, title, body);
     ntDing(kind);
-    try { ntLogPush(kind, title, body); } catch (e) {}
+    try { ntLogPush(kind, title, body); } catch (e) { MC.warn("dashboard-app.js:2500 ntFire", e); }
     D.nt = D.nt || { kw: 0, tick: 0, fire: 0 };
     D.nt.fire++;
     if (!NT.on || !("Notification" in window) || Notification.permission !== "granted") return;
     try {
       var n = new Notification(title, { body: body, icon: ntIconImg(), tag: tag || "money-" + kind,
         lang: "ko-KR", silent: true });
-      setTimeout(function () { try { n.close(); } catch (e) {} }, 15000);
-      n.onclick = function () { try { window.focus(); } catch (e) {} try { n.close(); } catch (e) {} };
+      setTimeout(function () { try { n.close(); } catch (e) { MC.warn("dashboard-app.js:2507 ntFire", e); } }, 15000);
+      n.onclick = function () { try { window.focus(); } catch (e) { MC.warn("dashboard-app.js:2508 ntFire", e); } try { n.close(); } catch (e) { MC.warn("dashboard-app.js:2508 ntFire", e); } };
     } catch (e) { D.errors.push("noti: " + e.message); }
   }
   /* 이름(* 제거) 기준 합산 — 미수 표시(*나노신소재)가 붙었다 떨어져도 같은 종목으로 본다 */
@@ -2550,7 +2550,7 @@
     fetch("kiwoom_live.json?nt=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) { if (j) ntApplyKw(j); })
-      .catch(function () {});
+      .catch(function (er) { MC.warn("promise catch", er); });
   }
   /* 목표 +7% — 키움 일반 보유 종목의 수량 가중 평단 대비. 종목·목표가당 한 번만 알린다 */
   function ntCheckTargets(seed) {
@@ -2580,10 +2580,10 @@
     var codes = [];
     S.hold.forEach(function (h) { if (h.acct === "kiwoom" && h.code && codes.indexOf(h.code) < 0) codes.push(h.code); });
     if (!codes.length) return;
-    fetch(W + "/?codes=" + codes.join(","), { cache: "no-store" })
+    MC.apiFetch(W + "/?codes=" + codes.join(","), { cache: "no-store" })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) { if (j && j.quotes) { Object.assign(S.quotes, j.quotes); ntCheckTargets(false); } })
-      .catch(function () {});
+      .catch(function (er) { MC.warn("promise catch", er); });
   }
   function ntTick() {
     if (!NT.on) return;
@@ -2635,7 +2635,7 @@
       if (arr.indexOf(h.code) < 0) arr.push(h.code);
     });
     if (!codes.length && !us.length) return;
-    fetch(W + "/?" + (codes.length ? "codes=" + codes.join(",") + "&" : "") + "indices=1"
+    MC.apiFetch(W + "/?" + (codes.length ? "codes=" + codes.join(",") + "&" : "") + "indices=1"
       + (us.length ? "&us=" + us.join(",") : ""), { cache: "no-store" })
       .then(function (r) { if (!r.ok) throw new Error("quote " + r.status); return r.json(); })
       .then(function (j) {
@@ -2748,10 +2748,10 @@
     if ($id("inspAll")) $id("inspAll").addEventListener("click", resetAll);
     if ($id("scrim")) $id("scrim").addEventListener("click", closeSheet);
     window.addEventListener("keydown", onKey);
-    window.addEventListener("resize", function () {
+    MC.onResize(function () {
       clearTimeout(S.rz);
       S.rz = setTimeout(function () { drawChart(true); drawBtcMini(); }, 120);
-    });
+    })
     if (window.ResizeObserver) {
       S.ro = new ResizeObserver(function () {
         clearTimeout(S.roT);
@@ -2799,7 +2799,7 @@
       b.hidden = !b.hidden;
       if (!b.hidden) {
         var ta = $id("inspMemoTa");
-        if (ta) { ta.value = (S.sel && S.memo[S.sel]) || ""; setTimeout(function () { try { ta.focus({ preventScroll: true }); b.scrollIntoView({ block: "nearest" }); } catch (e) {} }, 20); }
+        if (ta) { ta.value = (S.sel && S.memo[S.sel]) || ""; setTimeout(function () { try { ta.focus({ preventScroll: true }); b.scrollIntoView({ block: "nearest" }); } catch (e) { MC.warn("dashboard-app.js:2802 bind", e); } }, 20); }
       }
     });
     $id("inspAlertBtn").addEventListener("click", function () {
@@ -2807,7 +2807,7 @@
       if (b) b.hidden = false;
       var ta = $id("inspMemoTa");
       if (ta && S.sel) ta.value = S.memo[S.sel] || "";
-      if (b) setTimeout(function () { try { b.scrollIntoView({ block: "nearest" }); } catch (e) {} }, 20);
+      if (b) setTimeout(function () { try { b.scrollIntoView({ block: "nearest" }); } catch (e) { MC.warn("dashboard-app.js:2810 bind", e); } }, 20);
     });
     $id("inspMemoSave").addEventListener("click", function () {
       if (!S.sel) return;
@@ -2821,7 +2821,7 @@
     var imta = $id("inspMemoTa");
     if (imta) imta.addEventListener("focus", function () {
       // 모바일 키보드가 올라와도 메모 입력란이 가려지지 않게 시트 안에서 가운데로
-      setTimeout(function () { try { imta.scrollIntoView({ block: "center" }); } catch (e) {} }, 260);
+      setTimeout(function () { try { imta.scrollIntoView({ block: "center" }); } catch (e) { MC.warn("dashboard-app.js:2824 bind", e); } }, 260);
     });
     $id("inspAlertClear").addEventListener("click", function () {
       if (!S.sel) return;
@@ -2890,9 +2890,9 @@
       if (el2) { el2.hidden = true; el2.setAttribute("aria-modal", "false"); }
       if (sc) sc.hidden = true;
       var lf = S.lastFocus;
-      if (lf && lf.focus) { try { lf.focus({ preventScroll: true }); } catch (e) {} }
+      if (lf && lf.focus) { try { lf.focus({ preventScroll: true }); } catch (e) { MC.warn("dashboard-app.js:2893 closeInspector", e); } }
     }, 230);
-    try { syncUrl(); } catch (e) {}
+    try { syncUrl(); } catch (e) { MC.warn("dashboard-app.js:2895 closeInspector", e); }
     paintInspector(true);
   }
   /* M28 — 시트만 내린다(고른 종목·차트는 그대로). '↺ 자산추이로' 만 선택을 푼다 */
@@ -2926,7 +2926,7 @@
     openFind(false);
     setFilter("all");
     closeInspector();
-    if (back) { try { history.back(); } catch (e) {} }
+    if (back) { try { history.back(); } catch (e) { MC.warn("dashboard-app.js:2929 resetAll", e); } }
     paintSelRows();
     drawChart(true);
     paintBar();
@@ -2951,8 +2951,8 @@
     if (!was) {
       S.lastFocus = document.activeElement;
       // M7/M11 — 뒤로가기는 시트만 닫고, URL 에 ?code= 를 남겨 딥링크로 재진입한다
-      if (!S.restoring) { try { history.pushState({ insp: code, m: 1 }, "", urlState()); S.pushed = true; } catch (e) {} }
-      if (modal) setTimeout(function () { var x = $id("inspX"); if (x) { try { x.focus({ preventScroll: true }); } catch (e) {} } }, 40);
+      if (!S.restoring) { try { history.pushState({ insp: code, m: 1 }, "", urlState()); S.pushed = true; } catch (e) { MC.warn("dashboard-app.js:2954 openInspector", e); } }
+      if (modal) setTimeout(function () { var x = $id("inspX"); if (x) { try { x.focus({ preventScroll: true }); } catch (e) { MC.warn("dashboard-app.js:2955 openInspector", e); } } }, 40);
     }
   }
   /* 같은 종목코드가 여러 행(나노신소재 / *나노신소재)일 수 있다 — 인스펙터는 그 코드 전체를 수량 가중으로 합쳐
@@ -3076,7 +3076,7 @@
     if (!box) return;
     box.hidden = !on;
     $id("thBar").classList.toggle("searching", on);
-    if (on) setTimeout(function () { var q = $id("q"); if (q) q.focus(); }, 0);
+    if (on) Promise.resolve().then(function () { var q = $id("q"); if (q) q.focus(); });
     else { var q2 = $id("q"); if (q2) q2.value = ""; setQuery(""); }
   }
   function setBars(v) {
@@ -3165,7 +3165,7 @@
     var a = ev.target && ev.target.closest ? ev.target.closest('a[href^="index.html"]') : null;
     if (!a || a.classList.contains("bs-item")) return;
     ev.preventDefault();
-    try { sessionStorage.setItem("money.acc", S.filter); } catch (e) {}
+    try { sessionStorage.setItem("money.acc", S.filter); } catch (e) { MC.warn("dashboard-app.js:3168 syncDetailLinks", e); }
     location.href = detailHref();
   });
   function refreshNow(quiet) {
@@ -3260,16 +3260,16 @@
       bs[i].classList.toggle("on", on);
       bs[i].setAttribute("aria-pressed", on ? "true" : "false");
     }
-    try { localStorage.setItem(VW, S.view); } catch (e) {}
+    try { MC.store.set(VW, S.view); } catch (e) { MC.warn("dashboard-app.js:3263 setView", e); }
     syncUrl();
     if (!quiet) {
-      try { if (S.view === "glance") window.scrollTo(0, 0); else window.scrollTo(0, 0); } catch (e) {}
-      setTimeout(function () {
+      try { if (S.view === "glance") window.scrollTo(0, 0); else window.scrollTo(0, 0); } catch (e) { MC.warn("dashboard-app.js:3266 setView", e); }
+      Promise.resolve().then(function () {
         S.chartSig = ""; drawChart(true); drawBtcMini(); paintCd();
         moveSegInk();
         if (S.view === "all") { paintHeatmap(); drawHomeSpark(); }
         if (S.seg === "home") paintHome(true);
-      }, 0);
+      });
     }
   }
   function setSeg(sg, quiet) {
@@ -3285,19 +3285,19 @@
       bs[i].setAttribute("aria-selected", on ? "true" : "false");
     }
     moveSegInk();
-    try { localStorage.setItem(SGK, S.seg); } catch (e) {}
+    try { MC.store.set(SGK, S.seg); } catch (e) { MC.warn("dashboard-app.js:3288 setSeg", e); }
     if (!quiet) { pushNav(); animateSeg(); }
-    setTimeout(function () {
+    Promise.resolve().then(function () {
       S.chartSig = "";
       if (S.seg === "chart" || S.seg === "hold") drawChart(true);
       if (S.seg === "gp") { drawBtcMini(); paintGp(); }
       if (S.seg === "hold") { paintRows(); if (S.hmapOn) paintHeatmap(); }
       if (S.seg === "home") { paintHome(true); moveSegInk(); }
       loadVisibleSparks();
-    }, 0);
+    });
   }
   function syncUrl() {
-    try { syncDetailLinks(); } catch (e) {}
+    try { syncDetailLinks(); } catch (e) { MC.warn("dashboard-app.js:3300 syncUrl", e); }
     try {
       var u = urlState();
       history.replaceState(history.state || null, "", u);
@@ -3305,7 +3305,7 @@
       sessionStorage.setItem("money.rng", S.rng);
       sessionStorage.setItem("money.seg", S.seg);
       sessionStorage.setItem("money.view", S.view);
-    } catch (e) {}
+    } catch (e) { MC.warn("dashboard-app.js:3308 syncUrl", e); }
   }
   function applyTheme(t, quiet) {
     t = t === "light" ? "light" : "dark";
@@ -3334,14 +3334,14 @@
   /* ── B6 · B12 · 현금/예수금 · 잔고 미수신 경고 바 ──────────────── */
   function dayKey() { var t = kst(); return t.getFullYear() + "-" + p2(t.getMonth() + 1) + "-" + p2(t.getDate()); }
   function seenCodes() {
-    try { var j = JSON.parse(localStorage.getItem(SEEN) || "{}"); return j.d === dayKey() ? (j.codes || []) : []; }
+    try { var j = JSON.parse(MC.store.get(SEEN) || "{}"); return j.d === dayKey() ? (j.codes || []) : []; }
     catch (e) { return []; }
   }
   function rememberCodes() {
     var codes = [];
     S.hold.forEach(function (h) { if (h.acct === "kiwoom" || h.acct === "isa") codes.push(h.code); });
     if (!codes.length) return;
-    try { localStorage.setItem(SEEN, JSON.stringify({ d: dayKey(), codes: codes })); } catch (e) {}
+    try { MC.store.set(SEEN, JSON.stringify({ d: dayKey(), codes: codes })); } catch (e) { MC.warn("dashboard-app.js:3344 rememberCodes", e); }
   }
   function paintCash() {
     var bar = $id("cashBar");
@@ -3382,7 +3382,7 @@
       setTxt(bd, dead.length ? "잔고 미수신" : (NET.fail >= 2 ? "오프라인" : "실시간"));
       bd.className = "dbadge" + (dead.length || NET.fail >= 2 ? " warn" : "");
     }
-    try { isaStaleBadge(); } catch (e) {}
+    try { isaStaleBadge(); } catch (e) { MC.warn("dashboard-app.js:3385 paintCash", e); }
   }
   var NET = { fail: 0, since: 0, timer: null };
   function netFail(msg) {
@@ -3424,20 +3424,20 @@
         if (d.fx) S.fx = d.fx;
         applyTicks();
       };
-    } catch (e) {}
+    } catch (e) { MC.warn("dashboard-app.js:3427 bcInit", e); }
   }
   function bcSend() {
     if (!S.bc) return;
     try { S.bc.postMessage({ type: "quotes", at: Date.now(), quotes: S.quotes, us: S.us, idx: S.idx, fx: S.fx }); }
-    catch (e) {}
+    catch (e) { MC.warn("dashboard-app.js:3432 bcSend", e); }
   }
   /* ── M32 · 종목 메모 · 이 가격 알림 ──────────────────────────── */
   function loadStore() {
-    try { S.memo = JSON.parse(localStorage.getItem(MOK) || "{}") || {}; } catch (e) { S.memo = {}; }
-    try { S.calert = JSON.parse(localStorage.getItem(CAK) || "{}") || {}; } catch (e) { S.calert = {}; }
+    try { S.memo = JSON.parse(MC.store.get(MOK) || "{}") || {}; } catch (e) { S.memo = {}; }
+    try { S.calert = JSON.parse(MC.store.get(CAK) || "{}") || {}; } catch (e) { S.calert = {}; }
   }
-  function saveMemo() { try { localStorage.setItem(MOK, JSON.stringify(S.memo)); } catch (e) {} }
-  function saveCalert() { try { localStorage.setItem(CAK, JSON.stringify(S.calert)); } catch (e) {} }
+  function saveMemo() { try { MC.store.set(MOK, JSON.stringify(S.memo)); } catch (e) { MC.warn("dashboard-app.js:3439 saveMemo", e); } }
+  function saveCalert() { try { MC.store.set(CAK, JSON.stringify(S.calert)); } catch (e) { MC.warn("dashboard-app.js:3440 saveCalert", e); } }
   function setCalert(code, pct) {
     var g = selGroup(code);
     if (!g || !(g.px > 0)) return;
@@ -3547,7 +3547,7 @@
   }
   /* ── M7 · 안드로이드 뒤로가기 = 인스펙터만 닫기 ───────────────── */
   function closeByBack(fn) {
-    if (S.pushed) { S.pushed = false; try { history.back(); } catch (e) {} }
+    if (S.pushed) { S.pushed = false; try { history.back(); } catch (e) { MC.warn("dashboard-app.js:3550 closeByBack", e); } }
     fn();
   }
   /* M32 — 목표가 % 프리셋(4개)을 시트에 붙인다 */
@@ -3591,29 +3591,29 @@
   /* ══ v43 · 인사이트 · 홈 · 시트 · 제스처 · 내비게이션 ═════════════════ */
   function savePrefs() {
     try {
-      localStorage.setItem("money.hf.v1", JSON.stringify(S.hfilter || {}));
-      localStorage.setItem("money.cols.v1", JSON.stringify(S.cols || {}));
-    } catch (e) {}
+      MC.store.set("money.hf.v1", JSON.stringify(S.hfilter || {}));
+      MC.store.set("money.cols.v1", JSON.stringify(S.cols || {}));
+    } catch (e) { MC.warn("dashboard-app.js:3596 savePrefs", e); }
   }
   function loadPrefs() {
-    try { var hf = JSON.parse(localStorage.getItem("money.hf.v1") || "{}"); if (hf && typeof hf === "object") S.hfilter = hf; } catch (e) {}
+    try { var hf = JSON.parse(MC.store.get("money.hf.v1") || "{}"); if (hf && typeof hf === "object") S.hfilter = hf; } catch (e) { MC.warn("dashboard-app.js:3599 loadPrefs", e); }
     delete S.hfilter.dom; delete S.hfilter.us;   // v51 — 저장된 옛 국내/해외 토글이 보이지 않는 필터로 남지 않게
-    try { var cl = JSON.parse(localStorage.getItem("money.cols.v1") || "null"); if (cl && typeof cl === "object") S.cols = cl; } catch (e) {}
+    try { var cl = JSON.parse(MC.store.get("money.cols.v1") || "null"); if (cl && typeof cl === "object") S.cols = cl; } catch (e) { MC.warn("dashboard-app.js:3601 loadPrefs", e); }
     try {
-      if (localStorage.getItem("money.hview.v1") === "hmap") {
+      if (MC.store.get("money.hview.v1") === "hmap") {
         S.hmapOn = true;
         var app = document.querySelector(".app"); if (app) app.classList.add("hmap-on");
         var hb = $id("hmap"); if (hb) hb.classList.add("on");
         var b = $id("btnView"); if (b) b.textContent = "표";
       }
-    } catch (e) {}
+    } catch (e) { MC.warn("dashboard-app.js:3609 loadPrefs", e); }
   }
-  function ntLogs() { try { return JSON.parse(localStorage.getItem("money.ntlog.v1") || "[]") || []; } catch (e) { return []; } }
+  function ntLogs() { try { return JSON.parse(MC.store.get("money.ntlog.v1") || "[]") || []; } catch (e) { return []; } }
   function ntLogPush(kind, title, body) {
     var l = ntLogs();
     l.unshift({ k: kind, t: title, b: body, a: Date.now(), r: false });
     l = l.slice(0, 60);
-    try { localStorage.setItem("money.ntlog.v1", JSON.stringify(l)); } catch (e) {}
+    try { MC.store.set("money.ntlog.v1", JSON.stringify(l)); } catch (e) { MC.warn("dashboard-app.js:3616 ntLogPush", e); }
     updateAlertBadge();
     if (S.sheet === "alert") openAlertSheet(true);
   }
@@ -3638,7 +3638,7 @@
     void sh.offsetWidth;
     sc.classList.add("on"); sh.classList.add("on");
     if (!keep && !was && !S.restoring && !S.sheetPushed) {
-      try { history.pushState({ sheet: name, m: 1 }, "", urlState()); S.sheetPushed = true; } catch (e) {}
+      try { history.pushState({ sheet: name, m: 1 }, "", urlState()); S.sheetPushed = true; } catch (e) { MC.warn("dashboard-app.js:3641 bsheetOpen", e); }
     }
   }
   function bsheetClose(fromPop) {
@@ -3652,13 +3652,13 @@
       if (sc) sc.hidden = true;
     }, 230);
     if (fromPop) { S.sheetPushed = false; return; }
-    if (S.sheetPushed) { S.sheetPushed = false; S.ignorePop = true; try { history.back(); } catch (e) {} }
+    if (S.sheetPushed) { S.sheetPushed = false; S.ignorePop = true; try { history.back(); } catch (e) { MC.warn("dashboard-app.js:3655 bsheetClose", e); } }
   }
   function openAccSheet() {
-    var html = '<button class="bs-item' + (S.filter === "all" ? " on" : "") + '" data-acc="all"><span class="bi-chk">' + (S.filter === "all" ? "✓" : "") + '</span><span class="bi-l"><span class="bi-t">전체 ' + ORD.length + '계좌</span><span class="bi-s">모든 계좌 합산</span></span><span class="bi-v">' + mAmt(S.tot) + '원</span></button>';
+    var html = '<button type="button" class="bs-item' + (S.filter === "all" ? " on" : "") + '" data-acc="all"><span class="bi-chk">' + (S.filter === "all" ? "✓" : "") + '</span><span class="bi-l"><span class="bi-t">전체 ' + ORD.length + '계좌</span><span class="bi-s">모든 계좌 합산</span></span><span class="bi-v">' + mAmt(S.tot) + '원</span></button>';
     ORD.forEach(function (k) {
       var v = S.byAcct[k] || 0, t = todayOf(k), w = S.tot ? v / S.tot * 100 : 0;
-      html += '<button class="bs-item' + (S.filter === k ? " on" : "") + '" data-acc="' + k + '"><span class="bi-chk">' + (S.filter === k ? "✓" : "") + '</span><span class="bi-l"><span class="bi-t">' + esc(ACCT[k].label) + '</span><span class="bi-s">오늘 ' + fp(t.pct, 2) + ' · 비중 ' + w.toFixed(1) + '%</span></span><span class="bi-v ' + cls(t.krw) + '">' + mAmt(v) + '원</span></button>';
+      html += '<button type="button" class="bs-item' + (S.filter === k ? " on" : "") + '" data-acc="' + k + '"><span class="bi-chk">' + (S.filter === k ? "✓" : "") + '</span><span class="bi-l"><span class="bi-t">' + esc(ACCT[k].label) + '</span><span class="bi-s">오늘 ' + fp(t.pct, 2) + ' · 비중 ' + w.toFixed(1) + '%</span></span><span class="bi-v ' + cls(t.krw) + '">' + mAmt(v) + '원</span></button>';
     });
     html += '<div class="bs-note">계좌를 고르면 홈·보유·차트가 이 계좌 기준으로 바뀝니다.</div>';
     bsheetOpen("acc", "계좌 선택", html);
@@ -3667,12 +3667,12 @@
     var g = selGroup(code); if (!g) return;
     S.sheetCode = code;
     var html = '<div class="bs-sec">' + esc(g.name) + ' · ' + esc(g.code || "") + ' · ' + esc(g.label) + '</div>'
-      + '<button class="bs-item" data-act="chart"><span class="bi-l"><span class="bi-t">차트 보기</span><span class="bi-s">일봉 · 평단선 · 목표선</span></span></button>'
-      + '<button class="bs-item" data-act="memo"><span class="bi-l"><span class="bi-t">메모</span><span class="bi-s">' + (S.memo[code] ? "메모 있음" : "이 기기에 저장") + '</span></span></button>'
-      + '<button class="bs-item" data-act="alert3"><span class="bi-l"><span class="bi-t">가격 알림 +3%</span><span class="bi-s">' + mAmt(Math.round(g.px * 1.03)) + '원 이상</span></span></button>'
-      + '<button class="bs-item" data-act="alert5"><span class="bi-l"><span class="bi-t">가격 알림 +5%</span><span class="bi-s">' + mAmt(Math.round(g.px * 1.05)) + '원 이상</span></span></button>'
-      + '<button class="bs-item" data-act="alert7"><span class="bi-l"><span class="bi-t">가격 알림 +7%</span><span class="bi-s">' + mAmt(Math.round(g.px * 1.07)) + '원 이상</span></span></button>'
-      + '<button class="bs-item" data-act="copy"><span class="bi-l"><span class="bi-t">종목 코드 복사</span><span class="bi-s">' + esc(g.code || "") + '</span></span></button>'
+      + '<button type="button" class="bs-item" data-act="chart"><span class="bi-l"><span class="bi-t">차트 보기</span><span class="bi-s">일봉 · 평단선 · 목표선</span></span></button>'
+      + '<button type="button" class="bs-item" data-act="memo"><span class="bi-l"><span class="bi-t">메모</span><span class="bi-s">' + (S.memo[code] ? "메모 있음" : "이 기기에 저장") + '</span></span></button>'
+      + '<button type="button" class="bs-item" data-act="alert3"><span class="bi-l"><span class="bi-t">가격 알림 +3%</span><span class="bi-s">' + mAmt(Math.round(g.px * 1.03)) + '원 이상</span></span></button>'
+      + '<button type="button" class="bs-item" data-act="alert5"><span class="bi-l"><span class="bi-t">가격 알림 +5%</span><span class="bi-s">' + mAmt(Math.round(g.px * 1.05)) + '원 이상</span></span></button>'
+      + '<button type="button" class="bs-item" data-act="alert7"><span class="bi-l"><span class="bi-t">가격 알림 +7%</span><span class="bi-s">' + mAmt(Math.round(g.px * 1.07)) + '원 이상</span></span></button>'
+      + '<button type="button" class="bs-item" data-act="copy"><span class="bi-l"><span class="bi-t">종목 코드 복사</span><span class="bi-s">' + esc(g.code || "") + '</span></span></button>'
       + '<a class="bs-item" href="index.html?code=' + encodeURIComponent(g.code || "") + '"><span class="bi-l"><span class="bi-t">상세보기</span><span class="bi-s">index.html 새 화면</span></span></a>';
     bsheetOpen("action", "빠른 작업", html);
   }
@@ -3681,10 +3681,10 @@
     var hf = [["up", "수익 중"], ["down", "손실 중"], ["isa", "ISA"], ["pen", "연금(토스·미래)"]];
     var cols = [["avg", "평단"], ["px", "현재가"], ["pct", "오늘"], ["rt", "수익률"], ["ev", "평가금"], ["wt", "비중"]];
     return '<div class="bs-sec">필터</div><div class="bs-grid">' + hf.map(function (x) {
-        return '<button class="bs-btn ' + (S.hfilter[x[0]] ? "on" : "") + '" data-hf="' + x[0] + '">' + x[1] + "</button>";
+        return '<button type="button" class="bs-btn ' + (S.hfilter[x[0]] ? "on" : "") + '" data-hf="' + x[0] + '">' + x[1] + "</button>";
       }).join("") + "</div>"
       + '<div class="bs-sec">열 선택</div><div class="bs-grid">' + cols.map(function (x) {
-        return '<button class="bs-btn ' + ((!S.cols || S.cols[x[0]] !== false) ? "on" : "") + '" data-col="' + x[0] + '">' + x[1] + "</button>";
+        return '<button type="button" class="bs-btn ' + ((!S.cols || S.cols[x[0]] !== false) ? "on" : "") + '" data-col="' + x[0] + '">' + x[1] + "</button>";
       }).join("") + "</div>"
       + '<div class="bs-note">정렬은 표 헤더(평단·현재가·오늘·수익률·평가금·비중)를 눌러 바꿉니다. 설정은 이 기기에 저장됩니다.</div>';
   }
@@ -3706,7 +3706,7 @@
       var cats = [["all", "전체"], ["stock", "주식"], ["crypto", "코인"], ["seo", "SEO"], ["lottery", "복권"], ["system", "시스템"], ["briefing", "브리핑"]];
       var catName = NCAT;
       var html = '<div class="bs-sec" style="display:flex;gap:5px;flex-wrap:wrap">' + cats.map(function (c) {
-        return '<button class="bs-btn ' + (S.jFilter === c[0] ? "on" : "") + '" style="min-height:38px;padding:0 9px;font-size:12px" data-jcat="' + c[0] + '">' + c[1] + "</button>";
+        return '<button type="button" class="bs-btn ' + (S.jFilter === c[0] ? "on" : "") + '" style="min-height:38px;padding:0 9px;font-size:12px" data-jcat="' + c[0] + '">' + c[1] + "</button>";
       }).join("") + "</div>";
       var filtered = [];
       all.forEach(function (n, i) { if (S.jFilter === "all" || noteCat(n) === S.jFilter) filtered.push({ n: n, i: i }); });
@@ -3714,7 +3714,7 @@
       filtered.slice(0, 60).forEach(function (o) {
         var n = o.n, i = o.i, t = String(n.created_at || ""), hm = t.length >= 16 ? t.slice(5, 10) + " " + t.slice(11, 16) : "";
         var title = maskMoney(String(n.title || "").replace(/^\s*\[[^\]]*\]\s*/, ""));
-        html += '<button class="bs-item bs-jlist" data-jidx="' + i + '"><span class="bi-l"><span class="bi-t">' + esc(title) + '</span><span class="bi-s">' + esc(hm) + " · " + esc(catName[noteCat(n)] || noteCat(n)) + "</span></span></button>";
+        html += '<button type="button" class="bs-item bs-jlist" data-jidx="' + i + '"><span class="bi-l"><span class="bi-t">' + esc(title) + '</span><span class="bi-s">' + esc(hm) + " · " + esc(catName[noteCat(n)] || noteCat(n)) + "</span></span></button>";
       });
       bsheetOpen("journal", "방글이 작업일지", html, null, S.sheet === "journal");
       return;
@@ -3722,7 +3722,7 @@
     var n2 = all[idx], t2 = String(n2.created_at || "");
     var title2 = maskMoney(String(n2.title || "").replace(/^\s*\[[^\]]*\]\s*/, ""));
     var body = String(n2.full_text || n2.body || n2.text || "").replace(/^\s*\[[^\]]*\]\s*/, "");
-    var html2 = '<div class="bs-detail"><h4>' + esc(title2) + '</h4><div class="bm">' + esc(t2.replace("T", " ").slice(0, 16)) + " · " + esc(NCAT[noteCat(n2)] || noteCat(n2)) + "</div><p>" + esc(maskMoney(body)) + '</p><div class="tags"><button class="bs-btn" data-jidx="list" style="min-height:40px">← 목록으로</button></div></div>';
+    var html2 = '<div class="bs-detail"><h4>' + esc(title2) + '</h4><div class="bm">' + esc(t2.replace("T", " ").slice(0, 16)) + " · " + esc(NCAT[noteCat(n2)] || noteCat(n2)) + "</div><p>" + esc(maskMoney(body)) + '</p><div class="tags"><button type="button" class="bs-btn" data-jidx="list" style="min-height:40px">← 목록으로</button></div></div>';
     bsheetOpen("journal", "작업일지 상세", html2, null, S.sheet === "journal");
   }
   function openSeoSheet() {
@@ -3783,7 +3783,7 @@
   }
   function openAlertSheet(keep) {
     var logs = ntLogs();
-    var html = '<div class="bs-grid"><button class="bs-btn ' + (NT.on ? "on" : "") + '" data-act="nToggle">윈도우 알림 ' + (NT.on ? "ON" : "OFF") + '</button><button class="bs-btn" data-act="nTest">테스트 알림</button></div>';
+    var html = '<div class="bs-grid"><button type="button" class="bs-btn ' + (NT.on ? "on" : "") + '" data-act="nToggle">윈도우 알림 ' + (NT.on ? "ON" : "OFF") + '</button><button type="button" class="bs-btn" data-act="nTest">테스트 알림</button></div>';
     var ca = Object.keys(S.calert || {});
     html += '<div class="bs-sec">가격 알림 (' + ca.length + ")</div>";
     if (!ca.length) html += '<div class="bs-note">설정된 가격 알림이 없습니다. 종목 시트의 ‘가격 알림’에서 +3/+5/+7%로 걸 수 있습니다.</div>';
@@ -3791,9 +3791,9 @@
       var a = S.calert[code], g = null;
       S.hold.forEach(function (h) { if (h.code === code && !g) g = h; });
       var nm = g ? g.name : code, px = Math.abs(n0(a.px));
-      html += '<div class="bs-kv"><span>' + esc(nm) + " · " + mAmt(px) + "원 " + (n0(a.px) >= 0 ? "이상" : "이하") + (a.done ? " (완료)" : "") + '</span><button class="bs-btn" style="min-height:36px" data-ca="' + esc(code) + '">해제</button></div>';
+      html += '<div class="bs-kv"><span>' + esc(nm) + " · " + mAmt(px) + "원 " + (n0(a.px) >= 0 ? "이상" : "이하") + (a.done ? " (완료)" : "") + '</span><button type="button" class="bs-btn" style="min-height:36px" data-ca="' + esc(code) + '">해제</button></div>';
     });
-    html += '<div class="bs-sec">알림 기록 (' + logs.length + ")" + (logs.length ? ' <button class="bs-btn" style="min-height:30px;padding:0 8px;font-size:11px" data-act="nRead">모두 읽음</button>' : "") + "</div>";
+    html += '<div class="bs-sec">알림 기록 (' + logs.length + ")" + (logs.length ? ' <button type="button" class="bs-btn" style="min-height:30px;padding:0 8px;font-size:11px" data-act="nRead">모두 읽음</button>' : "") + "</div>";
     if (!logs.length) html += '<div class="bs-note">아직 기록이 없습니다. 매수·매도 체결, 목표 +7% 도달, 가격 알림이 여기에 쌓입니다.</div>';
     logs.slice(0, 30).forEach(function (x) {
       var d = new Date(x.a), hm = p2(d.getHours()) + ":" + p2(d.getMinutes());
@@ -3824,7 +3824,7 @@
     }
     if (act === "nToggle") { setNoti(!NT.on); openAlertSheet(true); return; }
     if (act === "nTest") { ntFire("tgt", "알림 테스트", "이렇게 알려 드립니다 · 목표 +7% 도달 예시"); openAlertSheet(true); return; }
-    if (act === "nRead") { var l = ntLogs(); l.forEach(function (x) { x.r = true; }); try { localStorage.setItem("money.ntlog.v1", JSON.stringify(l)); } catch (e2) {} updateAlertBadge(); openAlertSheet(true); return; }
+    if (act === "nRead") { var l = ntLogs(); l.forEach(function (x) { x.r = true; }); try { MC.store.set("money.ntlog.v1", JSON.stringify(l)); } catch (e2) { MC.warn("dashboard-app.js:3827 onSheetClick", e2); } updateAlertBadge(); openAlertSheet(true); return; }
     if (act === "chart") { var c1 = S.sheetCode; bsheetClose(true); if (c1) selectStock(c1); return; }
     if (act === "memo") {
       var c2 = S.sheetCode; bsheetClose(true);
@@ -3832,7 +3832,7 @@
       return;
     }
     if (act === "alert3" || act === "alert5" || act === "alert7") { if (S.sheetCode) { setCalert(S.sheetCode, +act.slice(5)); } return; }
-    if (act === "copy") { var cc = S.sheetCode || ""; try { navigator.clipboard && navigator.clipboard.writeText(cc); } catch (e3) {} ntToast("tgt", "코드 복사", cc); return; }
+    if (act === "copy") { var cc = S.sheetCode || ""; try { navigator.clipboard && navigator.clipboard.writeText(cc); } catch (e3) { MC.warn("dashboard-app.js:3835 onSheetClick", e3); } ntToast("tgt", "코드 복사", cc); return; }
   }
 
   /* ── 인사이트 ── */
@@ -3986,13 +3986,13 @@
     var app = document.querySelector(".app"); if (app) app.classList.toggle("hmap-on", S.hmapOn);
     var b = $id("btnView"); if (b) b.textContent = S.hmapOn ? "표" : "히트맵";
     var box = $id("hmap"); if (box) box.classList.toggle("on", S.hmapOn);
-    try { localStorage.setItem("money.hview.v1", S.hmapOn ? "hmap" : "table"); } catch (e) {}
+    try { MC.store.set("money.hview.v1", S.hmapOn ? "hmap" : "table"); } catch (e) { MC.warn("dashboard-app.js:3989 toggleHeatmap", e); }
     if (S.hmapOn) { paintHeatmap(); setTimeout(paintHeatmap, 60); } else { if (box) box.innerHTML = ""; }
   }
   function paintInsights() {
-    try { paintGate(); } catch (e) {}
-    try { paintRadar(); } catch (e) {}
-    try { paintWinners(); } catch (e) {}
+    try { paintGate(); } catch (e) { MC.warn("dashboard-app.js:3993 paintInsights", e); }
+    try { paintRadar(); } catch (e) { MC.warn("dashboard-app.js:3994 paintInsights", e); }
+    try { paintWinners(); } catch (e) { MC.warn("dashboard-app.js:3995 paintInsights", e); }
     if (S.hmapOn) paintHeatmap();
   }
 
@@ -4183,7 +4183,7 @@
   }
   function pushNav() {
     if (S.restoring || !mob()) { syncUrl(); return; }
-    try { history.pushState({ m: 1, seg: S.seg, acc: S.filter, rng: S.rng, view: S.view }, "", urlState()); } catch (e) {}
+    try { history.pushState({ m: 1, seg: S.seg, acc: S.filter, rng: S.rng, view: S.view }, "", urlState()); } catch (e) { MC.warn("dashboard-app.js:4186 pushNav", e); }
   }
   function applyFromUrl() {
     var qs = new URLSearchParams(location.search);
@@ -4253,7 +4253,7 @@
       clearTimeout(timer);
       timer = setTimeout(function () {
         fired = true; SUPPRESS_CLICK = Date.now() + 800;
-        try { if (navigator.vibrate) navigator.vibrate(8); } catch (e2) {}
+        try { if (navigator.vibrate) navigator.vibrate(8); } catch (e2) { MC.warn("dashboard-app.js:4256 bindLongPress", e2); }
         openActionSheet(row.dataset.code);
       }, 420);
     }, { passive: true });
@@ -4439,12 +4439,23 @@
       ["touchend", "touchmove", "touchcancel"].forEach(function (ev) {
         ab.addEventListener(ev, function () { clearTimeout(tm); if (ev === "touchend" && fired) { fired = false; SUPPRESS_CLICK = Date.now() + 140; } }, { passive: true });
       });
-    })();
+    
+  /* v61 단축키 — 1~4 구간 · T 테마 · R 새로고침 · P 금액 가리기(?( 안내) */
+  if (window.MoneyCore && MC.bindShortcuts) MC.bindShortcuts(function (e) {
+    var k = e.key.toLowerCase();
+    if (k === "t" && typeof toggleTheme === "function") { toggleTheme(); return; }
+    if (k === "r") { location.reload(); return; }
+    if (k >= "1" && k <= "4") {
+      var segs = ["home", "chart", "hold", "gp"], b = document.querySelector('#segTabs button[data-seg="' + segs[+k - 1] + '"]');
+      if (b) b.click();
+    }
+  });
+})();
     bindSegSwipe(); bindLongPress(); bindChartZoom();
-    window.addEventListener("resize", function () {
+    MC.onResize(function () {
       clearTimeout(S.inkT);
       S.inkT = setTimeout(function () { moveSegInk(); if (S.hmapOn) paintHeatmap(); if (S.seg === "home" || S.view === "all") drawHomeSpark(); }, 120);
-    });
+    })
   }
   function loadDeferred() {
     if (S._defBusy) return; S._defBusy = true;
@@ -4474,14 +4485,14 @@
       if (pb) { pb.classList.add("on"); pb.setAttribute("aria-pressed", "true"); }
     }
     try {
-      NT.on = localStorage.getItem(NTK) === "1" && ("Notification" in window) && Notification.permission === "granted";
-      NT.hit = JSON.parse(localStorage.getItem(NTH) || "{}") || {};
+      NT.on = MC.store.get(NTK) === "1" && ("Notification" in window) && Notification.permission === "granted";
+      NT.hit = JSON.parse(MC.store.get(NTH) || "{}") || {};
     } catch (e) { NT.on = false; NT.hit = {}; }
     ntBtn(); updateAlertBadge();
     loadStore(); loadPrefs();
     var qs = new URLSearchParams(location.search);
-    var _view = qs.get("view") || localStorage.getItem(VW) || sessionStorage.getItem("money.view") || "glance";
-    var _seg = qs.get("seg") || localStorage.getItem(SGK) || sessionStorage.getItem("money.seg") || "home";
+    var _view = qs.get("view") || MC.store.get(VW) || sessionStorage.getItem("money.view") || "glance";
+    var _seg = qs.get("seg") || MC.store.get(SGK) || sessionStorage.getItem("money.seg") || "home";
     if (_seg === "seo") _seg = "home";
     var _acc = qs.get("acc") || sessionStorage.getItem("money.acc") || "all";
     var _rng = qs.get("rng") || sessionStorage.getItem("money.rng") || "today";
@@ -4539,8 +4550,8 @@
       var url = URL.createObjectURL(blob);
       var a = document.createElement("a");
       a.href = url; a.download = name; document.body.appendChild(a); a.click();
-      setTimeout(function () { try { document.body.removeChild(a); URL.revokeObjectURL(url); } catch (e) {} }, 400);
-    } catch (e) {}
+      setTimeout(function () { try { document.body.removeChild(a); URL.revokeObjectURL(url); } catch (e) { MC.warn("dashboard-app.js:4542 download", e); } }, 400);
+    } catch (e) { MC.warn("dashboard-app.js:4543 download", e); }
   }
   function acctLabel(a) {
     var m = { kiwoom: "키움 일반", isa: "키움 ISA", toss: "토스 연금", mirae: "미래에셋", okx: "OKX" };

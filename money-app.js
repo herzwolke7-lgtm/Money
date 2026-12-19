@@ -65,7 +65,7 @@ MC.whenVisible = function (id, fn) {
 var el = typeof id === "string" ? document.getElementById(id) : id;
 MC._visMap[id] = fn;
 if (!el) { try { fn(); } catch (e) { MC.warn("vis " + id, e); } return; }
-if (!("IntersectionObserver" in window)) { try { fn(); } catch (e) {} return; }
+if (!("IntersectionObserver" in window)) { try { fn(); } catch (e) { MC.warn("money-app.js:68 global", e); } return; }
 if (!MC._visObs) {
 MC._visObs = new IntersectionObserver(function (ents) {
 ents.forEach(function (en) {
@@ -119,7 +119,7 @@ if (!j) return;
 worklogHydrate(j);
 document.dispatchEvent(new Event("worklog:full"));
 if (window.V20 && typeof V20.refresh === "function") { try { V20.refresh(); } catch (e) { MC.warn("v20 refresh", e); } }
-if (typeof wlCatSync === "function") { try { wlCatSync(); } catch (e) { MC.warn("wlCatSync", e); } }
+if (typeof wlCatSync === "function") { try { wlCatSync(wlOpsEntries()); } catch (e) { MC.warn("wlCatSync", e); } }
 })
 .catch(function (e) { MC.warn("worklog archive", e); });
 }
@@ -282,13 +282,13 @@ document.dispatchEvent(new Event("money:series"));
 
 function loadDataSeries(cb) {
 if (!payload) return Promise.resolve();
-if (dataSeriesState === 2) { if (cb) try { cb(); } catch (e) {} return Promise.resolve(); }
+if (dataSeriesState === 2) { if (cb) try { cb(); } catch (e) { MC.warn("money-app.js:285 loadDataSeries", e); } return Promise.resolve(); }
 if (dataSeriesState === 1) return Promise.resolve();
-if (!payload.series) { dataSeriesState = 2; if (cb) try { cb(); } catch (e) {} return Promise.resolve(); }
+if (!payload.series) { dataSeriesState = 2; if (cb) try { cb(); } catch (e) { MC.warn("money-app.js:287 loadDataSeries", e); } return Promise.resolve(); }
 dataSeriesState = 1;
 return fetch("./data-series.json?t=" + Date.now(), { cache: "no-store" })
 .then(r => r.ok ? r.json() : null)
-.then(j => { if (j) { dataSeriesMerge(j); if (cb) try { cb(); } catch (e) {} } else dataSeriesState = 0; })
+.then(j => { if (j) { dataSeriesMerge(j); if (cb) try { cb(); } catch (e) { MC.warn("money-app.js:291 loadDataSeries", e); } } else dataSeriesState = 0; })
 .catch(() => { dataSeriesState = 0; });
 }
 
@@ -596,14 +596,14 @@ const MO = { hold: "list", cache: null, cacheKey: "", lastHeatKey: "", intraFrac
 
     // 화면이 좁아지고 넓어지면 히트맵·곡선도 다시 그린다.
 let moRszT = 0;
-window.addEventListener("resize", () => {
+MC.onResize(() => {
 clearTimeout(moRszT);
 moRszT = setTimeout(() => {
 const heat = document.getElementById("heatCard");
 if (MO.hold === "heat" && heat && !heat.hidden) moRenderHeat();
 if (typeof currentMode !== "undefined" && currentMode === "portfolio") applyPeriod(currentPeriod);
 }, 160);
-});
+})
 document.addEventListener("click", e => {
 const cell = e.target.closest ? e.target.closest(".tm-cell[data-k], .tm-row[data-k]") : null;
 if (!cell) return;
@@ -774,7 +774,7 @@ const JFLOW = { months: [], w: 0 };
 
 window.__jflow = JFLOW;
 let jFlowRaf = 0;
-window.addEventListener("resize", () => {
+MC.onResize(() => {
 if (jFlowRaf) return;
 jFlowRaf = requestAnimationFrame(() => {
 jFlowRaf = 0;
@@ -782,13 +782,13 @@ const box = document.getElementById("jFlowBody");
 if (!box || !box.clientWidth) return;
 if (Math.abs(box.clientWidth - JFLOW.w) > 4) jFlowRender();
 });
-});
+})
 
 document.addEventListener("click", e => {
 const b = e.target && e.target.closest ? e.target.closest(".jcal-sym[data-sym]") : null;
 if (!b) return;
 e.preventDefault();
-jCalOpenSymbol(b.dataset.sym, b.dataset.cur, b).catch(() => {});
+jCalOpenSymbol(b.dataset.sym, b.dataset.cur, b).catch(function (er) { MC.warn("promise catch", er); });
 });
 
     // v18 — 투자 탭의 '오늘 체결' 피드와 같은 날짜 기준으로 전체 체결을 좁혀 본다.
@@ -804,7 +804,7 @@ location.href = dashHref();
 let chartW = 0, chartRzTimer = null;
 const SVG_RP = { busy: false };
     // 창 폭이 바뀌면 차트 좌표계(폭)도 다시 잡는다.
-window.addEventListener("resize", () => {
+MC.onResize(() => {
 clearTimeout(chartRzTimer);
 chartRzTimer = setTimeout(() => {
 if (typeof payload === "undefined" || !payload || customRange) return;
@@ -814,7 +814,7 @@ if (Math.abs(el.parentElement.clientWidth - chartW) < 6) return;
 applyPeriod(currentPeriod);
 padStatGrids();
 }, 160);
-});
+})
 
     // === LOTTERY & PENSION MODULE ===
 let lotData = null;
@@ -1026,15 +1026,15 @@ ptrStart();
     /* v61: spotBoot·loadDivPlan·wlStart(딥) / ddayStart(복권) / wlToolsStart(작업일지)는
        각 청크가 로드될 때 그 청크 안에서 시작한다. */
     // 탭을 돌아오면 보이는 화면만 한 번 맞춘다(숨은 동안 그리지 않는다).
-document.addEventListener("visibilitychange", function () {
+MC.onVisible(function () {
 if (document.hidden || !payload) return;
 if (currentMode === "portfolio") renderAll();
 else if (currentMode === "journal") renderJournal();
-});
+})
 
     // 창 폭이 바뀌면(폰 회전·창 크기 조절) 차트는 그 폭에 맞춰 다시 그린다 — 가로로 늘어나 보이지 않게.
 let _rszTimer = null;
-window.addEventListener("resize", function () {
+MC.onResize(function () {
 clearTimeout(_rszTimer);
 _rszTimer = setTimeout(function () {
 if (!payload) return;
@@ -1043,7 +1043,7 @@ if (currentAcct !== "kiwoom" && currentAcct !== "okx") MC.revealVisible("divCard
 MC.revealVisible("rebalCard");
 }
 }, 180);
-});
+})
 
     // 탭 딥링크: /Money/#seo, /Money/#notes 로 바로 열 수 있게
 MC.registerBoot("deeplink", function () {
@@ -1195,8 +1195,8 @@ V17.esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp
 V17.motion = () => !document.documentElement.classList.contains("no-motion")
 && !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 V17.store = {
-get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+get(k, d) { try { const v = MC.store.get(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+set(k, v) { try { MC.store.set(k, JSON.stringify(v)); } catch (e) { MC.warn("money-app.js:1199 v14Mode", e); } },
 };
 V17.today = () => {
 const d = new Date();
@@ -1239,12 +1239,12 @@ if (k < 1) el.__v17raf = requestAnimationFrame(step);
 el.__v17raf = requestAnimationFrame(step);
 };
 V17.json = async url => {
-try { const r = await fetch(url, { cache: "no-store" }); return r.ok ? await r.json() : null; } catch (e) { return null; }
+try { const r = await MC.apiFetch(url, { cache: "no-store" }); return r.ok ? await r.json() : null; } catch (e) { return null; }
 };
 V17.copy = async txt => {
 try {
 if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(txt); return true; }
-} catch (e) {}
+} catch (e) { MC.warn("money-app.js:1247 v14Mode", e); }
 try {
 const ta = document.createElement("textarea");
 ta.value = txt; ta.setAttribute("readonly", "");
@@ -1323,7 +1323,7 @@ V17.ulineFor = null;
 V17.hapticMs = Number(V17.store.get("money.v17.haptic", 8)) || 8;
 V17.haptic = (ms) => {
 if (!navigator.vibrate || V17.hapticMs <= 0) return;
-try { navigator.vibrate(Math.max(1, ms || V17.hapticMs)); } catch (e) {}
+try { navigator.vibrate(Math.max(1, ms || V17.hapticMs)); } catch (e) { MC.warn("money-app.js:1326 dockSync", e); }
 };
 function hapticBind() {
 if (window.matchMedia && !window.matchMedia("(pointer: coarse)").matches) return;
@@ -1345,7 +1345,7 @@ const down = e => {
 if (window.innerWidth > 768) return;
 y0 = e.clientY; dy = 0; dragging = true;
 el.classList.add("v17-dragging");
-try { g.setPointerCapture(e.pointerId); } catch (err) {}
+try { g.setPointerCapture(e.pointerId); } catch (err) { MC.warn("money-app.js:1348 swipeClose", err); }
 };
 const move = e => {
 if (!dragging) return;
@@ -1512,7 +1512,7 @@ V17.haptic(6);
 clearTimeout(p.__v17t);
 p.__v17t = setTimeout(() => {
 p.classList.remove("v17-peek");
-try { privApply(); } catch (err) {}
+try { privApply(); } catch (err) { MC.warn("money-app.js:1515 privPeekWrap", err); }
 }, 6000);
 }, true);
 }
@@ -1560,7 +1560,7 @@ n -= 1;
 if (n <= 0) {
 MC.offTimer(t);
 hide();
-try { loadData(); } catch (e) {}
+try { loadData(); } catch (e) { MC.warn("money-app.js:1563 netWatch", e); }
 if (typeof toast === "function") toast("동기화 완료", "최신 자산·체결 데이터를 다시 읽었습니다.", "hit", 3200);
 } else paint(true, `${n}초 뒤 동기화`);
 }, 1000);
@@ -1724,23 +1724,23 @@ V17.afterRender = function () {
 afterN++;
 clearTimeout(afterT);
 afterT = setTimeout(() => {
-try { document.querySelectorAll(".panel.v17:not(.is-in)").forEach(V17.reveal); } catch (e) {}
-try { document.querySelectorAll(".v17 #v17DockMeta, .panel.v17 .sec-meta").forEach(m => { if (!m.textContent.trim() || m.textContent.trim() === "—") m.style.display = "none"; else m.style.display = ""; }); } catch (e) {}
-try { ellipBind(); } catch (e) {}
-try { calMark(); } catch (e) {}
-try { emptyUpgrade(); } catch (e) {}
-try { fadeBind(); } catch (e) {}
+try { document.querySelectorAll(".panel.v17:not(.is-in)").forEach(V17.reveal); } catch (e) { MC.warn("money-app.js:1727 emptyUpgrade", e); }
+try { document.querySelectorAll(".v17 #v17DockMeta, .panel.v17 .sec-meta").forEach(m => { if (!m.textContent.trim() || m.textContent.trim() === "—") m.style.display = "none"; else m.style.display = ""; }); } catch (e) { MC.warn("money-app.js:1728 emptyUpgrade", e); }
+try { ellipBind(); } catch (e) { MC.warn("money-app.js:1729 emptyUpgrade", e); }
+try { calMark(); } catch (e) { MC.warn("money-app.js:1730 emptyUpgrade", e); }
+try { emptyUpgrade(); } catch (e) { MC.warn("money-app.js:1731 emptyUpgrade", e); }
+try { fadeBind(); } catch (e) { MC.warn("money-app.js:1732 emptyUpgrade", e); }
 try { [document.getElementById("investSubNav"), document.getElementById("opsSubNav"),
-document.querySelector(".smx-filter")].forEach(ulineFor); } catch (e) {}
-try { if (V17.paintTargets) V17.paintTargets(); } catch (e) {}
-try { if (V17.diagRefresh) V17.diagRefresh(); } catch (e) {}
-try { if (V17.tradeFeedRender) V17.tradeFeedRender(); } catch (e) {}
-try { if (V17.rebalRender) V17.rebalRender(); } catch (e) {}
-try { if (V17.newsBadges) V17.newsBadges(); } catch (e) {}
-try { if (V17.genportCopy) V17.genportCopy(); } catch (e) {}
-try { if (V17.dividendPanels) V17.dividendPanels(); } catch (e) {}
-try { if (V17.noteFilters) V17.noteFilters(); } catch (e) {}
-try { dockSync(); } catch (e) {}
+document.querySelector(".smx-filter")].forEach(ulineFor); } catch (e) { MC.warn("money-app.js:1734 emptyUpgrade", e); }
+try { if (V17.paintTargets) V17.paintTargets(); } catch (e) { MC.warn("money-app.js:1735 emptyUpgrade", e); }
+try { if (V17.diagRefresh) V17.diagRefresh(); } catch (e) { MC.warn("money-app.js:1736 emptyUpgrade", e); }
+try { if (V17.tradeFeedRender) V17.tradeFeedRender(); } catch (e) { MC.warn("money-app.js:1737 emptyUpgrade", e); }
+try { if (V17.rebalRender) V17.rebalRender(); } catch (e) { MC.warn("money-app.js:1738 emptyUpgrade", e); }
+try { if (V17.newsBadges) V17.newsBadges(); } catch (e) { MC.warn("money-app.js:1739 emptyUpgrade", e); }
+try { if (V17.genportCopy) V17.genportCopy(); } catch (e) { MC.warn("money-app.js:1740 emptyUpgrade", e); }
+try { if (V17.dividendPanels) V17.dividendPanels(); } catch (e) { MC.warn("money-app.js:1741 emptyUpgrade", e); }
+try { if (V17.noteFilters) V17.noteFilters(); } catch (e) { MC.warn("money-app.js:1742 emptyUpgrade", e); }
+try { dockSync(); } catch (e) { MC.warn("money-app.js:1743 emptyUpgrade", e); }
 document.dispatchEvent(new Event("v17:sync"));
 }, 90);
 };
@@ -1788,13 +1788,13 @@ try { V17.afterRender(); if (currentMode === "worklog" && V17.museRender) V17.mu
 if (currentMode === "seo" && V17.seoPanels) V17.seoPanels();
 if (currentMode === "notes" && V17.noteFilters) V17.noteFilters();
 if (currentMode === "lottery" && V17.lotteryPanels) V17.lotteryPanels();
-if (currentMode === "journal" && V17.jcalHook) V17.jcalHook(); } catch (e) {}
+if (currentMode === "journal" && V17.jcalHook) V17.jcalHook(); } catch (e) { MC.warn("money-app.js:1791 bootV17A", e); }
 return r;
 };
 const baseSetGroup = setGroup;
 setGroup = function () {
 const r = baseSetGroup.apply(this, arguments);
-try { dockSync(); } catch (e) {}
+try { dockSync(); } catch (e) { MC.warn("money-app.js:1797 bootV17A", e); }
 return r;
 };
 V17.afterRender();
@@ -1853,7 +1853,7 @@ b.classList.toggle("is-on", on);
 b.setAttribute("aria-selected", String(on));
 });
 items.forEach(([kk, , el]) => { el.hidden = kk !== k; });
-try { if (host.classList.contains("v18-hub--rebal") && k === "toss") renderRebalance(); } catch (e) {}
+try { if (host.classList.contains("v18-hub--rebal") && k === "toss") renderRebalance(); } catch (e) { MC.warn("money-app.js:1856 seg", e); }
 host.dispatchEvent(new CustomEvent("v18:seg", { detail: k }));
 };
 bar.addEventListener("click", (e) => {
@@ -1895,7 +1895,7 @@ const go = seg(host, [["all", "5계좌 통합", body], ["toss", "토스 연금 �
 const sync = () => {
 const toss = typeof currentAcct !== "undefined" && currentAcct === "toss";
 host.hidden = !toss;
-if (toss) { go("toss"); try { renderRebalance(); } catch (e) {} }
+if (toss) { go("toss"); try { renderRebalance(); } catch (e) { MC.warn("money-app.js:1898 rebalHub", e); } }
 };
 sync();
 host.__sync = sync;
@@ -1937,7 +1937,7 @@ seg(host, [["lab", "볼 머신", lab], ["heat", "히트맵", heat], ["ana", "번
 V18.fillsToday = false;
 V18.feedMore = function () {
 V18.fillsToday = true;
-try { fillsTodayOnly = true; } catch (e) {}
+try { fillsTodayOnly = true; } catch (e) { MC.warn("money-app.js:1940 lotHub", e); }
 const b = document.querySelectorAll("#investSubNav .pill-btn")[1];
 if (b) setMode("journal", b);
 const fb = $("tabFillsBtn");
@@ -1958,7 +1958,7 @@ btn.textContent = "오늘만"; btn.setAttribute("aria-pressed", "false");
 btn.title = "오늘 체결만 보기 · 투자 탭의 오늘 체결 피드와 같은 데이터";
 btn.addEventListener("click", () => {
 V18.fillsToday = !V18.fillsToday;
-try { fillsTodayOnly = V18.fillsToday; } catch (e) {}
+try { fillsTodayOnly = V18.fillsToday; } catch (e) { MC.warn("money-app.js:1961 fillsChip", e); }
 btn.classList.toggle("is-on", V18.fillsToday);
 btn.setAttribute("aria-pressed", String(V18.fillsToday));
 renderJournal();
@@ -2094,7 +2094,7 @@ box.id = "v17DvHealth";
 const anchor = $("divRows") || hold.firstElementChild;
 if (anchor) anchor.insertAdjacentElement("afterend", head);
 head.insertAdjacentElement("afterend", box);
-try { V.dividendPanels && V.dividendPanels(); } catch (e) {}
+try { V.dividendPanels && V.dividendPanels(); } catch (e) { MC.warn("money-app.js:2097 divCalSegment", e); }
 }
 const plan = $("v17DivPlan");
 if (plan) plan.remove();
@@ -2130,7 +2130,7 @@ if (!list.length) noteReaderClose();
 else { V14.nrd.i = Math.min(V14.nrd.i, list.length - 1); nrdPaint(0); }
 }
 markReaderRow();
-} catch (e) {}
+} catch (e) { MC.warn("money-app.js:2133 memoLink", e); }
 return r;
 };
 paintWrap.__v18 = true;
@@ -2153,7 +2153,7 @@ function memoBind() {
     // nrdPaint 는 리더를 그릴 때마다 불린다 — 그 끝에서 목록의 현재 줄을 표시한다.
 if (typeof nrdPaint === "function" && !nrdPaint.__v18) {
 const base = nrdPaint;
-const fn = function () { const r = base.apply(this, arguments); try { markReaderRow(); } catch (e) {} return r; };
+const fn = function () { const r = base.apply(this, arguments); try { markReaderRow(); } catch (e) { MC.warn("money-app.js:2156 memoBind", e); } return r; };
 fn.__v18 = true;
 nrdPaint = fn;
 }
@@ -2194,8 +2194,8 @@ if (typeof setAcct === "function" && !setAcct.__v18) {
 const base = setAcct;
 const fn = function () {
 const r = base.apply(this, arguments);
-try { syncRebal(); } catch (e) {}
-try { renderRiskCard(); } catch (e) {}
+try { syncRebal(); } catch (e) { MC.warn("money-app.js:2197 navMemory", e); }
+try { renderRiskCard(); } catch (e) { MC.warn("money-app.js:2198 navMemory", e); }
 return r;
 };
 fn.__v18 = true; setAcct = fn;
@@ -2276,7 +2276,7 @@ if (Math.abs(dy) >= 1) window.scrollTo(0, Math.max(0, y + dy));
 } else if (Math.abs(window.scrollY - y) > 1) {
 window.scrollTo(0, y);
 }
-} catch (e) {}
+} catch (e) { MC.warn("money-app.js:2279 keepScroll", e); }
 return r;
 };
 fn.__v18 = true;
@@ -2288,7 +2288,7 @@ if (typeof renderJournal === "function" && !renderJournal.__v18) {
 const base = renderJournal;
 const fn = function () {
 const r = base.apply(this, arguments);
-try { jScore(); } catch (e) {}
+try { jScore(); } catch (e) { MC.warn("money-app.js:2291 hookRenders", e); }
 return r;
 };
 fn.__v18 = true;
@@ -2308,7 +2308,7 @@ more.className = "v18-more";
 more.textContent = `나머지 ${rows.length - 3}건은 매매일지 '오늘만'에서 이어서 봅니다`;
 box.appendChild(more);
 }
-} catch (e) {}
+} catch (e) { MC.warn("money-app.js:2311 hookRenders", e); }
 return r;
 };
 fn.__v18 = true;
@@ -2326,7 +2326,7 @@ const mo = new MutationObserver(() => consolidate());
 mo.observe(document.body, { childList: true, subtree: true });
 setTimeout(consolidate, 400);
 setTimeout(() => { consolidate(); hookRenders(); }, 1500);
-setTimeout(() => { consolidate(); oneChart(); try { jScore(); } catch (e) {} }, 4000);
+setTimeout(() => { consolidate(); oneChart(); try { jScore(); } catch (e) { MC.warn("money-app.js:2329 bootV18", e); } }, 4000);
 document.addEventListener("keydown", (e) => {
 if (e.key !== "Escape") return;
 const pop = $("v18HealthPop");
@@ -2498,7 +2498,7 @@ var clone = Object.assign({}, kl);
 clone.kiwoom = undefined;
 var r = baseApplyLive.call(this, clone);
 payload.kiwoom_live_partial_at = kl.kiwoom_live_partial_at || kl.partial_at || kl.updated_at || "";
-try { if (typeof renderAll === "function" && currentMode === "portfolio") schedulePost(); } catch (e) {}
+try { if (typeof renderAll === "function" && currentMode === "portfolio") schedulePost(); } catch (e) { MC.warn("money-app.js:2501 paintPartial", e); }
 return r;
 }
 if (payload.kiwoom_live_partial_at) delete payload.kiwoom_live_partial_at;
@@ -2598,7 +2598,7 @@ if (!s) continue;
 var isUS = String(s.market || "").toUpperCase() === "US";
 var code = (typeof qtCodeOf === "function" && qtCodeOf(name)) || String(s.code || "");
 var q = null;
-try { q = isUS ? (typeof qtUsOf === "function" ? qtUsOf(code) : null) : ((window.QT && QT.quotes) ? QT.quotes[code] : null); } catch (e) {}
+try { q = isUS ? (typeof qtUsOf === "function" ? qtUsOf(code) : null) : ((window.QT && QT.quotes) ? QT.quotes[code] : null); } catch (e) { MC.warn("money-app.js:2601 patchQuotes", e); }
 var curEl = row.querySelector(".h-cur");
 if (curEl) {
 var ptxt = Math.round(Number(s.cur) || 0).toLocaleString("ko-KR");
@@ -2679,7 +2679,7 @@ if (sb.innerHTML !== hSub) sb.innerHTML = hSub;
 }
 }
 }
-try { paintPartial(); } catch (e) {}
+try { paintPartial(); } catch (e) { MC.warn("money-app.js:2682 patchQuotes", e); }
 V50.lastPatchMs = ((window.performance && performance.now) ? performance.now() : Date.now()) - t0;
 V50.patchCount = (V50.patchCount || 0) + 1;
 return true;
@@ -2695,7 +2695,7 @@ V50.chanAt = 0;
 var basePoll = window.qtPollQuotes;
 window.qtPollQuotes = async function () {
 if (V50.chanAt && Date.now() - V50.chanAt < 4500 && window.QT && QT.lastOk && Date.now() - QT.lastOk < 6000) {
-try { if (typeof qtApply === "function") qtApply(); window.patchQuotes(); if (typeof qtPaintStrip === "function") qtPaintStrip(); } catch (e) {}
+try { if (typeof qtApply === "function") qtApply(); window.patchQuotes(); if (typeof qtPaintStrip === "function") qtPaintStrip(); } catch (e) { MC.warn("money-app.js:2698 patchQuotes", e); }
 return;
 }
 var r = await basePoll.apply(this, arguments);
@@ -2703,7 +2703,7 @@ try {
 if (window.QT && QT.lastOk && Date.now() - QT.lastOk < 3000 && typeof payload !== "undefined" && payload) {
 bc.postMessage({ t: "quotes", at: Date.now(), quotes: QT.quotes, indices: QT.indices, us: QT.us, fx: QT.fx, us_session: QT.usSession });
 }
-} catch (e) {}
+} catch (e) { MC.warn("money-app.js:2706 patchQuotes", e); }
 return r;
 };
 window.qtPollQuotes.__v50 = true;
@@ -2722,7 +2722,7 @@ QT.lastOk = Date.now();
 if (typeof qtApply === "function") qtApply();
 window.patchQuotes();
 if (typeof qtPaintStrip === "function") qtPaintStrip();
-} catch (e) {}
+} catch (e) { MC.warn("money-app.js:2725 patchQuotes", e); }
 };
 })();
 
@@ -2739,9 +2739,9 @@ for (var s = 0; s < all.length; s += 6) sendNewsBatch(all.slice(s, s + 6));
 }
 function sendNewsBatch(codes) {
 if (!codes.length) return;
-if (codes.length === 1) { base(codes[0]).catch(function () {}); return; }
+if (codes.length === 1) { base(codes[0]).catch(function (er) { MC.warn("promise catch", er); }); return; }
 var url = "?news=" + codes.join(",");
-var p = (typeof fdGet === "function") ? fdGet(url) : fetch((window.QT ? QT.url : "") + "/" + url, { cache: "no-store" }).then(function (r) { return r.json(); });
+var p = (typeof fdGet === "function") ? fdGet(url) : MC.apiFetch((window.QT ? QT.url : "") + "/" + url, { cache: "no-store" }).then(function (r) { return r.json(); });
 Promise.resolve(p).then(function (j) {
 var got = (j && j.news) || {};
 var miss = [];
@@ -2753,16 +2753,16 @@ if (miss.length) {
           // 워커가 다중 조회를 지원하지 않으면 한 번에 하나씩, 간격을 두고 채운다.
 var i = 0;
 var next = function () {
-if (i >= miss.length) { try { if (typeof renderSheet === "function" && sheetKey) renderSheet(); } catch (e) {} return; }
+if (i >= miss.length) { try { if (typeof renderSheet === "function" && sheetKey) renderSheet(); } catch (e) { MC.warn("money-app.js:2756 sendNewsBatch", e); } return; }
 var c = miss[i++];
 base(c).then(function () { setTimeout(next, 180); }).catch(function () { setTimeout(next, 180); });
 };
 next();
 } else {
-try { if (typeof renderSheet === "function" && sheetKey) renderSheet(); } catch (e) {}
+try { if (typeof renderSheet === "function" && sheetKey) renderSheet(); } catch (e) { MC.warn("money-app.js:2762 sendNewsBatch", e); }
 }
 }).catch(function () {
-codes.forEach(function (c) { base(c).catch(function () {}); });
+codes.forEach(function (c) { base(c).catch(function (er) { MC.warn("promise catch", er); }); });
 });
 }
 window.fdLoadNews = function (code) {
@@ -2779,11 +2779,11 @@ if (window.V17 && V17.newsBadges && !V17.newsBadges.__v50) {
 var nbBase = V17.newsBadges;
 V17.newsBadges = function () {
 if (this && this.__v50t) clearTimeout(this.__v50t);
-V17.newsBadges.__v50t = setTimeout(function () { try { nbBase(); } catch (e) {} }, 900);
+V17.newsBadges.__v50t = setTimeout(function () { try { nbBase(); } catch (e) { MC.warn("money-app.js:2782 sendNewsBatch", e); } }, 900);
 };
 V17.newsBadges.__v50 = true;
 }
-} catch (e) {}
+} catch (e) { MC.warn("money-app.js:2786 sendNewsBatch", e); }
 })();
 
   /* ── P2: 화면 밖·비활성 섹션 렌더 스킵(같은 서명이면 건너뜀) ──── */
@@ -2831,8 +2831,8 @@ if (typeof window.setMode === "function" && !window.setMode.__v50) {
 var baseSetMode = window.setMode;
 window.setMode = function (mode) {
 var r = baseSetMode.apply(this, arguments);
-try { syncTitle(); } catch (e) {}
-try { schedulePost(); } catch (e) {}
+try { syncTitle(); } catch (e) { MC.warn("money-app.js:2834 syncTitle", e); }
+try { schedulePost(); } catch (e) { MC.warn("money-app.js:2835 syncTitle", e); }
 return r;
 };
 window.setMode.__v50 = true;
@@ -2841,8 +2841,8 @@ if (typeof window.setGroup === "function" && !window.setGroup.__v50) {
 var baseSetGroup = window.setGroup;
 window.setGroup = function () {
 var r = baseSetGroup.apply(this, arguments);
-try { syncTitle(); } catch (e) {}
-try { schedulePost(); } catch (e) {}
+try { syncTitle(); } catch (e) { MC.warn("money-app.js:2844 syncTitle", e); }
+try { schedulePost(); } catch (e) { MC.warn("money-app.js:2845 syncTitle", e); }
 return r;
 };
 window.setGroup.__v50 = true;
@@ -2857,7 +2857,7 @@ try {
 qsa("#periodCompRows .pnl-comp-row[data-p]").forEach(function (row) {
 row.classList.toggle("is-cur", row.getAttribute("data-p") === period);
 });
-} catch (e) {}
+} catch (e) { MC.warn("money-app.js:2860 syncTitle", e); }
 return r;
 };
 window.setPeriod.__v50 = true;
@@ -2867,15 +2867,15 @@ window.setPeriod.__v50 = true;
 if (typeof window.renderAll === "function" && !window.renderAll.__v50) {
 var baseRenderAll = window.renderAll;
 var wrappedRenderAll = function () {
-if (document.hidden) { try { if (typeof alScan === "function") alScan(); } catch (e) {} return; }
-if (typeof currentMode !== "undefined" && currentMode !== "portfolio") { try { if (typeof alScan === "function") alScan(); } catch (e) {} return; }
+if (document.hidden) { try { if (typeof alScan === "function") alScan(); } catch (e) { MC.warn("money-app.js:2870 syncTitle", e); } return; }
+if (typeof currentMode !== "undefined" && currentMode !== "portfolio") { try { if (typeof alScan === "function") alScan(); } catch (e) { MC.warn("money-app.js:2871 syncTitle", e); } return; }
 var r = baseRenderAll.apply(this, arguments);
-try { schedulePost(); } catch (e) {}
+try { schedulePost(); } catch (e) { MC.warn("money-app.js:2873 syncTitle", e); }
 return r;
 };
 wrappedRenderAll.__v50 = true;
 window.renderAll = wrappedRenderAll;
-try { renderAll = wrappedRenderAll; } catch (e) {}
+try { renderAll = wrappedRenderAll; } catch (e) { MC.warn("money-app.js:2878 syncTitle", e); }
 }
 
   /* ── D1: X-Ray ↔ v17Diag → 단일 '포트폴리오 진단' 카드 ───────── */
@@ -3105,7 +3105,7 @@ bar.insertAdjacentElement("afterend", note);
 var btns = qsa("[data-lot]", bar);
 function set(mode) {
 V50.lotMode = mode;
-try { localStorage.setItem("money.lot.mode", mode); } catch (e) {}
+try { MC.store.set("money.lot.mode", mode); } catch (e) { MC.warn("money-app.js:3108 set", e); }
 view.classList.toggle("v50-lot-real", mode === "real");
 view.classList.toggle("v50-lot-sim", mode === "sim");
 btns.forEach(function (b) { var on = b.getAttribute("data-lot") === mode; b.classList.toggle("is-on", on); b.setAttribute("aria-selected", String(on)); });
@@ -3114,11 +3114,11 @@ if (rn) rn.hidden = mode !== "real";
 if (sn) sn.hidden = mode !== "sim";
 var want = mode === "real" ? "실전만" : "모의만";
 var sb = qsa("#lotScopeRow .pill-btn").filter(function (b) { return b.textContent.trim() === want; })[0];
-if (sb && typeof window.setLotScope === "function") { try { setLotScope(mode === "real" ? "real" : "sim", sb); } catch (e) {} }
+if (sb && typeof window.setLotScope === "function") { try { setLotScope(mode === "real" ? "real" : "sim", sb); } catch (e) { MC.warn("money-app.js:3117 set", e); } }
 }
 btns.forEach(function (b) { b.addEventListener("click", function () { set(b.getAttribute("data-lot")); }); });
 var saved = "real";
-try { saved = localStorage.getItem("money.lot.mode") || "real"; } catch (e) {}
+try { saved = MC.store.get("money.lot.mode") || "real"; } catch (e) { MC.warn("money-app.js:3121 set", e); }
 set(saved === "sim" ? "sim" : "real");
 }
 
@@ -3161,9 +3161,9 @@ if (t) { t.scrollIntoView({ block: "center" }); t.click(); }
 
   /* ── F8: 알림 쿨다운/이력 공유(localStorage) ─────────────────── */
 var AL_KEY = "money.alertHistory.v1";
-function alHistLoad() { try { var a = JSON.parse(localStorage.getItem(AL_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
-function alHistSave(a) { try { localStorage.setItem(AL_KEY, JSON.stringify(a.slice(-100))); } catch (e) {} }
-function alHistAdd(id) { var a = alHistLoad(); a.push({ id: String(id), t: Date.now() }); alHistSave(a); try { paintAlHist(); } catch (e) {} }
+function alHistLoad() { try { var a = JSON.parse(MC.store.get(AL_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function alHistSave(a) { try { MC.store.set(AL_KEY, JSON.stringify(a.slice(-100))); } catch (e) { MC.warn("money-app.js:3165 alHistSave", e); } }
+function alHistAdd(id) { var a = alHistLoad(); a.push({ id: String(id), t: Date.now() }); alHistSave(a); try { paintAlHist(); } catch (e) { MC.warn("money-app.js:3166 alHistAdd", e); } }
 function paintAlHist() {
 var pop = $("v18HealthPop");
 if (!pop) return;
@@ -3200,10 +3200,10 @@ window.alOnce.__v50 = true;
 try {
 if (window.V18 && typeof V18.healthOpen === "function" && !V18.healthOpen.__v50) {
 var baseHO = V18.healthOpen;
-V18.healthOpen = function () { var r = baseHO.apply(this, arguments); try { paintAlHist(); } catch (e) {} return r; };
+V18.healthOpen = function () { var r = baseHO.apply(this, arguments); try { paintAlHist(); } catch (e) { MC.warn("money-app.js:3203 paintAlHist", e); } return r; };
 V18.healthOpen.__v50 = true;
 }
-} catch (e) {}
+} catch (e) { MC.warn("money-app.js:3206 paintAlHist", e); }
 
   /* ── M7/M21: 오버레이·시트 뒤로가기 + html 스크롤 잠금 ────────── */
 function initOverlays() {
@@ -3218,15 +3218,15 @@ var openList = [], prev = {}, fromPop = false;
 function check() {
 defs.forEach(function (d) {
 var now = false;
-try { now = d.test(); } catch (e) {}
+try { now = d.test(); } catch (e) { MC.warn("money-app.js:3221 check", e); }
 if (now && !prev[d.name]) {
 openList.push(d.name);
 fromPop = false;
-try { history.pushState({ v50ov: d.name }, ""); } catch (e) {}
+try { history.pushState({ v50ov: d.name }, ""); } catch (e) { MC.warn("money-app.js:3225 check", e); }
 } else if (!now && prev[d.name]) {
 var i = openList.lastIndexOf(d.name); if (i >= 0) openList.splice(i, 1);
 if (!fromPop && history.state && history.state.v50ov) {
-try { history.back(); } catch (e) {}
+try { history.back(); } catch (e) { MC.warn("money-app.js:3229 check", e); }
 }
 }
 prev[d.name] = now;
@@ -3240,7 +3240,7 @@ fromPop = true;
 var name = openList.pop();
 var d = defs.filter(function (x) { return x.name === name; })[0]
 || defs.filter(function (x) { try { return x.test(); } catch (e) { return false; } })[0];
-if (d) { try { d.close(); } catch (e) {} }
+if (d) { try { d.close(); } catch (e) { MC.warn("money-app.js:3243 check", e); } }
 setTimeout(function () { check(); fromPop = false; }, 40);
 });
 var mo = new MutationObserver(function () { check(); });
@@ -3265,7 +3265,7 @@ var tl = $("noteTimeline");
 if (!tl || !tl.querySelector(".ntl-item")) return;
 if (!V50.ntlInit) {
 V50.ntlInit = true;
-requestAnimationFrame(function () { try { tl.scrollLeft = tl.scrollWidth; } catch (e) {} });
+requestAnimationFrame(function () { try { tl.scrollLeft = tl.scrollWidth; } catch (e) { MC.warn("money-app.js:3268 noteTimelineInit", e); } });
 }
 if (!tl.parentElement.querySelector(".v50-ntl-latest")) {
 var b = document.createElement("button");
@@ -3355,8 +3355,8 @@ if (typeof window.renderJournal === "function" && !window.renderJournal.__v50) {
 var baseRJ = window.renderJournal;
 window.renderJournal = function () {
 var r = baseRJ.apply(this, arguments);
-try { afterJournalRender(); } catch (e) {}
-try { renderJournalExtras(); } catch (e) {}
+try { afterJournalRender(); } catch (e) { MC.warn("money-app.js:3358 afterJournalRender", e); }
+try { renderJournalExtras(); } catch (e) { MC.warn("money-app.js:3359 afterJournalRender", e); }
 return r;
 };
 window.renderJournal.__v50 = true;
@@ -3389,7 +3389,7 @@ var pct = a ? ((b2 - a) / a) * 100 : 0;
 box.setAttribute("aria-label", "최근 7일 총자산 " + Math.round(a).toLocaleString() + "원 → " + Math.round(b2).toLocaleString() + "원 (" + (pct >= 0 ? "+" : "") + pct.toFixed(1) + "%) — 눌러서 자산추이 보기");
 }
 }
-} catch (e) {}
+} catch (e) { MC.warn("money-app.js:3392 heroSparkBind", e); }
 }
 
   /* ── U4: 모바일 포트폴리오 기본 접힘 + 세그먼트 + 종목 4개 접기 ── */
@@ -3547,7 +3547,7 @@ if (!raw) return;
 var val = Math.round(Number(raw));
 var txt = String(val);
 var done = function () { if (typeof toast === "function") toast("금액 복사", val.toLocaleString() + "원", "hit", 1500); };
-if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done).catch(function () {});
+if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done).catch(function (er) { MC.warn("promise catch", er); });
 });
 }
 
@@ -3601,21 +3601,21 @@ V50.postRender = postRender;
 
   /* ── 초기화 ─────────────────────────────────────────────────── */
 function init() {
-try { syncTitle(); } catch (e) {}
+try { syncTitle(); } catch (e) { MC.warn("money-app.js:3604 init", e); }
 try { initOverlays(); } catch (e) { MC.warn("v50 overlays:", e && e.message); }
-try { initCopy(); } catch (e) {}
-try { initToTop(); } catch (e) {}
-try { ensureAcctBar(); ensureSegNav(); } catch (e) {}
+try { initCopy(); } catch (e) { MC.warn("money-app.js:3606 init", e); }
+try { initToTop(); } catch (e) { MC.warn("money-app.js:3607 init", e); }
+try { ensureAcctBar(); ensureSegNav(); } catch (e) { MC.warn("money-app.js:3608 init", e); }
 try {
 if (window.V17 && V17.newsBadges && !V17.newsBadges.__v50deb) {
 var nb = V17.newsBadges;
 V17.newsBadges = function () {
 clearTimeout(V17.newsBadges.__v50t);
-V17.newsBadges.__v50t = setTimeout(function () { try { nb(); } catch (e) {} }, 1200);
+V17.newsBadges.__v50t = setTimeout(function () { try { nb(); } catch (e) { MC.warn("money-app.js:3614 init", e); } }, 1200);
 };
 V17.newsBadges.__v50deb = true;
 }
-} catch (e) {}
+} catch (e) { MC.warn("money-app.js:3618 init", e); }
     // 화면 조각이 새로 그려지면 후처리를 다시 맞춘다(자기 변경은 무시)
 try {
 var mo = new MutationObserver(function () {
@@ -3628,11 +3628,11 @@ if (el) mo.observe(el, { childList: true, subtree: true });
 });
       // 우리 후처리 중 DOM 변경은 옵저버가 다시 부르지 않게 잠근다
 var origPost = postRender;
-postRender = function () { V50.mutating = true; try { origPost(); } finally { setTimeout(function () { V50.mutating = false; }, 0); } };
+postRender = function () { V50.mutating = true; try { origPost(); } finally { Promise.resolve().then(function () { V50.mutating = false; }); } };
 V50.postRender = postRender;
-} catch (e) {}
+} catch (e) { MC.warn("money-app.js:3633 init", e); }
 document.addEventListener("v17:sync", schedulePost);
-document.addEventListener("visibilitychange", function () { if (!document.hidden) schedulePost(); });
+MC.onVisible(function () { if (!document.hidden) schedulePost(); })
 setTimeout(schedulePost, 300);
 setTimeout(schedulePost, 1200);
 setTimeout(schedulePost, 2600);
@@ -3642,3 +3642,53 @@ MC.registerBoot("v50", init, 1);
 window.__v50 = V50;
 })();
 
+
+/* v61 — 키보드 단축키: 1~5 탭 · / 검색 · R 새로고침 · P 프라이버시 · T 테마 ( ? 는 core 가 안내 ) */
+MC.bindShortcuts(function (e) {
+  var k = e.key.toLowerCase();
+  if (k === "/") { e.preventDefault(); if (typeof palOpen === "function") palOpen(); return; }
+  if (k === "r") { location.reload(); return; }
+  if (k === "p") { if (typeof privToggle === "function") privToggle(); return; }
+  if (k === "t") { if (typeof themeToggle === "function") themeToggle(); return; }
+  if (k >= "1" && k <= "5") {
+    var tabs = [
+      function () { setGroup("invest", null); setMode("portfolio", document.querySelector("#investSubNav .pill-btn")); },
+      function () { setGroup("invest", null); var b = [...document.querySelectorAll("#investSubNav .pill-btn")].find(function (x) { return x.textContent.indexOf("매매일지") >= 0; }); setMode("journal", b || null); },
+      function () { setGroup("lottery", null); },
+      function () { setGroup("ops", null); setMode("notes", document.querySelector("#opsSubNav .pill-btn")); },
+      function () { setGroup("ops", null); var b = [...document.querySelectorAll("#opsSubNav .pill-btn")].find(function (x) { return x.textContent.indexOf("SEO") >= 0; }); setMode("seo", b || null); }
+    ];
+    var f = tabs[+k - 1]; if (f) { try { f(); } catch (err) { MC.warn("shortcut " + k, err); } }
+  }
+});
+
+/* v61 #92 — 오프라인 안내가 떠 있던 상태에서 연결이 돌아오면 자동으로 새로고침 */
+window.addEventListener("online", function () { try { if (document.getElementById("netNoticeBar")) location.reload(); } catch (e) { MC.warn("online reload", e); } });
+
+/* v61 #89 — 로컬 데이터 기준 시각과 지금 시각의 시차 경고(90분 이상 지연 · 시계 앞섬) */
+(function () {
+  function skew() {
+    try {
+      if (typeof payload === "undefined" || !payload || !payload.updated_at) return;
+      var m = String(payload.updated_at).match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+      if (!m) return;
+      var t = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]).getTime();
+      var diff = Date.now() - t, el = document.getElementById("asOf");
+      if (!el) return;
+      var mins = Math.round(diff / 60000);
+      var warn = diff > 90 * 60000 || diff < -10 * 60000;
+      var chip = document.getElementById("mcSkewChip");
+      if (warn) {
+        if (!chip) {
+          chip = document.createElement("span"); chip.id = "mcSkewChip"; chip.setAttribute("role", "status");
+          chip.style.cssText = "font-size:11px;font-weight:700;color:var(--warn,#a4791f);margin-left:6px;white-space:nowrap";
+          el.parentNode.insertBefore(chip, el);
+        }
+        chip.textContent = diff < 0 ? "시계 " + Math.abs(mins) + "분 앞섬" : "기준 " + mins + "분 전";
+        chip.title = "로컬 data.json 기준 시각 " + payload.updated_at + " · 5초 시세는 별도 반영됩니다";
+      } else if (chip) chip.remove();
+    } catch (e) { MC.warn("skew", e); }
+  }
+  MC.every("skewCheck", 60000, skew);
+  MC.registerBoot("skewCheck", skew, 800);
+})();

@@ -41,7 +41,7 @@ return s / n;
 
 function gpfHistStore() {
 if (!GPF.store) {
-try { GPF.store = JSON.parse(localStorage.getItem(GPF.key) || "{}") || {}; } catch (e) { GPF.store = {}; }
+try { GPF.store = JSON.parse(MC.store.get(GPF.key) || "{}") || {}; } catch (e) { GPF.store = {}; }
 }
 return GPF.store;
 }
@@ -51,7 +51,7 @@ const st = gpfHistStore();
 st[key] = st[key] || {};
 let dirty = false;
 rows.forEach(r => { if (st[key][r.d] !== r.c) { st[key][r.d] = r.c; dirty = true; } });
-if (dirty) { try { localStorage.setItem(GPF.key, JSON.stringify(st)); } catch (e) {} }
+if (dirty) { try { MC.store.set(GPF.key, JSON.stringify(st)); } catch (e) { MC.warn("portfolio-deep.js:54 gpfHistKeep", e); } }
 }
 
     // 신호일 종가 이력 = 시드(JSON) + 이 브라우저에 남긴 종가 + 지금 지수(오늘 봉).
@@ -282,7 +282,7 @@ gpfPaint(out);
 
 function wlLoad() {
 let raw = null;
-try { raw = JSON.parse(localStorage.getItem(WL.key) || "[]"); } catch (e) { raw = []; }
+try { raw = JSON.parse(MC.store.get(WL.key) || "[]"); } catch (e) { raw = []; }
 if (!Array.isArray(raw)) raw = [];
 const seen = {};
 WL.list = raw.filter(x => x && x.code && (x.name || x.code)).map(x => {
@@ -292,7 +292,7 @@ return { code, name: String(x.name || code), name_en: x.name_en || null, region,
 }).filter(x => { if (seen[x.code]) return false; seen[x.code] = 1; return true; });
 }
 function wlSave() {
-try { localStorage.setItem(WL.key, JSON.stringify(WL.list.map(x => ({ code: x.code, name: x.name, name_en: x.name_en || null, region: x.region, market: x.market })))); } catch (e) {}
+try { MC.store.set(WL.key, JSON.stringify(WL.list.map(x => ({ code: x.code, name: x.name, name_en: x.name_en || null, region: x.region, market: x.market })))); } catch (e) { MC.warn("portfolio-deep.js:295 wlSave", e); }
 }
 function wlHas(code) { const c = String(code || "").toUpperCase(); return WL.list.some(x => x.code === c); }
 function wlItemOf(code) { const c = String(code || "").toUpperCase(); return WL.list.find(x => x.code === c) || null; }
@@ -517,7 +517,7 @@ WL.timer = MC.every("wlPoll", 5000, () => {
 if (currentMode !== "portfolio") return;
 wlPoll();
 });
-document.addEventListener("visibilitychange", () => { if (!document.hidden) wlPoll(true); });
+MC.onVisible(() => { if (!document.hidden) wlPoll(true); })
 }
 
     // ── 상세 시트 헤더의 ☆/★ — 지금 보고 있는 종목을 담고 뺀다
@@ -845,8 +845,8 @@ const veil = document.getElementById("sheetVeil");
 if (sheet) { sheet.classList.add("on"); sheet.setAttribute("aria-hidden", "false"); }
 if (veil) veil.classList.add("on");
 document.body.style.overflow = "hidden";
-leadQuoteFetch(LEADV.code).then(() => { if (sheetKey === "lead:" + LEADV.code) renderSheet(); }).catch(() => {});
-csLoad(LEADV.code, true).catch(() => {});
+leadQuoteFetch(LEADV.code).then(() => { if (sheetKey === "lead:" + LEADV.code) renderSheet(); }).catch(function (er) { MC.warn("promise catch", er); });
+csLoad(LEADV.code, true).catch(function (er) { MC.warn("promise catch", er); });
 const btn = document.getElementById("shClose");
 if (btn) btn.focus({ preventScroll: true });
 }
@@ -1287,8 +1287,8 @@ const veil = document.getElementById("sheetVeil");
 if (sheet) { sheet.classList.add("on"); sheet.setAttribute("aria-hidden", "false"); }
 if (veil) veil.classList.add("on");
 document.body.style.overflow = "hidden";
-if (code) qtPollCharts(code).then(() => { if (sheetKey === acct + ":" + name) renderSheet(); }).catch(() => {});
-if (code) csLoad(code, true).catch(() => {});
+if (code) qtPollCharts(code).then(() => { if (sheetKey === acct + ":" + name) renderSheet(); }).catch(function (er) { MC.warn("promise catch", er); });
+if (code) csLoad(code, true).catch(function (er) { MC.warn("promise catch", er); });
 const btn = document.getElementById("shClose");
 if (btn) btn.focus({ preventScroll: true });
 }
@@ -1878,7 +1878,7 @@ if (foot) foot.innerHTML = `월 적립액은 위 시뮬레이터 값(<b>${divMon
 
 function loadDivPlan() {
 try {
-const raw = window.localStorage.getItem(DIV_PLAN_KEY);
+const raw = window.MC.store.get(DIV_PLAN_KEY);
 const v = Math.round(Number(raw) || 0);
 divPlanMonthly = v > 0 ? v : null;
 } catch (e) { divPlanMonthly = null; }
@@ -1887,8 +1887,8 @@ function saveDivPlan(v) {
 divPlanMonthly = v > 0 ? Math.round(v) : null;
 try {
 if (divPlanMonthly) window.localStorage.setItem(DIV_PLAN_KEY, String(divPlanMonthly));
-else window.localStorage.removeItem(DIV_PLAN_KEY);
-} catch (e) { /* 저장이 막혀 있어도 화면은 동작한다 */ }
+else window.MC.store.remove(DIV_PLAN_KEY);
+} catch (e) { MC.warn("portfolio-deep.js:1891 saveDivPlan", e); }
 if (window.__divGm) renderDivPlan(window.__divGm);
 }
 function setDivPlan(v) { saveDivPlan(Number(v) || 0); }
@@ -2670,11 +2670,11 @@ rbSyncChips();
 
 function spotBoot() {
 try {
-const o = JSON.parse(localStorage.getItem(SPOT_KEY) || "{}") || {};
+const o = JSON.parse(MC.store.get(SPOT_KEY) || "{}") || {};
 ["stop", "isaLimit", "isaOpen", "penRate", "lev", "seed", "side", "cur"].forEach(k => {
 if (o[k] !== undefined && o[k] !== null && o[k] !== "") SPOT[k] = o[k];
 });
-} catch (e) {}
+} catch (e) { MC.warn("portfolio-deep.js:2677 spotBoot", e); }
 SPOT.stop = spotClamp(Number(SPOT.stop) || -7, -50, -0.5);
 SPOT.isaLimit = Number(SPOT.isaLimit) === 4000000 ? 4000000 : 2000000;
 SPOT.penRate = Number(SPOT.penRate) === 16.5 ? 16.5 : 13.2;
@@ -2685,11 +2685,11 @@ SPOT.cur = SPOT.cur === "usd" ? "usd" : "krw";
 }
 function spotSave() {
 try {
-localStorage.setItem(SPOT_KEY, JSON.stringify({
+MC.store.set(SPOT_KEY, JSON.stringify({
 stop: SPOT.stop, isaLimit: SPOT.isaLimit, isaOpen: SPOT.isaOpen, penRate: SPOT.penRate,
 lev: SPOT.lev, seed: SPOT.seed, side: SPOT.side, cur: SPOT.cur,
 }));
-} catch (e) {}
+} catch (e) { MC.warn("portfolio-deep.js:2692 spotSave", e); }
 }
 function spotNum(v) {
 const n = Number(String(v == null ? "" : v).replace(/[^0-9.eE+\-]/g, ""));
@@ -3187,11 +3187,11 @@ if (oS) oS.textContent = (win ? win + " " + (chg > 0 ? "+" : "") + chg.toFixed(1
 function spotOiRemember(v) {
 const now = Date.now();
 let arr = [];
-try { arr = JSON.parse(localStorage.getItem(OI_KEY) || "[]") || []; } catch (e) { arr = []; }
+try { arr = JSON.parse(MC.store.get(OI_KEY) || "[]") || []; } catch (e) { arr = []; }
 if (!Array.isArray(arr)) arr = [];
 arr = arr.filter(s => s && Number(s.v) > 0 && now - Number(s.t) < 27 * 3600000);
 arr.push({ t: now, v: v });
-try { localStorage.setItem(OI_KEY, JSON.stringify(arr.slice(-320))); } catch (e) {}
+try { MC.store.set(OI_KEY, JSON.stringify(arr.slice(-320))); } catch (e) { MC.warn("portfolio-deep.js:3194 spotOiRemember", e); }
 const target = now - 24 * 3600000;
 let base = null;
 arr.forEach(s => { if (Number(s.t) <= target + 3600000) base = s; });   // 24시간 전에 가장 가까운 표본
@@ -3211,7 +3211,7 @@ SPOT.feedBusy = true;
 const jobs = [];
 if (needDvol) {
 const end = now, start = now - 26 * 3600000;
-jobs.push(fetch(`https://www.deribit.com/api/v2/public/get_volatility_index_data?currency=BTC&start_timestamp=${Math.round(start)}&end_timestamp=${Math.round(end)}&resolution=3600`, { cache: "no-store" })
+jobs.push(MC.apiFetch(`https://www.deribit.com/api/v2/public/get_volatility_index_data?currency=BTC&start_timestamp=${Math.round(start)}&end_timestamp=${Math.round(end)}&resolution=3600`, { cache: "no-store" })
 .then(r => r.ok ? r.json() : null)
 .then(j => {
 const rows = (j && j.result && Array.isArray(j.result.data)) ? j.result.data : [];
@@ -3228,7 +3228,7 @@ SPOT.dvolErr = "";
 .finally(() => { SPOT.dvolAt = Date.now(); }));
 }
 if (needFund) {
-jobs.push(fetch("https://www.okx.com/api/v5/public/funding-rate?instId=BTC-USDT-SWAP", { cache: "no-store" })
+jobs.push(MC.apiFetch("https://www.okx.com/api/v5/public/funding-rate?instId=BTC-USDT-SWAP", { cache: "no-store" })
 .then(r => r.ok ? r.json() : null)
 .then(j => {
 const d = (j && Array.isArray(j.data)) ? j.data[0] : null;
@@ -3243,7 +3243,7 @@ SPOT.fundErr = "";
 .finally(() => { SPOT.fundAt = Date.now(); }));
 }
 if (needOi) {
-jobs.push(fetch("https://www.okx.com/api/v5/public/open-interest?instType=SWAP&instId=BTC-USDT-SWAP", { cache: "no-store" })
+jobs.push(MC.apiFetch("https://www.okx.com/api/v5/public/open-interest?instType=SWAP&instId=BTC-USDT-SWAP", { cache: "no-store" })
 .then(r => r.ok ? r.json() : null)
 .then(j => {
 const d = (j && Array.isArray(j.data)) ? j.data[0] : null;
@@ -3694,7 +3694,7 @@ tt.textContent = `${t.date} ${t.kind || ""} ${Math.round(amt).toLocaleString()}�
 gM.appendChild(lm); gM.appendChild(cm); gM.appendChild(tm); gM.appendChild(tt);
 svg.appendChild(gM);
 });
-} catch (e) {}
+} catch (e) { MC.warn("portfolio-deep.js:3697 renderAssetChart", e); }
 
       // 오늘 탭은 장중 최고·최저를 아래 요약 줄이 시각과 함께 보여 준다 — 여기서 또 쓰지 않는다.
 const isTodayView = isIntraday && !multiDayAxis && currentPeriod === "today";
@@ -3777,7 +3777,7 @@ const ptOnLine = (e) => {
 try {
 const pt = line.getPointAtLength(len * e);
 if (pt && Number.isFinite(pt.x) && Number.isFinite(pt.y)) return pt;
-} catch (err) {}
+} catch (err) { MC.warn("portfolio-deep.js:3780 renderAssetChart", err); }
 const q = along(e);
 return { x: q.p0.x + (q.p1.x - q.p0.x) * q.k, y: q.p0.y + (q.p1.y - q.p0.y) * q.k };
 };
@@ -3813,7 +3813,7 @@ window.__chartReplay = replayRun;
 }
 
 function csGet(qs) {
-return fetch(QT.url + "/" + qs, { cache: "no-store" })
+return MC.apiFetch(QT.url + "/" + qs, { cache: "no-store" })
 .then(r => (r.ok ? r.json() : null))
 .catch(() => null);
 }
@@ -3852,7 +3852,7 @@ CS.loading[code] = true;
 try { await Promise.all(jobs); } finally { CS.loading[code] = false; }
       // 주도주 시트는 QT 의 5초 폴링 대상이 아니라 — 차트를 받을 때 현재가도 같이 새로 받는다.
 if (sheetKey && sheetKey.indexOf("lead:") === 0 && LEADV.code === code) {
-try { await leadQuoteFetch(code); } catch (e) {}
+try { await leadQuoteFetch(code); } catch (e) { MC.warn("portfolio-deep.js:3855 csLoad", e); }
 }
 if (!sheetKey) return;
 const cur = sheetCodeOf();
@@ -4022,7 +4022,7 @@ function csHtml(s, ch, q, acct, name, usd, codeIn) {
 const code = codeIn || qtCodeOf(name);
 const tf = CS.tf;
 const ser = csSeries(code, tf);
-const tab = (k, label) => `<button class="cs-tab${tf === k ? " is-on" : ""}" role="tab" aria-selected="${tf === k ? "true" : "false"}" data-tf="${k}" onclick="csSetTf('${k}')">${label}</button>`;
+const tab = (k, label) => `<button type="button" class="cs-tab${tf === k ? " is-on" : ""}" role="tab" aria-selected="${tf === k ? "true" : "false"}" data-tf="${k}" onclick="csSetTf('${k}')">${label}</button>`;
 const tabs = `<div class="cs-tabs" role="tablist" aria-label="차트 주기">${tab("min", "1분")}${tab("day", "일봉")}${tab("week", "주봉")}</div>`;
 const sub = tf === "min" ? (usd ? "오늘 1분봉 · 뉴욕(ET)" : "오늘 1분봉") : (tf === "day" ? "일봉 · 최근 120거래일" : "주봉 · 최근 60주");
 const indChip = (k, label) => `<button type="button" class="cs-chip${CS.ind[k] ? " is-on" : ""}" aria-pressed="${CS.ind[k] ? "true" : "false"}" onclick="csToggleInd('${k}')">${label}</button>`;
@@ -4446,7 +4446,7 @@ const f = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width));
 CS.hover = f;
 paint(f);
 };
-plot.onpointerdown = ev => { CS.drag = true; try { plot.setPointerCapture(ev.pointerId); } catch (e) {} at(ev); };
+plot.onpointerdown = ev => { CS.drag = true; try { plot.setPointerCapture(ev.pointerId); } catch (e) { MC.warn("portfolio-deep.js:4449 csBind", e); } at(ev); };
 plot.onpointermove = ev => {
 if (ev.pointerType === "touch" && !CS.drag) return;   // 폰은 누르고 있을 때만
 at(ev);
@@ -5397,7 +5397,7 @@ try {
 if (date && typeof JCAL !== "undefined" && JCAL.sel === date) dayModal(date);
 if (typeof calMark === "function") calMark();
 else document.dispatchEvent(new Event("v17:sync"));
-} catch (e) {}
+} catch (e) { MC.warn("portfolio-deep.js:5400 jcalHook", e); }
 return r;
 };
 fn.__v17 = true;
@@ -5636,7 +5636,7 @@ host.innerHTML = html;
 var orig = window.renderGenportPanels;
 if (typeof orig === "function") window.renderGenportPanels = function () {
 var r = orig.apply(this, arguments);
-try { gp3Paint(); } catch (e) {}
+try { gp3Paint(); } catch (e) { MC.warn("portfolio-deep.js:5639 wrapGp", e); }
 return r;
 };
 })();
@@ -5671,7 +5671,7 @@ el.className = "gp-cn-margin is-" + cls;
 var orig = window.gpCoinPaint;
 if (typeof orig === "function") window.gpCoinPaint = function () {
 var r = orig.apply(this, arguments);
-try { cnMarginPaint(); } catch (e) {}
+try { cnMarginPaint(); } catch (e) { MC.warn("portfolio-deep.js:5674 wrapCoin", e); }
 return r;
 };
 })();
@@ -5787,7 +5787,7 @@ note.textContent = "세전 기준 — 매도비용(수수료·거래세) 차감 
 var orig = window.renderAll;
 if (typeof orig === "function") window.renderAll = function () {
 var r = orig.apply(this, arguments);
-try { taxBtnEnsure(); applyTaxView(); } catch (e) {}
+try { taxBtnEnsure(); applyTaxView(); } catch (e) { MC.warn("portfolio-deep.js:5790 wrapRenderAll", e); }
 return r;
 };
 })();
@@ -5822,7 +5822,7 @@ box.innerHTML = '<div class="dn-head"><span>세후 실수령 예상 · 12개월<
 var orig = window.renderDivMonth;
 if (typeof orig === "function") window.renderDivMonth = function () {
 var r = orig.apply(this, arguments);
-try { dividendNetPaint(); } catch (e) {}
+try { dividendNetPaint(); } catch (e) { MC.warn("portfolio-deep.js:5825 wrapDiv", e); }
 return r;
 };
 })();
@@ -5840,7 +5840,7 @@ line.innerHTML = '현재 예수금 <b>' + won(m.cash) + '</b> 이 매수 예산�
 var orig = window.renderRebalance;
 if (typeof orig === "function") window.renderRebalance = function () {
 var r = orig.apply(this, arguments);
-try { rbCashPaint(); } catch (e) {}
+try { rbCashPaint(); } catch (e) { MC.warn("portfolio-deep.js:5843 wrapRb", e); }
 return r;
 };
 })();
@@ -5850,11 +5850,11 @@ document.addEventListener("DOMContentLoaded", function () {
 try {
 var b = $("pnlDrillBtn"); if (b) b.addEventListener("click", pnlDrillOpen);
 var p = $("periodPnl"); if (p) { p.style.cursor = "pointer"; p.title = "오늘수익과 실현손익 풀이 보기"; p.addEventListener("click", pnlDrillOpen); }
-} catch (e) {}
+} catch (e) { MC.warn("portfolio-deep.js:5853 wrapRb", e); }
 });
-window.addEventListener("gpf:update", function () { try { gp3Paint(); } catch (e) {} });
+window.addEventListener("gpf:update", function () { try { gp3Paint(); } catch (e) { MC.warn("portfolio-deep.js:5855 wrapRb", e); } });
 var gp3At = 0;
-document.addEventListener("money:quotes", function () { var n = Date.now(); if (n - gp3At > 4000) { gp3At = n; try { gp3Paint(); } catch (e) {} } });
+document.addEventListener("money:quotes", function () { var n = Date.now(); if (n - gp3At > 4000) { gp3At = n; try { gp3Paint(); } catch (e) { MC.warn("portfolio-deep.js:5857 wrapRb", e); } } });
 })();
   /* v61 청크 시작 — 아래쪽 카드가 화면에 들어올 때 */
 try { spotBoot(); } catch (e) { MC.warn("deep init spot", e); }

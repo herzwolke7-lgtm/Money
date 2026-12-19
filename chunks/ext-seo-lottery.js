@@ -746,7 +746,7 @@ mo.observe(spot, { attributes: true, attributeFilter: ["style"] });
 if (spot.style.display !== "none") buildOkxSim();
 const baseSim = typeof spotSim === "function" ? spotSim : null;
 if (baseSim && !baseSim.__v17) {
-const w = function () { const r = baseSim.apply(this, arguments); try { if (document.getElementById("v17OkxSim")) okxPaint(); } catch (e) {} return r; };
+const w = function () { const r = baseSim.apply(this, arguments); try { if (document.getElementById("v17OkxSim")) okxPaint(); } catch (e) { MC.warn("ext-seo-lottery.js:749 okxSimBind", e); } return r; };
 w.__v17 = true;
 spotSim = w;
 }
@@ -768,7 +768,7 @@ if (Number(a.stop) > 0) QT.stops[nm] = Number(a.stop);
 function targetsBind() {
 if (typeof qtBuildMap === "function" && !qtBuildMap.__v17) {
 const b = qtBuildMap;
-const w = function () { const r = b.apply(this, arguments); try { V.paintTargets(); } catch (e) {} return r; };
+const w = function () { const r = b.apply(this, arguments); try { V.paintTargets(); } catch (e) { MC.warn("ext-seo-lottery.js:771 targetsBind", e); } return r; };
 w.__v17 = true;
 qtBuildMap = w;
 }
@@ -779,7 +779,7 @@ const r = b.apply(this, arguments);
 try {
 V.paintTargets();
 if (payload && currentMode === "portfolio") renderAll();
-} catch (e) {}
+} catch (e) { MC.warn("ext-seo-lottery.js:782 targetsBind", e); }
 return r;
 };
 w.__v17 = true;
@@ -862,7 +862,7 @@ box.innerHTML = rows.map(r => `<div class="v17-health-row">
 async function timed(url) {
 const t0 = performance.now();
 try {
-const r = await fetch(url, { cache: "no-store" });
+const r = await MC.apiFetch(url, { cache: "no-store" });
 const ms = Math.round(performance.now() - t0);
 return { ok: r.ok, ms, status: r.status };
 } catch (e) {
@@ -882,7 +882,7 @@ const now = Date.now();
         // PC 동기화 파일 시각 — 아직 안 읽었으면 파일에서 직접 확인한다.
 if (typeof kwLiveRaw === "undefined" || !kwLiveRaw) {
 const kl = await V.json("./kiwoom_live.json?t=" + Date.now());
-if (kl && kl.updated_at) { try { kwLiveRaw = Object.assign(kwLiveRaw || {}, { updated_at: kl.updated_at }); } catch (e) {} }
+if (kl && kl.updated_at) { try { kwLiveRaw = Object.assign(kwLiveRaw || {}, { updated_at: kl.updated_at }); } catch (e) { MC.warn("ext-seo-lottery.js:885 healthRun", e); } }
 }
 const syncStamp = (typeof payload !== "undefined" && payload && payload.updated_at) || "";
 const liveStamp = (typeof kwLiveRaw !== "undefined" && kwLiveRaw && kwLiveRaw.updated_at) || "";
@@ -957,43 +957,43 @@ targetsBind();
 document.querySelectorAll("#notesView .pill-row").length && V.noteFilters();
 if (typeof renderNotes === "function" && !renderNotes.__v17) {
 const b = renderNotes;
-const w = function () { const r = b.apply(this, arguments); try { V.noteFilters(); } catch (e) {} return r; };
+const w = function () { const r = b.apply(this, arguments); try { V.noteFilters(); } catch (e) { MC.warn("ext-seo-lottery.js:960 bootV17C", e); } return r; };
 w.__v17 = true;
 renderNotes = w;
 }
 if (typeof renderSeo === "function" && !renderSeo.__v17) {
 const b = renderSeo;
-const w = function () { const r = b.apply(this, arguments); try { seoListRender(); aiRender(); } catch (e) {} return r; };
+const w = function () { const r = b.apply(this, arguments); try { seoListRender(); aiRender(); } catch (e) { MC.warn("ext-seo-lottery.js:966 bootV17C", e); } return r; };
 w.__v17 = true;
 renderSeo = w;
 }
 if (typeof renderLottery === "function" && !renderLottery.__v17l) {
 const b = renderLottery;
-const w = function () { const r = b.apply(this, arguments); try { V.lotteryPanels(); } catch (e) {} return r; };
+const w = function () { const r = b.apply(this, arguments); try { V.lotteryPanels(); } catch (e) { MC.warn("ext-seo-lottery.js:972 bootV17C", e); } return r; };
 w.__v17l = true;
 renderLottery = w;
 }
 if (typeof renderDividends === "function" && !renderDividends.__v17) {
 const b = renderDividends;
-const w = function () { const r = b.apply(this, arguments); try { V.dividendPanels(); } catch (e) {} return r; };
+const w = function () { const r = b.apply(this, arguments); try { V.dividendPanels(); } catch (e) { MC.warn("ext-seo-lottery.js:978 bootV17C", e); } return r; };
 w.__v17 = true;
 renderDividends = w;
 }
 if (typeof renderJournal === "function" && !renderJournal.__v17) {
 const b = renderJournal;
-const w = function () { const r = b.apply(this, arguments); try { if (V.jcalHook) V.jcalHook(); } catch (e) {} return r; };
+const w = function () { const r = b.apply(this, arguments); try { if (V.jcalHook) V.jcalHook(); } catch (e) { MC.warn("ext-seo-lottery.js:984 bootV17C", e); } return r; };
 w.__v17 = true;
 renderJournal = w;
 }
 if (typeof wlApplyFilters === "function" && !wlApplyFilters.__v17) {
 const b = wlApplyFilters;
-const w = function () { const r = b.apply(this, arguments); try { if (currentMode === "worklog") V.museRender(); } catch (e) {} return r; };
+const w = function () { const r = b.apply(this, arguments); try { if (currentMode === "worklog") V.museRender(); } catch (e) { MC.warn("ext-seo-lottery.js:990 bootV17C", e); } return r; };
 w.__v17 = true;
 wlApplyFilters = w;
 }
 if (typeof wlPickDate === "function" && !wlPickDate.__v17) {
 const b = wlPickDate;
-const w = function () { const r = b.apply(this, arguments); try { V.museRender(); } catch (e) {} return r; };
+const w = function () { const r = b.apply(this, arguments); try { V.museRender(); } catch (e) { MC.warn("ext-seo-lottery.js:996 bootV17C", e); } return r; };
 w.__v17 = true;
 wlPickDate = w;
 }
@@ -1273,7 +1273,7 @@ var tk = tickets.filter(function (t) {
 return t.type === "pension" && Number(t.round) === Number(gm.round) && String(t.group) === String(g) && String(t.num) === String(gm.num);
 })[0];
 if (tk) {
-try { var gr = gradeTicket(tk); if (gr && gr.status) st = gr.status; } catch (e) {}
+try { var gr = gradeTicket(tk); if (gr && gr.status) st = gr.status; } catch (e) { MC.warn("ext-seo-lottery.js:1276 radarData", e); }
 }
 var win = st.indexOf("당첨") >= 0;
 return '<div class="v21-pen-row">' +
@@ -1318,7 +1318,7 @@ return won(v - tax) + "<small>세금 " + (tax > 0 ? won(tax) : "없음") + "</sm
 V21.taxLotto = function () {
 var body = $("lotTaxBody");
 if (!body) return;
-if (typeof lotTaxPills === "function") { try { lotTaxPills(); } catch (e) {} }
+if (typeof lotTaxPills === "function") { try { lotTaxPills(); } catch (e) { MC.warn("ext-seo-lottery.js:1321 netHtml", e); } }
 var meta = $("lotTaxMeta");
 if (meta) meta.textContent = "기타소득세 22% / 33% · 200만원 이하 비과세";
 var note = $("lotTaxNote");
@@ -1557,7 +1557,7 @@ var el = $(id);
 var sec = el && el.closest("section");
 if (sec && sec !== host) sec.classList.add("v21-merged");
 });
-} catch (e) {}
+} catch (e) { MC.warn("ext-seo-lottery.js:1560 netHtml", e); }
 };
 
   /* ══════════════════════════════════════════════════════════════
@@ -1610,7 +1610,7 @@ var WD = ["일", "월", "화", "수", "목", "금", "토"];
 
 function pins() {
 try {
-var a = JSON.parse(localStorage.getItem(PIN_KEY) || "[]");
+var a = JSON.parse(MC.store.get(PIN_KEY) || "[]");
 return Array.isArray(a) ? a.map(String) : [];
 } catch (e) { return []; }
 }
@@ -1618,7 +1618,7 @@ function pinHas(id) { return pins().indexOf(String(id)) >= 0; }
 function pinToggle(id) {
 var a = pins(), i = a.indexOf(String(id));
 if (i >= 0) a.splice(i, 1); else a.unshift(String(id));
-try { localStorage.setItem(PIN_KEY, JSON.stringify(a)); } catch (e) {}
+try { MC.store.set(PIN_KEY, JSON.stringify(a)); } catch (e) { MC.warn("ext-seo-lottery.js:1621 pinToggle", e); }
 return i < 0;
 }
 V21.pins = pins;
@@ -1704,7 +1704,7 @@ var sig = q + "|" + (typeof noteCat !== "undefined" ? noteCat : "all") + "|" + t
 if (sig !== N.sig) { N.sig = sig; N.limit = 24; }
 var host = $("notesList");
 if (!host) return;
-if (typeof renderNoteTimeline === "function") { try { renderNoteTimeline(); } catch (e) {} }
+if (typeof renderNoteTimeline === "function") { try { renderNoteTimeline(); } catch (e) { MC.warn("ext-seo-lottery.js:1707 renderNotes21", e); } }
 var list = noteList();
 if (!list.length) {
 host.innerHTML = '<div style="padding:22px 0;text-align:center;color:var(--ink-3);font-size:12.5px;">조건에 맞는 알림 메모가 없습니다.</div>';
@@ -1734,7 +1734,7 @@ html += '<div class="v21-more"><button type="button" onclick="V21.moreNotes()">�
 Math.min(24, list.length - shown.length) + " / 남은 " + (list.length - shown.length) + "건</span></button></div>";
 }
 host.innerHTML = html;
-try { var vv = window.V17 || window.V; if (vv && typeof vv.noteFilters === "function") vv.noteFilters(); } catch (e) {}
+try { var vv = window.V17 || window.V; if (vv && typeof vv.noteFilters === "function") vv.noteFilters(); } catch (e) { MC.warn("ext-seo-lottery.js:1737 renderNotes21", e); }
 N.lastLen = list.length; N.lastShown = shown.length;
 V21.syncCount();
 bindTagbar();
@@ -1769,13 +1769,13 @@ var bar = $("v17TagBar");
 if (!bar || bar.__v21bind) return;
 bar.__v21bind = true;
 bar.addEventListener("click", function () {
-setTimeout(function () { renderNotes21(); }, 0);
+Promise.resolve().then(function () { renderNotes21(); });
 });
 }
 document.addEventListener("click", function (e) {
 var t = e.target;
 if (!t || !t.closest || !t.closest("#notesList .v17-star")) return;
-setTimeout(function () { try { V21.paintPins(); } catch (err) {} }, 40);
+setTimeout(function () { try { V21.paintPins(); } catch (err) { MC.warn("ext-seo-lottery.js:1778 bindTagbar", err); } }, 40);
 }, true);
 
   // 태그·북마크 필터가 걸려 있지 않을 때만 건수 문구를 우리 기준으로 맞춘다(V17 noteFilters가 덮어쓰므로).
@@ -1791,7 +1791,7 @@ if (!vv0 || typeof vv0.noteFilters !== "function" || vv0.noteFilters.__v21) retu
 var base = vv0.noteFilters;
 var fn = function () {
 var r = base.apply(this, arguments);
-try { V21.syncCount(); } catch (e) {}
+try { V21.syncCount(); } catch (e) { MC.warn("ext-seo-lottery.js:1794 wrapNoteFilters", e); }
 return r;
 };
 fn.__v21 = true;
@@ -1856,7 +1856,7 @@ var host = $("v21DHost");
 if (host) { host.classList.add("is-open"); host.setAttribute("aria-hidden", "false"); }
 document.body.classList.add("v21-lock");
 var x = $("v21DwClose");
-if (x) setTimeout(function () { try { x.focus({ preventScroll: true }); } catch (e) {} }, 70);
+if (x) setTimeout(function () { try { x.focus({ preventScroll: true }); } catch (e) { MC.warn("ext-seo-lottery.js:1859 drawDrawer", e); } }, 70);
 };
 
 V21.noteClose = function () {
@@ -1866,7 +1866,7 @@ if (host) { host.classList.remove("is-open"); host.setAttribute("aria-hidden", "
 document.body.classList.remove("v21-lock");
 if (DW.dirty) {
 DW.dirty = false;
-try { renderNotes21(); } catch (e) {}
+try { renderNotes21(); } catch (e) { MC.warn("ext-seo-lottery.js:1869 drawDrawer", e); }
 }
 };
 
@@ -2074,7 +2074,7 @@ if (card.getAttribute("data-sig") !== html) { card.setAttribute("data-sig", html
 var orig = window.renderSeo;
 if (typeof orig === "function") window.renderSeo = function () {
 var r = orig.apply(this, arguments);
-try { seoAnomalyPaint(); seoTrafficCard(); seoPortalFilters(); } catch (e) {}
+try { seoAnomalyPaint(); seoTrafficCard(); seoPortalFilters(); } catch (e) { MC.warn("ext-seo-lottery.js:2077 wrapSeo", e); }
 return r;
 };
 })();
@@ -2122,7 +2122,7 @@ var headTxt = (lotType === "lotto" ? "로또 제" + round + "회" : "연금복�
 var txt = headTxt + "\n" + lines.join("\n");
 try {
 navigator.clipboard.writeText(txt).then(function () { if (typeof toast === "function") toast("복사 완료", headTxt + " — 클립보드에 담았습니다", "hit", 2600); }, function () { if (typeof toast === "function") toast("복사 실패", "브라우저가 클립보드를 막았습니다", "near", 2600); });
-} catch (e) {}
+} catch (e) { MC.warn("ext-seo-lottery.js:2125 lotGenCopyBtn", e); }
 };
 var meta = $("lotPickModel");
 if (meta && meta.parentNode === head) head.insertBefore(b, meta); else head.appendChild(b);
@@ -2155,7 +2155,7 @@ mk.textContent = "제" + d.round + "회 당첨 대조 " + hit + "개 일치" + (
 row.appendChild(mk);
 }
 }
-function lotPostPaint() { try { lotGenCopyBtn(); lotGenHighlight(); simPnlPaint(); } catch (e) {} }
+function lotPostPaint() { try { lotGenCopyBtn(); lotGenHighlight(); simPnlPaint(); } catch (e) { MC.warn("ext-seo-lottery.js:2158 lotPostPaint", e); } }
 (function wrapLottery() {
 var orig = window.renderLottery;
 if (typeof orig === "function") window.renderLottery = function () {
@@ -2218,14 +2218,14 @@ b.onclick = function () { var c = b.getAttribute("data-cat"); if (typeof setNote
 var orig = window.renderNotes;
 if (typeof orig === "function") window.renderNotes = function () {
 var r = orig.apply(this, arguments);
-try { museBoardPaint(); } catch (e) {}
+try { museBoardPaint(); } catch (e) { MC.warn("ext-seo-lottery.js:2221 wrapNotes", e); }
 return r;
 };
     // 노트 탭을 열 때(loadNotes)도 보드를 한 번 그린다 — renderNotes 가 돌지 않는 경로 대비
 var origLoad = window.loadNotes;
 if (typeof origLoad === "function") window.loadNotes = function () {
 var p = origLoad.apply(this, arguments);
-var again = function () { try { museBoardPaint(); } catch (e) {} };
+var again = function () { try { museBoardPaint(); } catch (e) { MC.warn("ext-seo-lottery.js:2228 wrapNotes", e); } };
 if (p && p.then) p.then(again, again); else setTimeout(again, 300);
 return p;
 };
@@ -2246,7 +2246,7 @@ out.push({ grp: "보유 종목", ic: "₩", nm: nm, note: a[1] + " · " + s0.qty
 }
 });
 });
-} catch (e) {}
+} catch (e) { MC.warn("ext-seo-lottery.js:2249 palLocal", e); }
 try {
 var sel = $("wlDateSel");
 if (sel && sel.options) Array.prototype.forEach.call(sel.options, function (o) {
@@ -2255,21 +2255,21 @@ if ((o.textContent || "").toLowerCase().indexOf(qq) >= 0 || String(o.value).inde
 out.push({ grp: "작업일지", ic: "☰", nm: (o.textContent || o.value).trim(), note: "날짜별 기록", run: function () { if (typeof setGroup === "function") setGroup("worklog", document.querySelectorAll(".seg-btn")[3]); var s2 = $("wlDateSel"); if (s2) { s2.value = o.value; s2.dispatchEvent(new Event("change")); } } });
 }
 });
-} catch (e) {}
+} catch (e) { MC.warn("ext-seo-lottery.js:2258 palLocal", e); }
 try {
 ((typeof seoData !== "undefined" && seoData && seoData.posts) || []).forEach(function (p) {
 if (out.length > 70) return;
 if (String(p.title || "").toLowerCase().indexOf(qq) >= 0) out.push({ grp: "SEO 발행글", ic: "↗", nm: p.title, note: (p.cluster || "") + " · " + (p.lastmod || ""), run: function () { window.open(p.url, "_blank", "noopener"); } });
 });
-} catch (e) {}
+} catch (e) { MC.warn("ext-seo-lottery.js:2264 palLocal", e); }
 try {
 ((typeof lotData !== "undefined" && lotData && lotData.lotto && lotData.lotto.draws) || []).forEach(function (d) {
 var nm = "로또 " + d.round + "회";
 if (nm.indexOf(qq) >= 0 || String((d.nums || []).join(" ")).indexOf(q) >= 0) {
-out.push({ grp: "복권 회차", ic: "◔", nm: nm, note: (d.date || "") + " · " + (d.nums || []).join(" "), run: function () { if (typeof setGroup === "function") setGroup("lottery", document.querySelectorAll(".seg-btn")[1]); setTimeout(function () { try { lotInsSet(d.round, true); } catch (e) {} }, 300); } });
+out.push({ grp: "복권 회차", ic: "◔", nm: nm, note: (d.date || "") + " · " + (d.nums || []).join(" "), run: function () { if (typeof setGroup === "function") setGroup("lottery", document.querySelectorAll(".seg-btn")[1]); setTimeout(function () { try { lotInsSet(d.round, true); } catch (e) { MC.warn("ext-seo-lottery.js:2269 palLocal", e); } }, 300); } });
 }
 });
-} catch (e) {}
+} catch (e) { MC.warn("ext-seo-lottery.js:2272 palLocal", e); }
 try {
 ((typeof notesData !== "undefined" && notesData && notesData.notes) || []).forEach(function (n) {
 if (out.length > 90) return;
@@ -2277,7 +2277,7 @@ if ((String(n.title || "") + " " + String(n.summary || "")).toLowerCase().indexO
 out.push({ grp: "메모", ic: "✎", nm: n.title, note: museTimeOf(n).slice(0, 16) + " · " + (MUSECAT[n.category] || n.category || ""), run: function () { if (typeof setGroup === "function") setGroup("ops", document.querySelectorAll(".seg-btn")[2]); if (typeof setMode === "function") setMode("notes", document.querySelectorAll("#opsSubNav .pill-btn")[0]); } });
 }
 });
-} catch (e) {}
+} catch (e) { MC.warn("ext-seo-lottery.js:2280 palLocal", e); }
 return out.slice(0, 12);
 }
 (function wrapPal() {
@@ -2293,7 +2293,7 @@ var keys = {}; cur.forEach(function (it) { keys[(it.grp || "") + "|" + (it.nm ||
 palLocal(q).forEach(function (it) { var k = (it.grp || "") + "|" + (it.nm || ""); if (!keys[k]) { cur.push(it); keys[k] = 1; } });
 P.items = cur;
 }
-} catch (e) {}
+} catch (e) { MC.warn("ext-seo-lottery.js:2296 wrapPal", e); }
 return orig.apply(this, arguments);
 };
 })();

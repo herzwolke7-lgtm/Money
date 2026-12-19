@@ -3,11 +3,11 @@
 MC.__register("lottery", { getTickets: getTickets, setTickets: setTickets, ballColor: ballColor, renderLottoBalls: renderLottoBalls, renderPensionBalls: renderPensionBalls, lotMergeArchive: lotMergeArchive, loadLottery: loadLottery, seedRecommendedTickets: seedRecommendedTickets, setLotType: setLotType, gradeTicket: gradeTicket, renderLottery: renderLottery, renderGeneratedPicks: renderGeneratedPicks, savePick: savePick, saveManualTicket: saveManualTicket, deleteTicket: deleteTicket, renderTickets: renderTickets, nextDrawAt: nextDrawAt, lotNextRound: lotNextRound, ddayStart: ddayStart, ddayTick: ddayTick, ddayMark: ddayMark, lotPickFromDday: lotPickFromDday, lotHeatRender: lotHeatRender, lotHeatPick: lotHeatPick, lotHeatDetail: lotHeatDetail, lotAnaParsed: lotAnaParsed, lotAnaPicksRender: lotAnaPicksRender, lotAnaPick: lotAnaPick, lotAnaClear: lotAnaClear, lotAnaRun: lotAnaRun, setLotScope: setLotScope, renderLotFlow: renderLotFlow, llRound: llRound, llRandom6: llRandom6, llBallEl: llBallEl, llPaint: llPaint, llMetaPaint: llMetaPaint, llHeatPaint: llHeatPaint, llSyncInput: llSyncInput, llSet: llSet, llClear: llClear, llRemove: llRemove, llToggle: llToggle, llPushBall: llPushBall, llDrawOne: llDrawOne, llDrawFive: llDrawFive, llSave: llSave, llRefresh: llRefresh, llBindPickRows: llBindPickRows, pyMt: pyMt, v15Lotto: v15Lotto, llV15Note: llV15Note, llSetMode: llSetMode, llV15Five: llV15Five, lotInsDraws: lotInsDraws, lotInsCurrent: lotInsCurrent, lotInsSet: lotInsSet, lotInsStep: lotInsStep, lotInsFromInput: lotInsFromInput, curRoundOf: curRoundOf, lotBallsHit: lotBallsHit, lotPenBallsHit: lotPenBallsHit, lotInsMine: lotInsMine, liCell: liCell, lotInsRender: lotInsRender, lotTaxOf: lotTaxOf, lotTaxRateLabel: lotTaxRateLabel, lotPenTax: lotPenTax, wonKr: wonKr, lotTaxPills: lotTaxPills, lotTaxSetType: lotTaxSetType, lotTaxNetHtml: lotTaxNetHtml, lotTaxEdit: lotTaxEdit, lotTaxRender: lotTaxRender, lfBind: lfBind });
 
 function getTickets() {
-try { return JSON.parse(localStorage.getItem(LOT_STORE_KEY) || "[]"); }
+try { return JSON.parse(MC.store.get(LOT_STORE_KEY) || "[]"); }
 catch { return []; }
 }
 function setTickets(arr) {
-localStorage.setItem(LOT_STORE_KEY, JSON.stringify(arr));
+MC.store.set(LOT_STORE_KEY, JSON.stringify(arr));
 }
 
 function ballColor(n) {
@@ -41,7 +41,7 @@ if (lotData[k]) lotData[k].draws = cur.concat(old).sort((a, b) => Number(b.round
 lotData.archiveLoaded = true;
 renderLottery();
 document.dispatchEvent(new Event("lottery:full"));
-}).catch(() => {});
+}).catch(function (er) { MC.warn("promise catch", er); });
 return lotArchiveBusy;
 }
 async function loadLottery() {
@@ -263,7 +263,7 @@ return `
         <div class="gen-row">
           ${p.nums ? renderLottoBalls(p.nums) : renderPensionBalls(p.group, p.num)}
           <div style="display:flex;align-items:center;gap:6px;">
-            ${isBought ? `<span class="badge c-up" style="background:var(--up-bg);">구매완료</span>` : isSim ? `<span class="badge c-flat" style="background:var(--surface-2);" title="실전 구매 없이 기록만 남긴 모의 구매">모의구매</span>` : `<button class="btn-ghost" onclick="savePick(${i})">구매 저장</button>`}
+            ${isBought ? `<span class="badge c-up" style="background:var(--up-bg);">구매완료</span>` : isSim ? `<span class="badge c-flat" style="background:var(--surface-2);" title="실전 구매 없이 기록만 남긴 모의 구매">모의구매</span>` : `<button type="button" class="btn-ghost" onclick="savePick(${i})">구매 저장</button>`}
           </div>
         </div>
       `;
@@ -287,11 +287,11 @@ const tickets = getTickets();
 if (lotType === "lotto") {
 const nums = raw.split(/[,\s]+/).map(x => parseInt(x, 10)).filter(x => x >= 1 && x <= 45);
 const uniq = Array.from(new Set(nums)).sort((a, b) => a - b);
-if (uniq.length !== 6) { alert("로또 번호 6개(1~45)를 쉼표로 구분해 입력해 주세요."); return; }
+if (uniq.length !== 6) { MC.ui.alert("로또 번호 6개(1~45)를 쉼표로 구분해 입력해 주세요."); return; }
 tickets.unshift({ id: String(Date.now()), type: "lotto", round, nums: uniq, purchased: true, created: localYmdStr(Date.now()) });
 } else {
 const m = raw.match(/^([1-5])\s*[-조]?\s*(\d{6})$/);
-if (!m) { alert("연금복권 형식 예: 4-051131"); return; }
+if (!m) { MC.ui.alert("연금복권 형식 예: 4-051131"); return; }
 tickets.unshift({ id: String(Date.now()), type: "pension", round, group: m[1], num: m[2], purchased: true, created: localYmdStr(Date.now()) });
 }
 document.getElementById("manualNums").value = "";
@@ -329,7 +329,7 @@ return `
               </div>
               <div style="display:flex;align-items:center;gap:8px;">
                 <span class="${cls}" style="font-size:12px;font-weight: 500;">${g.status}</span>
-                <button class="btn-ghost" style="height:30px;padding:0 8px;font-size:11.5px;" onclick="deleteTicket('${tk.id}')">삭제</button>
+                <button type="button" class="btn-ghost" style="height:30px;padding:0 8px;font-size:11.5px;" onclick="deleteTicket('${tk.id}')">삭제</button>
               </div>
             </div>
             ${tk.type === "lotto" ? renderLottoBalls(tk.nums) : renderPensionBalls(tk.group, tk.num)}
@@ -420,7 +420,7 @@ lotHeatRank = {};
 nums.slice().sort((a, b) => b[1] - a[1]).forEach((x, i) => { lotHeatRank[x[0]] = i + 1; });
 grid.innerHTML = nums.map(function (x) {
 const n = x[0], f = x[1], t = (f - min) / span;
-return `<button class="lot-heat-cell${lotHeatSel === n ? " is-sel" : ""}" style="--tint:${(0.03 + t * 0.27).toFixed(3)}" onclick="lotHeatPick(${n})" title="${n}번 · 역대 ${f}회 출현"><b>${n}</b><span>${f}</span><i class="hb" style="width:${Math.round(10 + t * 88)}%"></i></button>`;
+return `<button type="button" class="lot-heat-cell${lotHeatSel === n ? " is-sel" : ""}" style="--tint:${(0.03 + t * 0.27).toFixed(3)}" onclick="lotHeatPick(${n})" title="${n}번 · 역대 ${f}회 출현"><b>${n}</b><span>${f}</span><i class="hb" style="width:${Math.round(10 + t * 88)}%"></i></button>`;
 }).join("");
 const meta = document.getElementById("lotHeatMeta");
 if (meta) meta.textContent = `역대 ${st.total_draws.toLocaleString()}회 · 최다 ${nums.reduce((a, b) => (b[1] > a[1] ? b : a))[0]}번 ${max}회`;
@@ -458,7 +458,7 @@ function lotAnaPicksRender() {
 const el = document.getElementById("lotAnaPicks");
 if (!el) return;
 const src = (generatedPicks && generatedPicks.length ? generatedPicks : (lotData && lotData.recommended && lotData.recommended.lotto) || []).filter(p => p.nums && p.nums.length === 6);
-el.innerHTML = src.slice(0, 5).map((p, i) => `<button class="ana-pick" onclick="lotAnaPick(${i})">추천 ${i + 1} · ${p.nums.join(" ")}</button>`).join("");
+el.innerHTML = src.slice(0, 5).map((p, i) => `<button type="button" class="ana-pick" onclick="lotAnaPick(${i})">추천 ${i + 1} · ${p.nums.join(" ")}</button>`).join("");
 }
 function lotAnaPick(i) {
 const src = (generatedPicks && generatedPicks.length ? generatedPicks : (lotData && lotData.recommended && lotData.recommended.lotto) || []).filter(p => p.nums && p.nums.length === 6);

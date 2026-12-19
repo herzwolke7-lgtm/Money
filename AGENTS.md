@@ -61,3 +61,18 @@
 - `/workspace/update_seo.py` → `seo.json` · `seo-posts.json` · `seo-reports.json` · `notes.json`
 - `/workspace/update_lottery.py` → `lottery.json` · `lottery-archive.json`
 - 분리·병합 로직은 `/workspace/money_archiver.py` 에 모여 있다.
+
+## 5. v61 2차 104건 패치 이후 규칙 (2026-12-19)
+
+- **코드 스플리팅 구조**: `money-app.js` 는 부팅·공통·스텁만 담는다(약 190KB). 실제 구현은 `chunks/tab-portfolio.js`(첫 화면) · `chunks/portfolio-deep.js`(아래쪽 카드, 스크롤 시) · `chunks/tab-journal.js` · `chunks/tab-lottery.js`(+`ext-seo-lottery.js`) · `chunks/tab-seo.js` · `chunks/tab-worklog.js` 에 있고, 각 청크는 `MoneyCore.__register(청크, {함수명: 함수})` 로 등록한다. **청크 파일은 손으로 고치지 말고 `money-app.js` 원본과 함께 관리**하며, 함수를 옮길 때는 stub(`var G`) 목록과 레지스트리 키가 일치해야 한다(`tools/pre_push_guard.py` 가 검사).
+- **탭 화면 조각**: `journalView·lotteryView·notesView·seoView·worklogView` 의 마크업은 `chunks/view-*.html` 에 있다(탭을 처음 열 때 주입). `index.html` 에는 테마·메타·포트폴리오 뷰·스크립트만 둔다.
+- **데이터 분리 (초기 전송 1MB 이하)**:
+  - `data.json`(150KB 내외, 요약) ↔ `data-series.json`(최근 시계열) ↔ `data-archive.json`(과거). `update_portfolio.py` → `money_archiver.write_data_split` 이 자동으로 나눈다. `data.json` 에 `snapshots`/`trades`/`kw_*_series` 를 인라인으로 다시 넣지 않는다(200KB 초과 시 가드 실패).
+  - `kiwoom_live.json`(PC 동기화 500KB) → `kiwoom_live_summary.json`(첫 화면, 10KB) + `kiwoom_live_full.json`(압축 사본, 체결 합칠 때). `update_portfolio.py` 실행 시 자동 생성.
+  - `worklog.json`(최근 2일) + `worklog-recent.json` + `worklog-archive.json`(과거 8일). 작업일지 탭을 열 때만 받는다.
+  - `notes.json`(최근 50건, `total` = notes + archive) · `notes-recent.json`(첫 화면 인사이트용 최신 8건) · `notes-archive.json`.
+  - `dividend_monthly_history.json` 은 `{updated_at, history:[…]}` · `dividend_yearly.json` 은 `{updated_at, years:[…]}` 형식이다.
+- **버전 파라미터**: `money.css?v=61` · `money-core.js?v=61` · `money-app.js?v=61` · 청크 `?v=61` · `sw.js?v=61`(`money-v61-nocache`) 을 함께 올린다.
+- **빈 `catch` 금지**: 예외는 반드시 `MC.warn("맥락", e)` 로 남긴다(정적 게이트: 빈 catch 0). 브라우저 `alert/confirm` 금지 → `MC.ui.alert/confirm`.
+- **외부 API**: `MC.apiFetch(url, opts)` — 타임아웃 8초·1회 재시도·3연속 실패 시 30초 서킷브레이커. 새 외부 호출은 `fetch` 대신 `MC.apiFetch` 를 쓴다.
+- **저장소 접근**: `localStorage` 직접 호출 금지 → `MC.store.get/set/remove/json`.
