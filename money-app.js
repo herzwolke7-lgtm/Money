@@ -1468,7 +1468,55 @@
       `).join("") + (filtered.length > 60 ? `<div style="padding:10px 0;text-align:center;font-size:12px;color:var(--ink-3);">검색어로 필터하면 ${all.length}개 전체 글 중 원하는 글을 바로 찾을 수 있습니다.</div>` : "");
     }
 
+    /* ── 첫 로딩 스켈레톤 · 지연/오프라인 안내 (48건 #24) ───────────────── */
+    const BOOTSK = { el: null };
+    function bootLastOk() {
+      try {
+        const raw = localStorage.getItem("money.lastok") || "";
+        const at = raw.split("|")[0] || "";
+        const m = String(at).match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+        return m ? `${m[2]}/${m[3]} ${m[4]}:${m[5]}` : "";
+      } catch (e) { return ""; }
+    }
+    function bootSkeletonShow() {
+      if (payload || BOOTSK.el) return;
+      const view = document.getElementById("portfolioView");
+      if (!view) return;
+      const el = document.createElement("div");
+      el.id = "bootSkeleton"; el.className = "boot-sk"; el.setAttribute("aria-busy", "true"); el.setAttribute("aria-label", "불러오는 중");
+      const cards = Array.from({ length: 3 }, () => '<div class="boot-sk-card"><i class="sk-bar" style="width:46%;height:10px"></i><i class="sk-bar" style="width:80%;height:22px;margin-top:8px"></i></div>').join("");
+      const last = bootLastOk();
+      el.innerHTML = '<div class="boot-sk-note">최신 자산을 불러오는 중…' + (last ? ' <span>마지막 정상 ' + last + '</span>' : '') + '</div>'
+        + '<div class="boot-sk-card"><i class="sk-bar" style="width:34%;height:11px"></i><i class="sk-bar" style="width:58%;height:38px;margin-top:10px"></i>'
+        + '<i class="sk-bar" style="width:28%;height:14px;margin-top:10px"></i></div>' + cards;
+      const anchor = document.getElementById("acctTabs");
+      if (anchor && anchor.parentElement) anchor.insertAdjacentElement("afterend", el); else view.insertBefore(el, view.firstChild);
+      BOOTSK.el = el;
+    }
+    function bootSkeletonHide() {
+      if (!BOOTSK.el) return;
+      const el = BOOTSK.el; BOOTSK.el = null;
+      el.classList.add("is-out");
+      setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 260);
+    }
+    function bootLastOkSave() {
+      try { if (payload && payload.updated_at) localStorage.setItem("money.lastok", payload.updated_at + "|" + Date.now()); } catch (e) {}
+    }
+    function netNoticeShow(msg) {
+      let el = document.getElementById("netNoticeBar");
+      if (!el) {
+        el = document.createElement("div"); el.id = "netNoticeBar"; el.className = "net-notice"; el.setAttribute("role", "status");
+        const anchor = document.getElementById("acctTabs");
+        if (anchor && anchor.parentElement) anchor.insertAdjacentElement("afterend", el); else document.getElementById("portfolioView").prepend(el);
+      }
+      el.innerHTML = msg;
+    }
+    function netNoticeHide() { const el = document.getElementById("netNoticeBar"); if (el) el.remove(); }
+    window.addEventListener("offline", () => netNoticeShow("오프라인 · 마지막 정상 데이터" + (bootLastOk() ? " (" + bootLastOk() + ")" : "") + "를 그대로 보여 줍니다. 연결되면 자동으로 다시 맞춥니다."));
+    window.addEventListener("online", () => { netNoticeHide(); });
+
     async function loadData() {
+      bootSkeletonShow();
       try {
         const [res, liveRes, gpRes, tpRes] = await Promise.all([
           fetch("./data.json?t=" + Date.now(), { cache: "no-store" }),
@@ -1522,9 +1570,16 @@
         if (currentMode === "journal") renderJournal();
         startLiveRefresh();
         qtStart();   // 종목코드 사전 · 시세 기준값을 잡고 5초 폴링을 시작한다
+        applyEntryState();   // 대시보드에서 넘어온 계좌·종목 상태 복원(qtStart 뒤 — 종목코드 사전이 준비된 뒤)
+        bootSkeletonHide();   // 스켈레톤 걷고
+        bootLastOkSave();     // 마지막 정상 시각 저장(오프라인 안내용)
+        netNoticeHide();
         scheduleArchiveLoad();   // 경량 data.json 뒤에 과거분(data-archive.json)을 유휴 시간에 합친다
       } catch (e) {
         document.getElementById("chartNote").textContent = "데이터를 불러오지 못했습니다";
+        bootSkeletonHide();
+        const lo = bootLastOk();
+        if (lo) netNoticeShow("데이터를 불러오지 못했습니다 · 마지막 정상 <b>" + lo + "</b> 기준으로 보고 있습니다 — 연결되면 다시 시도합니다.");
       }
     }
 
@@ -4554,6 +4609,7 @@
     function openStockSheet(acct, name) {
       if (!payload) return;
       sheetKey = acct + ":" + name;
+      syncDashLink();
       CS.lastBody = null;
       CS.hover = null;
       CS.shPx = null;
@@ -8748,6 +8804,63 @@
       a.click();
     }
 
+    /* ── 한눈에 대시보드 ↔ 상세보기 스위처 (48건 #23) ─────────────────────
+       지금 고른 계좌(acc)·열린 종목(code)을 URL 쿼리와 sessionStorage 로 이어 준다. */
+    function idxEntryQuery() {
+      const q = new URLSearchParams();
+      if (currentAcct && currentAcct !== "all") q.set("acc", currentAcct);
+      if (sheetKey) {
+        const i = String(sheetKey).indexOf(":");
+        if (i > 0) {
+          const acct = sheetKey.slice(0, i), nm = sheetKey.slice(i + 1);
+          const a = ((payload && payload.latest) || {})[acct === "isa" ? "kiwoom_isa" : acct] || {};
+          const st = (a.stocks || []).find(x => String(x.name) === nm);
+          const code = (st && st.code) || (typeof qtCodeOf === "function" ? qtCodeOf(nm) : "") || "";
+          if (code) q.set("code", code);
+        }
+      }
+      return q.toString();
+    }
+    function dashHref() {
+      const qs = idxEntryQuery();
+      return "dashboard.html" + (qs ? "?" + qs : "");
+    }
+    function syncDashLink() {
+      const a = document.querySelector("a.dash-link");
+      if (a) a.setAttribute("href", dashHref());
+    }
+    function applyEntryState() {
+      let q = null;
+      try { q = new URLSearchParams(location.search); } catch (e) { q = null; }
+      let acc = q ? (q.get("acc") || "") : "";
+      if (!acc) { try { acc = sessionStorage.getItem("money.acc") || ""; } catch (e) {} }
+      if (["kiwoom", "isa", "toss", "mirae", "okx", "all"].indexOf(acc) >= 0 && acc !== currentAcct) {
+        const btn = [...document.querySelectorAll("#acctTabs .pill-btn")].find(b => (b.getAttribute("onclick") || "").indexOf("'" + acc + "'") >= 0);
+        if (btn) setAcct(acc, btn);
+      }
+      const code = q ? (q.get("code") || "") : "";
+      if (code && payload && typeof openStockSheet === "function") {
+        const latest = payload.latest || {};
+        let hit = null;
+        ["kiwoom", "kiwoom_isa", "toss", "mirae"].forEach(k => {
+          ((latest[k] || {}).stocks || []).forEach(st => {
+            if (hit) return;
+            const c = String(st.code || "");
+            const cd = (typeof qtCodeOf === "function" ? qtCodeOf(st.name) : "") || "";
+            if (c === code || cd === code) hit = [k === "kiwoom_isa" ? "isa" : k, st.name];
+          });
+        });
+        if (hit) setTimeout(() => { try { openStockSheet(hit[0], hit[1]); } catch (e) {} }, 350);
+      }
+      syncDashLink();
+    }
+    document.addEventListener("click", function (ev) {
+      const a = ev.target && ev.target.closest ? ev.target.closest("a.dash-link, a[href^='dashboard.html']") : null;
+      if (!a) return;
+      ev.preventDefault();
+      location.href = dashHref();
+    });
+
     function setAcct(acct, btn) {
       currentAcct = acct;
       customRange = false;
@@ -8756,6 +8869,8 @@
         btn.parentElement.querySelectorAll(".pill-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
       }
+      try { sessionStorage.setItem("money.acc", acct); } catch (e) {}   // 대시보드와 계좌 필터 공유
+      syncDashLink();
       stgWant();
       renderAll();
     }

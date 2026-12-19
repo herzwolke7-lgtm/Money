@@ -1574,6 +1574,7 @@
     if (!code) return;
     S.sel = code;
     S.mode = "stock";
+    try { syncDetailLinks(); } catch (e) {}
     paintSelRows();
     S.chartSig = "";
     drawChart(true);
@@ -3146,6 +3147,27 @@
       else loadArchive();
     }, 400);
   }
+  /* ── 상세보기 ↔ 한눈에 스위처 (48건 #23) — 지금 고른 계좌·종목을 쿼리로 실어 보낸다 ── */
+  function detailHref() {
+    var q = [];
+    if (S.filter && S.filter !== "all") q.push("acc=" + encodeURIComponent(S.filter));
+    if (S.sel) q.push("code=" + encodeURIComponent(S.sel));
+    return "index.html" + (q.length ? "?" + q.join("&") : "");
+  }
+  function syncDetailLinks() {
+    var href = detailHref();
+    document.querySelectorAll('a[href^="index.html"]').forEach(function (a) {
+      if (a.classList.contains("bs-item")) return;   // 인스펙터 시트의 종목 링크는 이미 code 가 붙어 있다
+      a.setAttribute("href", href);
+    });
+  }
+  document.addEventListener("click", function (ev) {
+    var a = ev.target && ev.target.closest ? ev.target.closest('a[href^="index.html"]') : null;
+    if (!a || a.classList.contains("bs-item")) return;
+    ev.preventDefault();
+    try { sessionStorage.setItem("money.acc", S.filter); } catch (e) {}
+    location.href = detailHref();
+  });
   function refreshNow(quiet) {
     var b = $id("btnRefresh");
     if (b && !quiet) {
@@ -3275,6 +3297,7 @@
     }, 0);
   }
   function syncUrl() {
+    try { syncDetailLinks(); } catch (e) {}
     try {
       var u = urlState();
       history.replaceState(history.state || null, "", u);
