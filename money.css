@@ -7290,3 +7290,73 @@ html.no-motion .boot-sk .sk-bar{animation:none}
 /* 32 · 예수금 연동 리밸런싱 */
 .rb-cashline{font-size:11.5px;color:var(--ink-3);margin-top:6px}
 .rb-cashline b{color:var(--ink)}
+
+/* ═══ v60 · 5영역(33~40) SEO·복권·뮤즈 ═════════════════════════════════════ */
+.seo-anomaly{display:flex;flex-direction:column;gap:6px;margin:0 0 10px}
+.seo-anom{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;padding:8px 11px;border-radius:10px;font-size:12px;line-height:1.45}
+.seo-anom.is-warn{background:rgba(191,135,47,.10);border:1px solid rgba(191,135,47,.35);color:#7a5410}
+.seo-anom.is-ok{background:rgba(45,106,79,.08);border:1px solid rgba(45,106,79,.25);color:#2D6A4F}
+[data-theme="dark"] .seo-anom.is-warn{background:rgba(226,168,72,.12);border-color:rgba(226,168,72,.32);color:#f0c273}
+[data-theme="dark"] .seo-anom.is-ok{background:rgba(143,211,182,.10);border-color:rgba(143,211,182,.3);color:#8FD3B6}
+.seo-anom .sa-k{font-weight:700;white-space:nowrap}
+.seo-anom .sa-t{font-weight:600}
+.seo-anom .sa-d{flex:1 1 100%;font-size:11px;opacity:.85}
+.seo-unidx-chips{display:inline-flex;flex-wrap:wrap;gap:4px}
+.seo-unidx-chips .pill-btn{font-size:11.5px}
+
+.seo-traffic{margin-bottom:10px}
+.stc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.stc-cell{border:1px solid var(--line);border-radius:10px;padding:9px 10px;display:flex;flex-direction:column;gap:2px}
+.stc-cell i{font-style:normal;font-size:11px;color:var(--ink-3);font-weight:600}
+.stc-cell b{font-size:17px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.stc-cell b small{font-size:11px;font-weight:600;color:var(--ink-3);margin-left:2px}
+.stc-cell span{font-size:10.5px;color:var(--ink-4);line-height:1.35}
+.stc-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
+.stc-h{font-size:11.5px;font-weight:700;color:var(--ink-3);margin-bottom:5px}
+.stc-src{display:grid;grid-template-columns:minmax(70px,110px) 1fr auto auto;gap:6px;align-items:center;font-size:11px;padding:2px 0;color:var(--ink-3)}
+.stc-sh-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stc-sh-bar{height:5px;border-radius:3px;background:var(--sunken);overflow:hidden}
+.stc-sh-bar i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.stc-src b{color:var(--ink);font-variant-numeric:tabular-nums}
+.stc-src em{font-style:normal;font-variant-numeric:tabular-nums}
+.stc-pg{display:flex;gap:6px;align-items:baseline;font-size:11.5px;padding:2px 0;color:var(--ink-3)}
+.stc-pg-i{flex:0 0 14px;color:var(--ink-4);font-weight:700}
+.stc-pg-t{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.stc-pg b{font-variant-numeric:tabular-nums;color:var(--ink)}
+@media (max-width:640px){.stc-grid{grid-template-columns:1fr 1fr}.stc-cols{grid-template-columns:1fr}}
+
+/* 36 · 복권 모의 손익표 */
+.sim-pnl{margin-top:10px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.sim-pnl-h{padding:8px 11px;font-size:12px;font-weight:700;color:var(--ink);border-bottom:1px solid var(--line);background:var(--sunken)}
+.sim-pnl-empty{padding:10px 11px;font-size:12px;color:var(--ink-3)}
+.sim-pnl-row{display:grid;grid-template-columns:1.1fr .55fr .8fr .8fr .85fr .9fr;gap:4px;align-items:baseline;padding:6px 11px;font-size:11.5px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.sim-pnl-row:first-of-type{border-top:0}
+.sim-pnl-row.is-h{font-size:10.5px;color:var(--ink-4);font-weight:700;background:var(--surface-2,var(--surface))}
+.sim-pnl-row.is-t{font-weight:700;background:var(--sunken)}
+.sim-pnl-row em{font-style:normal;font-size:10px;color:var(--ink-4);margin-left:4px}
+.sim-pnl-row b{text-align:right;font-weight:700}
+.sim-pnl-row b.c-up{color:var(--up)} .sim-pnl-row b.c-down{color:var(--down)} .sim-pnl-row b.c-flat{color:var(--ink-3)}
+.sim-pnl-row span:nth-child(3),.sim-pnl-row span:nth-child(4),.sim-pnl-row span:nth-child(5){text-align:right}
+@media (max-width:520px){.sim-pnl-row{grid-template-columns:1.15fr .5fr .75fr .75fr .85fr .85fr;font-size:10.5px;padding:5px 7px}}
+
+/* 37 · 복권 추천 복사·당첨 대조 */
+.lot-gen-copy{margin-left:auto}
+.gen-row{position:relative}
+.gen-row.is-hit{outline:2px solid rgba(45,106,79,.55);outline-offset:1px;border-radius:10px;background:rgba(45,106,79,.07)}
+.gen-row.is-partial{background:var(--sunken)}
+.lot-hit-b{position:absolute;right:8px;top:6px;font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;background:#2D6A4F;color:#fff}
+.gen-row.is-partial .lot-hit-b{background:var(--ink-3)}
+[data-theme="dark"] .gen-row.is-hit{background:rgba(143,211,182,.10)}
+
+/* 38 · 뮤즈 자동 분류 보드 */
+.muse-cats{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}
+.muse-cats .pill-btn b{font-weight:700;margin-left:2px;opacity:.7}
+.muse-tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}
+.muse-tag{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--sunken);color:var(--ink-3);font-weight:600}
+.muse-tag i{font-style:normal;opacity:.6;margin-left:2px}
+.muse-latest{font-size:11.5px;color:var(--ink-3);line-height:1.45}
+.muse-latest b{color:var(--ink);font-weight:600}
+.muse-latest em{font-style:normal;margin-left:6px;color:var(--ink-4)}
+
+.gen-row.is-wait{background:var(--sunken)}
+.lot-hit-b.is-wait{background:var(--ink-3)}

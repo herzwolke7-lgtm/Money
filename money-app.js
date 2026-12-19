@@ -20606,3 +20606,311 @@
   var gp3At = 0;
   document.addEventListener("money:quotes", function () { var n = Date.now(); if (n - gp3At > 4000) { gp3At = n; try { gp3Paint(); } catch (e) {} } });
 })();
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   v60 · 48건 대규모 업데이트 — 5영역(33~40) SEO·복권·뮤즈 AI 협업
+   33 SEO 이상 징후 경고 뱃지 · 34 포털별 미색인 원클릭 필터 · 35 GA4·네이버 유입 요약 카드
+   36 복권 모의 1원 단위 손익표 · 37 복권 번호 복사·당첨 대조 · 38 뮤즈 작업일지 자동 분류
+   40 통합 검색(종목·작업일지·SEO 글·복권 회차·메모)
+   ═══════════════════════════════════════════════════════════════════════════ */
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return (typeof escHtml === "function") ? escHtml(s) : String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]; }); };
+  var wonT = function (v) { var n = Math.round(Number(v) || 0); return (n < 0 ? "−" : "") + Math.abs(n).toLocaleString("ko-KR") + "원"; };
+  var sgn = function (v) { var n = Math.round(Number(v) || 0); return (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n).toLocaleString("ko-KR") + "원"; };
+
+  /* ── 33. SEO 이상 징후 경고 뱃지 ─────────────────────────────────────── */
+  function seoAnomalyHtml() {
+    if (typeof seoData === "undefined" || !seoData) return "";
+    var warns = [];
+    var il = seoData.internal_links || {};
+    var churn = String(il.link_churn_note || "");
+    var m = churn.match(/([^\s]+)\s+인바운드\s*(\d+)\s*→\s*(\d+)/);
+    if (m) warns.push({ k: "내부링크 급감", t: m[1] + " 인바운드 " + m[2] + "→" + m[3] + " (−" + (Number(m[2]) - Number(m[3])) + ")" + (/19개 글/.test(churn) ? " · 19개 글 계산기 링크 소실" : ""), d: churn });
+    var lowC = il.low_calculators || [];
+    if (lowC.length) warns.push({ k: "내부링크 부족 계산기", t: lowC.length + "종 — 최저 " + lowC[0].slug + " " + lowC[0].inbound + "개", d: lowC.map(function (c) { return c.slug + " " + c.inbound; }).join(" · ") });
+    (seoData.why_not_page1 || []).forEach(function (f) {
+      if (/제목/.test(String(f.factor || ""))) warns.push({ k: "제목 미반영", t: String(f.factor || ""), d: String(f.detail || "") });
+    });
+    if (!warns.length) return '<div class="seo-anom is-ok">이상 징후 없음 — 내부링크 · 제목 반영 정상</div>';
+    return warns.map(function (w) {
+      return '<div class="seo-anom is-warn"><span class="sa-k">⚠ ' + esc(w.k) + '</span><b class="sa-t">' + esc(w.t) + '</b><span class="sa-d">' + esc(w.d).slice(0, 220) + '</span></div>';
+    }).join("");
+  }
+  function seoAnomalyPaint() {
+    var view = $("seoView"); if (!view) return;
+    var box = $("seoAnomaly");
+    if (!box) { box = document.createElement("div"); box.id = "seoAnomaly"; box.className = "seo-anomaly"; view.insertBefore(box, view.firstChild); }
+    var html = seoAnomalyHtml();
+    if (box.getAttribute("data-sig") !== html) { box.setAttribute("data-sig", html); box.innerHTML = html; }
+  }
+
+  /* ── 34. 포털별 미색인 원클릭 필터 ───────────────────────────────────── */
+  function seoPortalFilters() {
+    var sel = $("seoPostFilter"); if (!sel || $("seoUnidxChips")) return;
+    var wrap = document.createElement("span"); wrap.id = "seoUnidxChips"; wrap.className = "seo-unidx-chips";
+    function paint() { wrap.querySelectorAll("button").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-f") === sel.value); }); }
+    [["g_unidx", "구글 미색인"], ["n_unidx", "네이버 미색인"], ["d_unidx", "다음 미색인"], ["unindexed", "미색인 포함"], ["all", "전체"]].forEach(function (d) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "pill-btn"; b.setAttribute("data-f", d[0]); b.textContent = d[1];
+      b.onclick = function () { sel.value = d[0]; paint(); if (typeof renderSeoPosts === "function") renderSeoPosts(); };
+      wrap.appendChild(b);
+    });
+    sel.insertAdjacentElement("afterend", wrap);
+    sel.addEventListener("change", paint);
+    paint();
+  }
+
+  /* ── 35. GA4 · 네이버 유입 요약 카드 ─────────────────────────────────── */
+  function seoTrafficCard() {
+    if (typeof seoData === "undefined" || !seoData) return;
+    var view = $("seoView"); if (!view) return;
+    var g = seoData.ga4 || {}, nv = (seoData.portals || {}).naver || {};
+    var card = $("seoTrafficCard");
+    if (!card) {
+      card = document.createElement("section"); card.id = "seoTrafficCard"; card.className = "panel seo-traffic";
+      var anom = $("seoAnomaly");
+      if (anom && anom.parentNode === view) view.insertBefore(card, anom.nextSibling); else view.insertBefore(card, view.firstChild);
+    }
+    var srcs = (g.top_sources || []).slice(0, 4);
+    var pages = (g.top_pages_7d || g.top_pages || []).slice(0, 5);
+    var num = function (v) { return Number(v || 0).toLocaleString("ko-KR"); };
+    var html = '<div class="sec-head"><span class="sec-title">GA4 · 네이버 유입 요약</span><span class="meta-time">' + esc(g.period || "최근 7일") + '</span></div>'
+      + '<div class="stc-grid">'
+      + '<div class="stc-cell"><i>7일 활성 사용자</i><b>' + num(g.active_users_total || g.active_users_kr) + '</b><span>한국 ' + num(g.active_users_kr) + ' · 신규 ' + num(g.new_users) + (g.yesterday_change != null ? ' · 전일 ' + num(g.yesterday_active_users) + ' (' + esc(String(g.yesterday_change).match(/^[^(]*/) ? String(g.yesterday_change).match(/^[^(]*/)[0].trim() : g.yesterday_change) + ')' : '') + '</span></div>'
+      + '<div class="stc-cell"><i>오가닉 검색 세션</i><b>' + num(g.organic_sessions) + '</b><span>전체 ' + num(g.total_sessions) + '세션 중 ' + (g.total_sessions ? Math.round((Number(g.organic_sessions) || 0) / Number(g.total_sessions) * 100) + '%' : '—') + '</span></div>'
+      + '<div class="stc-cell"><i>페이지 조회 (7일)</i><b>' + num((String(g.total_views || "").match(/\d[\d,]*/) || ["0"])[0].replace(/,/g, "")) + '</b><span>page_view 이벤트 ' + esc(String(g.engagement_rate || "").slice(0, 22) || "7일 합계") + '</span></div>'
+      + '<div class="stc-cell"><i>네이버 30일</i><b>' + num(nv.clicks) + '<small>클릭</small></b><span>노출 ' + num(nv.impressions) + ' · CTR ' + esc(nv.ctr || "-") + '% · 클릭 ' + esc(nv.growth_clicks || "-") + '</span></div>'
+      + '</div>'
+      + '<div class="stc-cols"><div class="stc-col"><div class="stc-h">채널 비중</div>'
+      + srcs.map(function (s) { var sh = parseFloat(String(s.share || "0").replace("%", "")) || 0; return '<div class="stc-src"><span class="stc-sh-n">' + esc(String(s.source || "").replace(/ \/ .*/, "")) + '</span><span class="stc-sh-bar"><i style="width:' + Math.min(100, sh).toFixed(1) + '%"></i></span><b>' + esc(s.share || "") + '</b><em>' + num(s.sessions) + '</em></div>'; }).join("")
+      + '</div><div class="stc-col"><div class="stc-h">상위 유입 글 (7일)</div>'
+      + pages.map(function (p, i) { return '<div class="stc-pg"><span class="stc-pg-i">' + (i + 1) + '</span><span class="stc-pg-t">' + esc(p.title || p.page || "-") + '</span><b>' + num(p.views) + '</b></div>'; }).join("")
+      + '</div></div>';
+    if (card.getAttribute("data-sig") !== html) { card.setAttribute("data-sig", html); card.innerHTML = html; }
+  }
+
+  (function wrapSeo() {
+    var orig = window.renderSeo;
+    if (typeof orig === "function") window.renderSeo = function () {
+      var r = orig.apply(this, arguments);
+      try { seoAnomalyPaint(); seoTrafficCard(); seoPortalFilters(); } catch (e) {}
+      return r;
+    };
+  })();
+
+  /* ── 36. 복권 모의 1원 단위 손익표 ───────────────────────────────────── */
+  function simPnlPaint() {
+    var host = $("v21Sim"); if (!host || typeof getTickets !== "function") return;
+    var box = $("simPnlTable");
+    if (!box) { box = document.createElement("div"); box.id = "simPnlTable"; box.className = "sim-pnl"; host.appendChild(box); }
+    var list = (getTickets() || []).filter(function (t) { return t && t.simulated; });
+    var by = {};
+    list.forEach(function (t) {
+      var g = null; try { g = gradeTicket(t); } catch (e) { g = null; }
+      var k = (t.type || "lotto") + ":" + Number(t.round || 0);
+      if (!by[k]) by[k] = { type: t.type || "lotto", round: Number(t.round) || 0, games: 0, spent: 0, won: 0, pending: 0 };
+      by[k].games++;
+      if (g && g.status !== "추첨 대기") { by[k].spent += 1000; by[k].won += Number(g.prize) || 0; } else by[k].pending++;
+    });
+    var rows = Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return a.type === b.type ? a.round - b.round : (a.type < b.type ? -1 : 1); });
+    if (!rows.length) { box.innerHTML = '<div class="sim-pnl-h">회차별 모의 손익 · 1원 단위</div><div class="sim-pnl-empty">아직 모의 기록이 없습니다 — 추천 5게임의 [모의 저장]을 누르면 회차별 손익이 여기에 쌓입니다.</div>'; return; }
+    var cum = 0, tSpent = 0, tWon = 0;
+    var html = '<div class="sim-pnl-h">회차별 모의 손익 · 1원 단위</div><div class="sim-pnl-row is-h"><span>회차</span><span>게임</span><span>투자금</span><span>당첨금</span><span>회차 손익</span><span>누적 손익</span></div>';
+    rows.forEach(function (r) {
+      var net = r.won - r.spent; cum += net; tSpent += r.spent; tWon += r.won;
+      var stTxt = r.pending >= r.games ? "추첨 대기" : (r.won > 0 ? "당첨 " + wonT(r.won) : "낙첨");
+      html += '<div class="sim-pnl-row"><span>' + (r.type === "lotto" ? "로또 " : "연금 ") + r.round + '회<em>' + esc(stTxt) + '</em></span><span>' + r.games + '게임</span><span>' + wonT(r.spent) + '</span><span>' + wonT(r.won) + '</span><b class="' + (net > 0 ? "c-up" : net < 0 ? "c-down" : "c-flat") + '">' + sgn(net) + '</b><b class="' + (cum > 0 ? "c-up" : cum < 0 ? "c-down" : "c-flat") + '">' + sgn(cum) + '</b></div>';
+    });
+    html += '<div class="sim-pnl-row is-t"><span>합계</span><span>' + list.length + '게임</span><span>' + wonT(tSpent) + '</span><span>' + wonT(tWon) + '</span><span>' + sgn(tWon - tSpent) + '</span><b class="' + (cum > 0 ? "c-up" : cum < 0 ? "c-down" : "c-flat") + '">' + sgn(cum) + '</b></div>';
+    box.innerHTML = html;
+  }
+
+  /* ── 37. 복권 추천 5게임 복사 · 당첨 대조 하이라이트 ─────────────────── */
+  function lotGenCopyBtn() {
+    var host = $("lotGenRows"); if (!host) return;
+    var panel = host.closest ? host.closest(".panel") : host.parentNode;
+    var head = panel ? panel.querySelector(".sec-head") : null;
+    if (!head || $("lotGenCopy")) return;
+    var b = document.createElement("button"); b.type = "button"; b.id = "lotGenCopy"; b.className = "pill-btn lot-gen-copy"; b.textContent = "5게임 복사";
+    b.onclick = function () {
+      var rec = (typeof lotData !== "undefined" && lotData && lotData.recommended && lotData.recommended[lotType]) || [];
+      if (!rec.length) { if (typeof toast === "function") toast("복사할 번호 없음", "추천 번호를 불러온 뒤 다시 눌러 주세요", "near", 2400); return; }
+      var round = rec[0].round;
+      var lines = rec.map(function (p, i) { return (i + 1) + "게임: " + (p.nums ? p.nums.map(function (n) { return String(n).padStart(2, "0"); }).join(" ") : (p.group + "조 " + p.num)); });
+      var headTxt = (lotType === "lotto" ? "로또 제" + round + "회" : "연금복권 제" + round + "회") + " 추천 " + rec.length + "게임";
+      var txt = headTxt + "\n" + lines.join("\n");
+      try {
+        navigator.clipboard.writeText(txt).then(function () { if (typeof toast === "function") toast("복사 완료", headTxt + " — 클립보드에 담았습니다", "hit", 2600); }, function () { if (typeof toast === "function") toast("복사 실패", "브라우저가 클립보드를 막았습니다", "near", 2600); });
+      } catch (e) {}
+    };
+    var meta = $("lotPickModel");
+    if (meta && meta.parentNode === head) head.insertBefore(b, meta); else head.appendChild(b);
+  }
+  function lotGenHighlight() {
+    var host = $("lotGenRows"); if (!host) return;
+    if (typeof lotData === "undefined" || !lotData) return;
+    var draws = (lotData[lotType] && lotData[lotType].draws) || [];
+    var byRound = {}; draws.forEach(function (d) { byRound[Number(d.round)] = d; });
+    var rec = (lotData.recommended && lotData.recommended[lotType]) || [];
+    var rows = host.querySelectorAll(".gen-row");
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i], p = rec[i]; if (!p) continue;
+      var old = row.querySelector(".lot-hit-b"); if (old) old.remove();
+      row.classList.remove("is-hit", "is-partial", "is-wait");
+      var d = byRound[Number(p.round)];
+      if (!d) {
+        row.classList.add("is-wait");
+        var mk0 = document.createElement("span"); mk0.className = "lot-hit-b is-wait";
+        mk0.textContent = "제" + p.round + "회 추첨 대기";
+        row.appendChild(mk0);
+        continue;
+      }
+      var hit = 0;
+      if (lotType === "lotto" && p.nums && d.nums) hit = p.nums.filter(function (n) { return d.nums.indexOf(n) >= 0; }).length;
+      if (!hit) continue;
+      row.classList.add(hit >= 3 ? "is-hit" : "is-partial");
+      var mk = document.createElement("span"); mk.className = "lot-hit-b";
+      mk.textContent = "제" + d.round + "회 당첨 대조 " + hit + "개 일치" + (hit >= 3 ? " · 당첨!" : "");
+      row.appendChild(mk);
+    }
+  }
+  function lotPostPaint() { try { lotGenCopyBtn(); lotGenHighlight(); simPnlPaint(); } catch (e) {} }
+  (function wrapLottery() {
+    var orig = window.renderLottery;
+    if (typeof orig === "function") window.renderLottery = function () {
+      var r = orig.apply(this, arguments);
+      lotPostPaint();
+      return r;
+    };
+  })();
+
+  /* ── 38. 뮤즈 AI 작업일지 — notes.json 카테고리/태그 자동 분류 ──────────── */
+  var MUSECAT = { morning: "아침브리핑", stock: "주식", crypto: "코인", seo: "SEO·블로그", lottery: "로또·연금", worklog: "작업일지", etc: "기타" };
+  var MUSETAG = [
+    [/키움|ISA|잔고|수익률|포트폴리오|매매일지|SFA|웹케시|반도체/, "주식"],
+    [/OKX|BTC|비트코인|이더|USDT|코인/, "코인"],
+    [/SEO|구글|네이버|색인|블로그|스테이앤플랜|애드센스/, "SEO"],
+    [/로또|연금복권|당첨/, "복권"],
+    [/매수|매도|체결/, "체결"],
+    [/배당|분배금/, "배당"],
+    [/06:20|아침|모닝/, "아침브리핑"],
+    [/뮤즈|방글이|작업일지/, "뮤즈"]
+  ];
+  function museTagsOf(n) {
+    if (Array.isArray(n.tags) && n.tags.length) return n.tags.slice(0, 6);
+    var txt = String(n.title || "") + " " + String(n.summary || "");
+    var t = [];
+    MUSETAG.forEach(function (r) { if (r[0].test(txt) && t.indexOf(r[1]) < 0) t.push(r[1]); });
+    if (n.priority === "high" || n.priority === "중요") t.push("중요");
+    return t.slice(0, 6);
+  }
+  function museTimeOf(n) {
+    if (n.time) return String(n.time);
+    if (n.created_at) return String(n.created_at);
+    var m = String(n.id || "").match(/note_(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})/);
+    return m ? (m[1] + "-" + m[2] + "-" + m[3] + " " + m[4] + ":" + m[5]) : "";
+  }
+  function museBoardPaint() {
+    var view = $("notesView"); if (!view || typeof notesData === "undefined" || !notesData) return;
+    var box = $("museBoard");
+    if (!box) { box = document.createElement("section"); box.id = "museBoard"; box.className = "panel muse-board"; view.insertBefore(box, view.firstChild); }
+    var list = notesData.notes || notesData.items || [];
+    var cnt = {}, tagCnt = {}, latest = null, latestT = "";
+    list.forEach(function (n) {
+      var c = String(n.category || "etc"); cnt[c] = (cnt[c] || 0) + 1;
+      museTagsOf(n).forEach(function (t) { tagCnt[t] = (tagCnt[t] || 0) + 1; });
+      var t = museTimeOf(n);
+      if (!latest || t > latestT) { latest = n; latestT = t; }
+    });
+    var cats = Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; });
+    var tags = Object.keys(tagCnt).sort(function (a, b) { return tagCnt[b] - tagCnt[a]; }).slice(0, 10);
+    var html = '<div class="sec-head"><span class="sec-title">뮤즈 AI 작업일지 · 자동 분류</span><span class="meta-time">notes.json · 카테고리·태그 기준 — index.html 편집 불필요</span></div>'
+      + '<div class="muse-cats">' + cats.map(function (c) { return '<button type="button" class="pill-btn" data-cat="' + esc(c) + '">' + esc(MUSECAT[c] || c) + ' <b>' + cnt[c] + '</b></button>'; }).join("") + '</div>'
+      + '<div class="muse-tags">' + tags.map(function (t) { return '<span class="muse-tag">#' + esc(t) + ' <i>' + tagCnt[t] + '</i></span>'; }).join("") + '</div>'
+      + (latest ? '<div class="muse-latest">최신 <b>' + esc(latest.title || "") + '</b><em>' + esc(latestT.slice(0, 16)) + ' · ' + esc(MUSECAT[latest.category] || latest.category || "") + '</em></div>' : "");
+    if (box.getAttribute("data-sig") !== html) { box.setAttribute("data-sig", html); box.innerHTML = html; }
+    box.querySelectorAll("button[data-cat]").forEach(function (b) {
+      b.onclick = function () { var c = b.getAttribute("data-cat"); if (typeof setNoteCat === "function") { var btn = null; document.querySelectorAll("#notesView .pill-row .pill-btn").forEach(function (x) { if (String(x.getAttribute("onclick") || "").indexOf("'" + c + "'") >= 0) btn = x; }); setNoteCat(c, btn); } };
+    });
+  }
+  (function wrapNotes() {
+    var orig = window.renderNotes;
+    if (typeof orig === "function") window.renderNotes = function () {
+      var r = orig.apply(this, arguments);
+      try { museBoardPaint(); } catch (e) {}
+      return r;
+    };
+    if (typeof orig !== "function") {
+      // renderNotes 가 전역이 아니면 첫 데이터 도착 시점에 한 번 그린다
+      var tries = 0, t = setInterval(function () { tries++; try { if (typeof notesData !== "undefined" && notesData) { museBoardPaint(); if (tries > 3) clearInterval(t); } } catch (e) {} if (tries > 20) clearInterval(t); }, 500);
+    }
+  })();
+
+  /* ── 40. 통합 검색 — 커맨드 팔레트에 보유종목 · 작업일지 · SEO 글 · 복권 회차 · 메모 추가 ── */
+  function palLocal(q) {
+    var out = [], qq = q.toLowerCase();
+    try {
+      var L = (payload && payload.latest) || {};
+      [["kiwoom", "키움 일반"], ["kiwoom_isa", "키움 ISA"], ["toss", "토스 연금"], ["mirae", "미래에셋"]].forEach(function (a) {
+        ((L[a[0]] || {}).stocks || []).forEach(function (s) {
+          if (out.length > 40) return;
+          if (String(s.name || "").toLowerCase().indexOf(qq) >= 0) {
+            (function (ac, nm, s0) {
+              out.push({ grp: "보유 종목", ic: "₩", nm: nm, note: a[1] + " · " + s0.qty + "주", run: function () { if (typeof openStockSheet === "function") openStockSheet(ac === "kiwoom_isa" ? "isa" : ac, nm); } });
+            })(a[0], s.name, s);
+          }
+        });
+      });
+    } catch (e) {}
+    try {
+      var sel = $("wlDateSel");
+      if (sel && sel.options) Array.prototype.forEach.call(sel.options, function (o) {
+        if (!o.value) return;
+        if ((o.textContent || "").toLowerCase().indexOf(qq) >= 0 || String(o.value).indexOf(q) >= 0) {
+          out.push({ grp: "작업일지", ic: "☰", nm: (o.textContent || o.value).trim(), note: "날짜별 기록", run: function () { if (typeof setGroup === "function") setGroup("worklog", document.querySelectorAll(".seg-btn")[3]); var s2 = $("wlDateSel"); if (s2) { s2.value = o.value; s2.dispatchEvent(new Event("change")); } } });
+        }
+      });
+    } catch (e) {}
+    try {
+      ((typeof seoData !== "undefined" && seoData && seoData.posts) || []).forEach(function (p) {
+        if (out.length > 70) return;
+        if (String(p.title || "").toLowerCase().indexOf(qq) >= 0) out.push({ grp: "SEO 발행글", ic: "↗", nm: p.title, note: (p.cluster || "") + " · " + (p.lastmod || ""), run: function () { window.open(p.url, "_blank", "noopener"); } });
+      });
+    } catch (e) {}
+    try {
+      ((typeof lotData !== "undefined" && lotData && lotData.lotto && lotData.lotto.draws) || []).forEach(function (d) {
+        var nm = "로또 " + d.round + "회";
+        if (nm.indexOf(qq) >= 0 || String((d.nums || []).join(" ")).indexOf(q) >= 0) {
+          out.push({ grp: "복권 회차", ic: "◔", nm: nm, note: (d.date || "") + " · " + (d.nums || []).join(" "), run: function () { if (typeof setGroup === "function") setGroup("lottery", document.querySelectorAll(".seg-btn")[1]); setTimeout(function () { try { lotInsSet(d.round, true); } catch (e) {} }, 300); } });
+        }
+      });
+    } catch (e) {}
+    try {
+      ((typeof notesData !== "undefined" && notesData && notesData.notes) || []).forEach(function (n) {
+        if (out.length > 90) return;
+        if ((String(n.title || "") + " " + String(n.summary || "")).toLowerCase().indexOf(qq) >= 0) {
+          out.push({ grp: "메모", ic: "✎", nm: n.title, note: museTimeOf(n).slice(0, 16) + " · " + (MUSECAT[n.category] || n.category || ""), run: function () { if (typeof setGroup === "function") setGroup("ops", document.querySelectorAll(".seg-btn")[2]); if (typeof setMode === "function") setMode("notes", document.querySelectorAll("#opsSubNav .pill-btn")[0]); } });
+        }
+      });
+    } catch (e) {}
+    return out.slice(0, 12);
+  }
+  (function wrapPal() {
+    var orig = window.palRender;
+    if (typeof orig !== "function") return;
+    window.palRender = function () {
+      try {
+        var P = window.__pal || {};
+        var q = String(P.q || "").trim();
+        if (q) {
+          var cur = (P.items || []).slice();
+          var keys = {}; cur.forEach(function (it) { keys[(it.grp || "") + "|" + (it.nm || "")] = 1; });
+          palLocal(q).forEach(function (it) { var k = (it.grp || "") + "|" + (it.nm || ""); if (!keys[k]) { cur.push(it); keys[k] = 1; } });
+          P.items = cur;
+        }
+      } catch (e) {}
+      return orig.apply(this, arguments);
+    };
+  })();
+})();
