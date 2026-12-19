@@ -984,6 +984,7 @@ return `
         </div>
         <div class="sh-usnote">원화 환산 <b>${krw.toLocaleString()}원</b> · 1$ = ${fx ? Math.round(fx).toLocaleString() + "원" : "확인 중"} · ${escHtml(sess)}${regPx && q && q.status !== "REGULAR" && q.status !== "CLOSED" ? ` · 정규장 종가 $${d2(regPx)}` : ""}</div>
         ${shPosHtml(name, avgUsd, usd, true, code)}
+        ${shDivHtml(name, s.qty, krw, false)}
         ${shInfoHtml(code, usd)}
         ${csHtml(sView, QT.charts[code], q, acct, name, true)}
         ${uaBoxHtml(code, usd, true)}
@@ -1172,6 +1173,23 @@ CS.lastBody = html;
 body.innerHTML = html;
 return true;
 }
+    // v64 — 보유 카드에서 뺀 배당 상세(배당률·연 예상 배당·다음 지급일)를 상세 시트에 한 줄로 보여 준다.
+function shDivHtml(name, qty, curKrw, skip) {
+if (skip) return "";
+try {
+const dv = (typeof dividendOf === "function") ? dividendOf(name) : null;
+if (!dv) return "";
+if (dv.pays === true) {
+const dps = Number(dv.dps_ttm || 0);
+const amt = Math.round(dps * (Number(qty) || 0));
+const y = Number(curKrw) ? (dps / Number(curKrw) * 100) : Number(dv.yield_pct || 0);
+const when = dv.next ? dvDateLabel(dv.next) + " 지급" : String(dv.freq_label || "일정 확인 중");
+return `<div class="sh-divline">배당 <b>${y.toFixed(2)}%</b><span>연 ${amt.toLocaleString()}원</span><span>${escHtml(when)}</span></div>`;
+}
+if (dv.pays === false) return `<div class="sh-divline is-none">무배당</div>`;
+return `<div class="sh-divline is-none">${escHtml(dv.note || "배당 확인 중")}</div>`;
+} catch (e) { MC.warn("portfolio-deep.js shDivHtml", e); return ""; }
+}
 function renderSheet() {
 if (!sheetKey) return;
 const i0 = sheetKey.indexOf(":");
@@ -1227,6 +1245,7 @@ const bodyHtml = `
           ${diffTxt ? `<span class="d ${pct > 0 ? "c-up" : pct < 0 ? "c-down" : "c-flat"}">${diffTxt}${diffAmtTxt ? `<span style="font-weight:500;color:var(--ink-3);margin-left:4px;">${diffAmtTxt}</span>` : ""}</span>` : ""}
         </div>
         ${shPosHtml(name, Number(s.avg) || 0, Number(curPx) || 0, false, code)}
+        ${shDivHtml(name, s.qty, curPx, acct === "kiwoom")}
         ${shInfoHtml(code, curPx)}
         ${csHtml(s, ch, q, acct, name)}
         ${shSupHtml(code)}

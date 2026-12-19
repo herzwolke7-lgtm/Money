@@ -1,7 +1,7 @@
 const MC = window.MoneyCore;
 
     /* ══ v61 코드 스플리팅 런타임 — 탭·딥 청크를 필요할 때만 받는다 ══════════ */
-MC.__VER = "62";
+MC.__VER = "64";
 MC.CHUNK_FILE = { portfolio: "tab-portfolio", deep: "portfolio-deep", lottery: "tab-lottery", journal: "tab-journal", seo: "tab-seo", worklog: "tab-worklog", ext: "ext-seo-lottery" };
 MC.__impl = MC.__impl || {};
 MC.__chunkP = MC.__chunkP || {};
@@ -1023,6 +1023,9 @@ loadData();
 insStart();      // v12 — 홈 인사이트 스트립(06:20 브리핑 · 09:02 젠포트)
 shDragStart();
 ptrStart();
+    // v64 — 딥 청크(딥 CSS 포함)는 화면에 들어올 때만 받는다(첫 화면 전송량 절감).
+    //   '젠포트 패널로 바로 점프'처럼 중간 섹션을 건너뛰는 스크롤에서도 언스타일로 보이지 않게 여기서 받는다.
+MC.whenVisible("genportSection", function () { if (!MC.__impl.deep) { try { MC.loadChunk("deep"); } catch (e) { MC.warn("deep reveal", e); } } });
     /* v61: spotBoot·loadDivPlan·wlStart(딥) / ddayStart(복권) / wlToolsStart(작업일지)는
        각 청크가 로드될 때 그 청크 안에서 시작한다. */
     // 탭을 돌아오면 보이는 화면만 한 번 맞춘다(숨은 동안 그리지 않는다).
@@ -2453,22 +2456,19 @@ box.innerHTML = "<span>⚠ <b>잔고 미수신 · 직전 스냅샷 유지</b> �
   /* ── F2: 키움 일반 0종목(전액 현금) '예수금 대기' 카드 ────────── */
 window.v50KwEmptyHtml = function (kw) {
 kw = kw || {};
-var total = Number(kw.total_est_krw || 0);
 var deposit = Number(kw.deposit_krw || 0);
 var d2 = Number(kw.d2_deposit_krw || 0);
 var ord = Number(kw.ord_alow_krw || 0);
 var buyable = ord > 0 ? ord : d2;
-var cashRatio = total > 0 ? Math.round(Math.min(100, (Math.max(deposit, d2) / Math.max(total, deposit || total)) * 100)) : 100;
 var nxt = V50.nextGpDate();
+      // v64 — 빈 계좌 카드가 4칸 표 + 장문 안내로 360px을 차지했다. 핵심 두 칸(매수가능·예수금)과 한 줄 안내만 남긴다.
 return '<div class="v50-cashwait">'
 + '<div class="v50-cashwait-top"><span class="v50-cashwait-tag"><i></i>예수금 대기 · 현금 100%<em>보유 주식 0종목</em></span></div>'
 + '<div class="v50-cashwait-grid">'
-+ '<div class="v50-cashwait-cell"><div class="k">매수가능금액 (D+2 기준)</div><div class="v">' + fm(buyable) + '<small>원</small></div></div>'
-+ '<div class="v50-cashwait-cell"><div class="k">예수금 · D+2 추정예수금</div><div class="v">' + fm(deposit) + '<small>원</small></div><div class="k u-margin-top-2px" >D+2 ' + fm(d2) + '원</div></div>'
-+ '<div class="v50-cashwait-cell"><div class="k">현금 비중</div><div class="v">' + cashRatio + '<small>%</small></div></div>'
-+ '<div class="v50-cashwait-cell"><div class="k">현금 손익</div><div class="v">0<small>원</small></div></div>'
++ '<div class="v50-cashwait-cell"><div class="k">매수가능금액 (D+2)</div><div class="v">' + fm(buyable) + '<small>원</small></div></div>'
++ '<div class="v50-cashwait-cell"><div class="k">예수금 · D+2 추정</div><div class="v">' + fm(deposit) + '<small>원</small><span class="v50-cashwait-d2">D+2 ' + fm(d2) + '원</span></div></div>'
 + '</div>'
-+ '<div class="v50-cashwait-note">전량 현금 상태입니다 — 오늘 손익의 큰 변동은 자산 누락이 아니라 현금 비중 때문일 수 있습니다. 다음 젠포트 매수 예정일 <b>' + esc(nxt) + '</b> · 매수 신호가 오면 이 카드가 보유 종목으로 바뀝니다.</div>'
++ '<div class="v50-cashwait-note">전량 현금 — 다음 젠포트 매수 예정일 <b>' + esc(nxt) + '</b> · 매수 신호가 오면 보유 종목으로 바뀝니다.</div>'
 + '</div>';
 };
 V50.nextGpDate = function () {
@@ -2934,6 +2934,7 @@ a.textContent = "젠포트 내일 매매 예상 전체 보기 ↓";
 a.addEventListener("click", function () {
 var g = $("genportSection");
 if (!g) return;
+if (!MC.__impl.deep) { try { MC.loadChunk("deep"); } catch (e) { MC.warn("deep link", e); } }
 if (g.classList.contains("v50-sec-folded")) { var b = g.querySelector(":scope > .card-head .v50-fold-btn"); if (b) b.click(); }
 g.scrollIntoView({ behavior: (window.V17 && V17.motion && V17.motion()) ? "smooth" : "auto", block: "start" });
 });
@@ -3436,8 +3437,8 @@ head.appendChild(b);
 }
 if (mobile) {
 if (V50.fold[id] === undefined) V50.fold[id] = true;
-el.classList.toggle("v50-sec-folded", !!V50.fold[id]);
-} else {
+if (el.classList.contains("v50-sec-folded") !== !!V50.fold[id]) el.classList.toggle("v50-sec-folded", !!V50.fold[id]);
+} else if (el.classList.contains("v50-sec-folded")) {
 el.classList.remove("v50-sec-folded");
 }
 });
@@ -3447,8 +3448,12 @@ function paintFoldBtns() {
 qsa(".v50-fold-btn").forEach(function (b) {
 var el = b.closest("section, .panel");
 var folded = el && el.classList.contains("v50-sec-folded");
-b.textContent = folded ? "펼치기 ▾" : "접기 ▴";
-b.setAttribute("aria-expanded", String(!folded));
+var t = folded ? "펼치기 ▾" : "접기 ▴";
+      // v64 — 같은 값을 다시 대입해도 textContent·setAttribute 는 DOM 변경으로 잡혀
+      //        MutationObserver → postRender → 다시 여기 … 90ms 무한 루프를 만들었다. 바뀔 때만 쓴다.
+if (b.textContent !== t) b.textContent = t;
+var ae = String(!folded);
+if (b.getAttribute("aria-expanded") !== ae) b.setAttribute("aria-expanded", ae);
 });
 }
 function rowFold() {
@@ -3465,7 +3470,7 @@ rows.forEach(function (r) { r.classList.remove("v50-jhide"); });
 return;
 }
 var exp = !!V50.rowExp[id];
-rows.forEach(function (r, i) { r.classList.toggle("v50-jhide", !exp && i >= 2); });
+rows.forEach(function (r, i) { var hide = !exp && i >= 2; if (r.classList.contains("v50-jhide") !== hide) r.classList.toggle("v50-jhide", hide); });
 if (!old && host) {
 old = document.createElement("button");
 old.type = "button"; old.className = "v50-jmore v50-rowmore"; old.setAttribute("data-for", id);

@@ -13,8 +13,82 @@
   .live-strip > .mk-tl{padding:2px 0}
   #acctTabs{display:flex;flex-wrap:nowrap;overflow-x:auto;height:44px;align-items:center;gap:6px;padding:4px 10px;scrollbar-width:none}
   #acctTabs > *{flex:0 0 auto;height:34px;margin:0}
-  #rebalCard{display:none}
   .hero{padding-top:8px}
   .hero-figure,#totalVal{font-size:34px;line-height:1.1}
 }
 /* v61 #27 인라인 스타일 유틸 클래스 */.u-display-none-margin-0{display:none;margin:0}.u-display-none{display:none}.u-width-50{width:50%}.u-width-0{width:0%}.u-width-100{width:100%}.u-left-50{left:50%}.u-left-0{left:0%}.u-width-0-background-f04452{width:0;background:#F04452}.u-width-0-background-e8b34b{width:0;background:#E8B34B}.u-width-0-background-4caf7d{width:0;background:#4CAF7D}.u-width-0-background-3182f6{width:0;background:#3182F6}.u-width-0-background-9b7bd6{width:0;background:#9B7BD6}.u-height-9px{height:9px}.u-font-size-0-5em-font-weight-500{font-size:0.5em;font-weight:500;margin-left:1px}.u-font-size-0-5em-font-weight-600{font-size:0.5em;font-weight:600;margin-right:1px}.u-text-align-center{text-align:center}.u-text-align-right{text-align:right}.u-white-space-nowrap{white-space:nowrap}.u-justify-content-space-between{justify-content:space-between}.u-margin-top-7px{margin-top:7px}.u-justify-content-space-between-ga{justify-content:space-between;gap:10px}.u-gap-6px{gap:6px}.u-width-150px{width:150px}.u-padding-8px0{padding:8px0}.u-margin-bottom-12px{margin-bottom:12px}.u-margin-top-4px{margin-top:4px}.u-padding-6px0{padding:6px0}.u-margin-top-10px{margin-top:10px}.u-p-66-7{--p:66.7}.u-p-50{--p:50}.u-width-46-height-10px{width:46%;height:10px}.u-width-80-height-22px-margin-top{width:80%;height:22px;margin-top:8px}.u-width-34-height-11px{width:34%;height:11px}.u-width-58-height-38px-margin-top{width:58%;height:38px;margin-top:10px}.u-width-28-height-14px-margin-top{width:28%;height:14px;margin-top:10px}.u-margin-top-11px{margin-top:11px}.u-margin-top-8px{margin-top:8px}.u-margin-right-5px{margin-right:5px}.u-font-size-11px{font-size:11px}.u-display-flex-align-items-center{display:flex;align-items:center;gap:8px}.u-font-size-11px-line-height-1-6{font-size:11px;line-height:1.6}.u-margin-bottom-10px{margin-bottom:10px}.u-margin-bottom-6px{margin-bottom:6px}.u-flex-direction-column-align-item{flex-direction:column;align-items:flex-start;gap:6px}.u-display-flex-justify-content-spa{display:flex;justify-content:space-between;align-items:center}.u-font-size-12px-font-weight-500{font-size:12px;font-weight:500}.u-height-30px-padding-08px-font-si{height:30px;padding:08px;font-size:11.5px}.u-font-size-13px{font-size:13px}.u-font-size-13px-word-break-keep-a{font-size:13px;word-break:keep-all}.u-font-weight-500-white-space-nowr{font-weight:500;white-space:nowrap}.u-text-decoration-none{text-decoration:none}.u-margin-top-12px{margin-top:12px}.u-display-flex-flex-wrap-wrap-gap{display:flex;flex-wrap:wrap;gap:6px}.u-flex-1-min-width-0-white-space-n{flex:1;min-width:0;white-space:normal;line-height:1.4}.u-flex-shrink-0-white-space-nowrap{flex-shrink:0;white-space:nowrap}.u-flex-shrink-0{flex-shrink:0}.u-font-weight-600{font-weight:600}.u-margin-bottom-8px{margin-bottom:8px}.u-margin-bottom-0{margin-bottom:0}.u-height-32px-padding-010px-font-s{height:32px;padding:010px;font-size:11.5px}.u-display-flex-gap-6px-flex-wrap-w{display:flex;gap:6px;flex-wrap:wrap;font-size:11px}.u-margin-left-auto{margin-left:auto}.u-margin-top-6px{margin-top:6px}.u-margin-top-16px{margin-top:16px}.u-gap-8px-margin-top-2px{gap:8px;margin-top:2px}.u-width-70px{width:70px}.u-font-size-9px{font-size:11px}.u-display-inline-flex-align-items{display:inline-flex;align-items:center;gap:6px}.u-margin-top-3px{margin-top:3px}.u-font-size-13px-min-width-88px-te{font-size:13px;min-width:88px;text-align:center;font-variant-numeric:tabular-nums}.u-margin-top-2px{margin-top:2px}.u-display-flex-gap-5px-flex-wrap-w{display:flex;gap:5px;flex-wrap:wrap}.u-min-height-38px-padding-09px-fon{min-height:38px;padding:09px;font-size:12px}.u-min-height-40px{min-height:40px}.u-padding-4px0{padding:4px0}.u-height-8px-border-radius-4px{height:8px;border-radius:4px}.u-min-height-0-cursor-default{min-height:0;cursor:default}.u-font-size-12px{font-size:12px}.u-min-height-36px{min-height:36px}.u-min-height-30px-padding-08px-fon{min-height:30px;padding:08px;font-size:11px}.u-left-60{left:60%}.u-left-65{left:65%}.u-font-weight-600-font-size-12px{font-weight:600;font-size:12px}.u-display-flex-gap-3px-align-items{display:flex;gap:3px;align-items:center}.u-font-size-12px-margin-left-2px{font-size:12px;margin-left:2px}
+
+/* ══════════════════════════════════════════════════════════════════════
+   v64 (2026-12-20) — 머니사이트 중복·불필요 정보 정리 · 가독성 개선
+   1) 리밸런싱 카드는 토스 연금 탭에서만(hidden 속성으로 제어)
+   2) 상단 시장 스트립을 데스크톱에서 3줄 → 시장 타이머 1줄 + 지수 1줄 + 전광판 1줄로 압축
+   3) 자산 배분 범례에 계좌 금액 병기 · 지금 할 일 젠포트 한 줄 요약 · 상세 시트 배당 줄
+   ══════════════════════════════════════════════════════════════════════ */
+#rebalCard[hidden]{display:none!important}
+.alloc-legend .lg .alloc-amt{font-style:normal;font-weight:500;color:var(--ink-3);font-size:10.5px;margin-left:2px;font-variant-numeric:tabular-nums;letter-spacing:0;}
+
+/* 인사이트: 젠포트는 한 줄 요약만 */
+.ins-grid:has(.ins-gpline){grid-template-columns:minmax(0,1fr);gap:8px;}
+.ins-card.ins-gpline{display:flex;align-items:center;gap:10px;min-height:38px;padding:8px 12px;text-align:left;cursor:pointer;}
+.ins-gpline .ins-kick{margin:0;white-space:nowrap;}
+.ins-gpline .ins-gp-txt{font-size:12px;color:var(--ink-2);font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.ins-gpline .ins-gp-txt b{font-weight:700;}
+.ins-gpline .ins-gp-txt .is-buy{color:var(--up);}
+.ins-gpline .ins-gp-txt .is-sell{color:var(--down);}
+.ins-gpline .ins-gp-txt em{font-style:normal;color:var(--ink-4);margin-left:4px;}
+.ins-gpline .go{margin-left:auto;font-size:11.5px;color:var(--ink-3);white-space:nowrap;}
+
+/* 상세 시트 — 보유 카드에서 옮긴 배당 상세 한 줄 */
+.sh-divline{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin-top:8px;font-size:12px;color:var(--ink-3);line-height:1.5;word-break:keep-all;}
+.sh-divline b{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;}
+.sh-divline.is-none{color:var(--ink-4);}
+
+/* 빈 계좌(키움 일반) 카드 — 예수금 D+2 보조값 */
+.v50-cashwait-d2{display:inline-block;margin-left:6px;font-size:11px;font-weight:500;color:var(--ink-3);font-variant-numeric:tabular-nums;}
+
+@media (min-width:769px){
+  /* 시장 스트립: 시장 타이머 1줄 + 지수 6칸 1줄 + 전광판 1줄 */
+  .live-strip{display:grid;grid-template-columns:78px repeat(6,minmax(0,1fr));align-items:stretch;}
+  .live-strip > .mk-tl{grid-column:1 / -1;display:flex;align-items:stretch;border-bottom:1px solid var(--line);padding:0;}
+  .live-strip > .mk-tl .mk-i{flex:1 1 0;flex-direction:row;align-items:baseline;gap:8px;padding:6px 13px;min-width:0;}
+  .live-strip > .mk-tl .mk-i + .mk-i{border-left:1px solid var(--line);border-top:0;}
+  .live-strip > .mk-tl .mk-h{display:flex;align-items:baseline;gap:7px;flex-wrap:nowrap;min-width:0;}
+  .live-strip > .mk-tl .mk-cd{margin-left:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;}
+  .live-strip > .mk-tl .mk-bar{display:none;}
+  .live-strip > .ls-row{display:contents;}
+  .live-strip .ls-cell{flex-direction:row;align-items:baseline;gap:7px;padding:8px 12px;border-left:1px solid var(--line);border-top:0;order:2;min-width:0;overflow:hidden;}
+  .live-strip .ls-cell .ls-k{flex:0 0 auto;}
+  .live-strip .ls-cell .ls-v{font-size:13.5px;gap:6px;flex:0 0 auto;}
+  .live-strip .ls-cell .ls-delta{font-size:11px;}
+  .live-strip .ls-cell .ls-s{display:none;}   /* '장 마감' 등 부제는 시장 타이머 줄과 겹쳐 뺀다 */
+  .live-strip #lsHealthCell{order:1;justify-content:center;padding:8px 8px;border-left:0;}
+  .live-strip #lsHealthCell .ls-v,.live-strip #lsHealthCell .ls-s{display:none;}
+  .live-strip .ls-cell.ls-desk-off{display:none;}
+  .live-strip > .tk-bar{grid-column:1 / -1;order:4;}
+  .live-strip > .ls-toggle{display:none;}
+}
+@media (min-width:769px) and (max-width:1180px){
+  .live-strip .ls-cell{padding:8px 8px;gap:4px;}
+  .live-strip .ls-cell .ls-k{font-size:10.5px;letter-spacing:0;}
+  .live-strip .ls-cell .ls-v{font-size:12.5px;gap:4px;}
+  .live-strip{grid-template-columns:64px repeat(6,minmax(0,1fr));}
+}
+@media (min-width:1441px){
+  /* 전체 탭에서 계좌 카드를 숨긴 자리 — 히어로가 두 칸을 모두 쓴다(빈 오른쪽 칸 방지) */
+  #portfolioView .bento:has(#acctCard.is-all-hidden) .hero{grid-column:1 / -1;}
+}
+
+/* v64 — 모바일 390px에서 v61 딥 카드 표(목표가 알림 등)가 페이지를 가로로 밀던 넘침 수정 */
+.v61-card{min-width:0;max-width:100%;}
+.v61-body{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+.v61-body .v61-table{min-width:0;}
+@media (max-width:480px){.v61-table th,.v61-table td{padding:5px 4px;}}
+
+/* ══ v64(2) — 렉 경감: 스크롤·1초 틱마다 무거운 페인트를 만드는 CSS 효과 정리 ══ */
+/* 1) 스크롤 중 매 프레임 backdrop-filter 블러 재계산 → 불투명 배경으로 대체 */
+.topbar{background:var(--bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}
+#v50AcctBar,#v50SegNav,#v50JSticky,.to-top,.v17-dock{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--surface)!important;}
+/* 2) 무한 box-shadow 펄스(매 프레임 페인트) → opacity/transform 펄스로 교체 */
+@keyframes lsPulse{0%,100%{opacity:1}50%{opacity:.5}}
+@keyframes wlLivePulse{0%,100%{opacity:1}55%{opacity:.45}}
+@keyframes v17Pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(.94)}}

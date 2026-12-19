@@ -10,9 +10,9 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Money" />
   <meta name="theme-color" content="#F7F6F3" id="themeColor" />
-  <link rel="manifest" href="manifest.json?v=63" />
-  <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png?v=63" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=63" />
+  <link rel="manifest" href="manifest.json?v=64" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png?v=64" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=64" />
   <title>자산 현황 · 매매일지</title>
   <script>
     // 화면을 그리기 전에 테마를 정한다 — 다크에서 흰 화면이 번쩍이지 않게.
@@ -41,11 +41,11 @@
     });
   </script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <link rel="preload" as="script" href="money-core.js?v=63" />
-  <link rel="preload" as="script" href="money-app.js?v=63" />
-  <link rel="preload" as="style" href="money.css?v=63" />
+  <link rel="preload" as="script" href="money-core.js?v=64" />
+  <link rel="preload" as="script" href="money-app.js?v=64" />
+  <link rel="preload" as="style" href="money.css?v=64" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-<link rel="stylesheet" href="money.css?v=63" />
+<link rel="stylesheet" href="money.css?v=64" />
 
 </head>
 <body>
@@ -197,7 +197,7 @@
         <span class="ls-v"><span class="ls-px" id="lsNasdaqPx">—</span><em class="ls-delta flat" id="lsNasdaqD">—</em></span>
         <span class="ls-s" id="lsNasdaqS">미국 지수</span>
       </div>
-      <div class="ls-cell ls-extra" title="다우존스 산업평균지수 · 미국장 5초">
+      <div class="ls-cell ls-extra ls-desk-off" title="다우존스 산업평균지수 · 미국장 5초">
         <span class="ls-k">다우</span>
         <span class="ls-v"><span class="ls-px" id="lsDowPx">—</span><em class="ls-delta flat" id="lsDowD">—</em></span>
         <span class="ls-s" id="lsDowS">미국 지수</span>
@@ -208,32 +208,32 @@
         <span class="ls-s" id="lsSpxS">미국 지수</span>
       </div>
       <div class="ls-cell ls-key" id="lsBtcCell">
-        <span class="ls-k">BTC 실시간 USDT</span>
+        <span class="ls-k">BTC</span>
         <span class="ls-v"><span class="ls-px" id="lsBtcPx">—</span><em class="ls-delta flat" id="lsBtc24">24h —</em></span>
         <span class="ls-s" id="lsBtcSub">OKX BTC-USDT 현물</span>
       </div>
     </div>
     <div class="ls-row">
-      <div class="ls-cell ls-key" title="자동매매 PC가 1분마다 올리는 키움 잔고·체결 파일을 이 화면이 30초마다 확인합니다">
+      <div class="ls-cell ls-key ls-desk-off" title="자동매매 PC가 1분마다 올리는 키움 잔고·체결 파일을 이 화면이 30초마다 확인합니다">
         <span class="ls-k"><i class="ls-dot" id="lsSyncDot"></i>키움 PC 동기화</span>
         <span class="ls-v" id="lsSyncV">—</span>
         <span class="ls-s" id="lsSyncS">아직 수신 전</span>
       </div>
-      <div class="ls-cell ls-extra" title="보유 종목 현재가를 5초마다 다시 받아옵니다(장 마감에는 30초마다)">
+      <div class="ls-cell ls-extra ls-desk-off" title="보유 종목 현재가를 5초마다 다시 받아옵니다(장 마감에는 30초마다)">
         <span class="ls-k"><i class="ls-dot" id="lsQuoteDot"></i>주식 시세</span>
         <span class="ls-v" id="lsQuoteState">대기</span>
         <span class="ls-s" id="lsQuoteSub">kr-stock-quote · 5초</span>
       </div>
-      <div class="ls-cell ls-extra" title="미국장은 한국시간이 아니라 뉴욕 현지 시각으로 판단합니다 — 서머타임이 끝나면 1시간 늦춰집니다">
+      <div class="ls-cell ls-extra ls-desk-off" title="미국장은 한국시간이 아니라 뉴욕 현지 시각으로 판단합니다 — 서머타임이 끝나면 1시간 늦춰집니다">
         <span class="ls-k"><i class="ls-dot" id="lsUsDot"></i>미국장</span>
         <span class="ls-v"><span class="ls-pill is-off" id="lsUsMkt">—</span></span>
         <span class="ls-s" id="lsUsMktS">ET 시각 확인 중</span>
       </div>
     </div>
-    <!-- v10 — 실시간 전광판: 지수·환율·BTC·내 보유·주도주가 끊김 없이 흐른다.
+    <!-- v10 — 실시간 전광판: 내 보유·주도주가 끊김 없이 흐른다(v64: 지수·환율은 위 칸과 중복이라 뺐다).
          마우스/터치를 올리면 멈추고, 종목을 누르면 상세 시트가 열린다. 오른쪽 토글로 끄고 켜기(localStorage). -->
     <div class="tk-bar" id="tkBar">
-      <div class="tk-view" id="tkView" aria-label="실시간 전광판 — 지수·환율·내 보유·주도주">
+      <div class="tk-view" id="tkView" aria-label="실시간 전광판 — 내 보유·주도주">
         <div class="tk-track" id="tkTrack"><span class="tk-empty">전광판 준비 중…</span></div>
       </div>
       <button class="tk-toggle" id="tkToggle" type="button" aria-pressed="true" onclick="tkToggleTape()" title="전광판 끄기 / 켜기">
@@ -297,7 +297,7 @@
     </section>
 
     <!-- 토스 연금 탭: 윤종's 목표 배분 · 추가 입금 계산기 -->
-    <section class="panel rb-card" id="rebalCard">
+    <section class="panel rb-card" id="rebalCard" hidden>
       <div class="sec-head">
         <span class="sec-title"><i class="acct-dot toss"></i>윤종's 목표 배분<span class="sec-title-k"> 토스 연금저축</span></span>
         <span class="sec-meta" id="rbMeta">목표 50 : 35 : 15</span>
@@ -380,11 +380,11 @@
               <i class="alloc-b u-width-50" id="allocOkxBar" ></i>
             </div>
             <div class="alloc-legend">
-              <span class="lg"><i></i>키움 일반<b id="allocKwLabel">-%</b></span>
-              <span class="lg l2"><i></i>ISA<b id="allocIsaLabel">-%</b></span>
-              <span class="lg l4"><i></i>토스 연금<b id="allocTossLabel">-%</b></span>
-              <span class="lg l5"><i></i>미래에셋<b id="allocMiraeLabel">-%</b></span>
-              <span class="lg l3"><i></i>OKX<b id="allocOkxLabel">-%</b></span>
+              <span class="lg"><i></i>키움 일반<b id="allocKwLabel">-%</b><em class="alloc-amt" id="allocKwAmt"></em></span>
+              <span class="lg l2"><i></i>ISA<b id="allocIsaLabel">-%</b><em class="alloc-amt" id="allocIsaAmt"></em></span>
+              <span class="lg l4"><i></i>토스 연금<b id="allocTossLabel">-%</b><em class="alloc-amt" id="allocTossAmt"></em></span>
+              <span class="lg l5"><i></i>미래에셋<b id="allocMiraeLabel">-%</b><em class="alloc-amt" id="allocMiraeAmt"></em></span>
+              <span class="lg l3"><i></i>OKX<b id="allocOkxLabel">-%</b><em class="alloc-amt" id="allocOkxAmt"></em></span>
             </div>
             <div class="hero-fills u-display-none" id="allocNote" ></div>
           </div>
@@ -1127,7 +1127,7 @@
               <div class="gp-bar" id="cnBar38" role="img"><i id="cnFill38"></i><u id="cnTick38"></u><b id="cnPin38"></b></div>
               <div class="gp-cn-sub">이평 <b id="cnMa38">—</b> · 고가 <b id="cnHi38">—</b><span id="cnHiD38"></span></div>
             </div>
-            <div class="gp-cn-sub" id="cnGateFoot">세 선 위 = 매수 허용, 아래 = 관망 · 보유 중이면 3선 이탈이 청산 기준입니다<span id="cnBarAsOf"></span></div>
+            <div class="gp-cn-sub" id="cnGateFoot">세 선 위 = 매수 허용 · 아래 = 관망<span id="cnBarAsOf"></span></div>
             <div id="cnGenportList"></div>
           </div>
           </div>
@@ -1137,8 +1137,7 @@
           <div class="gp3cmp" id="gp3cmp" aria-label="젠포트 3단 비교"></div>
 
           <div class="gp-foot">
-            맨 위 <b>내일 매매 예상</b>은 공개된 조건식에 신호일 종가를 넣어 계산한 값입니다 — 1번은 <b>코스닥 3·5·10일선 게이트</b>가 열리면 매수, <b>시장 MT·손실·만기</b>면 매도, 코인은 <b>BTC 15·28·38봉</b> 위·아래로 갈립니다.
-            다만 <b>어떤 종목이 뽑힐지</b>는 젠포트 서버 계산이라 06:20·07:40 발표 전에는 알 수 없어, 아래에는 발표된 매수·매도 종목의 실시간 타점 도달률과 보유 목표·손절 도달률을 둡니다.
+            <b>내일 매매 예상</b>은 공개 조건식 계산값이고, 실제 발표 종목은 06:20·07:40 젠포트 서버가 정합니다. 아래는 발표분 실시간 타점 도달률입니다.
           </div>
         </section>
 
@@ -1187,7 +1186,7 @@
   <!-- v21 premium end -->
 
   <!-- v50 (2026-12-16) — 본체 대규모 업그레이드 50건 -->
-<script src="money-core.js?v=63"></script>
-<script src="money-app.js?v=63"></script>
+<script src="money-core.js?v=64"></script>
+<script src="money-app.js?v=64"></script>
 </body>
 </html>

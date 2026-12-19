@@ -32,9 +32,9 @@
 <meta name="description" content="키움 일반·ISA·토스 연금·미래에셋·OKX를 한 화면에서. 실시간 총자산·계좌북·일봉 차트·보유종목·내일 매매 예상·젠포트 타점·BTC 3선·SEO·복권까지 스크롤 없이 봅니다.">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
-<link rel="preload" as="script" href="money-core.js?v=63">
-<link rel="preload" as="script" href="dashboard-app.js?v=63">
-<link rel="stylesheet" href="dashboard.css?v=63">
+<link rel="preload" as="script" href="money-core.js?v=64">
+<link rel="preload" as="script" href="dashboard-app.js?v=64">
+<link rel="stylesheet" href="dashboard.css?v=64">
 </head>
 <body>
 <div class="app pre">
@@ -124,7 +124,7 @@
     </div>
     <div class="blk today">
       <div class="lbl u-mb2"><span>오늘</span><span id="todayNote">입출금 제외</span></div>
-      <div class="r"><span>순수 투자수익</span><b id="tInv">—</b></div>
+      <!-- v64 — '순수 투자수익'은 바로 위 큰 숫자(오늘 순수 투자수익)가 이미 보여 준다(중복 제거) -->
       <div class="r"><span>시세 반영분 <s>(기준 대비)</s></span><b id="tLive">—</b></div>
       <div class="r"><span>보유주식 등락</span><b id="tStock">—</b></div>
       <div class="r"><span>코스피</span><b id="tKospi">—</b></div>
@@ -217,7 +217,7 @@
       <svg class="chart" id="chart" preserveAspectRatio="none" role="img" aria-label="자산 추이 차트"></svg>
       <div class="tip" id="tip" hidden></div>
     </div>
-    <section class="pf" aria-label="기간 성과">
+    <section class="pf" id="pf" aria-label="기간 성과">
       <div class="bh"><span>기간 성과 <s id="pfRng">—</s></span></div>
       <div class="pfr" id="pfRows">
         <div class="r"><span>순수 투자수익</span><b id="pfInv">—</b></div>
@@ -383,7 +383,7 @@
   </div>
 </div>
 
-<script src="money-core.js?v=63"></script>
-<script src="dashboard-app.js?v=63"></script>
+<script src="money-core.js?v=64"></script>
+<script src="dashboard-app.js?v=64"></script>
 </body>
 </html>
