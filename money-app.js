@@ -2253,11 +2253,19 @@
         const j = await r.json();
         if (!j || !Array.isArray(j.kosdaq) || j.kosdaq.length < 12) throw new Error("payload");
         GPF.seed = j;
+        // 표준 타임스탬프(updated_at) 우선 — 예전 파일은 generated_at/as_of 로 대체한다.
+        GPF.stamp = gpfStampText(j.updated_at || j.generated_at || j.as_of);
       } catch (e) {
         GPF.seed = null;
       } finally {
         GPF.busy = false;
       }
+    }
+    // genport_forecast.json 의 최신화 시각 — '12/19 06:20' 꼴로 통일한다.
+    function gpfStampText(v) {
+      const m = String(v || "").match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+      if (!m) return "";
+      return m[2] + "/" + m[3] + " " + m[4] + ":" + m[5];
     }
 
     function gpfChip(el, on) {
@@ -2297,8 +2305,10 @@
         if (tEl.textContent !== t) tEl.textContent = t;
       }
       if (aEl) {
-        const t = "기준 " + gpfMd(out.sig) + (out.live ? " 장중" : " 종가") + (out.stale ? " · 이력 갱신 필요" : "");
+        const t = "기준 " + gpfMd(out.sig) + (out.live ? " 장중" : " 종가")
+          + (GPF.stamp ? " · 최신화 " + GPF.stamp : "") + (out.stale ? " · 이력 갱신 필요" : "");
         if (aEl.textContent !== t) aEl.textContent = t;
+        aEl.title = "지수 일봉(genport_forecast.json) 최신화 시각 " + (GPF.stamp || "-");
       }
       gpfVerdict("gpfStockBuyV", out.stock.buy, "내일 매수할 것이다", "매수 없을 것이다");
       gpfVerdict("gpfStockSellV", out.stock.sell, "내일 매도할 것이다", "매도가 없을 것이다");
@@ -2594,10 +2604,10 @@
     function lsStartRest() {
       if (MKT.restTimer) return;
       lsRestOnce();
-      MKT.restTimer = setInterval(lsRestOnce, 5000);
+      MKT.restTimer = MC.every("lsRest", 5000, lsRestOnce);
     }
     function lsStopRest() {
-      if (MKT.restTimer) clearInterval(MKT.restTimer);
+      if (MKT.restTimer) MC.offTimer(MKT.restTimer);
       MKT.restTimer = null;
     }
 
@@ -2815,7 +2825,7 @@
       lsRestOnce();    // 첫 가격은 WS를 기다리지 않고 바로
       loadOkxMa();
       lsConnect();
-      if (!MKT.clockTimer) MKT.clockTimer = setInterval(lsClock, 1000);
+      if (!MKT.clockTimer) MKT.clockTimer = MC.every("lsClock", 1000, lsClock);
       mkTick();
       document.addEventListener("visibilitychange", () => {
         if (document.hidden) {
@@ -3342,10 +3352,10 @@
       try { qtApply(); if (currentMode === "portfolio") renderAll(); } catch (e) {}
       if (!QT.pollTimer) qtCycle();
       if (!QT.chartTimer) {
-        QT.chartTimer = setInterval(() => {
-          if (document.hidden || !QT.lastOk) return;
+        QT.chartTimer = MC.every("qtCharts", 30000, () => {
+          if (!QT.lastOk) return;
           qtPollCharts().then(() => { if (sheetKey) { renderSheet(); csRefresh(); } }).catch(() => {});
-        }, 30000);
+        });
       }
       if (!QT.visBound) {
         QT.visBound = true;
@@ -3726,11 +3736,10 @@
       WL.started = true;
       // 첫 화면에서 '—' 로 비어 보이지 않게, 보유 시세와 별개로 바로 한 번 받는다.
       setTimeout(() => { if (WL.list.length) wlPoll(true); }, 700);
-      WL.timer = setInterval(() => {
-        if (document.hidden) return;
+      WL.timer = MC.every("wlPoll", 5000, () => {
         if (currentMode !== "portfolio") return;
         wlPoll();
-      }, 5000);
+      });
       document.addEventListener("visibilitychange", () => { if (!document.hidden) wlPoll(true); });
     }
 
@@ -3933,23 +3942,22 @@
       if (!LEAD.touched) LEAD.market = leadAutoMarket();
       paintSessionFocus();
       renderLeaders(true);
-      if (!_leadFocusTimer) _leadFocusTimer = setInterval(() => {
+      if (!_leadFocusTimer) _leadFocusTimer = MC.every("leadFocus", 60000, () => {
         if (!LEAD.touched) {
           const m = leadAutoMarket();
           if (m !== LEAD.market) { LEAD.market = m; renderLeaders(true); }
         }
         paintSessionFocus();
-      }, 60000);
+      });
       fdPollLeaders(true);
       fdPollSupply(true);
       mktPollHeat(true);
-      if (!FD.timer) FD.timer = setInterval(() => {
-        if (document.hidden) return;
+      if (!FD.timer) FD.timer = MC.every("fdPoll", 30000, () => {
         if (currentMode !== "portfolio" && currentMode !== "journal") return;
         fdPollLeaders();
         fdPollSupply();
         mktPollHeat();
-      }, 30000);
+      });
     }
 
     function fdShortQty(v) {
@@ -4621,9 +4629,8 @@
     }
 
     function startLiveRefresh() {
-      if (liveTimer) clearInterval(liveTimer);
-      liveTimer = setInterval(async () => {
-        if (document.hidden) return;
+      if (liveTimer) MC.offTimer(liveTimer);
+      liveTimer = MC.every("liveRefresh", 30000, async () => {
         // 같은 주기에 젠포트 예정 종목도 다시 읽는다(PC가 09:00보다 늦게 올려도 화면이 따라간다).
         try {
           const g = await fetch("./genport_live.json?t=" + Date.now(), { cache: "no-store" });
@@ -4643,7 +4650,7 @@
             if (document.getElementById("journalView").style.display !== "none") renderJournal();
           }
         } catch (e) { /* 다음 주기에 다시 시도 */ }
-      }, 30000);   // 30초마다 — 키움 동기화 간격에 맞춰 라이브 카운터와 같이 움직인다.
+      });   // 30초마다 — 키움 동기화 간격에 맞춰 라이브 카운터와 같이 움직인다.
       startOkxRefresh();
     }
 
@@ -4765,9 +4772,9 @@
     }
 
     function startOkxRefresh() {
-      if (okxTimer) clearInterval(okxTimer);
+      if (okxTimer) MC.offTimer(okxTimer);
       refreshOkxLive();
-      okxTimer = setInterval(refreshOkxLive, 120000);
+      okxTimer = MC.every("okxLive", 120000, refreshOkxLive);
     }
 
     function renderOkxLiveNote() {
@@ -4899,9 +4906,9 @@
       const errAt = String(live.kiwoom_isa_error_at || d.isa_error_at || "");
       const staleAt = String(live.kiwoom_isa_stale_at || d.isa_stale_at || "");
       const hasVal = Number(d.total_est_krw || 0) > 0;
-      if (hasVal && (staleAt || d.stale)) return { kind: "stale", at: staleAt || errAt, err };
-      if (err && !hasVal) return { kind: "error", at: errAt, err };
-      return { kind: "ok", at: "", err: "" };
+      if (hasVal && (staleAt || d.stale)) return { kind: "stale", at: staleAt || errAt, err, errAt, lastOk: staleAt || "" };
+      if (err && !hasVal) return { kind: "error", at: errAt, err, errAt, lastOk: "" };
+      return { kind: "ok", at: "", err: "", errAt: "", lastOk: "" };
     }
 
     // PC가 보내는 사유에는 이미 '실패'가 들어 있는 경우가 많아 접두어를 중복시키지 않는다.
@@ -4909,6 +4916,43 @@
       const t = String(reason || "").trim();
       if (!t) return "ISA 조회 실패 · 자동매매 PC가 다음 주기에 다시 시도합니다";
       return /실패|오류|error/i.test(t) ? t : "ISA 조회 실패 · " + t;
+    }
+
+    /* ── ISA 동기화 상태 뱃지 ─────────────────────────────────────────────
+       PC 동기화(kiwoom_sync.ps1)가 ISA 조회에 실패하면 kiwoom_isa_stale_at 에 '마지막 정상 시각'을,
+       kiwoom_isa_error/…_error_at 에 사유·실패 시각을 남기고 직전 잔고를 그대로 실어 보낸다.
+       화면은 그 직전 잔고로 보정해 보여 주는 중이라는 사실과 마지막 정상 시각을 명확히 알린다. */
+    function isaBadgePaint() {
+      if (!payload) return;
+      const st = isaStatus();
+      const view = document.getElementById("portfolioView");
+      if (!view) return;
+      let el = document.getElementById("isaStaleBadge");
+      if (st.kind === "ok") { if (el) el.remove(); return; }
+      if (!el) {
+        el = document.createElement("div");
+        el.id = "isaStaleBadge";
+        el.setAttribute("role", "status");
+        const anchor = document.getElementById("acctTabs");
+        if (anchor && anchor.parentElement) anchor.insertAdjacentElement("afterend", el);
+        else view.insertBefore(el, view.firstChild);
+      }
+      const isa = (payload.latest || {}).kiwoom_isa || {};
+      if (st.kind === "stale") {
+        const lastOk = String(st.at || "").slice(5, 16).replace("T", " ");
+        const when = st.errAt ? String(st.errAt).slice(5, 16) : "";
+        el.className = "isa-stale-badge is-stale";
+        el.innerHTML = '<b>ISA 동기화 지연</b> · 직전 잔고 <span class="num">' + Math.round(Number(isa.total_est_krw || 0)).toLocaleString() + '원</span> 그대로 유지'
+          + ' · 마지막 정상 <span class="num">' + escHtml(lastOk || "-") + "</span>"
+          + (when ? ' · 감지 <span class="num">' + escHtml(when) + "</span>" : "")
+          + (st.err ? ' · <span class="why">' + escHtml(isaErrLine(st.err)) + "</span>" : "");
+        el.title = "자동매매 PC가 키움 ISA 잔고 조회에 실패해 마지막 정상 잔고(" + (lastOk || "-") + ")를 그대로 보여 주고 있습니다. 합계에도 이 직전 잔고가 포함됩니다.";
+      } else {
+        el.className = "isa-stale-badge is-error";
+        el.innerHTML = '<b>ISA 조회 실패</b> · ' + escHtml(isaErrLine(st.err))
+          + (st.at ? ' · <span class="num">' + escHtml(String(st.at).slice(5, 16)) + "</span>" : "");
+        el.title = "ISA 잔고를 한 번도 받지 못했습니다 — 합계에서 ISA를 빼고 보여 줍니다.";
+      }
     }
 
     function setHeroAcct(txt) {
@@ -7240,6 +7284,7 @@
       try { xrRender(); } catch (e) {}
       try { uaPaintBadges(); } catch (e) {}
       try { insRender(); } catch (e) {}
+      try { isaBadgePaint(); } catch (e) {}
       if (privIsOn()) { try { privApply(); } catch (e) {} }
     }
 
@@ -9871,7 +9916,7 @@
       };
       ddayEls = { lotto: grab("lotto"), pension: grab("pension") };
       ddayTick();
-      setInterval(ddayTick, 1000);
+      MC.every("ddayTick", 1000, ddayTick);
     }
     function ddayTick() {
       if (!ddayEls) return;
@@ -14270,7 +14315,7 @@
         sel.addEventListener("change", function () { setTimeout(wlOpsSync, 0); });
       }
       wlOpsSync();
-      if (!wlOpsStart.__tlTimer) wlOpsStart.__tlTimer = setInterval(function () { try { wlOpsSync(); } catch (e) {} }, 60000);
+      if (!wlOpsStart.__tlTimer) wlOpsStart.__tlTimer = MC.every("wlTl", 60000, wlOpsSync);
     }
 
     /* ══════════════════════════════════════════════════════════════
@@ -14737,11 +14782,11 @@
           let n = 5;
           paint(true, `${n}초 뒤 동기화`);
           if (typeof toast === "function") toast("다시 연결됨", "5초 뒤 최신 데이터로 동기화합니다.", "info", 4000);
-          clearInterval(t);
-          t = setInterval(() => {
+          MC.offTimer(t);
+          t = MC.every("onlineCountdown", 1000, () => {
             n -= 1;
             if (n <= 0) {
-              clearInterval(t);
+              MC.offTimer(t);
               hide();
               try { loadData(); } catch (e) {}
               if (typeof toast === "function") toast("동기화 완료", "최신 자산·체결 데이터를 다시 읽었습니다.", "hit", 3200);
@@ -17231,10 +17276,7 @@
     kpiPaint();
     towerTick();
     if (!TOWER.cdTimer) {
-      TOWER.cdTimer = setInterval(function () {
-        if (doc.hidden) return;
-        towerTick();
-      }, 1000);
+      TOWER.cdTimer = MC.every("towerTick", 1000, towerTick);
     }
   }
 
@@ -17776,7 +17818,7 @@
       sel.addEventListener("change", function () { setTimeout(refreshAll, 40); });
     }
     // 리본의 점·예약 링은 60초마다 다시 그려지므로 존이 지워지지 않았는지 확인한다.
-    setInterval(function () { if (!$("wlRail") || !doc.querySelector("#wlRail .tw-zones")) zonesBuild(); }, 30000);
+    MC.every("wlZones", 30000, function () { if (!$("wlRail") || !doc.querySelector("#wlRail .tw-zones")) zonesBuild(); });
   }
 
   V20.refresh = refreshAll;
@@ -18809,21 +18851,7 @@
     };
   }
 
-  /* ── P5: 숨은 탭 타이머 일괄 정지 ────────────────────────────── */
-  (function () {
-    var rawSet = window.setInterval;
-    if (!rawSet || rawSet.__v50) return;
-    var wrap = function (fn, ms) {
-      if (typeof fn !== "function") return rawSet.apply(window, arguments);
-      var guarded = function () {
-        if (document.hidden) return;
-        try { return fn.apply(this, arguments); } catch (e) { MC.warn("v50 timer:", e && e.message); }
-      };
-      return rawSet.call(window, guarded, ms);
-    };
-    wrap.__v50 = true;
-    window.setInterval = wrap;
-  })();
+  /* ── P5: 숨은 탭 타이머 일괄 정지 — money-core.js 의 통합 스케줄러(MC.every)가 맡는다 ── */
 
   /* ── P6: 공통 fetch TTL 캐시 + inflight 중복 제거 ────────────── */
   (function () {
@@ -19062,7 +19090,15 @@
         var pl = Math.round(Number(s.pl) || 0), rt = Number(s.rt) || 0;
         var cls = pl > 0 ? "c-up" : pl < 0 ? "c-down" : "c-flat";
         var nextCls = "h-pnl " + cls;
-        if (pnlEl.className !== nextCls) { pnlEl.className = nextCls; pnlEl.removeAttribute("data-arr"); pnlEl.innerHTML = esc(fmtKrwSafe(pl) + " (" + fmtPctSafe(rt) + ")"); markArrow(pnlEl); }
+        var ptxt2 = fmtKrwSafe(pl) + " (" + fmtPctSafe(rt) + ")";
+        // 부호 색(class)이 같아도 금액·수익률 숫자가 바뀌면 글자를 갈아 끼운다(전에는 색이 바뀔 때만 갱신돼 값이 낡았다).
+        if (pnlEl.className !== nextCls || pnlEl.getAttribute("data-txt") !== ptxt2) {
+          pnlEl.className = nextCls;
+          pnlEl.setAttribute("data-txt", ptxt2);
+          pnlEl.removeAttribute("data-arr");
+          pnlEl.textContent = ptxt2;
+          markArrow(pnlEl);
+        }
       }
       var dayEl = row.querySelector(".h-day");
       if (dayEl && q && Number.isFinite(Number(q.pct))) {
@@ -19678,13 +19714,13 @@
       var el = $(id);
       if (el && !el.__v50obs) { el.__v50obs = 1; mo.observe(el, { attributes: true, attributeFilter: ["class", "hidden", "aria-hidden"] }); }
     });
-    setInterval(function () {
+    MC.every("v50obs", 1200, function () {
       ["stockSheet", "insSheet", "palVeil", "v17DayModal", "v21DHost"].forEach(function (id) {
         var el = $(id);
         if (el && !el.__v50obs) { el.__v50obs = 1; mo.observe(el, { attributes: true, attributeFilter: ["class", "hidden", "aria-hidden"] }); }
       });
-    }, 1200);
-    setInterval(check, 300);
+    });
+    MC.every("v50check", 300, check);
     check();
   }
 

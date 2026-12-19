@@ -7139,3 +7139,12 @@ html.v50-lock, html.v50-lock body { overflow: hidden !important; overscroll-beha
 }
 
   
+
+/* ── ISA 동기화 상태 뱃지 (kiwoom_isa_stale_at) ───────────────────────── */
+.isa-stale-badge{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 2px 0;padding:8px 12px;border-radius:10px;font-size:12.5px;line-height:1.45;font-variant-numeric:tabular-nums}
+.isa-stale-badge b{font-weight:700}
+.isa-stale-badge .num{font-weight:600}
+.isa-stale-badge.is-stale{background:rgba(191,135,47,.10);border:1px solid rgba(191,135,47,.35);color:#7a5410}
+.isa-stale-badge.is-error{background:rgba(191,59,47,.08);border:1px solid rgba(191,59,47,.32);color:#8f2a21}
+[data-theme="dark"] .isa-stale-badge.is-stale{background:rgba(226,168,72,.12);border-color:rgba(226,168,72,.35);color:#f0c273}
+[data-theme="dark"] .isa-stale-badge.is-error{background:rgba(255,107,107,.12);border-color:rgba(255,107,107,.35);color:#ff9a9a}

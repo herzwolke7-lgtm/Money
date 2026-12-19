@@ -157,6 +157,51 @@
     g.__jsWarn.push(parts.join(" "));
   };
 
+
+  /* ── 단일 타이머 스케줄러 ─────────────────────────────────────────────
+     페이지의 모든 반복 작업(시계·시세 폴링·카운트다운·상태 점검 …)을 한 틱 위에서 돌린다.
+     · 한 개의 네이티브 setInterval(100ms)만 쓰고, 각 작업은 자기 주기(ms)가 되면 실행한다.
+     · document.hidden 이면 반복 작업을 쉬고, 다시 보이면 즉시 한 번 따라잡는다.
+     · MC.timers 로 등록된 작업 목록·마지막 실행 시각을 들여다볼 수 있다(진단·검증용). */
+  MC.timers = [];
+  MC._tickTimer = null;
+  MC.every = function (name, ms, fn, opts) {
+    opts = opts || {};
+    var t = { name: name, ms: Math.max(50, Number(ms) || 1000), fn: fn, last: 0, running: false, dead: false, hidden: opts.hidden === true };
+    MC.timers.push(t);
+    MC._ensureTick();
+    return t;
+  };
+  MC.offTimer = function (t) {
+    if (!t) return;
+    if (typeof t === "string") { MC.timers.forEach(function (x) { if (x.name === t) x.dead = true; }); return; }
+    t.dead = true;
+  };
+  MC._pulse = function (force) {
+    var now = Date.now(), hidden = document.hidden;
+    var list = MC.timers;
+    for (var i = list.length - 1; i >= 0; i--) {
+      if (list[i].dead) { list.splice(i, 1); continue; }
+    }
+    for (var j = 0; j < list.length; j++) {
+      var t = list[j];
+      if (t.running) continue;
+      if (hidden && !t.hidden) continue;
+      if (!force && now - t.last < t.ms) continue;
+      t.last = now; t.running = true;
+      try { t.fn(); } catch (e) { MC.warn("timer " + t.name, e); } finally { t.running = false; }
+    }
+    if (!MC.timers.length && MC._tickTimer) { clearInterval(MC._tickTimer); MC._tickTimer = null; }
+  };
+  MC._ensureTick = function () {
+    if (MC._tickTimer) return;
+    MC._tickTimer = setInterval(function () { MC._pulse(false); }, 100);
+    if (!MC._visBound) {
+      MC._visBound = true;
+      document.addEventListener("visibilitychange", function () { if (!document.hidden) MC._pulse(true); });
+    }
+  };
+
   /* ── 부팅 단계 등록 ──────────────────────────────────────────────────
      화면 곳곳에 흩어져 있던 DOMContentLoaded 리스너·boot() 함수들을 한 스케줄러로 모은다.
      각 모듈은 자기 준비 단계를 이름·지연(ms)과 함께 등록만 하고, 실제 실행은 여기서 한 번에 한다. */

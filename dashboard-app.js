@@ -145,7 +145,7 @@
     var mkt = $id("mkt");
     if (mkt) mkt.innerHTML = "<b>KRX</b> " + phase + " · " + next;
   }
-  setInterval(paintClock, 1000);
+  MC.every("paintClock", 1000, paintClock);
 
   /* ── 데이터 → 포트폴리오 ────────────────────────────── */
   function tsMs(s) {
@@ -431,6 +431,27 @@
       setTxt(bd, (S.deadAccts && S.deadAccts.length) ? "잔고 미수신" : (NET.fail >= 2 ? "오프라인" : "실시간"));
       bd.className = "dbadge" + (warn ? " warn" : "");
     }
+  }
+  /* ISA 동기화 지연 뱃지 — PC 동기화가 ISA 조회에 실패하면 직전 잔고 유지 + 마지막 정상 시각을 알린다. */
+  function isaStaleBadge() {
+    var bd = $id("dataBadge");
+    if (!bd || !bd.parentNode) return;
+    var kw = (S.KW || {});
+    var staleAt = kw.kiwoom_isa_stale_at || (((S.payload || {}).latest || {}).kiwoom_isa || {}).isa_stale_at || "";
+    var err = kw.kiwoom_isa_error || "";
+    var el = $id("isaStaleBadge");
+    if (!staleAt && !err) { if (el) el.remove(); return; }
+    if (!el) {
+      el = document.createElement("span");
+      el.id = "isaStaleBadge";
+      el.className = "dbadge warn isa-warn";
+      bd.parentNode.insertBefore(el, bd.nextSibling);
+    }
+    var hasVal = n0((((S.payload || {}).latest || {}).kiwoom_isa || {}).total_est_krw) > 0;
+    var at = String(staleAt || "").slice(5, 16).replace("T", " ");
+    setTxt(el, (staleAt && hasVal ? "ISA 지연 · 직전 잔고 유지" : "ISA 조회 실패") + (at ? " · " + at : ""));
+    el.title = (staleAt ? "ISA 동기화 지연 — 마지막 정상 " + at + " 잔고 그대로 표시" : "ISA 조회 실패")
+      + (err ? " · 사유: " + err : "");
   }
   function paintAccts() {
     var tot = S.tot || 1;
@@ -1855,7 +1876,7 @@
       })
       .catch(function (e) { D.errors.push("okx candles: " + e.message); });
     pollBtc();
-    setInterval(pollBtc, 15000);   // B9 — 4초→15초(21초에 DOM 변이 1,045건 유발하던 폴링)
+    MC.every("pollBtc", 15000, pollBtc);   // B9 — 4초→15초(21초에 DOM 변이 1,045건 유발하던 폴링)
   }
   function pollBtc() {
     if (document.hidden) return;
@@ -2021,7 +2042,7 @@
       return '<div class="fitem" data-idx="' + idx + '" role="button" tabindex="0"><time>' + esc(hhmm) + '</time><span class="cat">' + esc(cat[noteCat(n)] || noteCat(n) || "")
         + '</span><span class="tx" title="' + esc(title) + '">' + esc(title) + "</span></div>";
     }).join("");
-    if (S.feedTimer) clearInterval(S.feedTimer);
+    if (S.feedTimer) MC.offTimer(S.feedTimer);
     var idx = 0, box = $id("feedList");
     // PC: 마우스를 올리거나 포커스하면 회전을 멈춰 항목을 누르기 쉽게 한다
     var fl = box.parentNode;
@@ -2032,11 +2053,11 @@
       fl.addEventListener("focusin", function () { S.feedHold = true; fl.classList.add("paused"); });
       fl.addEventListener("focusout", function () { S.feedHold = false; fl.classList.remove("paused"); });
     }
-    S.feedTimer = setInterval(function () {
-      if (document.hidden || S.feedHold || !box.children.length) return;
+    S.feedTimer = MC.every("feedRotate", 4600, function () {
+      if (S.feedHold || !box.children.length) return;
       idx = (idx + 1) % Math.max(1, box.children.length - 2);
       box.style.transform = "translate3d(0," + (-idx * 26) + "px,0)";
-    }, 4600);
+    });
     paintHome(true);
   }
   function ballCls(n) { n = n0(n); return n <= 10 ? "by" : n <= 20 ? "bb" : n <= 30 ? "br" : n <= 40 ? "bg" : "bx"; }
@@ -2081,7 +2102,7 @@
         + (narrow ? "" : ":" + p2(Math.floor(ms % 60000 / 1000)));
     }
   }
-  setInterval(paintCd, 1000);
+  MC.every("paintCd", 1000, paintCd);
 
   /* ── 🔮 내일(다음 거래일) 매매 예상 ──────────────────
      index.html과 같은 판정식: 1번 = 코스닥 3·5·10일선 게이트(A/B/C)·코스피 -5% 급락(S) 매수,
@@ -2329,11 +2350,18 @@
       var j = await r.json();
       if (!j || !Array.isArray(j.kosdaq) || j.kosdaq.length < 12) throw new Error("payload");
       GPF.seed = j;
+      // 표준 타임스탬프(updated_at) 우선 — 예전 파일은 generated_at/as_of 로 대체한다.
+      GPF.stamp = gpfStampText(j.updated_at || j.generated_at || j.as_of);
     } catch (e) {
       GPF.seed = null;
     } finally {
       GPF.busy = false;
     }
+  }
+  // genport_forecast.json 의 최신화 시각 — '12/19 06:20' 꼴로 통일한다.
+  function gpfStampText(v) {
+    var m = String(v || "").match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+    return m ? m[2] + "/" + m[3] + " " + m[4] + ":" + m[5] : "";
   }
 
   function paintFcRow(kind, buy, sell, why, why2) {
@@ -2362,7 +2390,9 @@
     }
     var wd = "일월화수목금토".charAt(gpfDay(out.next).getUTCDay());
     setTxt(nextEl, "(" + gpfMd(out.next) + " " + wd + ")");
-    setTxt(asOf, "기준 " + gpfMd(out.sig) + (out.live ? " 장중" : " 종가") + (out.stale ? " · 이력 갱신" : ""));
+    setTxt(asOf, "기준 " + gpfMd(out.sig) + (out.live ? " 장중" : " 종가")
+      + (GPF.stamp ? " · 최신화 " + GPF.stamp : "") + (out.stale ? " · 이력 갱신" : ""));
+    if (asOf) asOf.title = "지수 일봉(genport_forecast.json) 최신화 시각 " + (GPF.stamp || "-");
     paintFcRow("stock", out.stock.buy, out.stock.sell,
       (out.stock.buy ? "매수 " : "매수 없음 · ") + out.stock.why,
       out.stock.sell ? (out.stock.sellWhy.indexOf("매도") === 0 ? out.stock.sellWhy : "매도 " + out.stock.sellWhy) : "매도 조건 없음");
@@ -2561,13 +2591,13 @@
     if (Date.now() - NT.kwAt > 20000) ntFetchKw();   // 20초 안에 이미 받았으면 건너뛴다(새로고침과 겹치지 않게)
     if (document.hidden) ntQuotes(); else ntCheckTargets(false);
   }
-  function ntStop() { if (NT.timer) { clearInterval(NT.timer); NT.timer = null; } }
+  function ntStop() { if (NT.timer) { MC.offTimer(NT.timer); NT.timer = null; } }
   function ntStart() {
     ntStop();
     NT.primed = false;
     ntCheckTargets(true);   // 켜는 순간 이미 목표가 위인 종목은 다시 알리지 않게 기준만 잡는다
     ntFetchKw();
-    NT.timer = setInterval(ntTick, 30000);
+    NT.timer = MC.every("ntTick", 30000, ntTick);
   }
   function setNoti(on) {
     if (!on) {
@@ -3329,6 +3359,7 @@
       setTxt(bd, dead.length ? "잔고 미수신" : (NET.fail >= 2 ? "오프라인" : "실시간"));
       bd.className = "dbadge" + (dead.length || NET.fail >= 2 ? " warn" : "");
     }
+    try { isaStaleBadge(); } catch (e) {}
   }
   var NET = { fail: 0, since: 0, timer: null };
   function netFail(msg) {
@@ -3340,7 +3371,7 @@
     if (bar) bar.hidden = false;
     var pill = document.querySelector(".pill");
     if (pill) pill.classList.add("off");
-    if (!NET.timer) NET.timer = setInterval(paintOff, 1000);
+    if (!NET.timer) NET.timer = MC.every("paintOff", 1000, paintOff);
     paintOff();
   }
   function netOk() {
@@ -3349,7 +3380,7 @@
     if (bar) bar.hidden = true;
     var pill = document.querySelector(".pill");
     if (pill) pill.classList.remove("off");
-    if (NET.timer) { clearInterval(NET.timer); NET.timer = null; }
+    if (NET.timer) { MC.offTimer(NET.timer); NET.timer = null; }
   }
   function paintOff() {
     var m = $id("offMin");
@@ -4452,8 +4483,8 @@
         bind();
         bindV43();
         poll();
-        setInterval(poll, 5000);
-        setInterval(function () { refreshNow(true); }, 60000);
+        MC.every("poll", 5000, poll);
+        MC.every("refresh", 60000, function () { refreshNow(true); });
         loadOkx();
         gpfLoad().then(function () {
           gpfTick(); paintInsights();
