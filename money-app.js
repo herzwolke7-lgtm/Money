@@ -20841,10 +20841,14 @@
       try { museBoardPaint(); } catch (e) {}
       return r;
     };
-    if (typeof orig !== "function") {
-      // renderNotes 가 전역이 아니면 첫 데이터 도착 시점에 한 번 그린다
-      var tries = 0, t = setInterval(function () { tries++; try { if (typeof notesData !== "undefined" && notesData) { museBoardPaint(); if (tries > 3) clearInterval(t); } } catch (e) {} if (tries > 20) clearInterval(t); }, 500);
-    }
+    // 노트 탭을 열 때(loadNotes)도 보드를 한 번 그린다 — renderNotes 가 돌지 않는 경로 대비
+    var origLoad = window.loadNotes;
+    if (typeof origLoad === "function") window.loadNotes = function () {
+      var p = origLoad.apply(this, arguments);
+      var again = function () { try { museBoardPaint(); } catch (e) {} };
+      if (p && p.then) p.then(again, again); else setTimeout(again, 300);
+      return p;
+    };
   })();
 
   /* ── 40. 통합 검색 — 커맨드 팔레트에 보유종목 · 작업일지 · SEO 글 · 복권 회차 · 메모 추가 ── */
