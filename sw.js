@@ -1,28 +1,25 @@
 /**
- * Money 서비스워커 — PWA 설치용 (캐시 없음) · v60.
+ * Money 서비스워커 — PWA (v61 · 2026-12-19 2차 104건 패치).
  *
- * 원칙: **캐시 전면 배제 (No-Cache Pass-through)**.
- *  - 실시간 주식·코인·잔고 사이트이므로 이전 버전 껍데기(index.html)가 브라우저에
- *    남아 숫자가 어긋나는 일을 원천 방지한다. 설치/활성화 때 남은 캐시를 모두 지운다.
- *  - 새 버전(sw.js 내용이 바뀜)은 곧바로 덮어쓰지 않고 '대기' 상태로 둔다.
- *    페이지가 새 버전을 감지하면 원탭 새로고침 배너를 띄우고, 사용자가 누르는 순간
- *    SKIP_WAITING 메시지로 활성화 → controllerchange → 한 번만 새로고침한다.
- *  - dashboard.html 내비게이션만 네트워크 우선(실패 시 캐시 폴백)으로 명시한다.
- *
- *  변경 이력(요약): v43 50건 업그레이드 · v46 모바일 스와이프 · v47~v52 대시보드 v2~v5
- *    · v60 (2026-12-19) 48건 대규모 업데이트 — 통합 코어·데이터 경량화·PWA 갱신 배너 안정화.
+ * 원칙: 실시간 잔고 사이트이므로 **네트워크 우선 + 캐시는 오프라인 폴백 전용**.
+ *  - 내비게이션: 네트워크 우선 → 실패 시 캐시(index/dashboard) → 마지막 수단 offline.html.
+ *  - 청크(chunks/*)/JSON 데이터: 네트워크 우선, 성공분만 런타임 캐시(money-rt-v61)에 보관해
+ *    오프라인일 때 그대로 보여 준다. 실패한 JSON·청크는 재시도 큐(retry queue)에 넣어
+ *    'online' 이벤트·다음 요청 때 자동으로 다시 받는다.
+ *  - 새 버전은 대기 → 페이지의 원탭 새로고침 배너(SKIP_WAITING) → 한 번만 새로고침.
  */
-const VERSION = "money-v60-nocache";
+const VERSION = "money-v61-nocache";
+const RT_CACHE = "money-rt-" + VERSION;
+const RETRY_KEY = "money-sw-retry-v61";
 
 self.addEventListener("install", (e) => {
-  // 새 버전은 '대기(waiting)'로 남아 페이지의 원탭 새로고침 배너를 기다린다.
-  // (첫 설치처럼 기존 워커가 없을 때는 브라우저가 바로 활성화한다.)
+  self.skipWaiting && undefined; // 대기 상태 유지(파일이 바뀌면 waiting → 페이지 배너)
 });
 
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== RT_CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -32,18 +29,82 @@ self.addEventListener("message", (e) => {
   if (e.data && e.data.type === "VERSION") {
     try { e.ports && e.ports[0] && e.ports[0].postMessage({ version: VERSION }); } catch (err) {}
   }
+  if (e.data && e.data.type === "RETRY_NOW") e.waitUntil(retryQueue());
 });
 
-// 내비게이션은 가로채지 않는다(브라우저/서버가 직접 처리 = 항상 최신).
-// 예외: dashboard.html 만 네트워크 우선 + 캐시 폴백으로 명시한다.
+function readRetry() {
+  return caches.open(RT_CACHE).then((c) => c.match("__retry__").then((r) => r ? r.json() : [])).catch(() => []);
+}
+function writeRetry(list) {
+  return caches.open(RT_CACHE).then((c) => c.put("__retry__", new Response(JSON.stringify(list.slice(-20)), { headers: { "Content-Type": "application/json" } }))).catch(() => {});
+}
+function queueRetry(req) {
+  return readRetry().then((list) => {
+    if (!list.includes(req.url)) list.push(req.url);
+    return writeRetry(list);
+  });
+}
+function retryQueue() {
+  return readRetry().then((list) => Promise.all(list.map((url) =>
+    fetch(new Request(url, { cache: "no-store" }))
+      .then((r) => {
+        if (!r.ok) throw new Error("retry " + r.status);
+        return caches.open(RT_CACHE).then((c) => c.put(url, r.clone()));
+      }).catch(() => null)
+  ))).then((res) => {
+    const failed = (res || []).filter((x) => x === null).length;
+    if (!failed) return writeRetry([]);
+    return null;
+  }).catch(() => {});
+}
+
+self.addEventListener("sync", (e) => { if (e.tag === "money-retry") e.waitUntil(retryQueue()); });
+
+function isDataOrChunk(url) {
+  return /\/chunks\/|\.json(\?|$)|money-app\.js|money-core\.js|dashboard-app\.js|\.css(\?|$)/.test(url);
+}
+
 self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (!req || req.method !== "GET") return;
-  let path = "";
-  try { path = new URL(req.url).pathname; } catch (err) { return; }
-  if (!/\/dashboard(\.html)?$/.test(path)) return;
-  e.respondWith(
-    fetch(new Request(req, { cache: "no-store" }))
-      .catch(() => caches.match(req).then((r) => r || Response.error()))
-  );
+  let u;
+  try { u = new URL(req.url); } catch (err) { return; }
+  if (u.origin !== self.location.origin && !/cdn\.jsdelivr\.net/.test(u.host)) return;
+
+  // 1) 내비게이션 — 네트워크 우선, 오프라인 폴백(캐시 → offline.html)
+  if (req.mode === "navigate") {
+    e.respondWith(
+      fetch(new Request(req, { cache: "no-store" }))
+        .then((r) => {
+          if (r && r.ok) { const cp = r.clone(); caches.open(RT_CACHE).then((c) => c.put(req, cp)).catch(() => {}); }
+          return r;
+        })
+        .catch(() => caches.match(req, { ignoreSearch: true })
+          .then((r) => r || caches.match("./index.html"))
+          .then((r) => r || caches.match("./offline.html"))
+          .then((r) => r || new Response("오프라인", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } })))
+    );
+    return;
+  }
+
+  // 2) 청크·데이터·스크립트 — 네트워크 우선 + 런타임 캐시 폴백 + 재시도 큐
+  if (isDataOrChunk(u.pathname)) {
+    e.respondWith(
+      fetch(req).then((r) => {
+        if (r && r.ok) { const cp = r.clone(); caches.open(RT_CACHE).then((c) => c.put(req.url, cp)).catch(() => {}); }
+        return r;
+      }).catch(() =>
+        caches.match(req.url, { ignoreSearch: true }).then((hit) => {
+          if (hit) return hit;
+          queueRetry(req);
+          if (/\.json(\?|$)/.test(u.pathname + "?")) {
+            return new Response("{}", { status: 200, headers: { "Content-Type": "application/json" } });
+          }
+          return new Response("/* offline: 재연결 시 자동 재시도 */", { status: 503 });
+        })
+      )
+    );
+  }
 });
+
+self.addEventListener("online", () => { /* 페이지 쪽 리프레시가 재연결을 처리한다 */ });
