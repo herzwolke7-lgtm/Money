@@ -3079,6 +3079,43 @@
     var k = j.kiwoom || {}, i2 = j.kiwoom_isa || {};
     return !(k.stocks || []).length && !(i2.stocks || []).length;   // 14:16 이후 반복된 '빈 잔고 덮어쓰기'
   }
+  /* ── 경량 data.json + 지연 아카이브(data-archive.json) ─────────────────
+     첫 화면은 최근 창(스냅샷 7일·체결 30일)만으로 그린 뒤, 과거분을 받아 합쳐 다시 그린다. */
+  var ARC = { state: 0, data: null };
+  function applyArchive() {
+    if (!ARC.data || !S.payload) return;
+    var arc = ARC.data, p = S.payload;
+    ["snapshots", "kw_cash_series", "kw_live_series", "kw_isa_live_series"].forEach(function (k) {
+      var cur = p[k] || [], seen = {}, old = [];
+      cur.forEach(function (x) { seen[x.ts] = 1; });
+      (arc[k] || []).forEach(function (x) { if (!seen[x.ts]) old.push(x); });
+      if (old.length) p[k] = old.concat(cur);
+    });
+    var tr = p.trades || [], ts = {}, otr = [];
+    tr.forEach(function (x) { ts[x.id] = 1; });
+    (arc.trades || []).forEach(function (x) { if (!ts[x.id]) otr.push(x); });
+    if (otr.length) p.trades = tr.concat(otr);
+  }
+  function loadArchive() {
+    if (ARC.state || !S.payload || !S.payload.archive) return;
+    ARC.state = 1;
+    fetch("data-archive.json?ts=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j) { ARC.state = 0; return; }
+        ARC.data = j; ARC.state = 2;
+        applyArchive();
+        renderAll();
+      })
+      .catch(function () { ARC.state = 0; });
+  }
+  function scheduleArchive() {
+    if (ARC.state || !S.payload || !S.payload.archive) return;
+    setTimeout(function () {
+      if (window.requestIdleCallback) requestIdleCallback(loadArchive, { timeout: 2500 });
+      else loadArchive();
+    }, 400);
+  }
   function refreshNow(quiet) {
     var b = $id("btnRefresh");
     if (b && !quiet) {
@@ -3093,7 +3130,9 @@
         if (r[1] && !partialKw(r[1])) S.KW = r[1];
         if (r[2]) S.GP = r[2];
         if (NT.on && r[1]) ntApplyKw(r[1]);   // 새로고침이 이미 읽은 잔고로 체결 감지(추가 다운로드 없음)
+        applyArchive();                      // 매분 새 data.json 으로 갈아도 합쳐 둔 과거분이 유지되게
         renderAll();
+        scheduleArchive();
         poll();
         if (S.sel) { if (S.bars === "day") loadCandles(S.sel, true); else loadIntraday(S.sel, true); }
       });

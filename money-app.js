@@ -727,12 +727,31 @@
       renderNotes();
     }
 
+    /* 메모는 notes.json(최근 50건) 먼저 그리고 과거 400여 건은 notes-archive.json 에서 지연 병합한다. */
+    let notesArchiveBusy = null;
+    function notesMergeArchive() {
+      if (notesArchiveBusy || !notesData || !notesData.archive) return notesArchiveBusy;
+      notesArchiveBusy = fetch("./notes-archive.json?t=" + Date.now())
+        .then(r => r.ok ? r.json() : null)
+        .then(j => {
+          if (!j || !Array.isArray(j.notes) || !notesData) return;
+          const have = new Set((notesData.notes || []).map(n => n.id));
+          const older = j.notes.filter(n => !have.has(n.id));
+          notesData.notes = (notesData.notes || []).concat(older);
+          notesData.archiveLoaded = true;
+          if (currentMode === "notes") renderNotes();
+          try { insRender(); } catch (e) {}
+          document.dispatchEvent(new Event("notes:full"));
+        }).catch(() => {});
+      return notesArchiveBusy;
+    }
     async function loadNotes() {
-      if (notesData) { renderNotes(); return; }
+      if (notesData) { renderNotes(); notesMergeArchive(); return; }
       try {
         const res = await fetch("./notes.json?t=" + Date.now());
         notesData = await res.json();
         renderNotes();
+        notesMergeArchive();
       } catch (e) {
         document.getElementById("notesList").innerHTML = `<div style="color:var(--ink-3);font-size:13px;">메모장을 불러오지 못했습니다.</div>`;
       }
@@ -987,17 +1006,39 @@
     }
 
     let naverLive = null;
+    /* SEO 데이터는 3파일로 나뉜다 — seo.json(요약) · seo-posts.json(글 201개)는 탭 진입 시 함께,
+       seo-reports.json(일일 보고서 27건·480KB)은 첫 그림 뒤에 지연 로드한다. */
+    let seoReportsBusy = null;
+    function seoLoadReports() {
+      if (!seoData || seoData.daily_reports || seoReportsBusy) return seoReportsBusy;
+      seoReportsBusy = fetch("./seo-reports.json?t=" + Date.now())
+        .then(r => r.ok ? r.json() : null)
+        .then(j => {
+          if (!j || !seoData) return;
+          seoData.daily_reports = j.daily_reports || [];
+          try { initSeoReports(); } catch (e) {}
+          document.dispatchEvent(new Event("seo:reports"));
+        }).catch(() => {});
+      return seoReportsBusy;
+    }
     async function loadSeo() {
       if (seoData) { renderSeo(); return; }
       try {
-        const [res, nl] = await Promise.all([
+        const [res, nl, pr] = await Promise.all([
           fetch("./seo.json?t=" + Date.now()),
           fetch("./naver_seo_live.json?t=" + Date.now(), { cache: "no-store" }).catch(() => null),
+          fetch("./seo-posts.json?t=" + Date.now()).catch(() => null),
         ]);
         seoData = await res.json();
+        if (pr && pr.ok) {
+          try { const pj = await pr.json(); seoData.posts = pj.posts || []; } catch (e) {}
+        }
+        if (seoData.posts == null) seoData.posts = [];
         // 네이버 웹마스터 '검색 키워드·웹문서 TOP'은 seo.json에 없고 이 파일에만 있어서 같이 읽는다.
         if (nl && nl.ok) { try { naverLive = await nl.json(); } catch (e) { naverLive = null; } }
         renderSeo();
+        // 일일 보고서는 첫 그림을 막지 않게 잠시 뒤에 읽는다.
+        setTimeout(seoLoadReports, 350);
       } catch (e) {
         document.getElementById("seoKpiGrid").innerHTML = `<div style="color:var(--ink-3);font-size:13px;">SEO 데이터를 불러오지 못했습니다.</div>`;
       }
@@ -1332,9 +1373,17 @@
     }
 
     function initSeoReports() {
-      const reps = (seoData.daily_reports || []).slice().sort((a, b) => b.date.localeCompare(a.date));
       const sel = document.getElementById("seoReportDate");
       if (!sel) return;
+      if (!seoData.daily_reports) {
+        // 아직 보고서 파일을 읽기 전 — 엉뚱한 '보고서 없음'을 띄우지 않고 로딩 상태로 두고 지연 로드를 건다.
+        sel.innerHTML = "<option>불러오는 중…</option>";
+        const body = document.getElementById("seoDailyReportBody");
+        if (body && !body.textContent.trim()) body.innerHTML = `<div style="color:var(--ink-3);font-size:13px;">일일 보고서를 불러오는 중…</div>`;
+        seoLoadReports();
+        return;
+      }
+      const reps = (seoData.daily_reports || []).slice().sort((a, b) => b.date.localeCompare(a.date));
       sel.innerHTML = reps.map((r, i) => `<option value="${r.date}">${r.date}${i === 0 ? ' (최신)' : ''}</option>`).join("");
       renderSeoReport();
     }
@@ -1473,9 +1522,49 @@
         if (currentMode === "journal") renderJournal();
         startLiveRefresh();
         qtStart();   // 종목코드 사전 · 시세 기준값을 잡고 5초 폴링을 시작한다
+        scheduleArchiveLoad();   // 경량 data.json 뒤에 과거분(data-archive.json)을 유휴 시간에 합친다
       } catch (e) {
         document.getElementById("chartNote").textContent = "데이터를 불러오지 못했습니다";
       }
+    }
+
+    /* ── 경량 data.json + 지연 아카이브(data-archive.json) ────────────────────
+       첫 화면은 최근 창(스냅샷 7일·체결 30일·시계열 7일)만으로 그리고,
+       과거분은 첫 페인트 뒤에 받아 합쳐 전체 기간 차트·지표·매매일지가 전 데이터를 보게 한다. */
+    let dataArchiveState = 0;   // 0=미요청 1=요청중 2=완료
+    function dataArchiveMerge(arc) {
+      if (!arc || !payload) return;
+      const mergeAsc = (key) => {
+        const cur = payload[key] || [];
+        const seen = new Set(cur.map(x => x.ts));
+        const old = (arc[key] || []).filter(x => !seen.has(x.ts));
+        payload[key] = old.concat(cur);
+      };
+      mergeAsc("snapshots"); mergeAsc("kw_cash_series"); mergeAsc("kw_live_series"); mergeAsc("kw_isa_live_series");
+      const curT = payload.trades || [];
+      const seenT = new Set(curT.map(x => x.id));
+      const oldT = (arc.trades || []).filter(x => !seenT.has(x.id));
+      payload.trades = curT.concat(oldT).sort((a, b) => ((b.date || "") + (b.time || "")).localeCompare((a.date || "") + (a.time || "")));
+      dataArchiveState = 2;
+      try { syncPeriodSummaryNow(); } catch (e) {}
+      if (currentMode === "portfolio") renderAll();
+      else if (currentMode === "journal") renderJournal();
+      document.dispatchEvent(new Event("money:archive"));
+    }
+    function loadDataArchive() {
+      if (dataArchiveState || !payload || !payload.archive) return;
+      dataArchiveState = 1;
+      fetch("./data-archive.json?t=" + Date.now(), { cache: "no-store" })
+        .then(r => r.ok ? r.json() : null)
+        .then(j => { if (j) dataArchiveMerge(j); else dataArchiveState = 0; })
+        .catch(() => { dataArchiveState = 0; });
+    }
+    function scheduleArchiveLoad() {
+      if (!payload || !payload.archive) return;   // 분리 전 전체 파일이면 할 일 없음
+      setTimeout(() => {
+        if (window.requestIdleCallback) requestIdleCallback(loadDataArchive, { timeout: 2500 });
+        else loadDataArchive();
+      }, 400);
     }
 
     // ── 실시간 평가손익 ───────────────────────────────────────────────
@@ -9420,6 +9509,26 @@
       return `<div class="ball-row"><span class="ball b-grp">${grp}조</span>${numStr.split("").map(d => `<span class="ball b-pt">${d}</span>`).join("")}</div>`;
     }
 
+    /* 복권은 lottery.json(최근 100회차) 먼저 그리고 역대 1,254회 당첨번호는 lottery-archive.json 에서 지연 병합한다. */
+    let lotArchiveBusy = null;
+    function lotMergeArchive() {
+      if (lotArchiveBusy || !lotData || !lotData.archive) return lotArchiveBusy;
+      lotArchiveBusy = fetch("./lottery-archive.json?t=" + Date.now())
+        .then(r => r.ok ? r.json() : null)
+        .then(j => {
+          if (!j || !lotData) return;
+          ["lotto", "pension"].forEach(k => {
+            const cur = (lotData[k] && lotData[k].draws) || [];
+            const seen = new Set(cur.map(d => d.round));
+            const old = ((j[k] && j[k].draws) || []).filter(d => !seen.has(d.round));
+            if (lotData[k]) lotData[k].draws = cur.concat(old).sort((a, b) => Number(b.round) - Number(a.round));
+          });
+          lotData.archiveLoaded = true;
+          renderLottery();
+          document.dispatchEvent(new Event("lottery:full"));
+        }).catch(() => {});
+      return lotArchiveBusy;
+    }
     async function loadLottery() {
       if (lotData) { renderLottery(); return; }
       try {
@@ -9428,6 +9537,7 @@
         seedRecommendedTickets();
         generatedPicks = (lotData.recommended && lotData.recommended[lotType]) ? lotData.recommended[lotType] : [];
         renderLottery();
+        setTimeout(lotMergeArchive, 120);
       } catch (e) {
         document.getElementById("lotPatternBody").innerHTML = `<div style="color:var(--ink-3);font-size:13px;">복권 데이터를 불러오지 못했습니다</div>`;
       }
@@ -10437,6 +10547,7 @@
       } catch (e) { INS.notesBusy = false; return; }
       INS.notesBusy = false;
       insRender();
+      // 과거 메모(notes-archive.json 794KB)는 메모 탭을 열 때 loadNotes()→notesMergeArchive() 에서만 받는다.
     }
     function insStart() {
       insRender();
