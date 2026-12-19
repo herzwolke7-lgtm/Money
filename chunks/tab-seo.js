@@ -921,3 +921,73 @@ return out;
 try { smxBind(); } catch (e) { MC.warn("seo init bind", e); }
 
 })(window.MoneyCore);
+
+/* ═══ v61 extras · tab-seo — 72~76 SEO 심화 + 82 팔레트 보강 ═══ */
+(function () {
+  var MC = window.MoneyCore;
+  if (!MC || window.__v61Seo) return; window.__v61Seo = true;
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return MC.esc(s); };
+  function host() { var v = $("seoView"); if (!v) return null; var h = $("v61SeoHost"); if (!h) { h = document.createElement("div"); h.id = "v61SeoHost"; v.appendChild(h); } return h; }
+  function card(id, title, kicker, html) {
+    var el = $(id);
+    if (!el) { el = document.createElement("section"); el.className = "panel v61-card"; el.id = id; el.innerHTML = '<div class="sec-head"><span class="sec-title">' + esc(title) + (kicker ? ' <span class="sec-title-k">' + esc(kicker) + '</span>' : '') + '</span></div><div class="v61-body" id="' + id + 'Body"></div>'; var h = host(); if (h) h.appendChild(el); }
+    var b = $(id + "Body"); if (b) b.innerHTML = html; return el;
+  }
+  function ok(v) { var s = String(v || ""); return s && !/미색인|미등록|누락|제외|실패/.test(s) && !/^—$/.test(s); }
+  function posts() { try { return ((typeof seoData!=="undefined"?seoData:null) && seoData.posts) || []; } catch (e) { MC.warn("seo posts", e); return []; } }
+  var sortKey = "miss", q = "";
+  function r72() {
+    var list = posts(); var rows = list.map(function (p) { return { p: p, g: ok(p.google), n: ok(p.naver), d: ok(p.daum), miss: (ok(p.google) ? 0 : 1) + (ok(p.naver) ? 0 : 1) + (ok(p.daum) ? 0 : 1) }; });
+    if (q) { var qq = q.toLowerCase(); rows = rows.filter(function (r) { return (String(r.p.title || "") + " " + String(r.p.cluster || "") + " " + String(r.p.url || "")).toLowerCase().indexOf(qq) >= 0; }); }
+    rows.sort(function (a, b) { if (sortKey === "title") return String(a.p.title).localeCompare(String(b.p.title)); if (sortKey === "cluster") return String(a.p.cluster).localeCompare(String(b.p.cluster)); if (sortKey === "date") return String(b.p.lastmod || "").localeCompare(String(a.p.lastmod || "")); return b.miss - a.miss; });
+    var tot = rows.length; var show = rows.slice(0, 40);
+    var tr = show.map(function (r) { return '<tr><td>' + esc(r.p.title || "(제목 없음)") + '</td><td>' + esc(r.p.cluster || "—") + '</td><td class="num">' + esc(String(r.p.lastmod || "").slice(5)) + '</td>'
+      + '<td>' + (r.g ? "🟢" : "⚪") + (r.n ? "🟢" : "⚪") + (r.d ? "🟢" : "⚪") + '</td><td class="num">' + r.miss + '</td></tr>'; }).join("");
+    card("v61SeoMatrix", "SEO 통합 매트릭스", totalLabel(), '<div class="v61-row2"><input id="v61SeoQ" class="v61-inp" placeholder="제목·클러스터·URL 검색" value="' + esc(q) + '" aria-label="SEO 글 검색" /><select id="v61SeoSort" class="v61-inp" aria-label="정렬"><option value="miss">미색인 많은 순</option><option value="date">최신 수정순</option><option value="title">제목순</option><option value="cluster">클러스터순</option></select></div>'
+      + '<table class="v61-table"><thead><tr><th>제목</th><th>클러스터</th><th class="num">수정일</th><th>구글·네이버·다음</th><th class="num">미색인</th></tr></thead><tbody>' + (tr || '<tr><td colspan="5">검색 결과 0건</td></tr>') + '</tbody></table><div class="v61-note">' + tot + '편 중 상위 ' + show.length + '편 표시 · 3포털 색인·내부링크는 seo.json/seo-posts.json 실측값</div>');
+    var qi = $("v61SeoQ"); if (qi) { var t; qi.addEventListener("input", function () { clearTimeout(t); t = setTimeout(function () { q = qi.value.trim(); r72(); }, 220); }); qi.focus && 0; }
+    var so = $("v61SeoSort"); if (so) { so.value = sortKey; so.addEventListener("change", function () { sortKey = so.value; r72(); }); }
+    function totalLabel() { var s = ((typeof seoData!=="undefined"?seoData:null) && seoData.total_posts) || posts().length; return s + "편 · 3포털 색인 한 표"; }
+  }
+  function r73() {
+    var list = posts(); var by = {};
+    list.forEach(function (p) { var c = p.cluster || "기타"; var b = by[c] = by[c] || { n: 0, g: 0, nv: 0, d: 0 }; b.n++; b.g += ok(p.google) ? 1 : 0; b.nv += ok(p.naver) ? 1 : 0; b.d += ok(p.daum) ? 1 : 0; });
+    var ga = ((typeof seoData!=="undefined"?seoData:null) && seoData.ga4) || {};
+    var rows = Object.keys(by).map(function (c) { var b = by[c]; var idx = (b.g + b.nv + b.d) / (b.n * 3) * 100; return { c: c, n: b.n, g: b.g, nv: b.nv, d: b.d, idx: idx }; }).sort(function (a, b) { return b.idx - a.idx; });
+    card("v61SeoCluster", "클러스터별 유입 효율", "색인 효율 · GA4 " + (ga.period || ""), '<table class="v61-table"><thead><tr><th>클러스터</th><th class="num">글</th><th class="num">구글</th><th class="num">네이버</th><th class="num">다음</th><th>색인 효율</th></tr></thead><tbody>'
+      + rows.map(function (r) { return '<tr><td>' + esc(r.c) + '</td><td class="num">' + r.n + '</td><td class="num">' + r.g + '</td><td class="num">' + r.nv + '</td><td class="num">' + r.d + '</td><td><div class="v61-prog sm"><i style="width:' + r.idx.toFixed(1) + '%"></i></div>' + r.idx.toFixed(0) + '%</td></tr>'; }).join("") + '</tbody></table><div class="v61-note">GA4 활성사용자 ' + (ga.active_users_kr || "—") + ' · 자연검색 세션 ' + (ga.organic_sessions || "—") + ' (' + (ga.period || "") + ')</div>');
+  }
+  function r74() {
+    var cut = new Date(Date.now() - 48 * 3600000).toISOString().slice(0, 10);
+    var cand = posts().filter(function (p) { return String(p.lastmod || "9999") <= cut && !(ok(p.google) && ok(p.naver) && ok(p.daum)); });
+    var chk = MC.store.json("money.v61.recheck", {}) || {};
+    card("v61Seo48", "발행 48시간 경과 미색인 추적", cut + " 이전 발행 기준", (cand.length ? '<ul class="v61-list">' + cand.slice(0, 15).map(function (p) { var k = p.url; var done = chk[k]; return '<li><label><input type="checkbox" data-k="' + esc(k) + '"' + (done ? " checked" : "") + ' /> ' + esc(p.title) + ' <span class="v61-note">(' + [ok(p.google) ? "" : "구글", ok(p.naver) ? "" : "네이버", ok(p.daum) ? "" : "다음"].filter(Boolean).join("·") + ' 미색인)</span></label></li>'; }).join("") + '</ul>' : '<div class="v61-note">48시간 넘게 미색인인 글이 없습니다.</div>')
+      + '<div class="v61-note">체크 = 재요청 완료 체크리스트(브라우저에 저장) · 총 ' + cand.length + '편</div>');
+    document.querySelectorAll('#v61Seo48 input[type="checkbox"]').forEach(function (c) { c.addEventListener("change", function () { var m = MC.store.json("money.v61.recheck", {}) || {}; m[c.getAttribute("data-k")] = c.checked; MC.store.set("money.v61.recheck", JSON.stringify(m)); }); });
+  }
+  function r75() {
+    var note = ""; try { note = String(((typeof seoData!=="undefined"?seoData:null) && seoData.competitor_audit_note) || ""); } catch (e) { MC.warn("seo note", e); }
+    var pend = []; var m = note.match(/스텐[^,.(]{0,20}미반영[^)]{0,20}/); if (m) pend.push({ title: "스텐 연마제 제거", note: m[0], days: (m[0].match(/(\d+)일/) || [])[1] || "3" });
+    var list = MC.store.json("money.v61.titleTrack", []) || [];
+    card("v61TitleTrack", "SEO 제목 변경 포털 반영 추적", "지연 건 관리", '<div class="v61-note">' + (pend.length ? pend.map(function (p) { return '<b>' + esc(p.title) + '</b> — ' + esc(p.note); }).join("<br>") : "감지된 지연 건이 없습니다.") + '</div>'
+      + '<div class="v61-row2"><input id="v61TTTitle" class="v61-inp" placeholder="제목 변경 건 추가 (예: 스텐 연마제 제거)" /><button type="button" class="v61-btn" id="v61TTAdd">추적 추가</button></div>'
+      + '<table class="v61-table"><thead><tr><th>제목 변경 건</th><th>기준일</th><th>상태</th></tr></thead><tbody>' + (list.map(function (x, i) { return '<tr><td>' + esc(x.title) + '</td><td>' + esc(x.date) + '</td><td><select class="v61-inp" data-i="' + i + '" aria-label="상태"><option' + (x.st === "대기" ? " selected" : "") + '>대기</option><option' + (x.st === "구글 반영" ? " selected" : "") + '>구글 반영</option><option' + (x.st === "네이버 반영" ? " selected" : "") + '>네이버 반영</option><option' + (x.st === "다음 반영" ? " selected" : "") + '>다음 반영</option></select></td></tr>'; }).join("") || '<tr><td colspan="3">추적 중인 제목 변경이 없습니다.</td></tr>') + '</tbody></table>');
+    var add = $("v61TTAdd"); if (add) add.onclick = function () { var t = ($("v61TTTitle") || {}).value || ""; t = t.trim(); if (!t) return; list.unshift({ title: t, date: new Date().toISOString().slice(0, 10), st: "대기" }); MC.store.set("money.v61.titleTrack", JSON.stringify(list)); r75(); };
+    document.querySelectorAll("#v61TitleTrack select[data-i]").forEach(function (sel) { sel.addEventListener("change", function () { var l = MC.store.json("money.v61.titleTrack", []) || []; l[+sel.getAttribute("data-i")].st = sel.value; MC.store.set("money.v61.titleTrack", JSON.stringify(l)); }); });
+  }
+  function r76() {
+    var il = ((typeof seoData!=="undefined"?seoData:null) && seoData.internal_links) || {}; var top = il.top_calculators || il.starved_calculators || [];
+    var hist = ((typeof seoData!=="undefined"?seoData:null) && seoData.history) || []; var prev = hist.length > 1 ? hist[hist.length - 2] : null; var last = hist[hist.length - 1] || {};
+    var rows = (Array.isArray(top) ? top : Object.keys(top).map(function (k) { return typeof top[k] === "object" ? Object.assign({ name: k }, top[k]) : { name: k, links: top[k] }; })).slice(0, 10).map(function (x) {
+      var nm = x.name || x.title || x.calc || x[0] || ""; var cnt = Number(x.links != null ? x.links : (x.count != null ? x.count : (x.n != null ? x.n : (x.inbound != null ? x.inbound : 0))));
+      var d = prev && last ? (Number(last.posts || 0) - Number(prev.posts || 0)) : null;
+      return '<tr><td>' + esc(nm) + '</td><td class="num">' + cnt + '</td><td class="num ' + (d != null && d < 0 ? "c-down" : d != null && d > 0 ? "c-up" : "") + '">' + (d == null ? "—" : (d > 0 ? "+" + d : d)) + '</td></tr>';
+    }).join("");
+    card("v61CalcLinks", "핵심 계산기 인바운드 링크 감시", "전일 대비 증감", '<table class="v61-table"><thead><tr><th>계산기</th><th class="num">인바운드</th><th class="num">전일 대비</th></tr></thead><tbody>' + (rows || '<tr><td colspan="3">링크 실측 데이터가 없습니다.</td></tr>') + '</tbody></table><div class="v61-note">전체 계산기 ' + (il.total_calculators || "—") + '개 · 연결된 글 ' + (il.calc_connected_pct != null ? il.calc_connected_pct + "%" : "—") + ' · 고아 글 ' + (il.orphan_posts_count != null ? il.orphan_posts_count : "—") + '편</div>');
+  }
+  function renderAllSeo() { if (!(typeof seoData!=="undefined"?seoData:null)) return; [r72, r73, r74, r75, r76].forEach(function (f) { try { f(); } catch (e) { MC.warn("v61seo " + f.name, e); } }); }
+  var tries = 0;
+  MC.every("v61SeoRefresh", 1200, function () { if ((typeof seoData!=="undefined"?seoData:null) && currentMode === "seo") { if (tries < 6 || ((typeof seoData!=="undefined"?seoData:null).updated_at || "") !== window.__v61SeoStamp) { window.__v61SeoStamp = (typeof seoData!=="undefined"?seoData:null).updated_at || ""; tries++; renderAllSeo(); } } });
+})();
+

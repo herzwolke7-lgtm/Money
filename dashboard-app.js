@@ -4658,3 +4658,46 @@
 })();
 
 })();
+
+/* ═══ v61 extras · dashboard-app — 45 패널 접기/펼치기·순서 상태 저장 ═══ */
+(function () {
+  var MC = window.MoneyCore; if (!MC) return;
+  if (window.__v61Dash) return; window.__v61Dash = true;
+  var KEY = "money.dash.panels.v61";
+  function st() { return MC.store.json(KEY, {}) || {}; }
+  function save(s) { MC.store.set(KEY, JSON.stringify(s)); }
+  function panels() { return Array.prototype.slice.call(document.querySelectorAll(".rail-r > .icard, .rail-l > .icard, .rail-r > section.icard, .rail-l > section.icard, .rail-r > .hm-card")).filter(function (e) { return e.offsetParent !== null; }); }
+  function apply() {
+    var s = st(); var ps = panels();
+    ps.forEach(function (el, i) {
+      var id = el.id || ("p" + i); var cfg = s[id] || {};
+      el.classList.toggle("v61-cm", !!cfg.col);
+      if (cfg.ord != null) el.style.order = cfg.ord;
+      var bar = el.querySelector(":scope > .v61-ptools");
+      if (!bar) {
+        bar = document.createElement("div"); bar.className = "v61-ptools"; bar.setAttribute("aria-label", "패널 도구");
+        var b1 = document.createElement("button"); b1.type = "button"; b1.textContent = cfg.col ? "▸" : "▾"; b1.title = "패널 접기/펼치기"; b1.setAttribute("aria-label", "패널 접기 펼치기");
+        b1.onclick = function (e) { e.stopPropagation(); var s2 = st(); s2[id] = s2[id] || {}; s2[id].col = !s2[id].col; save(s2); apply(); };
+        var b2 = document.createElement("button"); b2.type = "button"; b2.textContent = "↑"; b2.title = "패널 순서 한 칸 앞으로"; b2.setAttribute("aria-label", "패널 위로 이동");
+        b2.onclick = function (e) { e.stopPropagation(); reorder(id, -1); };
+        var b3 = document.createElement("button"); b3.type = "button"; b3.textContent = "↓"; b3.title = "패널 순서 한 칸 뒤로"; b3.setAttribute("aria-label", "패널 아래로 이동");
+        b3.onclick = function (e) { e.stopPropagation(); reorder(id, 1); };
+        bar.appendChild(b1); bar.appendChild(b2); bar.appendChild(b3);
+        el.insertBefore(bar, el.firstChild);
+      } else { bar.firstChild.textContent = cfg.col ? "▸" : "▾"; }
+    });
+  }
+  function reorder(id, dir) {
+    var ps = panels(); var ids = ps.map(function (el, i) { return el.id || ("p" + i); });
+    var idx = ids.indexOf(id); var to = idx + dir; if (to < 0 || to >= ps.length) return;
+    var s = st(); var cur = ps.map(function (el, i) { var k = el.id || ("p" + i); return (s[k] && s[k].ord != null) ? s[k].ord : i; });
+    var tmp = cur[idx]; cur[idx] = cur[to]; cur[to] = tmp;
+    ids.forEach(function (k, i) { s[k] = s[k] || {}; s[k].ord = i; });
+    save(s); apply();
+  }
+  function reset() { save({}); panels().forEach(function (el) { el.style.order = ""; el.classList.remove("v61-cm"); }); apply(); }
+  window.v61DashReset = reset;
+  MC.registerBoot("v61dash", function () { try { apply(); } catch (e) { MC.warn("v61dash", e); } }, 1500);
+  MC.every("v61dashSync", 4000, function () { if (document.querySelector(".rail-r")) { var n = document.querySelectorAll(".v61-ptools").length; if (!n) apply(); } });
+})();
+

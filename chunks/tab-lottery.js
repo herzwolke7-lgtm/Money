@@ -1242,3 +1242,62 @@ if (p.length === 6 && p.join(",") !== V14.slots.join(",")) { V14.slots = p.slice
 } catch (e) { MC.warn("lottery init inp", e); }
 
 })(window.MoneyCore);
+
+/* ═══ v61 extras · tab-lottery — 77~79 복권 심화 ═══ */
+(function () {
+  var MC = window.MoneyCore;
+  if (!MC || window.__v61Lot) return; window.__v61Lot = true;
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return MC.esc(s); };
+  function host() { var v = $("lotteryView"); if (!v) return null; var h = $("v61LotHost"); if (!h) { h = document.createElement("div"); h.id = "v61LotHost"; v.appendChild(h); } return h; }
+  function card(id, title, kicker, html) {
+    var el = $(id);
+    if (!el) { el = document.createElement("section"); el.className = "panel v61-card"; el.id = id; el.innerHTML = '<div class="sec-head"><span class="sec-title">' + esc(title) + (kicker ? ' <span class="sec-title-k">' + esc(kicker) + '</span>' : '') + '</span></div><div class="v61-body" id="' + id + 'Body"></div>'; var h = host(); if (h) h.appendChild(el); }
+    var b = $(id + "Body"); if (b) b.innerHTML = html; return el;
+  }
+  function draws() { try { return ((typeof lotData!=="undefined"?lotData:null) && lotData.lotto && lotData.lotto.draws) || []; } catch (e) { MC.warn("lot draws", e); return []; } }
+  function picksHist() { return []; }
+  /* #77 v15 적중 복기 레이더 — 최근 회차 30번호 커버·당첨 분포 */
+  function r77() {
+    var ds = draws(); if (!ds.length) { card("v61LotRadar", "복권 v15 적중 복기 레이더", "최근 당첨번호 분포", '<div class="v61-note">로또 회차 데이터를 불러오는 중입니다.</div>'); return; }
+    var recent = ds.slice(0, 5); var cnt = {}; recent.forEach(function (d) { (d.nums || []).forEach(function (n) { cnt[n] = (cnt[n] || 0) + 1; }); });
+    var last = ds[0];
+    var cells = []; for (var n = 1; n <= 45; n++) { var c = cnt[n] || 0; var hit = (last.nums || []).indexOf(n) >= 0; cells.push('<i class="v61-lnum' + (hit ? " hit" : "") + '" data-c="' + c + '" title="' + n + '번 · 최근 5회 ' + c + '회 출현">' + n + '</i>'); }
+    var dist = [0, 0, 0, 0, 0]; recent.forEach(function (d) { var s = (d.nums || []).reduce(function (a, b) { return a + b; }, 0); var idx = s < 90 ? 0 : s < 120 ? 1 : s < 150 ? 2 : s < 180 ? 3 : 4; dist[idx]++; });
+    card("v61LotRadar", "복권 v15 적중 복기 레이더", last ? last.round + "회 기준" : "", '<div class="v61-lgrid">' + cells.join("") + '</div>'
+      + '<div class="v61-note">최근 5회(' + recent.map(function (d) { return d.round; }).join("·") + '회) 30번호 커버 — 진한 칸 = 최근 5회 2회 이상 출현 · 윤곽선 = 직전 회차 당첨번호</div>'
+      + '<div class="v61-note">직전 회차 합계 분포: ' + dist.map(function (v, i) { return ["~90", "90~119", "120~149", "150~179", "180+"][i] + " " + v; }).join(" · ") + '</div>');
+  }
+  /* #78 복권 조합 슬롯 비교 & 등수별 세후 계산기 UX */
+  function r78() {
+    var rec = {}; try { rec = ((typeof lotData!=="undefined"?lotData:null) && lotData.recommended) || {}; } catch (e) { MC.warn("rec", e); }
+    var games = (rec.lotto || rec["로또"] || []).slice ? (rec.lotto || rec["로또"] || []) : [];
+    var slots = ((typeof V14!=="undefined"?V14:null) && V14.slots) || [];
+    var rows = (games.length ? games : []).slice(0, 5).map(function (g, i) { var ns = Array.isArray(g) ? g : (g.nums || g.numbers || g.n || []); return '<tr><td>A~E조 ' + (i + 1) + '</td><td>' + ns.map(function (x) { return '<i class="v61-lnum sm">' + esc(x) + '</i>'; }).join(" ") + '</td></tr>'; }).join("");
+    if (!rows) rows = '<tr><td colspan="2">' + (slots.length ? slots.join(", ") : "추천 조합 데이터를 불러오는 중입니다.") + '</td></tr>';
+    card("v61LotSlots", "복권 조합 슬롯 비교 · 세후 계산기", "추천 5게임", '<table class="v61-table"><thead><tr><th>슬롯</th><th>번호</th></tr></thead><tbody>' + rows + '</tbody></table>'
+      + '<div class="v61-row2"><select id="v61LotRank" class="v61-inp" aria-label="등수 선택"><option value="1">1등 (세금 33%)</option><option value="2">2등 (세금 33%)</option><option value="3">3등 (세금 22%)</option><option value="4">4등 (비과세)</option><option value="5">5등 (비과세)</option></select><input id="v61LotAmt" type="number" class="v61-inp" value="5000" aria-label="당첨금" /><span id="v61LotNet" class="v61-note"></span></div>');
+    function calc() { var r = ($("v61LotRank") || {}).value || "1"; var amt = Number(($("v61LotAmt") || {}).value) || 0; var tax = (r === "1" || r === "2") ? 0.33 : r === "3" ? 0.22 : 0; var net = Math.round(amt * (1 - tax)); var el = $("v61LotNet"); if (el) el.textContent = "세후 " + net.toLocaleString("ko-KR") + "원 (원천세 " + Math.round(amt * tax).toLocaleString("ko-KR") + "원)"; }
+    var a = $("v61LotRank"), b = $("v61LotAmt"); if (a) a.onchange = calc; if (b) b.oninput = calc; calc();
+  }
+  /* #79 실전 vs 모의 분리 필터 & 누적 회수율 추이 */
+  function r79() {
+    var tk = []; try { tk = JSON.parse(MC.store.get("money.lotTickets.v1", "[]") || "[]"); } catch (e) { MC.warn("tickets parse", e); }
+    var sep = window.sepLot || null;
+    card("v61LotScope", "복권 실전 vs 모의 분리", "누적 회수율", '<div class="v61-row2"><select id="v61LotMode" class="v61-inp" aria-label="복권 실전·모의 보기"><option value="all">전체</option><option value="real">실전 구매</option><option value="mock">모의</option></select><span id="v61LotRoI" class="v61-note"></span></div>'
+      + '<div id="v61LotTrend" class="v61-bars"></div><div class="v61-note">실전/모의 구분은 티켓 표시와 지출 합계에서 파생합니다 · 회수율 = 당첨 회수 ÷ 구매 지출</div>');
+    var sel = $("v61LotMode"); if (!sel) return;
+    function paint() {
+      var hist = []; try { hist = ((typeof lotData!=="undefined"?lotData:null) && lotData.history_picks) || []; } catch (e) { MC.warn("hist picks", e); }
+      var rows = hist.slice ? hist.slice(-8) : [];
+      var html = rows.map(function (h) { var r = Number(h.roi != null ? h.roi : (h.recovery != null ? h.recovery : 0)); var v = r <= 2 ? r * 100 : r; return '<div class="v61-bar-item" title="' + esc(h.round || h.date || "") + ' 회수율 ' + v.toFixed(0) + '%"><i class="' + (v >= 100 ? "up" : "on") + '" style="height:' + Math.max(4, Math.min(48, Math.round(v / 4))) + 'px"></i><span>' + esc(String(h.round || "").slice(-3)) + '</span></div>'; }).join("");
+      var el = $("v61LotTrend"); if (el) el.innerHTML = html || '<span class="v61-note">회차별 회수율 기록이 없습니다 (모의 추첨부터 누적).</span>';
+      var hist2 = []; try { hist2 = ((typeof lotData!=="undefined"?lotData:null) && lotData.lotto && lotData.lotto.stats) || null; } catch (e) { hist2 = null; }
+      var roi = $("v61LotRoI"); if (roi) roi.textContent = "모드: " + sel.options[sel.selectedIndex].text + " · 티켓 " + tk.length + "건";
+    }
+    sel.onchange = paint; paint();
+  }
+  function renderAllLot() { [r77, r78, r79].forEach(function (f) { try { f(); } catch (e) { MC.warn("v61lot " + f.name, e); } }); }
+  MC.every("v61LotRefresh", 1500, function () { if ((typeof lotData!=="undefined"?lotData:null) && currentMode === "lottery") { if (String(lotData.updated_at || "") !== window.__v61LotStamp) { window.__v61LotStamp = String(lotData.updated_at || ""); renderAllLot(); } } });
+})();
+

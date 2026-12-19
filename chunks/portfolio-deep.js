@@ -5872,3 +5872,455 @@ try { wlPoll(true); } catch (e) { MC.warn("deep render wl", e); }
 }
 
 })(window.MoneyCore);
+
+/* ═══ v61 extras · portfolio-deep — 52~71 실전 분석 카드 ═══ */
+(function () {
+  var MC = window.MoneyCore;
+  if (!MC || window.__v61Deep) return; window.__v61Deep = true;
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return MC.esc(s); };
+  var won = function (v) { var n = Math.round(Number(v) || 0); return (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n).toLocaleString("ko-KR") + "원"; };
+  var wonP = function (v) { return Math.round(Number(v) || 0).toLocaleString("ko-KR") + "원"; };
+  var pct = function (v, d) { return (Number(v) > 0 ? "+" : "") + (Number(v) || 0).toFixed(d == null ? 2 : d) + "%"; };
+  var cls = function (v) { return Number(v) > 0 ? "c-up" : Number(v) < 0 ? "c-down" : "c-flat"; };
+
+  function host() {
+    var h = $("v61DeepHost");
+    if (!h) {
+      var view = $("portfolioView"); if (!view) return null;
+      h = document.createElement("div"); h.id = "v61DeepHost";
+      view.appendChild(h);
+    }
+    return h;
+  }
+  function card(id, title, kicker, bodyHtml) {
+    var el = $(id);
+    if (!el) {
+      el = document.createElement("section"); el.className = "panel v61-card"; el.id = id;
+      el.innerHTML = '<div class="sec-head"><span class="sec-title">' + esc(title) + (kicker ? ' <span class="sec-title-k">' + esc(kicker) + '</span>' : '') + '</span></div><div class="v61-body" id="' + id + 'Body"></div>';
+      host().appendChild(el);
+    }
+    var b = $(id + "Body"); if (b) b.innerHTML = bodyHtml;
+    return el;
+  }
+  function trades() { try { return ((typeof payload!=="undefined"?payload:null) && Array.isArray(payload.trades)) ? payload.trades : []; } catch (e) { MC.warn("trades", e); return []; } }
+  function latest() { try { return ((typeof payload!=="undefined"?payload:null) && payload.latest) || {}; } catch (e) { MC.warn("latest", e); return {}; } }
+  function fx() { var m = latest().mirae || {}; return Number(m.fx_rate) || 1380; }
+  function allStocks() {
+    var L = latest(); var out = [];
+    [["kiwoom", "키움 일반"], ["kiwoom_isa", "키움 ISA"], ["toss", "토스 연금"], ["mirae", "미래에셋"]].forEach(function (pair) {
+      var a = L[pair[0]] || {};
+      (a.stocks || []).forEach(function (s) {
+        var ev = Number(s.evlt_krw != null ? s.evlt_krw : (s.evlt != null ? s.evlt : (Number(s.qty || 0) * Number(s.cur || 0))));
+        out.push({ acct: pair[0], acctName: pair[1], name: s.name, qty: Number(s.qty || 0), cur: Number(s.cur || 0), avg: Number(s.avg || 0), evlt: ev, pl: Number(s.pl != null ? s.pl : (Number(s.cur || 0) - Number(s.avg || 0)) * Number(s.qty || 0)), code: s.code || s.ticker || "" });
+      });
+    });
+    return out;
+  }
+  function realizedList() { return trades().filter(function (t) { return t && t.side === "매도" && Number(t.pnl) !== 0 && t.date; }); }
+
+  /* #52 자동(젠포트) vs 수동 손매매 성과 분리 — 자동 추정: 07:30~09:10 체결(젠포트 07:40 확정 직후) */
+  function r52() {
+    var sells = realizedList();
+    function isAuto(t) { var hm = String(t.time || "").slice(0, 5); return hm >= "07:30" && hm <= "09:10"; }
+    function stat(arr) {
+      var wins = arr.filter(function (t) { return Number(t.pnl) > 0; }), loss = arr.filter(function (t) { return Number(t.pnl) < 0; });
+      var g = wins.reduce(function (a, t) { return a + Number(t.pnl); }, 0), l = loss.reduce(function (a, t) { return a - Math.abs(Number(t.pnl)); }, 0);
+      var sum = arr.reduce(function (a, t) { return a + Number(t.pnl); }, 0);
+      var n = wins.length + loss.length;
+      return { n: n, win: n ? Math.round(wins.length / n * 100) : null, pf: l > 0 ? g / l : (g > 0 ? Infinity : null), sum: sum, gross: g, loss: l };
+    }
+    var auto = sells.filter(isAuto), manual = sells.filter(function (t) { return !isAuto(t); });
+    var A = stat(auto), M = stat(manual);
+    function row(label, s) {
+      return '<tr><td>' + label + '</td><td class="num">' + s.n + '건</td><td class="num">' + (s.win == null ? "—" : s.win + "%") + '</td><td class="num">' + (s.pf == null ? "—" : (isFinite(s.pf) ? s.pf.toFixed(2) : "∞")) + '</td><td class="num ' + cls(s.sum) + '">' + won(s.sum) + '</td></tr>';
+    }
+    card("v61AutoManual", "자동(젠포트) vs 수동 손매매", "최근 매도 실현손익 기준", '<div class="v61-note">자동 추정 = 평일 07:30~09:10 체결(젠포트 07:40 확정 직후) · 수동 = 그 외 시간 · 입출금 제외</div>'
+      + '<table class="v61-table"><thead><tr><th>구분</th><th class="num">매도</th><th class="num">승률</th><th class="num">PF</th><th class="num">누적 실현손익</th></tr></thead><tbody>'
+      + row("🤖 자동(추정)", A) + row("✋ 수동", M) + '</tbody></table>'
+      + '<div class="v61-note">' + (A.sum >= M.sum ? "자동(추정)이 수동보다 " + wonP(A.sum - M.sum) + " 더 벌었습니다." : "수동이 자동(추정)보다 " + wonP(M.sum - A.sum) + " 더 벌었습니다.") + '</div>');
+  }
+
+  /* #53 요일별·보유일수별 손익 히트맵 */
+  function r53() {
+    var sells = realizedList();
+    var buyLog = {};
+    trades().slice().sort(function (a, b) { return String(a.date + (a.time || "")).localeCompare(String(b.date + (b.time || ""))); }).forEach(function (t) {
+      if (!t || !t.symbol) return;
+      if (t.side === "매수") { (buyLog[t.symbol] = buyLog[t.symbol] || []).push(t.date); }
+    });
+    function holdDays(t) {
+      var arr = buyLog[t.symbol] || []; var best = null;
+      for (var i = arr.length - 1; i >= 0; i--) { if (arr[i] <= t.date) { best = arr[i]; break; } }
+      if (!best) return null;
+      var d = (new Date(t.date + "T00:00:00") - new Date(best + "T00:00:00")) / 86400000;
+      return Math.max(0, Math.round(d));
+    }
+    var buckets = [[0, 2, "0~2일"], [3, 5, "3~5일"], [6, 10, "6~10일"], [11, 20, "11~20일"], [21, 9999, "20일+"]];
+    var days = ["일", "월", "화", "수", "목", "금", "토"];
+    var grid = {}; // [wd][bucket] = sum
+    var noHold = 0;
+    sells.forEach(function (t) {
+      var wd = new Date(t.date + "T00:00:00").getDay(); var hd = holdDays(t); if (hd == null) { noHold++; return; }
+      var bi = buckets.findIndex(function (b) { return hd >= b[0] && hd <= b[1]; }); if (bi < 0) bi = 4;
+      grid[wd] = grid[wd] || {}; grid[wd][bi] = (grid[wd][bi] || 0) + Number(t.pnl);
+    });
+    var maxAbs = 1; Object.keys(grid).forEach(function (w) { Object.keys(grid[w]).forEach(function (b) { maxAbs = Math.max(maxAbs, Math.abs(grid[w][b])); }); });
+    var html = '<table class="v61-table v61-heat"><thead><tr><th></th>' + buckets.map(function (b) { return '<th class="num">' + b[2] + '</th>'; }).join("") + '</tr></thead><tbody>';
+    days.forEach(function (dn, wd) {
+      html += '<tr><td>' + dn + '</td>';
+      buckets.forEach(function (b, bi) {
+        var v = (grid[wd] || {})[bi] || 0; var a = Math.min(1, Math.abs(v) / maxAbs);
+        var bg = v > 0 ? "rgba(191,59,47," + (0.10 + a * 0.55) + ")" : v < 0 ? "rgba(32,90,158," + (0.10 + a * 0.55) + ")" : "transparent";
+        html += '<td class="num" style="background:' + bg + '">' + (v ? won(v) : "·") + '</td>';
+      });
+      html += '</tr>';
+    });
+    html += '</tbody></table>';
+    if (noHold) html += '<div class="v61-note">보유기간을 알 수 없는 매도 ' + noHold + '건은 제외(매수 기록 없는 종목).</div>';
+    card("v61Heatmap", "요일별 · 보유일수별 손익 히트맵", "매도 실현손익", html);
+  }
+
+  /* #54 관심종목 · 목표가/손절가 알림 편집기 + 알림 로그 */
+  var ALERT_KEY = "money.v61.alerts", ALOG_KEY = "money.v61.alertlog";
+  function watchList() { try { return ((typeof WL!=="undefined"?WL:null) && Array.isArray(WL.list)) ? WL.list : []; } catch (e) { MC.warn("wl list", e); return []; } }
+  function priceOf(name) { try { var c = (typeof qtCodeOf === "function") ? qtCodeOf(name) : ""; return c ? Number((typeof qtPxOf === "function" ? qtPxOf(c) : 0) || 0) : 0; } catch (e) { MC.warn("priceOf", e); return 0; } }
+  function r54() {
+    var alerts = MC.store.json(ALERT_KEY, {}) || {};
+    var wl = watchList();
+    if (!wl.length) {
+      var seeds = allStocks().concat(trades().slice(0, 8).map(function (t) { return { name: t.symbol }; }));
+      var seen = {}; wl = seeds.filter(function (s) { if (!s || !s.name || seen[s.name]) return false; seen[s.name] = 1; return true; }).map(function (s) { return { name: s.name }; });
+    }
+    var rows = wl.slice(0, 24).map(function (w) {
+      var nm = w.name || w.symbol || ""; var a = alerts[nm] || {};
+      var px = priceOf(nm);
+      return '<tr data-nm="' + esc(nm) + '"><td>' + esc(nm) + '</td><td class="num">' + (px ? px.toLocaleString("ko-KR") : "—") + '</td>'
+        + '<td><input type="number" inputmode="decimal" class="v61-inp" data-k="target" data-nm="' + esc(nm) + '" value="' + (a.target || "") + '" placeholder="목표가" aria-label="' + esc(nm) + ' 목표가" /></td>'
+        + '<td><input type="number" inputmode="decimal" class="v61-inp" data-k="stop" data-nm="' + esc(nm) + '" value="' + (a.stop || "") + '" placeholder="손절가" aria-label="' + esc(nm) + ' 손절가" /></td>'
+        + '<td><button type="button" class="v61-btn" data-del="' + esc(nm) + '">삭제</button></td></tr>';
+    }).join("");
+    var log = MC.store.json(ALOG_KEY, []) || [];
+    card("v61Alerts", "관심종목 · 목표가/손절가 알림", "조건을 저장하면 5초 시세에서 자동 감지", '<div class="v61-row2"><input type="text" id="v61AlertName" class="v61-inp" placeholder="종목명 추가 (예: SFA반도체)" aria-label="알림 감시 종목 추가" /><button type="button" class="v61-btn" id="v61AlertAdd">추가</button></div>'
+      + '<table class="v61-table"><thead><tr><th>종목</th><th class="num">현재가</th><th>목표가</th><th>손절가</th><th></th></tr></thead><tbody>' + (rows || '<tr><td colspan="5">관심종목이 없습니다.</td></tr>') + '</tbody></table>'
+      + '<div class="v61-note"><b>알림 로그</b> (' + log.length + '건) ' + (log.slice(0, 5).map(function (x) { return '<span class="v61-log">' + esc(x) + '</span>'; }).join(" ") || "기록 없음") + '</div>');
+    var body = $("v61Alerts");
+    if (!body) return;
+    body.querySelectorAll("input.v61-inp[data-k]").forEach(function (inp) {
+      inp.addEventListener("change", function () {
+        var a = MC.store.json(ALERT_KEY, {}) || {}; var nm = inp.getAttribute("data-nm"); a[nm] = a[nm] || {};
+        a[nm][inp.getAttribute("data-k")] = Number(inp.value) || 0;
+        MC.store.set(ALERT_KEY, JSON.stringify(a));
+      });
+    });
+    body.querySelectorAll("[data-del]").forEach(function (b) {
+      b.addEventListener("click", function () { var a = MC.store.json(ALERT_KEY, {}) || {}; delete a[b.getAttribute("data-del")]; MC.store.set(ALERT_KEY, JSON.stringify(a)); r54(); });
+    });
+    var add = $("v61AlertAdd"); if (add) add.onclick = function () {
+      var nm = ($("v61AlertName") && $("v61AlertName").value || "").trim(); if (!nm) return;
+      var a = MC.store.json(ALERT_KEY, {}) || {}; a[nm] = a[nm] || {}; MC.store.set(ALERT_KEY, JSON.stringify(a)); r54();
+    };
+  }
+  function scanAlerts() {
+    var alerts = MC.store.json(ALERT_KEY, {}) || {}; var names = Object.keys(alerts); if (!names.length) return;
+    var log = MC.store.json(ALOG_KEY, []) || [];
+    names.forEach(function (nm) {
+      var a = alerts[nm] || {}; var px = priceOf(nm); if (!px) return;
+      var hit = (a.target && px >= a.target) ? "목표가 도달" : (a.stop && px <= a.stop) ? "손절가 이탈" : "";
+      if (!hit) return;
+      var msg = new Date().toTimeString().slice(0, 5) + " " + nm + " " + px.toLocaleString("ko-KR") + "원 · " + hit;
+      if (log[0] === msg) return;
+      log.unshift(msg); log.length = Math.min(log.length, 40);
+      MC.store.set(ALOG_KEY, JSON.stringify(log));
+      try { if (typeof toast === "function") toast("알림", msg, "warn", 4500); } catch (e) { MC.warn("alert toast", e); }
+    });
+  }
+
+  /* #56 배당 재투자(DRIP) 시뮬레이터 */
+  function r56() {
+    var dv = ((typeof payload!=="undefined"?payload:null) && payload.dividends) || {};
+    var annual = Number(dv.annual_expected_krw) || 0;
+    var baseVal = 0; try { var ps = payload.period_summary && payload.period_summary.today && payload.period_summary.today.all; baseVal = Number((latest().kiwoom || {}).total_est_krw || 0) + Number((latest().kiwoom_isa || {}).total_est_krw || 0) + Number((latest().toss || {}).total_est_krw || 0) + Number((latest().mirae || {}).total_est_krw || 0); } catch (e) { MC.warn("drip base", e); }
+    if (!annual || !baseVal) { card("v61Drip", "배당 재투자(DRIP) 시뮬레이터", "월 배당 재투자 복리", '<div class="v61-note">연 예상 배당 데이터가 아직 없습니다.</div>'); return; }
+    var r = annual / baseVal; // 배당수익률
+    function sim(years) { var v = baseVal, div = annual; for (var m = 1; m <= years * 12; m++) { v += div / 12; } /* 연 단위 복리 재계산 */ v = baseVal; var addAnnual = 0; for (var y = 1; y <= years; y++) { addAnnual += v * r; v += v * r; } return { value: v, income: v * r, cum: addAnnual }; }
+    var rows = [1, 3, 5].map(function (y) { var s = sim(y); return '<tr><td>' + y + '년 뒤</td><td class="num">' + wonP(s.value) + '</td><td class="num">' + wonP(s.income / 12) + '/월</td><td class="num c-up">+' + wonP(s.value - baseVal) + '</td></tr>'; }).join("");
+    card("v61Drip", "배당 재투자(DRIP) 시뮬레이터", "배당수익률 " + (r * 100).toFixed(2) + "% · 주가 변동 0 가정", '<table class="v61-table"><thead><tr><th>기간</th><th class="num">재투자 후 평가액</th><th class="num">월 배당</th><th class="num">복리 효과</th></tr></thead><tbody>' + rows + '</tbody></table><div class="v61-note">연 예상 배당 ' + wonP(annual) + ' 기준 · 세전 · 배당락/세금 미반영 참고치</div>');
+  }
+
+  /* #57 종목 드로어 심화 — 체결 타임라인 · 평단가 변화 · 세후 목표가 계산기 */
+  function r57() {
+    var sheet = document.querySelector("#stockSheet, .stock-sheet, #sheetVeil .sheet");
+    var sheetEl = $("stockSheet") || document.querySelector('.sheet[role="dialog"], .stock-sheet');
+    if (!sheetEl) return;
+    var titleEl = sheetEl.querySelector(".sh-title, .sheet-title, h3, .sh-h");
+    var nm = (titleEl ? titleEl.textContent : "").split("·")[0].trim();
+    if (!nm) { var keyEl = $("sheetTitle"); nm = keyEl ? keyEl.textContent.trim() : ""; }
+    if (!nm) return;
+    var st = allStocks().find(function (s) { return s.name === nm; });
+    var hist = trades().filter(function (t) { return t.symbol === nm; }).slice().sort(function (a, b) { return String(a.date + (a.time || "")).localeCompare(String(b.date + (b.time || ""))); });
+    var avg = st ? st.avg : 0, qty = st ? st.qty : 0;
+    var tl = hist.slice(-12).map(function (t) { return '<li><b>' + esc(t.date + " " + (t.time || "").slice(0, 5)) + '</b> ' + esc(t.side) + ' ' + Number(t.qty || 0).toLocaleString("ko-KR") + '주 @ ' + Number(t.price || 0).toLocaleString("ko-KR") + ' · ' + won(Number(t.pnl) || 0) + '</li>'; }).join("") || '<li>체결 기록이 없습니다.</li>';
+    var box = $("v61QuantBox");
+    if (!box) { box = document.createElement("div"); box.id = "v61QuantBox"; box.className = "v61-quant"; sheetEl.appendChild(box); }
+    var target = Number((box.querySelector("#v61QTarget") || {}).value) || 0;
+    box.innerHTML = '<div class="v61-q-h">퀀트 드로어 · ' + esc(nm) + '</div>'
+      + '<div class="v61-note">평단 ' + (avg ? avg.toLocaleString("ko-KR") + "원 · " + qty.toLocaleString("ko-KR") + "주" : "보유 없음") + '</div>'
+      + '<ol class="v61-tl">' + tl + '</ol>'
+      + '<div class="v61-row2"><input id="v61QTarget" type="number" class="v61-inp" placeholder="목표가 입력" value="' + (target || "") + '" aria-label="세후 목표가 계산기 목표가" /><span id="v61QOut" class="v61-note"></span></div>';
+    var inp = box.querySelector("#v61QTarget"); var out = box.querySelector("#v61QOut");
+    function calc() {
+      var tp = Number(inp.value) || 0; if (!tp || !avg || !qty) { out.textContent = "목표가와 보유 수량이 필요합니다."; return; }
+      var gross = (tp - avg) * qty; var fee = 0, tax = 0;
+      try { fee = MC.sellFee(tp, qty, st.acct === "kiwoom" ? "kiwoom" : st.acct === "kiwoom_isa" ? "isa" : st.acct, nm); tax = (st.acct === "kiwoom" && !MC.ETF_NAME.test(nm) ? 0.0020 * tp * qty : 0); } catch (e) { MC.warn("q calc", e); }
+      var net = gross - fee - tax;
+      out.textContent = "세후 " + won(net) + " (" + pct(avg ? net / (avg * qty) * 100 : 0) + ") · 비용 " + wonP(fee + tax) + " 차감";
+    }
+    inp.addEventListener("input", calc); if (inp.value) calc();
+  }
+  var lastSheetSig = "";
+  function watchSheet() {
+    MC.every("v61Sheet", 700, function () {
+      var se = $("stockSheet") || document.querySelector(".sheet[role='dialog'], .stock-sheet");
+      if (!se || se.offsetParent === null) return;
+      var sig = (se.innerText || "").slice(0, 80);
+      if (sig && sig !== lastSheetSig) { lastSheetSig = sig; try { r57(); } catch (e) { MC.warn("r57", e); } }
+    });
+  }
+
+  /* #58 젠포트 MT 게이트 10거래일 히스토리 — 코스닥 지수가 28일선 위(개폐) */
+  function maOf(arr, i, n) { var a = Math.max(0, i - n + 1); var s = 0, c = 0; for (var k = a; k <= i; k++) { s += arr[k]; c++; } return c ? s / c : 0; }
+  function r58() {
+    var bars = [];
+    try { if (typeof gpfBars === "function") { var ob = gpfBars("kosdaq", (typeof gpfKstNow === "function" ? gpfKstNow() : undefined)); bars = (ob && ob.bars) || []; } } catch (e) { MC.warn("r58 bars", e); }
+    var closes = bars.map(function (b) { return Number(b.c) || 0; });
+    if (bars.length < 5) { card("v61MtGate", "젠포트 MT 게이트 10거래일", "코스닥 마켓타이밍", '<div class="v61-note">지수 이력(genport_forecast.json)을 읽는 중이거나 데이터가 없습니다.</div>'); return; }
+    var start = Math.max(0, bars.length - 10);
+    var html = '<div class="v61-bars">' + bars.slice(start).map(function (b, k) {
+      var i = start + k; var ma = maOf(closes, i, 28); var gap = ma ? (b.c - ma) / ma * 100 : 0; var open = b.c >= ma;
+      var h = Math.max(8, Math.min(48, Math.round(Math.abs(gap) * 6 + 10)));
+      return '<div class="v61-bar-item" title="' + esc(b.d + " 종가 " + b.c + " · 28일선 " + ma.toFixed(1) + " · " + gap.toFixed(2) + "%") + '"><i class="' + (open ? "on" : "off") + '" style="height:' + h + 'px"></i><span>' + esc(String(b.d).slice(5)) + '</span></div>';
+    }).join("") + '</div><div class="v61-note">막대 높이 = 28일선과의 거리 · 초록=게이트 열림(종가 ≥ 28일선) · 파랑=닫힘</div>';
+    card("v61MtGate", "젠포트 MT 게이트 10거래일", "코스닥 마켓타이밍 개폐", html);
+  }
+
+  /* #59 계좌별 예수금 D+0/D+1/D+2 정산 뷰 */
+  function r59() {
+    var L = latest(); var rows = [["kiwoom", "키움 일반"], ["kiwoom_isa", "키움 ISA"], ["toss", "토스 연금"], ["mirae", "미래에셋"]].map(function (p) {
+      var a = L[p[0]] || {}; var cash = Number(a.cash_krw || 0), dep = Number(a.deposit_krw || 0), d2 = Number(a.d2_deposit_krw || 0), ord = Number(a.ord_alow_krw || 0);
+      var misu = d2 < 0 || (ord < 0);
+      return '<tr><td>' + p[1] + '</td><td class="num">' + wonP(cash) + '</td><td class="num">' + wonP(dep) + '</td><td class="num">' + wonP(d2) + '</td><td>' + (misu ? '<span class="v61-b bad">미수 주의</span>' : '<span class="v61-b ok">정상</span>') + '</td></tr>';
+    }).join("");
+    card("v61Settle", "예수금 D+0 / D+1 / D+2 정산", "결제 예정 · 미수 가능성", '<table class="v61-table"><thead><tr><th>계좌</th><th class="num">D+0 현금</th><th class="num">예수금</th><th class="num">D+2 정산예정</th><th>미수</th></tr></thead><tbody>' + rows + '</tbody></table>');
+  }
+
+  /* #60 체결 피드 물타기/불타기 태그 */
+  function r60() {
+    var all = trades().slice().sort(function (a, b) { return String(a.date + (a.time || "")).localeCompare(String(b.date + (b.time || ""))); });
+    var avg = {};
+    var rows = [];
+    all.forEach(function (t) {
+      if (!t || !t.symbol || !t.qty) return;
+      if (t.side === "매수") {
+        var q = Number(t.qty), px = Number(t.price) || 0; var st = avg[t.symbol] || { q: 0, a: 0 };
+        var tag = "";
+        if (st.q > 0 && px) tag = px < st.a ? "물타기" : px > st.a ? "불타기" : "";
+        st.a = (st.a * st.q + px * q) / (st.q + q); st.q += q; avg[t.symbol] = st;
+        if (tag) rows.push({ date: t.date, time: t.time, sym: t.symbol, side: t.side, q: q, px: px, tag: tag, diff: px - (st.a || px) });
+      }
+      if (t.side === "매도") { var s2 = avg[t.symbol]; if (s2) { s2.q = Math.max(0, s2.q - Number(t.qty)); if (s2.q === 0) s2.a = 0; } }
+    });
+    rows.reverse();
+    var html = rows.slice(0, 12).map(function (r) { return '<li><b>' + esc(r.date + " " + String(r.time || "").slice(0, 5)) + '</b> ' + esc(r.sym) + ' <span class="v61-tag ' + (r.tag === "물타기" ? "down" : "up") + '">' + r.tag + '</span> ' + Number(r.q).toLocaleString("ko-KR") + '주 @ ' + Number(r.px).toLocaleString("ko-KR") + '</li>'; }).join("") || '<li>물타기·불타기 체결 이력이 없습니다.</li>';
+    card("v61Averaging", "체결 피드 — 물타기 · 불타기 태그", "직전 평단 대비", '<ul class="v61-list">' + html + '</ul>');
+  }
+
+  /* #61 섹터·통화 집중도 바 */
+  function r61() {
+    var st = allStocks(); var L = latest();
+    var cash = ["kiwoom", "kiwoom_isa", "toss", "mirae"].reduce(function (a, k) { return a + Number((L[k] || {}).cash_krw || 0); }, 0);
+    var okx = Number((L.okx || {}).total_krw || 0);
+    var buckets = [
+      ["반도체", /반도체|SFA|한미반도체|DB하이텍|네패스|하나마이크론|제주반도체/i],
+      ["미국지수 ETF", /미국S&P500|미국나스닥100|S&P500|나스닥100/i],
+      ["배당 ETF", /배당다우존스|커버드콜|배당/],
+      ["금·원자재", /금현물|KRX금|금선물/],
+      ["로봇·성장", /휴머노이드|로봇/],
+      ["개별주·기타", /.*/]
+    ];
+    var sum = 0, acc = {};
+    st.forEach(function (s) { var nm = s.name || ""; var b = buckets.find(function (x) { return x[1].test(nm); }); acc[b[0]] = (acc[b[0]] || 0) + s.evlt; sum += s.evlt; });
+    if (cash > 0) { acc["현금"] = cash; sum += cash; }
+    if (okx > 0) { acc["코인(OKX)"] = okx; sum += okx; }
+    var list = Object.keys(acc).filter(function (k) { return acc[k] > 0; }).sort(function (a, b) { return acc[b] - acc[a]; });
+    var colors = { "반도체": "#3C86B8", "미국지수 ETF": "#2F7D5B", "배당 ETF": "#8A6D3B", "금·원자재": "#B8892A", "로봇·성장": "#7A5EA8", "개별주·기타": "#6B7280", "현금": "#9CA3AF", "코인(OKX)": "#C2557A" };
+    var bar = list.map(function (k) { return '<i style="width:' + (sum ? (acc[k] / sum * 100).toFixed(1) : 0) + '%;background:' + (colors[k] || "#888") + '" title="' + esc(k) + '"></i>'; }).join("");
+    var legend = list.map(function (k) { return '<span class="v61-lg"><i style="background:' + (colors[k] || "#888") + '"></i>' + esc(k) + ' ' + (sum ? (acc[k] / sum * 100).toFixed(1) : 0) + '% · ' + wonP(acc[k]) + '</span>'; }).join("");
+    var top = list[0] ? (acc[list[0]] / sum * 100) : 0;
+    card("v61Concentration", "섹터 · 통화 집중도", "위험도: " + (top >= 60 ? "높음(단일 쏠림)" : top >= 40 ? "보통" : "분산"), '<div class="v61-stack">' + bar + '</div><div class="v61-legend">' + legend + '</div>');
+  }
+
+  /* #62 월별/분기별 실현손익 + 양도세·배당세 추정 */
+  function r62() {
+    var sells = realizedList(); var byM = {}, byQ = {};
+    sells.forEach(function (t) { var ym = String(t.date).slice(0, 7); var q = String(t.date).slice(0, 4) + " Q" + (Math.floor((+String(t.date).slice(5, 7) - 1) / 3) + 1); byM[ym] = (byM[ym] || 0) + Number(t.pnl); byQ[q] = (byQ[q] || 0) + Number(t.pnl); });
+    var mks = Object.keys(byM).sort().slice(-8);
+    var maxA = 1; mks.forEach(function (k) { maxA = Math.max(maxA, Math.abs(byM[k])); });
+    var bars = mks.map(function (k) { var v = byM[k]; var h = Math.max(4, Math.round(Math.abs(v) / maxA * 44)); return '<div class="v61-bar-item" title="' + esc(k + " " + won(v)) + '"><i class="' + (v >= 0 ? "up" : "off") + '" style="height:' + h + 'px"></i><span>' + esc(k.slice(5)) + '월</span></div>'; }).join("");
+    var foreign = sells.filter(function (t) { return /미래|해외|토스/.test(t.source || ""); }).reduce(function (a, t) { return a + Number(t.pnl); }, 0);
+    var capTax = Math.max(0, foreign - 2500000) * 0.22;
+    var dv = ((typeof payload!=="undefined"?payload:null) && payload.dividends) || {}; var divAnnual = Number(dv.annual_expected_krw) || 0;
+    var divTax = divAnnual * 0.154;
+    card("v61TaxPnl", "월별 · 분기별 실현손익 + 세금 추정", "입출금 제외", '<div class="v61-bars">' + (bars || '<span class="v61-note">실현손익 기록 없음</span>') + '</div>'
+      + '<table class="v61-table"><thead><tr><th>추정 항목</th><th class="num">금액</th><th>기준</th></tr></thead><tbody>'
+      + '<tr><td>해외주식 양도세(추정)</td><td class="num">' + wonP(capTax) + '</td><td>해외 실현 ' + won(foreign) + ' · 250만 공제 · 22%</td></tr>'
+      + '<tr><td>배당소득세(추정)</td><td class="num">' + wonP(divTax) + '</td><td>연 예상 배당 ' + wonP(divAnnual) + ' · 15.4%</td></tr></tbody></table>'
+      + '<div class="v61-note">국내 주식 양도차익은 대주주·소액주주 기준에 따라 달라 참고용 추정입니다.</div>');
+  }
+
+  /* #63 목표 자산 달성률 + CAGR 기반 예상 도달일 */
+  function r63() {
+    var target = Number(MC.store.get("money.goal.v61", "10000000")) || 10000000;
+    var L = latest(); var tot = ["kiwoom", "kiwoom_isa", "toss", "mirae"].reduce(function (a, k) { return a + Number((L[k] || {}).total_est_krw || 0); }, 0) + Number((L.okx || {}).total_krw || 0);
+    var p = Math.max(0, Math.min(100, tot / target * 100));
+    var cagr = null; try { if (typeof computeMetrics === "function") { var m = computeMetrics("all", null, null, "all"); cagr = m && m.cagrPct; } } catch (e) { MC.warn("goal metrics", e); }
+    var eta = "—";
+    if (cagr != null && cagr > 0.01 && tot > 0) { var months = Math.log(target / tot) / Math.log(1 + cagr / 100) * 12; if (isFinite(months) && months > 0) { var d = new Date(); d.setMonth(d.getMonth() + Math.ceil(months)); eta = d.getFullYear() + ". " + (d.getMonth() + 1) + ". " + d.getDate() + " (약 " + Math.ceil(months) + "개월)"; } }
+    card("v61Goal", "목표 자산 달성률", "목표 " + wonP(target), '<div class="v61-prog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + p.toFixed(1) + '" aria-label="목표 자산 달성률"><i style="width:' + p.toFixed(1) + '%"></i></div>'
+      + '<div class="v61-goal-line"><b>' + p.toFixed(1) + '%</b> · ' + wonP(tot) + ' / ' + wonP(target) + ' · 남은 금액 <b>' + wonP(Math.max(0, target - tot)) + '</b></div>'
+      + '<div class="v61-note">CAGR ' + (cagr == null ? "—" : pct(cagr)) + ' 기준 예상 도달일 ' + eta + ' · <button type="button" class="v61-linkbtn" id="v61GoalEdit">목표 바꾸기</button></div>');
+    var eb = $("v61GoalEdit"); if (eb) eb.onclick = function () {
+      MC.ui.confirm("목표 자산(원)을 바꿉니다. 현재: " + wonP(target) + "\\n(확인 후 다음 입력은 헤더의 프롬프트 대신 저장 버튼)", function () {
+        var v = Number(window.prompt ? 0 : 0); // 브라우저 prompt 미사용 — 인라인 입력으로 대체
+      }, null, "목표 자산 변경");
+      var b2 = $("v61GoalEdit"); if (b2) { var inp = document.createElement("input"); inp.type = "number"; inp.className = "v61-inp"; inp.value = String(target); inp.style.width = "120px"; inp.setAttribute("aria-label", "목표 자산 입력"); var ok = document.createElement("button"); ok.type = "button"; ok.className = "v61-btn"; ok.textContent = "저장"; ok.onclick = function () { MC.store.set("money.goal.v61", String(Number(inp.value) || 10000000)); MC.ui.close(); r63(); }; b2.parentElement.appendChild(inp); b2.parentElement.appendChild(ok); }
+    };
+  }
+
+  /* #64 06:20 예상 vs 07:40 확정 적중률 트래커 (관찰 시작 — 매일 자동 기록) */
+  var TRK_KEY = "money.v61.genportTrack";
+  function noteTexts() { try { var out = []; ((typeof notesData!=="undefined"?notesData:null) && notesData.notes || []).forEach(function (n) { out.push(String(n.title || "") + " " + String(n.summary || "") + " " + String(n.full_text || "").slice(0, 800)); }); return out.join("\n"); } catch (e) { MC.warn("noteTexts", e); return ""; } }
+  function r64() {
+    var trk = MC.store.json(TRK_KEY, []) || [];
+    var today = new Date().toISOString().slice(0, 10);
+    var txt = noteTexts();
+    var pm = txt.match(/(?:예상|매수\s*예상)[^\n]{0,80}/); // 06:20 예상 문구
+    var cm = txt.match(/(?:확정|매수\s*확정)[^\n]{0,80}/);
+    var rec = trk.find(function (x) { return x.date === today; }) || null;
+    if (pm || cm) { if (!rec) { rec = { date: today }; trk.unshift(rec); } if (pm) rec.f = pm[0].slice(0, 120); if (cm) rec.c = cm[0].slice(0, 120); trk = trk.slice(0, 20); MC.store.set(TRK_KEY, JSON.stringify(trk)); }
+    var hits = trk.filter(function (x) { return x.f && x.c && x.f === x.c; }).length;
+    var body = '<div class="v61-note">최근 ' + trk.length + '거래일 기록 · 문구 일치 ' + hits + '건 (기록이 쌓이면 적중률이 자동 계산됩니다)</div>'
+      + (trk.length ? '<ul class="v61-list">' + trk.slice(0, 6).map(function (x) { return '<li><b>' + esc(x.date) + '</b> 예상: ' + esc((x.f || "—").slice(0, 46)) + ' / 확정: ' + esc((x.c || "—").slice(0, 46)) + ' ' + (x.f && x.c ? (x.f === x.c ? '<span class="v61-tag up">일치</span>' : '<span class="v61-tag down">불일치</span>') : '') + '</li>'; }).join("") + '</ul>' : "");
+    card("v61GpHit", "젠포트 06:20 예상 vs 07:40 확정 적중률", "최근 20거래일", body);
+  }
+
+  /* #65 젠포트 매수/매도 괴리율 경보 (목표가 ±1% 근접) */
+  function r65() {
+    var rows = [];
+    try {
+      var g = (typeof genportLive!=="undefined"?genportLive:null) || {};
+      ["genport", "genport_isa"].forEach(function (k) {
+        var gp = g[k] || {}; (gp.holdings || []).forEach(function (h) {
+          var nm = h["종목명"] || h.name || ""; var tp = Number(String(h["목표가(원)"] || h.target || "").replace(/[^\d.]/g, "")) || 0; if (!nm || !tp) return;
+          var px = priceOf(nm); if (!px) return; var gap = (px - tp) / tp * 100;
+          if (Math.abs(gap) <= 1.5) rows.push({ nm: nm, px: px, tp: tp, gap: gap });
+        });
+      });
+    } catch (e) { MC.warn("r65", e); }
+    card("v61GapAlert", "젠포트 목표가 괴리율 경보", "±1.5% 근접 종목", rows.length ? '<ul class="v61-list">' + rows.map(function (r) { return '<li><b>' + esc(r.nm) + '</b> 현재 ' + r.px.toLocaleString("ko-KR") + ' · 목표 ' + r.tp.toLocaleString("ko-KR") + ' <span class="v61-tag ' + (Math.abs(r.gap) <= 1 ? "up" : "") + '">' + pct(r.gap) + '</span></li>'; }).join("") + '</ul>' : '<div class="v61-note">목표가 ±1.5% 안에 들어온 종목이 없습니다 · 젠포트 보유 예정 목록에서 자동 감시</div>');
+  }
+
+  /* #66 코인젠포트 #3 15·28·38일선 골든/데드크로스 거리 차트 */
+  var BTC_MA_KEY = "money.v61.btcma", btcBusy = false;
+  function btcCandles() {
+    var c = MC.store.json(BTC_MA_KEY, null);
+    if (c && c.at && Date.now() - c.at < 10 * 60000 && c.rows && c.rows.length) return Promise.resolve(c.rows);
+    if (btcBusy) return Promise.resolve(null); btcBusy = true;
+    var fn = (typeof MC.apiFetch === "function") ? MC.apiFetch : fetch;
+    return fn("https://www.okx.com/api/v5/market/candles?instId=BTC-USDT&bar=1Dutc&limit=80", { cache: "no-store" }, { timeout: 8000 })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { var rows = (j && j.data || []).map(function (x) { return { d: new Date(Number(x[0])).toISOString().slice(0, 10), c: Number(x[4]) }; }).reverse(); MC.store.set(BTC_MA_KEY, JSON.stringify({ at: Date.now(), rows: rows })); btcBusy = false; return rows; })
+      .catch(function (e) { MC.warn("btc candles", e); btcBusy = false; return null; });
+  }
+  function r66() {
+    btcCandles().then(function (rows) {
+      if (!rows || rows.length < 40) { card("v61CoinCross", "코인젠포트 #3 15·28·38선 거리", "BTC 1일봉", '<div class="v61-note">BTC 1일봉(OKX)을 불러오지 못했습니다 — 다음 갱신 때 다시 시도합니다.</div>'); return; }
+      var closes = rows.map(function (x) { return x.c; }); var i = closes.length - 1; var px = closes[i];
+      var lines = [["15일선", maOf(closes, i, 15)], ["28일선", maOf(closes, i, 28)], ["38일선", maOf(closes, i, 38)]];
+      var html = '<table class="v61-table"><thead><tr><th>이평선</th><th class="num">값</th><th class="num">현재가 거리</th><th>상태</th></tr></thead><tbody>' + lines.map(function (x) { var gap = x[1] ? (px - x[1]) / x[1] * 100 : 0; return '<tr><td>' + x[0] + '</td><td class="num">' + x[1].toLocaleString("ko-KR", { maximumFractionDigits: 1 }) + '</td><td class="num ' + cls(gap) + '">' + pct(gap) + '</td><td>' + (gap >= 0 ? '<span class="v61-b ok">위(골든)</span>' : '<span class="v61-b bad">아래(데드)</span>') + '</td></tr>'; }).join("") + '</tbody></table><div class="v61-note">' + esc(rows[i].d) + ' 종가 $' + px.toLocaleString("en-US", { maximumFractionDigits: 1 }) + ' · 15/28/38봉 대칭 게이트(코인젠포트 #3)</div>';
+      card("v61CoinCross", "코인젠포트 #3 15·28·38선 거리", "BTC 1일봉", html);
+    });
+  }
+
+  /* #67 OKX 펀딩비·OI·DVOL 매크로 패널 정돈 */
+  function r67() {
+    var fd = window.FD || {}; var okxFeed = window.__okxFeed || null;
+    var box = document.querySelector("#spotBoard .sp-macro, #spotBoard .okx-feed-box");
+    var txt = box ? box.innerText : "";
+    var html = '<table class="v61-table"><thead><tr><th>지표</th><th>값</th></tr></thead><tbody>'
+      + '<tr><td>펀딩비 (BTC-SWAP)</td><td>' + esc((okxFeed && okxFeed.funding != null) ? (okxFeed.funding * 100).toFixed(4) + "%" : (txt.match(/펀딩[^\n]{0,24}/) || ["데이터 대기"])[0]) + '</td></tr>'
+      + '<tr><td>미결제약정 (OI)</td><td>' + esc((okxFeed && okxFeed.oi != null) ? Number(okxFeed.oi).toLocaleString("ko-KR") : (txt.match(/OI[^\n]{0,24}/) || ["데이터 대기"])[0]) + '</td></tr>'
+      + '<tr><td>DVOL 변동성</td><td>' + esc((okxFeed && okxFeed.dvol != null) ? Number(okxFeed.dvol).toFixed(1) : (txt.match(/DVOL[^\n]{0,24}/) || ["데이터 대기"])[0]) + '</td></tr></tbody></table><div class="v61-note">OKX·Deribit 공개 API(MC.apiFetch 8초 타임아웃) · 스포트라이트 카드와 같은 소스</div>';
+    card("v61Macro", "OKX 파생 매크로", "펀딩비 · OI · DVOL", html);
+  }
+
+  /* #68 리밸런싱 시뮬레이터 매도세·수수료 반영 */
+  function r68() {
+    try {
+      if (typeof rbModel === "function" && !rbModel.__v61) {
+        var orig = rbModel;
+        var wrapped = function () {
+          var m = orig.apply(this, arguments);
+          try {
+            if (m && Array.isArray(m.plan)) m.plan.forEach(function (p) { if (!p) return; var amt = Number(p.sellAmt != null ? p.sellAmt : (p.sell != null ? p.sell : p.amt)) || 0; if (amt > 0) { p.feeEst = MC.sellFee(1 * amt, 1, "kiwoom", p.name || ""); p.netSell = amt - p.feeEst; } });
+          } catch (e) { MC.warn("rb fee", e); }
+          return m;
+        };
+        wrapped.__v61 = true; rbModel = wrapped;
+      }
+    } catch (e) { MC.warn("r68 wrap", e); }
+  }
+
+  /* #69 ISA·연금저축 연간 세액공제/비과세 납입 한도 트래커 */
+  function r69() {
+    var tr = trades(); var transfers = ((typeof payload!=="undefined"?payload:null) && payload.transfers) || [];
+    var y = new Date().getFullYear() + "";
+    function sumIn(acctRe) { var s = 0; transfers.forEach(function (t) { var d = String(t.date || ""); if (d.slice(0, 4) !== y) return; if (!(acctRe.test(String(t.account || t.acct || t.source || t.label || "")))) return; if (/입금|transfer|이체/i.test(String(t.type || t.kind || t.dir || "입금"))) s += Math.abs(Number(t.amount_krw != null ? t.amount_krw : (t.amount || t.krw || 0))); }); return s; }
+    var tossIn = Number(((latest().toss || {}).principal_in_krw) || 0);
+    var isaIn = Math.max(0, Number(((latest().kiwoom_isa || {}).tot_pur_krw) || 0));
+    var penLimit = 6000000, isaLimit = 20000000;
+    function bar(label, cur, lim, note) { var p = Math.min(100, lim ? cur / lim * 100 : 0); return '<tr><td>' + label + '</td><td class="num">' + wonP(cur) + '</td><td class="num">' + wonP(lim) + '</td><td><div class="v61-prog sm"><i style="width:' + p.toFixed(1) + '%"></i></div>' + p.toFixed(0) + '%</td><td class="v61-note">' + (note || "") + '</td></tr>'; }
+    card("v61Limit", "ISA · 연금저축 납입 한도 트래커", y + "년", '<table class="v61-table"><thead><tr><th>제도</th><th class="num">납입</th><th class="num">한도</th><th>진행</th><th></th></tr></thead><tbody>'
+      + bar("연금저축 세액공제", tossIn, penLimit, "연 600만 · 900만까지 확대 가능")
+      + bar("ISA 비과세 한도", isaIn, isaLimit, "연 2,000만 · 총 1억")
+      + '</tbody></table><div class="v61-note">입출금 원장·계좌 투자원금 기준 추정치입니다.</div>');
+  }
+
+  /* #70 미래에셋·토스 연금 마지막 캡처 경과일 리마인드 배지 */
+  function r70() {
+    var L = latest(); var rows = [["미래에셋 웰스테크", L.mirae], ["토스 연금저축", L.toss]].map(function (p) {
+      var a = p[1] || {}; var ts = a.price_updated_at || a.updated_at || ((typeof payload!=="undefined"?payload:null) && payload.updated_at) || "";
+      var m = String(ts).match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/); var days = m ? Math.floor((Date.now() - new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]).getTime()) / 86400000) : null;
+      return '<tr><td>' + p[0] + '</td><td>' + esc(String(ts).slice(0, 16) || "기록 없음") + '</td><td>' + (days == null ? "—" : (days >= 3 ? '<span class="v61-b bad">' + days + '일 경과</span>' : '<span class="v61-b ok">' + days + '일</span>')) + '</td></tr>';
+    }).join("");
+    card("v61Capture", "연금 계좌 캡처 경과일", "미래에셋 · 토스", '<table class="v61-table"><thead><tr><th>계좌</th><th>마지막 캡처</th><th>경과</th></tr></thead><tbody>' + rows + '</tbody></table><div class="v61-note">3일 이상 지나면 캡처를 다시 올려 주세요.</div>');
+  }
+
+  /* #71 미수/신용 0원 유지 안전 가드 배지 */
+  function r71() {
+    var L = latest(); var bad = [];
+    ["kiwoom", "kiwoom_isa", "toss", "mirae"].forEach(function (k) { var a = L[k] || {}; var ord = Number(a.ord_alow_krw || 0), d2 = Number(a.d2_deposit_krw || 0); if (ord < 0 || d2 < 0) bad.push(k); });
+    card("v61Guard", "미수 · 신용 안전 가드", "0원 유지", bad.length ? '<div class="v61-b bad">주의: 미수/신용 가능 계좌 ' + esc(bad.join(", ")) + '</div>' : '<div class="v61-b ok">미수·신용 없음 — 전 계좌 0원 유지 중</div><div class="v61-note">주문가능금액·D+2 정산예정이 음수인 계좌가 없습니다.</div>');
+  }
+
+  function renderAllDeep() {
+    [r52, r53, r54, r56, r58, r59, r60, r61, r62, r63, r64, r65, r66, r67, r69, r70, r71].forEach(function (f) { try { f(); } catch (e) { MC.warn("v61deep " + f.name, e); } });
+    try { r68(); } catch (e) { MC.warn("r68", e); }
+  }
+  function boot() { renderAllDeep(); scanAlerts(); watchSheet(); }
+  MC.registerBoot("v61deep", boot, 600);
+  MC.every("v61deepRefresh", 6000, function () { if ((window.__lazyLog || []).length >= 0) renderAllDeep(); scanAlerts(); });
+  document.addEventListener("money:series", function () { try { renderAllDeep(); } catch (e) { MC.warn("v61deep series", e); } });
+  document.addEventListener("money:archive", function () { try { renderAllDeep(); } catch (e) { MC.warn("v61deep archive", e); } });
+})();
+

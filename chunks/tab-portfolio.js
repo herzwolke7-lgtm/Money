@@ -5525,3 +5525,129 @@ if (V14.tip) V14.tip.classList.remove("on");
 }
 
 })(window.MoneyCore);
+
+/* ═══ v61 extras · 첫 화면(portfolio) — 46·47·48·51·55·64(관찰) ═══ */
+(function () {
+  var MC = window.MoneyCore;
+  if (!MC || window.__v61Core) return; window.__v61Core = true;
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return MC.esc(s); };
+
+  /* #55 원화 ↔ 달러 전환 토글 */
+  var CUR_KEY = "money.cur.v1";
+  var cur = MC.store.get(CUR_KEY, "KRW") === "USD" ? "USD" : "KRW";
+  function fxRate() {
+    try {
+      if ((typeof payload!=="undefined"?payload:null) && payload.latest && payload.latest.mirae && Number(payload.latest.mirae.fx_rate) > 0) return Number(payload.latest.mirae.fx_rate);
+      if ((typeof QT!=="undefined"?QT:null) && QT.fx && Number(QT.fx.usdkrw) > 0) return Number(QT.fx.usdkrw);
+    } catch (e) { MC.warn("fxRate", e); }
+    return 1380;
+  }
+  function applyCur() {
+    var btn = $("v61CurBtn"); if (btn) { btn.textContent = cur === "USD" ? "$ USD" : "₩ KRW"; btn.setAttribute("aria-pressed", cur === "USD" ? "true" : "false"); btn.title = cur === "USD" ? "지금은 달러 보기 — 눌러 원화로" : "지금은 원화 보기 — 눌러 달러로"; }
+    var tv = $("totalVal"); if (!tv) return;
+    var krw = Number(tv.getAttribute("data-v") || 0);
+    if (cur === "USD") {
+      if (krw > 0) { if (!tv.__v61orig) tv.__v61orig = tv.textContent; tv.textContent = "$" + (krw / fxRate()).toLocaleString("en-US", { maximumFractionDigits: 2 }); tv.title = "원화 " + Math.round(krw).toLocaleString("ko-KR") + "원 · 환율 " + fxRate().toFixed(2) + "원"; }
+    } else if (tv.__v61orig && krw > 0) { tv.textContent = tv.__v61orig; tv.removeAttribute("title"); }
+    // 해외주식·미국 ETF·OKX 보유 행의 통화 병기
+    if (cur === "USD") {
+      document.querySelectorAll(".holding-row .h-val, .holding-row .h-pnl").forEach(function (el) {
+        if (el.__v61k) return;
+        var t = (el.textContent || "").trim(); var m = t.match(/^(-?[\d,]+)원$/);
+        if (!m) return;
+        var krw2 = Number(m[1].replace(/,/g, "")); if (!isFinite(krw2) || !krw2) return;
+        el.__v61k = t; el.textContent = "$" + (krw2 / fxRate()).toLocaleString("en-US", { maximumFractionDigits: 2 });
+      });
+    } else {
+      document.querySelectorAll(".holding-row .h-val, .holding-row .h-pnl").forEach(function (el) { if (el.__v61k) { el.textContent = el.__v61k; el.removeAttribute("data-v61k"); el.__v61k = null; } });
+    }
+  }
+  function curToggle() { cur = cur === "USD" ? "KRW" : "USD"; MC.store.set(CUR_KEY, cur); applyCur(); try { if (typeof toast === "function") toast("통화 보기", cur === "USD" ? "달러(USD)로 환산해 봅니다 · 환율 " + fxRate().toFixed(2) + "원" : "원화(KRW)로 돌아왔습니다", "info", 1800); } catch (e) { MC.warn("cur toast", e); } }
+  function ensureCurBtn() {
+    if ($("v61CurBtn")) return;
+    var host = document.querySelector(".topbar-right") || document.querySelector("header.topbar");
+    if (!host) return;
+    var b = document.createElement("button");
+    b.type = "button"; b.id = "v61CurBtn"; b.className = "icon-btn"; b.style.cssText = "width:auto;padding:0 8px;font-size:11px;font-weight:800;letter-spacing:.02em";
+    b.onclick = curToggle; b.setAttribute("aria-label", "원화·달러 보기 전환");
+    host.insertBefore(b, host.firstChild);
+    applyCur();
+  }
+  window.v61CurToggle = curToggle;
+
+  /* #47 보유종목 테이블 정렬 상태 영구 저장 + 원클릭 초기화 */
+  (function () {
+    var KEY = "money.hold.sort.v61";
+    var saved = MC.store.json(KEY, null);
+    if (saved && (typeof HOLD!=="undefined"?HOLD:null)) { try { HOLD.sort = saved; } catch (e) { MC.warn("hold sort restore", e); } }
+    var origSort = window.holdSort;
+    if (typeof origSort === "function" && !origSort.__v61) {
+      var wrapped = function (k) { var r = origSort.apply(this, arguments); try { MC.store.set(KEY, JSON.stringify(HOLD.sort || "value")); v61HoldSortLabel(); } catch (e) { MC.warn("hold sort save", e); } return r; };
+      wrapped.__v61 = true; window.holdSort = wrapped;
+    }
+    function label() { var s = (typeof HOLD!=="undefined"?HOLD:null) ? HOLD.sort : "value"; var names = { value: "평가금액순", pnl: "손익순", rt: "수익률순", name: "이름순", day: "오늘순" }; var b = $("v61HoldReset"); if (b) b.title = "현재 정렬: " + (names[s] || s) + " — 눌러 기본(평가금액순)으로 초기화"; }
+    window.v61HoldSortLabel = label;
+    function ensureReset() {
+      if ($("v61HoldReset")) return;
+      var host = $("holdviewSeg") && $("holdviewSeg").parentElement ? $("holdviewSeg").parentElement : ($("kiwoomCard") || document.getElementById("portfolioView"));
+      if (!host) return;
+      var b = document.createElement("button"); b.type = "button"; b.id = "v61HoldReset"; b.className = "hv-btn"; b.textContent = "정렬 초기화";
+      b.style.cssText = "margin-left:6px";
+      b.onclick = function () { try { if ((typeof HOLD!=="undefined"?HOLD:null)) HOLD.sort = "value"; MC.store.set(KEY, JSON.stringify("value")); if (typeof holdArrange === "function") holdArrange(); if (typeof renderAll === "function") renderAll(); label(); } catch (e) { MC.warn("hold reset", e); } };
+      host.appendChild(b); label();
+    }
+
+    /* #51 빈 상태 통일 — 보유 0종목·검색 0건·당첨 0건에 같은 안내 모양 */
+    var origEmptyRows = window.emptyRows;
+    if (typeof origEmptyRows === "function" && !origEmptyRows.__v61) {
+      var we = function (msg) { return '<div class="v61-empty"><b>' + esc(msg || "표시할 종목이 없습니다") + '</b><span>조건을 바꾸거나 계좌 탭을 눌러 보세요.</span></div>'; };
+      we.__v61 = true; window.emptyRows = we;
+    }
+    window.v61Empty = function (title, hint) { return '<div class="v61-empty"><b>' + esc(title) + '</b><span>' + esc(hint || "") + '</span></div>'; };
+
+    /* #46 휴장일 '5초 시세 반영분' 툴팁 — 국내장 종가는 고정, 해외·환율·코인은 실시간 */
+    function holidayNote() {
+      var el = document.querySelector('[title*="5초"], .ls-live, #liveStrip');
+      var d = new Date(); var wd = d.getDay();
+      var closed = (wd === 0 || wd === 6);
+      var txt = closed
+        ? "휴장일: 국내 주식은 마지막 종가로 고정됩니다 · 해외주식·환율·BTC 는 실시간(5초)으로 움직입니다."
+        : "장중: 국내·해외·환율·BTC 모두 5초 시세로 반영됩니다.";
+      var chips = document.querySelectorAll("#liveStrip .ls-chip, #liveStrip span");
+      chips.forEach(function (c) { if (/5초|실시간/.test(c.textContent || "") && !c.__v61t) { c.__v61t = true; c.title = txt; } });
+    }
+
+    /* #48 상단 상태 바 통합 — 실시간·오프라인·PC·ISA 지연을 한 칸에 */
+    function ensureStatus() {
+      if ($("v61StatusBar")) return;
+      var strip = $("liveStrip"); if (!strip) return;
+      var bar = document.createElement("div"); bar.id = "v61StatusBar"; bar.setAttribute("role", "status"); bar.setAttribute("aria-live", "polite");
+      bar.className = "v61-status";
+      strip.parentNode.insertBefore(bar, strip);
+      function paint() {
+        var off = (typeof navigator !== "undefined" && navigator.onLine === false);
+        var live = typeof QT !== "undefined" && QT.lastOk && (Date.now() - QT.lastOk < 120000);
+        var kw = document.getElementById("kiwoomAgeChip");
+        var isaEl = document.getElementById("isaStatus");
+        var isaTxt = isaEl ? (isaEl.textContent || "").trim() : "";
+        var parts = [];
+        parts.push(off ? '<span class="v61-st bad">● 오프라인</span>' : (live ? '<span class="v61-st ok">● 실시간 5초</span>' : '<span class="v61-st warn">● 동기화 대기</span>'));
+        if ((typeof payload!=="undefined"?payload:null) && payload.updated_at) parts.push('<span class="v61-st">기준 ' + esc(String(payload.updated_at).slice(5, 16)) + '</span>');
+        parts.push('<span class="v61-st' + (isaTxt && /실패|지연|error/i.test(isaTxt) ? " warn" : "") + '">' + (isaTxt ? esc(isaTxt) : "ISA 정상") + '</span>');
+        var kwTxt = "";
+        try { if (typeof window.kiwoomAge === "function") kwTxt = window.kiwoomAge(); } catch (e) { MC.warn("status kw", e); }
+        parts.push('<span class="v61-st">PC 동기화 ' + esc(kwTxt || "정상") + '</span>');
+        bar.innerHTML = parts.join("");
+      }
+      MC.every("v61Status", 5000, paint);
+      paint();
+      MC.registerBoot("v61Status", paint, 1200);
+    }
+
+    function init() { ensureCurBtn(); ensureReset(); holidayNote(); ensureStatus(); label(); applyCur(); }
+    MC.registerBoot("v61core", init, 900);
+    MC.every("v61CurSync", 5000, function () { if (cur === "USD") applyCur(); });
+  })();
+})();
+
