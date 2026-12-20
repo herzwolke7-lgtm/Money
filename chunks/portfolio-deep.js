@@ -1897,7 +1897,7 @@ if (foot) foot.innerHTML = `월 적립액은 위 시뮬레이터 값(<b>${divMon
 
 function loadDivPlan() {
 try {
-const raw = window.MC.store.get(DIV_PLAN_KEY);
+const raw = MC.store.get(DIV_PLAN_KEY);
 const v = Math.round(Number(raw) || 0);
 divPlanMonthly = v > 0 ? v : null;
 } catch (e) { divPlanMonthly = null; }
@@ -1906,7 +1906,7 @@ function saveDivPlan(v) {
 divPlanMonthly = v > 0 ? Math.round(v) : null;
 try {
 if (divPlanMonthly) window.localStorage.setItem(DIV_PLAN_KEY, String(divPlanMonthly));
-else window.MC.store.remove(DIV_PLAN_KEY);
+else MC.store.remove(DIV_PLAN_KEY);
 } catch (e) { MC.warn("portfolio-deep.js:1891 saveDivPlan", e); }
 if (window.__divGm) renderDivPlan(window.__divGm);
 }
@@ -2192,6 +2192,7 @@ const v = totals[mi];
 return `<div class="dv-mrow is-future${v ? "" : " is-zero"}"><span class="m">${k.replace("-", ".")}</span><span class="v">${v ? wonText(v) : "0원"}</span></div>`;
 }).join("");
 renderDivMonthDetail(model, sel);
+try { if (window.__divNetPaint) window.__divNetPaint(); } catch (e) { MC.warn("dividendNetPaint", e); }
 }
 
     // 연 예상 배당이 얼마나 빨리 느는지 — 하루 한 줄 기록의 계단
@@ -5606,7 +5607,7 @@ return { n: list.length, hit: hit, missed: missed };
 }
 function gp3Paint() {
 var host = $("gp3cmp"); if (!host) return;
-var live = window.genportLive || {};
+var live = (typeof genportLive !== "undefined" && genportLive) || {};
 var out = null; try { out = gpfJudge(); } catch (e) { out = null; }
 var fills = gp3FillsToday();
 var cfgs = [
@@ -5874,13 +5875,19 @@ var p = $("periodPnl"); if (p) { p.style.cursor = "pointer"; p.title = "오늘�
 window.addEventListener("gpf:update", function () { try { gp3Paint(); } catch (e) { MC.warn("portfolio-deep.js:5855 wrapRb", e); } });
 var gp3At = 0;
 document.addEventListener("money:quotes", function () { var n = Date.now(); if (n - gp3At > 4000) { gp3At = n; try { gp3Paint(); } catch (e) { MC.warn("portfolio-deep.js:5857 wrapRb", e); } } });
+window.__gp3Paint = gp3Paint;
+window.__cnMarginPaint = cnMarginPaint;
+window.__divNetPaint = dividendNetPaint;
 })();
   /* v61 청크 시작 — 아래쪽 카드가 화면에 들어올 때 */
 try { spotBoot(); } catch (e) { MC.warn("deep init spot", e); }
 try { loadDivPlan(); } catch (e) { MC.warn("deep init divplan", e); }
 try { wlStart(); } catch (e) { MC.warn("deep init wl", e); }
 MC.__deepReady = true;
-if (window.payload) {
+try { fdStart(); } catch (e) { MC.warn("deep init fd", e); }
+try { if (window.__gp3Paint) window.__gp3Paint(); } catch (e) { MC.warn("deep init gp3", e); }
+try { if (window.__cnMarginPaint) window.__cnMarginPaint(); } catch (e) { MC.warn("deep init cnmargin", e); }
+if (typeof payload !== "undefined" && payload) {
 try { renderDividends(); } catch (e) { MC.warn("deep render div", e); }
 try { renderRebalance(); } catch (e) { MC.warn("deep render rb", e); }
 try { spotRender(); } catch (e) { MC.warn("deep render spot", e); }
@@ -6274,7 +6281,7 @@ try { wlPoll(true); } catch (e) { MC.warn("deep render wl", e); }
 
   /* #67 OKX 펀딩비·OI·DVOL 매크로 패널 정돈 */
   function r67() {
-    var fd = window.FD || {}; var okxFeed = window.__okxFeed || null;
+    var fd = (typeof FD !== "undefined" && FD) || {}; var okxFeed = window.__okxFeed || null;
     var box = document.querySelector("#spotBoard .sp-macro, #spotBoard .okx-feed-box");
     var txt = box ? box.innerText : "";
     var html = '<table class="v61-table"><thead><tr><th>지표</th><th>값</th></tr></thead><tbody>'

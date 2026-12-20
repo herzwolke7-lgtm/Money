@@ -1378,6 +1378,7 @@ meta.textContent = when ? (narrow ? "3계좌" : `3계좌 · ${when} 동기화`) 
       // 복사 버튼을 같은 렌더 안에서 붙인다. 예전에는 렌더 90ms 뒤에 붙였는데,
       // 그 사이 행이 버튼 없는 상태로 페인트되면서 카드가 230px 줄었다 늘어 5초마다 화면이 들썩였다(CLS).
 try { if (window.V17 && V17.genportCopy) V17.genportCopy(); } catch (e) { MC.warn("tab-portfolio.js:1378 renderGenportPanels", e); }
+try { if (window.__gp3Paint) window.__gp3Paint(); } catch (e) { MC.warn("gp3 hook", e); }
 }
    // 코인젠포트가 지금 들고 있는 코인 수 — 게이트 문구를 매수/보유/청산으로 가른다
 function renderCoinGenport() {
@@ -1504,6 +1505,7 @@ st.className = "gp-cn-state " + (n === 3 ? "is-live" : n === 0 ? "is-warn" : "")
 st.textContent = (CN_HOLD > 0 && n === 0) ? "청산 기준 · 3선 아래"
 : n === 3 ? "매수 신호 · 3선 위" : n === 0 ? "관망 · 3선 아래" : `관망 · ${n}선 위`;
 if (MC.__impl.deep) { try { gpfTick(); } catch (e) { MC.warn("tab-portfolio.js:1497 gpCoinPaint", e); } }   // 같은 틱(0.8초)에 내일 판정도 다시 계산한다
+try { if (window.__cnMarginPaint) window.__cnMarginPaint(); } catch (e) { MC.warn("cnMargin hook", e); }
 }
    // 검증용(하네스에서 실제 수신값·MA를 읽는다)
 
@@ -3860,6 +3862,23 @@ return out;
 }
 
 function mdLabel(d) { return d ? String(d).slice(5).replace("-", "/") : "-"; }
+function liveTotalsNow() {
+const L = (payload && payload.latest) || {};
+const kw = Number((L.kiwoom || {}).total_est_krw) || 0;
+const isa = Number((L.kiwoom_isa || {}).total_est_krw) || 0;
+const toss = Number((L.toss || {}).total_est_krw) || 0;
+const mirae = Number((L.mirae || {}).total_est_krw) || 0;
+const okx = Number((L.okx || {}).total_krw) || 0;
+return { kiwoom_krw: kw, kiwoom_isa_krw: isa, toss_krw: toss, mirae_krw: mirae, okx_krw: okx, total_krw: kw + isa + toss + mirae + okx };
+}
+function withLiveLast(pts, latestDateStr) {
+if (!Array.isArray(pts) || !pts.length) return pts;
+const last = pts[pts.length - 1];
+if (!last || String(last.date) !== String(latestDateStr)) return pts;
+const out = pts.slice();
+out[out.length - 1] = Object.assign({}, last, liveTotalsNow());
+return out;
+}
 function setText(id, txt) { const el = document.getElementById(id); if (el) el.textContent = txt; }
 
 function applyPeriod(period) {
@@ -3949,12 +3968,12 @@ const tossNowKrw = Number((payload.latest.toss || {}).total_est_krw || 0);
 const tossInvNow = Number(hist[hist.length - 1].toss_inv_krw || 0);
 const pts = currentAcct === "okx" ? [] : todayIntradayPoints(latestDateStr, okxNowKrw, okxInvNow, tossNowKrw, tossInvNow);
 if (pts.length >= 2) {
-MC.whenVisible("perfCard", function () { try { renderAssetChart(rebasePoints(pts, pBase), `오늘 (${latestDateStr}) 자산 추이${basisSuffix(period)}`, true, false, stat); } catch (e) { MC.warn("chart", e); } });
+MC.whenVisible("perfCard", function () { try { renderAssetChart(rebasePoints(withLiveLast(pts, latestDateStr), pBase), `오늘 (${latestDateStr}) 자산 추이${basisSuffix(period)}`, true, false, stat); } catch (e) { MC.warn("chart", e); } });
 return;
 }
 let snaps = (payload.snapshots || []).filter(s => s.date === latestDateStr);
 if (snaps.length < 2) snaps = hist.slice(-1);
-MC.whenVisible("perfCard", function () { try { renderAssetChart(rebasePoints(snaps, pBase), `오늘 (${latestDateStr}) 자산 추이${basisSuffix(period)}`, true, false, stat); } catch (e) { MC.warn("chart", e); } });
+MC.whenVisible("perfCard", function () { try { renderAssetChart(rebasePoints(withLiveLast(snaps, latestDateStr), pBase), `오늘 (${latestDateStr}) 자산 추이${basisSuffix(period)}`, true, false, stat); } catch (e) { MC.warn("chart", e); } });
 return;
 }
 
@@ -3974,7 +3993,7 @@ const now = curve[curve.length - 1];
 rows = rows.slice(0, -1).concat([Object.assign({}, rows[rows.length - 1], now, { date: latestDateStr, ts: now.ts })]);
 }
 }
-MC.whenVisible("perfCard", function () { try { renderAssetChart(rebasePoints(rows, pBase), `${label} 자산 추이${basisSuffix(period)}`, false, false, stat); } catch (e) { MC.warn("chart", e); } });
+MC.whenVisible("perfCard", function () { try { renderAssetChart(rebasePoints(withLiveLast(rows, latestDateStr), pBase), `${label} 자산 추이${basisSuffix(period)}`, false, false, stat); } catch (e) { MC.warn("chart", e); } });
       // 기록이 6개월·1년보다 짧으면 그 사실을 발문에 남긴다 — 탭 이름만 보고 오래된 기록으로 오해하지 않게.
 const spanDays = { "6m": 180, "1y": 365 }[period];
 if (spanDays && hist.length && new Date(latestDateStr + "T00:00:00").getTime() - new Date(hist[0].date + "T00:00:00").getTime() < spanDays * 86400000) {
@@ -4897,7 +4916,7 @@ if (veil) veil.classList.add("on");
 const inp = document.getElementById("palInput");
 if (inp) { inp.value = ""; setTimeout(() => inp.focus(), 30); }
 PAL.items = palActions();
-palRender();
+if (window.palRender) window.palRender(); else palRender();
 }
 function palClose() {
 PAL.open = false;
@@ -4911,11 +4930,11 @@ function palInputChange(v) {
 PAL.q = String(v || "");
 clearTimeout(PAL.timer);
 const q = PAL.q.trim();
-if (!q) { PAL.items = palActions(); PAL.idx = 0; palRender(); return; }
+if (!q) { PAL.items = palActions(); PAL.idx = 0; if (window.palRender) window.palRender(); else palRender(); return; }
       // 메뉴는 즉시, 종목은 220ms 디바운스(관심종목 검색과 같은 규칙)
 PAL.items = palActions().filter((a) => (a.nm + " " + (a.note || "")).toLowerCase().indexOf(q.toLowerCase()) >= 0);
 PAL.idx = 0;
-palRender();
+if (window.palRender) window.palRender(); else palRender();
 PAL.timer = setTimeout(() => palSearch(q), 220);
 }
 async function palSearch(q) {
@@ -4931,7 +4950,7 @@ stock: it, run: () => palOpenStock(it),
 const acts = palActions().filter((a) => (a.nm + " " + (a.note || "")).toLowerCase().indexOf(q.toLowerCase()) >= 0);
 PAL.items = res.concat(acts);
 PAL.idx = 0;
-palRender();
+if (window.palRender) window.palRender(); else palRender();
 }
 function palRowHtml(a, i) {
 return `<button type="button" class="pal-row${i === PAL.idx ? " is-cursor" : ""}" role="option" aria-selected="${i === PAL.idx ? "true" : "false"}"
@@ -5627,7 +5646,7 @@ if (V14.tip) V14.tip.classList.remove("on");
       origRender.apply(this, arguments);
       try {
         var list = $("palList"); if (!list) return;
-        var items = (window.PAL && PAL.items) || [];
+        var items = (PAL && PAL.items) || [];
         var cat = MC.store.get("money.v61.palCat", "전체") || "전체";
         // 카테고리 칩
         var foot = document.querySelector(".pal-foot");
@@ -5653,7 +5672,7 @@ if (V14.tip) V14.tip.classList.remove("on");
           });
         }
         // 최근 검색어
-        if ((!window.PAL || !PAL.q) && !$("v61PalRecent")) {
+        if ((!PAL || !PAL.q) && !$("v61PalRecent")) {
           var r = recent(); if (!r.length) return;
           var box = document.createElement("div"); box.id = "v61PalRecent"; box.className = "pal-empty"; box.style.cssText = "text-align:left;padding:6px 12px";
           box.innerHTML = '<b class="u-font-size-11px">최근 검색</b> ' + r.map(function (x) { return '<button type="button" class="v61-pc" data-q="' + esc(x) + '" style="font-size:11px;margin:2px;padding:2px 7px;border-radius:999px;border:1px solid var(--line-2);background:transparent;cursor:pointer">' + esc(x) + '</button>'; }).join("");
@@ -5666,7 +5685,7 @@ if (V14.tip) V14.tip.classList.remove("on");
   }
   var origPick = window.palPick;
   if (typeof origPick === "function" && !origPick.__v61) {
-    var wp = function (i) { try { if (window.PAL && PAL.q) pushRecent(PAL.q); } catch (e) { MC.warn("pal recent", e); } return origPick.apply(this, arguments); };
+    var wp = function (i) { try { if (PAL && PAL.q) pushRecent(PAL.q); } catch (e) { MC.warn("pal recent", e); } return origPick.apply(this, arguments); };
     wp.__v61 = true; window.palPick = wp;
   }
   document.addEventListener("keydown", function (e) {

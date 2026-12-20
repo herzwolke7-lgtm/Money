@@ -1,7 +1,7 @@
 const MC = window.MoneyCore;
 
     /* ══ v61 코드 스플리팅 런타임 — 탭·딥 청크를 필요할 때만 받는다 ══════════ */
-MC.__VER = "67";
+MC.__VER = "68";
 MC.CHUNK_FILE = { portfolio: "tab-portfolio", deep: "portfolio-deep", lottery: "tab-lottery", journal: "tab-journal", seo: "tab-seo", worklog: "tab-worklog", ext: "ext-seo-lottery" };
 MC.__impl = MC.__impl || {};
 MC.__chunkP = MC.__chunkP || {};
@@ -2580,6 +2580,45 @@ if (pillEl && pt && typeof setDeltaPill === "function") {
 var invNow = Math.round(Number(pt.inv_return_krw) || 0), pctNow = Number(pt.inv_pct) || 0;
 setDeltaPill(pillEl, invNow > 0 ? "up" : invNow < 0 ? "down" : "flat", "오늘 손익", fmtKrwSafe(invNow), fmtPctSafe(pctNow));
 }
+      // 5초 틱에서 히어로·배지가 바뀌면 '기준 → 현재' 줄의 현재 금액도 같은 틱에 맞춘다(1원 산식 불일치 방지).
+try {
+if (typeof periodBasis === "function" && typeof basisLineHtml === "function" && typeof setBasisLine === "function") {
+var tbNow = periodBasis("today");
+if (currentAcct === "mirae" && !periodStat("today")) {
+var mrNow0 = Number(mirae.total_est_krw || 0);
+setBasisLine(mrNow0 > 0
+? "미래에셋은 기간 기준 기록이 없습니다 · 현재 <b class=\"u-white-space-nowrap\">" + mrNow0.toLocaleString() + "원</b>"
+: "미래에셋은 아직 잔고 기록이 없습니다 · 캡처를 연동하면 기준 자산부터 쌓입니다");
+} else if (currentAcct === "isa" && !tbNow.total) {
+var isaEr0 = (typeof isaStatus === "function") ? isaStatus() : { kind: "" };
+if (isaEr0.kind === "error") setBasisLine("ISA 잔고 기록 없음 · 조회가 실패해 기준 자산을 잡을 수 없습니다");
+else setBasisLine("ISA 계좌는 아직 잔고 기록이 없습니다 · 현재 <b class=\"u-white-space-nowrap\">" + Number(tbNow.cur || 0).toLocaleString() + "원</b>");
+} else {
+setBasisLine(basisLineHtml(tbNow.label, tbNow.total, tbNow.cur, currentAcct === "all" ? "" : " <span class=\"basis-acct\">(" + acctNameOf(currentAcct) + ")</span>"));
+}
+}
+} catch (e) { MC.warn("money-app.js patchQuotes basis", e); }
+      // 5초 틱에서 히어로가 바뀌면 자산배분 범례(금액·비중·막대)도 같은 틱 값으로 맞춘다 — 화면 안 합산 불일치 방지.
+try {
+if (currentAcct === "all" && typeof setText === "function") {
+var aV = [Number(kw.total_est_krw) || 0, Number(isa.total_est_krw) || 0, Number(toss.total_est_krw) || 0, Number(mirae.total_est_krw) || 0, Number(okx.total_krw) || 0];
+var aT = aV[0] + aV[1] + aV[2] + aV[3] + aV[4];
+var a0 = aT ? ((aV[0] / aT) * 100).toFixed(2) : "0.00";
+var a1 = aT ? ((aV[1] / aT) * 100).toFixed(2) : "0.00";
+var a2 = aT ? ((aV[2] / aT) * 100).toFixed(2) : "0.00";
+var a3 = aT ? ((aV[3] / aT) * 100).toFixed(2) : "0.00";
+var a4 = aT ? Math.max(0, 100 - parseFloat(a0) - parseFloat(a1) - parseFloat(a2) - parseFloat(a3)).toFixed(2) : "0.00";
+setText("allocKwLabel", a0 + "%"); setText("allocIsaLabel", a1 + "%"); setText("allocTossLabel", a2 + "%"); setText("allocMiraeLabel", a3 + "%"); setText("allocOkxLabel", a4 + "%");
+setText("allocKwAmt", aV[0] > 0 ? aV[0].toLocaleString() + "원" : ""); setText("allocIsaAmt", aV[1] > 0 ? aV[1].toLocaleString() + "원" : "");
+setText("allocTossAmt", aV[2] > 0 ? aV[2].toLocaleString() + "원" : ""); setText("allocMiraeAmt", aV[3] > 0 ? aV[3].toLocaleString() + "원" : "");
+setText("allocOkxAmt", aV[4] > 0 ? aV[4].toLocaleString() + "원" : "");
+[["allocKwBar", parseFloat(a0)], ["allocIsaBar", parseFloat(a1)], ["allocTossBar", parseFloat(a2)], ["allocMiraeBar", parseFloat(a3)], ["allocOkxBar", parseFloat(a4)]].forEach(function (pr) {
+var el = document.getElementById(pr[0]); if (!el) return;
+el.style.display = pr[1] > 0 ? "block" : "none";
+el.style.width = pr[1] > 0 ? Math.max(pr[1], 0.5) + "%" : "0%";
+});
+}
+} catch (e) { MC.warn("money-app.js patchQuotes alloc", e); }
 }
     // 보유 행 — 숫자/등락만 제자리 갱신
 var rows = qsa("#portfolioView .holding-row.is-stock[data-k]");
@@ -2598,7 +2637,7 @@ if (!s) continue;
 var isUS = String(s.market || "").toUpperCase() === "US";
 var code = (typeof qtCodeOf === "function" && qtCodeOf(name)) || String(s.code || "");
 var q = null;
-try { q = isUS ? (typeof qtUsOf === "function" ? qtUsOf(code) : null) : ((window.QT && QT.quotes) ? QT.quotes[code] : null); } catch (e) { MC.warn("money-app.js:2601 patchQuotes", e); }
+try { q = isUS ? (typeof qtUsOf === "function" ? qtUsOf(code) : null) : (typeof qtQuoteOf === "function" ? qtQuoteOf(code) : ((typeof QT !== "undefined" && QT.quotes) ? QT.quotes[code] : null)); } catch (e) { MC.warn("money-app.js:2601 patchQuotes", e); }
 var curEl = row.querySelector(".h-cur");
 if (curEl) {
 var ptxt = Math.round(Number(s.cur) || 0).toLocaleString("ko-KR");
@@ -2694,13 +2733,13 @@ try { bc = new BroadcastChannel("money-quotes"); } catch (e) { return; }
 V50.chanAt = 0;
 var basePoll = window.qtPollQuotes;
 window.qtPollQuotes = async function () {
-if (V50.chanAt && Date.now() - V50.chanAt < 4500 && window.QT && QT.lastOk && Date.now() - QT.lastOk < 6000) {
+if (V50.chanAt && Date.now() - V50.chanAt < 4500 && typeof QT !== "undefined" && QT.lastOk && Date.now() - QT.lastOk < 6000) {
 try { if (typeof qtApply === "function") qtApply(); window.patchQuotes(); if (typeof qtPaintStrip === "function") qtPaintStrip(); } catch (e) { MC.warn("money-app.js:2698 patchQuotes", e); }
 return;
 }
 var r = await basePoll.apply(this, arguments);
 try {
-if (window.QT && QT.lastOk && Date.now() - QT.lastOk < 3000 && typeof payload !== "undefined" && payload) {
+if (typeof QT !== "undefined" && QT.lastOk && Date.now() - QT.lastOk < 3000 && typeof payload !== "undefined" && payload) {
 bc.postMessage({ t: "quotes", at: Date.now(), quotes: QT.quotes, indices: QT.indices, us: QT.us, fx: QT.fx, us_session: QT.usSession });
 }
 } catch (e) { MC.warn("money-app.js:2706 patchQuotes", e); }
@@ -2709,7 +2748,7 @@ return r;
 window.qtPollQuotes.__v50 = true;
 bc.onmessage = function (ev) {
 var d = ev.data;
-if (!d || d.t !== "quotes" || !window.QT || typeof payload === "undefined" || !payload) return;
+if (!d || d.t !== "quotes" || typeof QT === "undefined" || typeof payload === "undefined" || !payload) return;
 if (V50.chanAt && d.at <= V50.chanAt) return;
 V50.chanAt = d.at || Date.now();
 try {
@@ -2741,7 +2780,7 @@ function sendNewsBatch(codes) {
 if (!codes.length) return;
 if (codes.length === 1) { base(codes[0]).catch(function (er) { MC.warn("promise catch", er); }); return; }
 var url = "?news=" + codes.join(",");
-var p = (typeof fdGet === "function") ? fdGet(url) : MC.apiFetch((window.QT ? QT.url : "") + "/" + url, { cache: "no-store" }).then(function (r) { return r.json(); });
+var p = (typeof fdGet === "function") ? fdGet(url) : MC.apiFetch((typeof QT !== "undefined" ? QT.url : "") + "/" + url, { cache: "no-store" }).then(function (r) { return r.json(); });
 Promise.resolve(p).then(function (j) {
 var got = (j && j.news) || {};
 var miss = [];
