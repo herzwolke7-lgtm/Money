@@ -1,5 +1,5 @@
 /**
- * Money 서비스워커 — PWA (v61 · 2026-12-19 2차 104건 패치).
+ * Money 서비스워커 — PWA (v65 · 2026-12-20 투명 패널·모바일 복구).
  *
  * 원칙: 실시간 잔고 사이트이므로 **네트워크 우선 + 캐시는 오프라인 폴백 전용**.
  *  - 내비게이션: 네트워크 우선 → 실패 시 캐시(index/dashboard) → 마지막 수단 offline.html.
@@ -8,7 +8,7 @@
  *    'online' 이벤트·다음 요청 때 자동으로 다시 받는다.
  *  - 새 버전은 대기 → 페이지의 원탭 새로고침 배너(SKIP_WAITING) → 한 번만 새로고침.
  */
-const VERSION = "money-v64-nocache";
+const VERSION = "money-v65-nocache";
 const RT_CACHE = "money-rt-" + VERSION;
 const RETRY_KEY = "money-sw-retry-v61";
 

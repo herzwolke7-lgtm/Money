@@ -66,7 +66,7 @@
 }
 /* 하단 독 safe-area (#44) */
 .v17-dock,.bottom-nav,.tabbar{padding-bottom:max(8px,env(safe-area-inset-bottom))}
-body{padding-bottom:env(safe-area-inset-bottom)}
+@media (max-width:768px){body{padding-bottom:calc(var(--v17-dock) + 42px + env(safe-area-inset-bottom))}}
 /* 상단 티커 가로 스와이프 (#43) */
 .ls-marquee,.live-strip .ls-tickers{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .ls-marquee > *,.live-strip .ls-tickers > *{scroll-snap-align:start;flex:0 0 auto;white-space:nowrap}

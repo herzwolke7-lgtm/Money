@@ -5450,35 +5450,31 @@ p.style.setProperty("--my", Math.round(ev.clientY - r.top) + "px");
 }, { passive: true });
 }
 function revealStart() {
-const panels = Array.prototype.slice.call(document.querySelectorAll(".panel"));
-if (!panels.length || !("IntersectionObserver" in window)) return;
-document.documentElement.classList.add("js-reveal");
-const io = new IntersectionObserver((entries) => {
-entries.forEach((en) => {
-if (!en.isIntersecting) return;
-en.target.classList.add("is-in");
-io.unobserve(en.target);
-});
-}, { rootMargin: "0px 0px -6% 0px", threshold: 0.01 });
-const vh = window.innerHeight || 800;
-panels.forEach((p) => {
-        // 첫 화면에 걸친 카드는 기다리지 않고 바로 보인다(깜빡임 없음).
-if (p.getBoundingClientRect().top < vh * 0.94) p.classList.add("is-in");
-else io.observe(p);
-});
-      // 탭을 바꾸면 숨어 있던 카드가 나타난다 — 보이는 카드만 즉시 깨우는 안전망.
-window.revealSweep = () => {
-const h = window.innerHeight || 800;
-panels.forEach((p) => {
-if (p.classList.contains("is-in") || !p.getClientRects().length) return;
-if (p.getBoundingClientRect().top < h * 0.98) { p.classList.add("is-in"); io.unobserve(p); }
-});
-};
-document.addEventListener("click", (e) => {
-if (e.target && e.target.closest && e.target.closest(".seg-btn, .pill-btn, .lead-btn, .hv-btn, .dv-seg-btn")) {
-setTimeout(window.revealSweep, 90);
-}
-}, true);
+  // v65 — 투명 패널 버그 근본 수정.
+  //  기존: 부팅 시점의 .panel 만 IntersectionObserver 에 담아두어, 나중에 동적 청크(view-*.html·지연 JS)로
+  //  추가되는 카드들이 .is-in 을 못 받아 opacity:0 유령이 됐다. 이제 CSS 도 숨기지 않고(js-reveal opacity 1 고정),
+  //  여기서는 모든 .panel(부팅 시점 + 나중에 DOM 에 붙는 것)을 결정적으로 is-in 처리한다 — IO 경합 없음.
+  const mark = (p) => { if (p && p.classList && !p.classList.contains("is-in")) p.classList.add("is-in"); };
+  const wakeAll = (root) => {
+    if (!root || root.nodeType !== 1) return;
+    if (root.classList && root.classList.contains("panel")) mark(root);
+    if (root.querySelectorAll) root.querySelectorAll(".panel:not(.is-in)").forEach(mark);
+  };
+  document.documentElement.classList.add("js-reveal");
+  document.querySelectorAll(".panel").forEach(mark);
+  window.revealSweep = () => { document.querySelectorAll(".panel:not(.is-in)").forEach(mark); };
+  try {
+    const mo = new MutationObserver((muts) => {
+      for (const m of muts) for (const n of m.addedNodes) wakeAll(n);
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
+  } catch (e) { MC.warn("revealStart observer", e); }
+  document.addEventListener("click", (e) => {
+    if (e.target && e.target.closest && e.target.closest(".seg-btn, .pill-btn, .lead-btn, .hv-btn, .dv-seg-btn, .v17-dock button")) {
+      setTimeout(window.revealSweep, 90);
+    }
+  }, true);
+  window.revealSweep();
 }
 
     /* ── 공용 플로팅 툴팁 ─────────────────────────────────────── */
