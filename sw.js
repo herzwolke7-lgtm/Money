@@ -1,19 +1,19 @@
 /**
- * Money 서비스워커 — PWA (v66 · 2026-12-20 투명 패널·모바일 복구).
+ * Money 서비스워커 — PWA (v67 · 2026-12-21 새 버전 배너 반복 노출 제거).
  *
  * 원칙: 실시간 잔고 사이트이므로 **네트워크 우선 + 캐시는 오프라인 폴백 전용**.
  *  - 내비게이션: 네트워크 우선 → 실패 시 캐시(index/dashboard) → 마지막 수단 offline.html.
  *  - 청크(chunks/*)/JSON 데이터: 네트워크 우선, 성공분만 런타임 캐시(money-rt-v61)에 보관해
  *    오프라인일 때 그대로 보여 준다. 실패한 JSON·청크는 재시도 큐(retry queue)에 넣어
  *    'online' 이벤트·다음 요청 때 자동으로 다시 받는다.
- *  - 새 버전은 대기 → 페이지의 원탭 새로고침 배너(SKIP_WAITING) → 한 번만 새로고침.
+ *  - 새 버전은 대기 없이(skipWaiting) 조용히 즉시 활성화한다.
  */
-const VERSION = "money-v66-nocache";
+const VERSION = "money-v67-nocache";
 const RT_CACHE = "money-rt-" + VERSION;
 const RETRY_KEY = "money-sw-retry-v61";
 
 self.addEventListener("install", (e) => {
-  self.skipWaiting && undefined; // 대기 상태 유지(파일이 바뀌면 waiting → 페이지 배너)
+  self.skipWaiting();
 });
 
 self.addEventListener("activate", (e) => {
