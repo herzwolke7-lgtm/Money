@@ -359,7 +359,8 @@ const digits = s => parseInt(String(s || "").replace(/[^0-9]/g, ""), 10) || 0;
 const num = v => Number(v || 0).toLocaleString();
 document.getElementById("seoGaugeMeta").textContent = rows.length ? `${rows.length}개 포털 · 발행 ${num(seoData.total_posts)}글 전수` : "-";
 rowsEl.innerHTML = rows.map(function (r) {
-const rate = parseFloat(String(r.rate).replace(/[^0-9.]/g, "")) || 0;
+const _rm = String(r.rate == null ? "" : r.rate).match(/[0-9]+(?:\.[0-9]+)?/);
+const rate = _rm ? parseFloat(_rm[0]) : 0;
 const idx = digits(r.indexed), no = digits(r.not_indexed);
 return `<div class="seo-gauge-row">
           <div class="seo-gauge-nm">${escHtml(r.portal)}</div>

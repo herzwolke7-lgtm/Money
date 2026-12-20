@@ -1,7 +1,7 @@
 const MC = window.MoneyCore;
 
     /* ══ v61 코드 스플리팅 런타임 — 탭·딥 청크를 필요할 때만 받는다 ══════════ */
-MC.__VER = "65";
+MC.__VER = "66";
 MC.CHUNK_FILE = { portfolio: "tab-portfolio", deep: "portfolio-deep", lottery: "tab-lottery", journal: "tab-journal", seo: "tab-seo", worklog: "tab-worklog", ext: "ext-seo-lottery" };
 MC.__impl = MC.__impl || {};
 MC.__chunkP = MC.__chunkP || {};
@@ -3260,18 +3260,39 @@ check();
 }
 
   /* ── M8: 메모 타임라인 최신 자동 스크롤 + '최신 →' ─────────────── */
+  /* v66 — 끝까지 스크롤하면 왼쪽 첫 카드가 3px 토막으로 잘려 보이던 것: 카드 시작 경계에 맞춘다 */
+function noteTimelineSnap(tl) {
+if (!tl) return;
+try {
+var tr = tl.getBoundingClientRect(), items = tl.querySelectorAll(".ntl-item");
+for (var i = 0; i < items.length; i++) {
+var r = items[i].getBoundingClientRect();
+if (r.right > tr.left + 2 && r.left < tr.left - 2) { tl.scrollLeft -= (tr.left - r.left); break; }
+}
+} catch (e) { MC.warn("noteTimelineSnap", e); }
+}
+function noteTimelineLatest(tl, smooth) {
+if (!tl) return;
+try { tl.scrollTo({ left: tl.scrollWidth, behavior: smooth ? "smooth" : "auto" }); } catch (e) { tl.scrollLeft = tl.scrollWidth; }
+if (smooth) setTimeout(function () { noteTimelineSnap(tl); }, 460); else noteTimelineSnap(tl);
+}
 function noteTimelineInit() {
 if ((typeof currentMode !== "undefined") && currentMode !== "notes") return;
 var tl = $("noteTimeline");
 if (!tl || !tl.querySelector(".ntl-item")) return;
 if (!V50.ntlInit) {
 V50.ntlInit = true;
-requestAnimationFrame(function () { try { tl.scrollLeft = tl.scrollWidth; } catch (e) { MC.warn("money-app.js:3268 noteTimelineInit", e); } });
+requestAnimationFrame(function () { try { noteTimelineLatest(tl, false); } catch (e) { MC.warn("money-app.js:3268 noteTimelineInit", e); } });
+}
+/* v66 — 타임라인이 늦게 다시 그려져도(메모 로드·확장 렌더) 항상 카드 경계에 맞춰 최신으로 붙인다 */
+if (!tl.__ntlObs && window.MutationObserver) {
+tl.__ntlObs = new MutationObserver(function () { try { noteTimelineLatest(tl, false); } catch (e) { MC.warn("noteTimelineObs", e); } });
+tl.__ntlObs.observe(tl, { childList: true });
 }
 if (!tl.parentElement.querySelector(".v50-ntl-latest")) {
 var b = document.createElement("button");
 b.type = "button"; b.className = "v50-ntl-latest"; b.textContent = "최신 →";
-b.addEventListener("click", function () { try { tl.scrollTo({ left: tl.scrollWidth, behavior: "smooth" }); } catch (e) { tl.scrollLeft = tl.scrollWidth; } });
+b.addEventListener("click", function () { noteTimelineLatest(tl, true); });
 tl.insertAdjacentElement("afterend", b);
 }
 }
@@ -3689,7 +3710,7 @@ window.addEventListener("online", function () { try { if (document.getElementByI
           chip.style.cssText = "font-size:11px;font-weight:700;color:var(--warn,#a4791f);margin-left:6px;white-space:nowrap";
           el.parentNode.insertBefore(chip, el);
         }
-        chip.textContent = diff < 0 ? "시계 " + Math.abs(mins) + "분 앞섬" : "기준 " + mins + "분 전";
+        chip.textContent = diff < 0 ? "시계 " + Math.abs(mins) + "분 앞섬" : ((window.innerWidth <= 390 ? "" : "기준 ") + mins + "분 전");
         chip.title = "로컬 data.json 기준 시각 " + payload.updated_at + " · 5초 시세는 별도 반영됩니다";
       } else if (chip) chip.remove();
     } catch (e) { MC.warn("skew", e); }
@@ -3785,3 +3806,56 @@ window.addEventListener("online", function () { try { if (document.getElementByI
   ["money:series", "money:archive", "notes:full", "worklog:full"].forEach(function (ev) { document.addEventListener(ev, function () { try { labelCharts(); } catch (e) { MC.warn("a11y ev", e); } }); });
 })();
 
+
+/* ════════════════════════════════════════════════════════════════════════
+   v66 — ext 청크(복권·메모·SEO·작업일지 v17/v21 확장) 로드 복구.
+   v61 코드 스플리팅 때 chunks/ext-seo-lottery.js 가 어디서도 loadChunk 되지 않아
+   v17C·v21 확장(3포털 색인 레이더, 색인 레이더 매트릭스, 복권 모의투자 보드,
+   뮤즈 작업일지 보드, 작업일지 실시간 피드 등)이 통째로 빠져 있었다.
+   · 부팅 뒤 작은 view 조각 5개를 먼저 주입하고 ext 를 받는다(ext 내부 빌더가 각 탭 호스트를 찾게).
+   · loadSeo/loadNotes/loadLottery/loadWorklog 가 끝나면 전역 render* 체인을 한 번 더 호출해
+     청크 내부 함수 호출로 건너뛰었던 v14/v17/v21 래퍼들을 태운다.
+   ════════════════════════════════════════════════════════════════════════ */
+(function () {
+  var MC = window.MoneyCore;
+  if (!MC || window.__v66ext) return; window.__v66ext = true;
+  function afterExt(name, fn) {
+    return MC.loadChunk("ext").then(function () { try { fn(); } catch (e) { MC.warn("v66 ext post " + name, e); } });
+  }
+  function hookLoad(name, fn) {
+    var orig = window[name];
+    if (typeof orig !== "function" || orig.__v66) return;
+    var w = function () {
+      var r = orig.apply(this, arguments);
+      var run = function () { afterExt(name, fn); };
+      if (r && typeof r.then === "function") r.then(run, run); else setTimeout(run, 0);
+      return r;
+    };
+    w.__v66 = true;
+    window[name] = w;
+  }
+  hookLoad("loadSeo", function () { if (typeof window.renderSeo === "function") window.renderSeo(); });
+  hookLoad("loadNotes", function () { if (typeof window.renderNotes === "function") window.renderNotes(); });
+  hookLoad("loadLottery", function () { if (typeof window.renderLottery === "function") window.renderLottery(); });
+  hookLoad("loadWorklog", function () {
+    if (window.V17 && typeof V17.museRender === "function") V17.museRender();
+    if (window.V17 && typeof V17.noteFilters === "function" && currentMode === "notes") V17.noteFilters();
+  });
+  MC.registerBoot("v66ext", function () {
+    var views = ["journal", "lottery", "notes", "seo", "worklog"];
+    Promise.all(views.map(function (n) { return MC.loadView(n); })).then(function () {
+      return MC.loadChunk("ext");
+    }).then(function () {
+      try { if (window.V21 && typeof V21.lotteryExtras === "function") V21.lotteryExtras(); } catch (e) { MC.warn("v66 lottery extras", e); }
+      try { if (window.V21 && typeof V21.seoTopRender === "function" && typeof seoData !== "undefined" && seoData) V21.seoTopRender(); } catch (e) { MC.warn("v66 seo top", e); }
+      try { if (currentMode === "worklog" && window.V17 && typeof V17.museRender === "function") V17.museRender(); } catch (e) { MC.warn("v66 muse", e); }
+      try {
+        var sel = document.getElementById("wlDateSel");
+        if (sel && !sel.__v66muse) {
+          sel.__v66muse = true;
+          sel.addEventListener("change", function () { setTimeout(function () { try { if (window.V17 && typeof V17.museRender === "function") V17.museRender(); } catch (e) { MC.warn("v66 muse change", e); } }, 120); });
+        }
+      } catch (e) { MC.warn("v66 muse bind", e); }
+    });
+  }, 60);
+})();

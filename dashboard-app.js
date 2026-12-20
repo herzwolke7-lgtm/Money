@@ -883,10 +883,12 @@
     if (pts.length) pts[pts.length - 1] = { t: Date.now(), v: accTot() };
     return pts;
   }
-  function tagText(v, compact) {
-    if (S.pv) return "\u2022\u2022\u2022";   // 차트 Y축은 금액 — 프라이버시에서는 가린다(곱선 모양은 그대로)
-    if (!compact) return f0(v);
-    return v >= 1e8 ? (v / 1e8).toFixed(1) + "억" : Math.round(v / 1e4) + "만";
+  function tagText(v, compact, step) {
+    if (S.pv) return "\u2022\u2022\u2022";   // 차트 Y축은 금액 — 프라이버시에서는 가린다(골선 모양은 그대로)
+    var st = step == null ? Infinity : Math.abs(step);
+    // v66 — 눈금 간격이 좁을 때 '611만'·'6,106,030' 이 여러 번 똑같이 찍혀 축을 못 읽던 것: 간격에 맞춰 정밀도를 고른다.
+    if (compact && st >= 1e4) return v >= 1e8 ? (v / 1e8).toFixed(1) + "억" : Math.round(v / 1e4) + "만";
+    return st >= 1 ? f0(v) : Number(v).toLocaleString("ko-KR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   }
   // 종목 가격 축은 '만'으로 줄이지 않는다 — 83,200원이 '8만'으로 보이면 주가를 읽을 수 없다.
   function pAxis(v) {
@@ -926,7 +928,8 @@
       svg.appendChild(el("line", { x1: pad.l, x2: W0 - pad.r, y1: yy, y2: yy, stroke: "#23232B", "stroke-width": 1 }));
       // 눈금은 플롯 안쪽에 오른쪽 정렬 — 우측 현재가 태그(pad.r)와 x영역이 겹치지 않는다.
       var tx = el("text", { x: W0 - pad.r - 5, y: yy + 4, fill: "#7E8590", "font-size": 11, "text-anchor": "end" });
-      tx.textContent = fmt(vmax - (vmax - vmin) * i / 3);
+      var ystep = (vmax - vmin) / 3;
+      tx.textContent = fmt(vmax - ystep * i, ystep);
       svg.appendChild(tx);
     }
   }
@@ -960,7 +963,7 @@
     var X = function (t) { return pad.l + (t - t0) / (t1 - t0 || 1) * (W0 - pad.l - pad.r); };
     var Y = function (v) { return pad.t + (1 - (v - vmin) / (vmax - vmin || 1)) * (H0 - pad.t - pad.b); };
 
-    axisY(svg, W0, H0, pad, vmin, vmax, function (v) { return tagText(v, small); });
+    axisY(svg, W0, H0, pad, vmin, vmax, function (v, st) { return tagText(v, small, st); });
 
     var d = "";
     pts.forEach(function (p, i) { d += (i ? "L" : "M") + X(p.t).toFixed(1) + " " + Y(p.v).toFixed(1); });
@@ -1298,10 +1301,11 @@
         started = true;
       });
       if (dd) {
-        var cp = el("clipPath", { id: "pclip" });
+        var cid = "pclip" + (pair[0] === "#E8B34B" ? "a" : "b");
+        var cp = el("clipPath", { id: cid });
         cp.appendChild(el("rect", { x: pad.l, y: pad.t, width: pw, height: priceH }));
         svg.appendChild(cp);
-        svg.appendChild(el("path", { d: dd, fill: "none", stroke: pair[0], "stroke-width": 1.1, opacity: .92, "clip-path": "url(#pclip)" }));
+        svg.appendChild(el("path", { d: dd, fill: "none", stroke: pair[0], "stroke-width": 1.1, opacity: .92, "clip-path": "url(#" + cid + ")" }));
       }
     });
     var lx0 = pad.l + 1;

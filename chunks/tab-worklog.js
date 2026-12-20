@@ -1113,16 +1113,27 @@ if (typeof loadWorklog === "function") Promise.resolve(loadWorklog()).then(run, 
   /* #80 방글이 작업일지 성과 타임라인 — 작업일지 ↔ SEO 발행 연결 */
   function r80() {
     var days = wlDays(); if (!days.length) { card("v61WlPerf", "방글이 작업일지 성과 타임라인", "작업일지 ↔ SEO 발행", '<div class="v61-note">작업일지 데이터를 불러오는 중입니다.</div>'); return; }
-    var hist = []; try { hist = ((typeof seoData!=="undefined"?seoData:null) && seoData.history) || []; } catch (e) { MC.warn("seo hist", e); }
+    var sd = null; try { sd = (typeof seoData !== "undefined") ? seoData : null; } catch (e) { sd = null; }
+    var hist = []; try { hist = (sd && sd.history) || window.__v61SeoHist || []; } catch (e) { MC.warn("seo hist", e); }
+    // v66 — 작업일지를 바로 열면 seoData 가 아직 없어 막대가 통째로 비던 것: seo.json 의 history 만 따로 받아 온다.
+    if (!(sd && sd.history) && !window.__v61SeoHist && !window.__v61SeoFetch) {
+      window.__v61SeoFetch = true;
+      fetch("./seo.json?t=" + Date.now(), { cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) { if (j && Array.isArray(j.history)) { window.__v61SeoHist = j.history; window.__v61WlStamp = ""; } })
+        .catch(function (e) { MC.warn("v61 seo hist fetch", e); });
+    }
     var byDate = {}; hist.forEach(function (h) { byDate[h.date] = h; });
     var rows = days.slice(-10).map(function (d) {
       var html = String(d.html || ""); var entries = (html.match(/class="wl-entry/g) || []).length;
       var h = byDate[d.date]; var gi = h ? h.g_indexed : null;
       return '<li><b>' + esc(String(d.date).slice(5)) + '</b> 작업 <b>' + entries + '건</b>' + (gi != null ? ' · 구글 색인 ' + gi : '') + '</li>';
     }).join("");
-    var line = []; for (var i = 1; i < hist.length; i++) { line.push((Number(hist[i].g_indexed || 0) - Number(hist[i - 1].g_indexed || 0))); }
-    var bars = line.slice(-10).map(function (v, i) { return '<div class="v61-bar-item" title="구글 색인 증감 ' + (v >= 0 ? "+" : "") + v + '"><i class="' + (v > 0 ? "up" : v < 0 ? "off" : "on") + '" style="height:' + Math.max(4, Math.min(44, Math.abs(v) * 8 + 6)) + 'px"></i><span>' + esc(String((hist[hist.length - 10 + i] || {}).date || "").slice(5)) + '</span></div>'; }).join("");
-    card("v61WlPerf", "방글이 작업일지 성과 타임라인", "작업일지 ↔ SEO 색인 증가", '<div class="v61-bars">' + bars + '</div><div class="v61-note">막대 = 전일 대비 구글 색인 증감 · 작업일지는 이 시점 데이터 기준</div><ul class="v61-list">' + rows + '</ul>');
+    var line = []; for (var i = 1; i < hist.length; i++) { if (hist[i].g_indexed == null || hist[i - 1].g_indexed == null) continue; line.push((Number(hist[i].g_indexed) - Number(hist[i - 1].g_indexed))); }
+    var bars = line.slice(-10).map(function (v, i) { var hi = hist[hist.length - line.slice(-10).length + i] || {}; return '<div class="v61-bar-item" title="' + esc(String(hi.date || "")) + ' 구글 색인 증감 ' + (v >= 0 ? "+" : "") + v + '"><i class="' + (v > 0 ? "up" : v < 0 ? "off" : "on") + '" style="height:' + Math.max(4, Math.min(44, Math.abs(v) * 8 + 6)) + 'px"></i><span>' + esc(String(hi.date || "").slice(5)) + '</span></div>'; }).join("");
+    // 색인 증감 기록이 없으면 빈 막대 상자(64px)를 그리지 않고 안내 문구만 깔끔하게 남긴다.
+    var barsHtml = bars ? '<div class="v61-bars">' + bars + '</div><div class="v61-note">막대 = 전일 대비 구글 색인 증감 · 작업일지는 이 시점 데이터 기준</div>' : '<div class="v61-note">구글 색인 일별 증감 기록이 아직 없습니다 — 기록이 쌓이면 막대로 표시됩니다.</div>';
+    card("v61WlPerf", "방글이 작업일지 성과 타임라인", "작업일지 ↔ SEO 색인 증가", barsHtml + '<ul class="v61-list">' + rows + '</ul>');
   }
   /* #81 작업일지 24시간 리본 · 잔디 모바일 터치 툴팁 */
   function r81() {
@@ -1137,7 +1148,7 @@ if (typeof loadWorklog === "function") Promise.resolve(loadWorklog()).then(run, 
     var v = $("worklogView"); if (v && !$("v61WlTipNote")) { var note = document.createElement("div"); note.id = "v61WlTipNote"; note.className = "v61-note"; note.textContent = "24시간 리본·활동 잔디는 모바일에서 길게 누르거나 살짝 탭하면 설명이 뜹니다 (" + n + "칸)."; var h = host(); if (h) h.appendChild(note); }
   }
   function render() { try { r80(); r81(); } catch (e) { MC.warn("v61wl render", e); } }
-  MC.every("v61WlRefresh", 1500, function () { if ((typeof WL_DATA!=="undefined"?WL_DATA:null) && currentMode === "worklog") { var stamp = String(WL_DATA.updated_at || "") + (WL_DATA.days || []).length + ((typeof seoData!=="undefined"?seoData:null) ? seoData.updated_at : ""); if (stamp !== window.__v61WlStamp) { window.__v61WlStamp = stamp; render(); } } });
+  MC.every("v61WlRefresh", 1500, function () { if ((typeof WL_DATA!=="undefined"?WL_DATA:null) && currentMode === "worklog") { var stamp = String(WL_DATA.updated_at || "") + (WL_DATA.days || []).length + ((typeof seoData!=="undefined"?seoData:null) ? seoData.updated_at : "") + ":" + ((window.__v61SeoHist || []).length); if (stamp !== window.__v61WlStamp) { window.__v61WlStamp = stamp; render(); } } });
   document.addEventListener("worklog:full", function () { try { render(); } catch (e) { MC.warn("wl full", e); } });
 })();
 
