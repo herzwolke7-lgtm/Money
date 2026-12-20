@@ -363,6 +363,21 @@ def check_portfolio_history():
             fails.append(f"portfolio-history.jsonl 누락 날짜 {len(miss)}일: {miss[:5]}")
 
 
+def check_sw():
+    sw_path = os.path.join(ROOT, "sw.js")
+    if not os.path.exists(sw_path):
+        fails.append("sw.js 없음")
+        return
+    sw = read("sw.js")
+    if "self.skipWaiting()" not in sw:
+        fails.append("sw.js: install 시 self.skipWaiting() 누락 (새 버전 배너 반복 노출 위험)")
+    if "swReloadBar" in read("chunks/tab-portfolio.js") and "document.createElement(\"div\")" in read("chunks/tab-portfolio.js"):
+        # swBannerShow 안이 비워져 있으면 안전, 만약 createElement가 다시 들어가면 경고
+        m = re.search(r"function swBannerShow\b[\s\S]*?\n\}", read("chunks/tab-portfolio.js"))
+        if m and "createElement" in m.group(0):
+            fails.append("tab-portfolio.js: swBannerShow 에 새 버전 배너 DOM 생성이 남아 있음")
+
+
 def main():
     check_notes()
     check_index_hardcode()
@@ -372,6 +387,7 @@ def main():
     check_worklog()
     check_series_and_summary()
     check_portfolio_history()
+    check_sw()
     for w in warns:
         print("WARN:", w)
     if fails:
@@ -379,7 +395,7 @@ def main():
             print("FAIL:", f)
         print(f"pre_push_guard: {len(fails)}건 실패")
         return 1
-    print("pre_push_guard: PASS (notes/index/splits/dups/chunks/worklog/series/history)")
+    print("pre_push_guard: PASS (notes/index/splits/dups/chunks/worklog/series/history/sw)")
     return 0
 
 
