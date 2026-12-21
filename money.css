@@ -430,6 +430,9 @@
     .h-left { min-width: 0; }
     .h-name { font-size: 13.5px; font-weight: 600; color: var(--ink); letter-spacing: -0.012em; word-break: keep-all; }
     .h-sub { font-size: 11.5px; color: var(--ink-3); margin-top: 3px; line-height: 1.5; word-break: keep-all; }
+    /* v75 — '수량·비중' 줄과 '평단' 줄을 항상 두 줄로 고정한다(마크업의 <br>).
+       오른쪽 손익 숫자 폭이 글자마다 1~3px 달라질 때마다 줄바꿈이 토글되며
+       행 높이가 17px 씩 쥐었다 펴지던 문제(CLS)를 막는다. */
     .h-right { text-align: right; flex-shrink: 0; }
     .h-val { font-size: 13.5px; font-weight: 600; color: var(--ink); letter-spacing: -0.012em; }
     .h-pnl { font-size: 11.5px; font-weight: 500; margin-top: 3px; }

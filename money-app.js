@@ -7175,8 +7175,8 @@
           ? `<b class="h-cur" data-px="${Number(s.cur) || 0}" data-usd="${usdPx.toFixed(2)}">${Number(s.cur || 0).toLocaleString()}</b><span class="h-won">원</span><span class="h-usd" title="${q && q.status && q.status !== "REGULAR" && q.status !== "CLOSED" ? (q.status === "PRE" ? "프리마켓" : "애프터마켓") + " 가격 · " : ""}달러 현재가 ${fx ? "× 환율 " + Math.round(fx).toLocaleString() + "원" : "· 환율 확인 중"}">$${usdPx.toFixed(2)}</span>${qtUsDayHtml(q)}`
           : `<b class="h-cur" data-px="${Number(s.cur) || 0}">${Number(s.cur || 0).toLocaleString()}</b><span class="h-won">원</span>${qtDayHtml(q)}`;
         const subLine = isUS
-          ? `<span class="nw">${s.qty}주</span> · <span class="nw">비중 ${weight}%</span> · <span class="nw">평단 $${usdAvg.toFixed(2)}</span>`
-          : `<span class="nw">${s.qty}주</span> · <span class="nw">비중 ${weight}%</span> · <span class="nw">평단 ${s.avg.toLocaleString()}원</span>`;
+          ? `<span class="nw">${s.qty}주</span> · <span class="nw">비중 ${weight}%</span><br><span class="nw">평단 $${usdAvg.toFixed(2)}</span>`
+          : `<span class="nw">${s.qty}주</span> · <span class="nw">비중 ${weight}%</span><br><span class="nw">평단 ${s.avg.toLocaleString()}원</span>`;
         return `
           <div class="holding-row is-stock" data-k="${escHtml(acct + ":" + s.name)}" role="button" tabindex="0" aria-label="${escHtml(s.name)} 상세">
             <div class="h-top">
