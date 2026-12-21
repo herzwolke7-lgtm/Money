@@ -8,7 +8,7 @@
       var host = document.getElementById("wlDaysHost");
       if (host) {
         host.innerHTML = (wl.days || []).map(function (d) {
-          return '<section class="panel" data-wl-date="' + d.date + '"' + (d.hidden ? ' style="display:none"' : '') + '>' + d.html + '</section>';
+          return '<section class="panel is-in" data-wl-date="' + d.date + '"' + (d.hidden ? ' style="display:none"' : '') + '>' + d.html + '</section>';
         }).join("\n");
       }
       var gHost = document.getElementById("wlGrowthHost");
@@ -21,6 +21,10 @@
       }
       var info = document.getElementById("wlDateInfo");
       if (info && wl.info_default) info.innerHTML = wl.info_default;
+      // 필터·막대는 부팅 때 데이터 없이 먼저 돌아 0/0으로 남는다 — 데이터가 들어온 뒤 다시 맞춘다.
+      if (typeof wlBuildBars === "function") wlBuildBars();
+      if (typeof wlApplyFilters === "function") wlApplyFilters();
+      if (typeof wlOpsSync === "function") wlOpsSync();
     }
     var WL_DATA = null;
     MC.waitBoot(fetch("./worklog.json?t=" + Date.now(), { cache: "no-store" })
@@ -16091,8 +16095,8 @@
           </div>
           <div class="v17-muse" id="v17MuseList"></div>
           <div class="v17-note" id="v17MuseNote"></div></div>`;
-        // 허브(24시간 통합 타임라인) 바로 뒤 = 두 번째 중요도
-        const hub = document.getElementById("wlHub");
+        // 단계 진척(성장표) 바로 뒤 — 진척 블록은 타임라인 바로 아래 자리를 지킨다
+        const hub = document.getElementById("wlGrowth") || document.getElementById("wlHub");
         if (hub && hub.parentElement === view) hub.insertAdjacentElement("afterend", sec);
         else view.insertBefore(sec, view.firstChild);
         V.reveal(sec);

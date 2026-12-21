@@ -56,7 +56,7 @@
  *  - v51: 보유종목 시장 필터 — 폰 보유 탭 툴바 아래·PC 표 머리 아래에 [전체 | 국내 | 해외] 칩을 두어
  *    해외(미래에셋 등)·국내만 골라 본다. 행·요약 바·푸터 합계·히트맵·인스펙터가 같은 목록으로 함께 바뀐다.
  */
-const VERSION = "money-v70-nocache";
+const VERSION = "money-v71-nocache";
 
 self.addEventListener("install", (e) => {
   self.skipWaiting();
