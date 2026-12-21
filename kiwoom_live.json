@@ -1,5 +1,5 @@
 {
-    "updated_at":  "2026-12-21 09:15",
+    "updated_at":  "2026-12-21 09:17",
     "kw_transfers_isa":  [
                              {
                                  "source":  "키움ISA",
@@ -1044,38 +1044,38 @@
                              "krw":  10000
                          }
                      ],
-    "history_at":  "2026-12-21 09:02",
+    "history_at":  "2026-12-21 09:17",
     "kiwoom_isa":  {
-                       "tot_prft_rt":  2.39,
+                       "tot_prft_rt":  2.34,
                        "ord_alow_krw":  0,
-                       "total_est_krw":  102857,
+                       "total_est_krw":  102805,
                        "stocks":  [
                                       {
-                                          "pl":  812,
+                                          "pl":  805,
                                           "name":  "PLUS 글로벌휴머노이드로봇액티브",
                                           "qty":  1,
                                           "avg":  17150,
-                                          "evlt":  17962,
-                                          "cur":  17962,
-                                          "rt":  4.73
+                                          "evlt":  17955,
+                                          "cur":  17955,
+                                          "rt":  4.69
                                       },
                                       {
-                                          "pl":  775,
+                                          "pl":  760,
                                           "name":  "TIGER 미국S\u0026P500",
                                           "qty":  1,
                                           "avg":  23600,
-                                          "evlt":  24375,
-                                          "cur":  24375,
-                                          "rt":  3.28
+                                          "evlt":  24360,
+                                          "cur":  24360,
+                                          "rt":  3.22
                                       },
                                       {
-                                          "pl":  1275,
+                                          "pl":  1245,
                                           "name":  "KODEX 미국나스닥100",
                                           "qty":  1,
                                           "avg":  23480,
-                                          "evlt":  24755,
-                                          "cur":  24755,
-                                          "rt":  5.43
+                                          "evlt":  24725,
+                                          "cur":  24725,
+                                          "rt":  5.3
                                       },
                                       {
                                           "pl":  -335,
@@ -1099,10 +1099,10 @@
                        "cash_krw":  140,
                        "d2_deposit_krw":  140,
                        "tot_pur_krw":  100310,
-                       "tot_evlt_krw":  102712,
+                       "tot_evlt_krw":  102660,
                        "account":  "6689-0572",
                        "deposit_krw":  140,
-                       "tot_pl_krw":  2402
+                       "tot_pl_krw":  2350
                    },
     "kw_isa_total_realized_pl":  -141737,
     "kiwoom_isa_error":  null,
@@ -5718,45 +5718,45 @@
                    ],
     "kw_total_realized_pl":  -1019906,
     "kiwoom":  {
-                   "tot_prft_rt":  0.03,
+                   "tot_prft_rt":  -0.25,
                    "ord_alow_krw":  0,
-                   "total_est_krw":  5778729,
+                   "total_est_krw":  5772502,
                    "stocks":  [
                                   {
-                                      "pl":  9923,
+                                      "pl":  7828,
                                       "name":  "삼미금속",
                                       "qty":  105,
                                       "avg":  8396,
-                                      "evlt":  893550,
-                                      "cur":  8510,
-                                      "rt":  1.13
+                                      "evlt":  891450,
+                                      "cur":  8490,
+                                      "rt":  0.89
                                   },
                                   {
-                                      "pl":  -2311,
+                                      "pl":  -5524,
                                       "name":  "넥스아이",
                                       "qty":  161,
                                       "avg":  5501,
-                                      "evlt":  885500,
-                                      "cur":  5500,
-                                      "rt":  -0.26
+                                      "evlt":  882280,
+                                      "cur":  5480,
+                                      "rt":  -0.62
                                   },
                                   {
-                                      "pl":  -6862,
+                                      "pl":  -7781,
                                       "name":  "*삼미금속",
                                       "qty":  46,
                                       "avg":  8640,
-                                      "evlt":  391460,
-                                      "cur":  8510,
-                                      "rt":  -1.73
+                                      "evlt":  390540,
+                                      "cur":  8490,
+                                      "rt":  -1.96
                                   }
                               ],
                    "cash_krw":  7332,
                    "d2_deposit_krw":  3811589,
                    "tot_pur_krw":  2164800,
-                   "tot_evlt_krw":  2170510,
+                   "tot_evlt_krw":  2164270,
                    "account":  "5280-4774",
                    "deposit_krw":  7332,
-                   "tot_pl_krw":  750
+                   "tot_pl_krw":  -5477
                },
     "trades":  [
                    {
@@ -11329,6 +11329,22 @@
                    },
                    {
                        "tax":  0,
+                       "id":  "kw_today_0051852",
+                       "time":  "09:00:28",
+                       "amount":  354900,
+                       "price":  5460,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "넥스아이",
+                       "qty":  65,
+                       "instType":  "주식",
+                       "date":  "2026-12-21",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
                        "id":  "kw_today_0052002",
                        "time":  "09:00:30",
                        "amount":  353280,
@@ -11387,6 +11403,22 @@
                        "source":  "키움",
                        "symbol":  "삼미금속",
                        "qty":  21,
+                       "instType":  "주식",
+                       "date":  "2026-12-21",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0086809",
+                       "time":  "09:08:38",
+                       "amount":  397440,
+                       "price":  8640,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "삼미금속",
+                       "qty":  46,
                        "instType":  "주식",
                        "date":  "2026-12-21",
                        "pnl":  0
@@ -11964,8 +11996,8 @@
                           "sell_amt":  5783060
                       },
                       {
-                          "buy_amt":  1412460,
-                          "fee":  210,
+                          "buy_amt":  2164800,
+                          "fee":  320,
                           "realized_pl":  0,
                           "tax":  0,
                           "date":  "2026-12-21",
