@@ -1,5 +1,5 @@
 {
-    "updated_at":  "2026-12-21 09:30",
+    "updated_at":  "2026-12-21 09:32",
     "kw_transfers_isa":  [
                              {
                                  "source":  "키움ISA",
@@ -1044,29 +1044,29 @@
                              "krw":  10000
                          }
                      ],
-    "history_at":  "2026-12-21 09:17",
+    "history_at":  "2026-12-21 09:32",
     "kiwoom_isa":  {
-                       "tot_prft_rt":  2.34,
+                       "tot_prft_rt":  2.37,
                        "ord_alow_krw":  0,
-                       "total_est_krw":  102795,
+                       "total_est_krw":  102830,
                        "stocks":  [
                                       {
-                                          "pl":  805,
+                                          "pl":  865,
                                           "name":  "PLUS 글로벌휴머노이드로봇액티브",
                                           "qty":  1,
                                           "avg":  17150,
-                                          "evlt":  17955,
-                                          "cur":  17955,
-                                          "rt":  4.69
+                                          "evlt":  18015,
+                                          "cur":  18015,
+                                          "rt":  5.04
                                       },
                                       {
-                                          "pl":  740,
+                                          "pl":  735,
                                           "name":  "TIGER 미국S\u0026P500",
                                           "qty":  1,
                                           "avg":  23600,
-                                          "evlt":  24340,
-                                          "cur":  24340,
-                                          "rt":  3.14
+                                          "evlt":  24335,
+                                          "cur":  24335,
+                                          "rt":  3.11
                                       },
                                       {
                                           "pl":  1240,
@@ -1078,31 +1078,31 @@
                                           "rt":  5.28
                                       },
                                       {
-                                          "pl":  -300,
+                                          "pl":  -320,
                                           "name":  "ACE KRX금현물",
                                           "qty":  1,
                                           "avg":  22550,
-                                          "evlt":  22250,
-                                          "cur":  22250,
-                                          "rt":  -1.33
+                                          "evlt":  22230,
+                                          "cur":  22230,
+                                          "rt":  -1.42
                                       },
                                       {
-                                          "pl":  -140,
+                                          "pl":  -145,
                                           "name":  "SOL 미국배당다우존스",
                                           "qty":  1,
                                           "avg":  13530,
-                                          "evlt":  13390,
-                                          "cur":  13390,
-                                          "rt":  -1.03
+                                          "evlt":  13385,
+                                          "cur":  13385,
+                                          "rt":  -1.07
                                       }
                                   ],
                        "cash_krw":  140,
                        "d2_deposit_krw":  140,
                        "tot_pur_krw":  100310,
-                       "tot_evlt_krw":  102655,
+                       "tot_evlt_krw":  102685,
                        "account":  "6689-0572",
                        "deposit_krw":  140,
-                       "tot_pl_krw":  2345
+                       "tot_pl_krw":  2375
                    },
     "kw_isa_total_realized_pl":  -141737,
     "kiwoom_isa_error":  null,
@@ -5718,18 +5718,18 @@
                    ],
     "kw_total_realized_pl":  -1019906,
     "kiwoom":  {
-                   "tot_prft_rt":  0.25,
+                   "tot_prft_rt":  0.31,
                    "ord_alow_krw":  0,
-                   "total_est_krw":  5782750,
+                   "total_est_krw":  5786522,
                    "stocks":  [
                                   {
-                                      "pl":  27738,
+                                      "pl":  28786,
                                       "name":  "삼미금속",
                                       "qty":  105,
                                       "avg":  8396,
-                                      "evlt":  911400,
-                                      "cur":  8680,
-                                      "rt":  3.15
+                                      "evlt":  912450,
+                                      "cur":  8690,
+                                      "rt":  3.27
                                   },
                                   {
                                       "pl":  -22402,
@@ -5741,22 +5741,22 @@
                                       "rt":  -1.81
                                   },
                                   {
-                                      "pl":  942,
+                                      "pl":  1401,
                                       "name":  "*삼미금속",
                                       "qty":  46,
                                       "avg":  8640,
-                                      "evlt":  399280,
-                                      "cur":  8680,
-                                      "rt":  0.24
+                                      "evlt":  399740,
+                                      "cur":  8690,
+                                      "rt":  0.35
                                   }
                               ],
                    "cash_krw":  7332,
                    "d2_deposit_krw":  3456459,
                    "tot_pur_krw":  2519880,
-                   "tot_evlt_krw":  2531940,
+                   "tot_evlt_krw":  2533450,
                    "account":  "5280-4774",
                    "deposit_krw":  7332,
-                   "tot_pl_krw":  6278
+                   "tot_pl_krw":  7785
                },
     "trades":  [
                    {
@@ -11329,6 +11329,22 @@
                    },
                    {
                        "tax":  0,
+                       "id":  "kw_today_0051847",
+                       "time":  "09:00:28",
+                       "amount":  355080,
+                       "price":  5380,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "넥스아이",
+                       "qty":  66,
+                       "instType":  "주식",
+                       "date":  "2026-12-21",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
                        "id":  "kw_today_0051852",
                        "time":  "09:00:28",
                        "amount":  354900,
@@ -11996,8 +12012,8 @@
                           "sell_amt":  5783060
                       },
                       {
-                          "buy_amt":  2164800,
-                          "fee":  320,
+                          "buy_amt":  2519880,
+                          "fee":  370,
                           "realized_pl":  0,
                           "tax":  0,
                           "date":  "2026-12-21",
