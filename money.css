@@ -2489,6 +2489,11 @@
     .holding-row.is-stock:hover .h-name { text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
     .h-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
     .h-trace { margin-top: 8px; }
+    /* v75 — 오른쪽 금액·손익 칸 폭을 고정한다. 손익 숫자의 글자 폭이 1~3px 변할 때마다
+       왼쪽 종목명·수량 줄의 줄바꿈이 토글되며 행 높이가 17~19px 쥐었다 펴지던 문제(5초 틱 들썩)를 막는다. */
+    .holding-row.is-stock .h-top > .h-right { flex: 0 0 142px; width: 142px; }
+    .holding-row.is-stock .h-top > .h-right .h-val,
+    .holding-row.is-stock .h-top > .h-right .h-pnl { white-space: nowrap; }
     .h-spark { width: 100%; height: 26px; display: block; }
     .h-spark.is-empty { display: none; }
     /* 당일 레인지 — 저가 · 막대 · 고가를 한 줄에 붙여『선만 떠 있는』 일이 없게 한다. */
