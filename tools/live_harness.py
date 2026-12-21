@@ -672,18 +672,19 @@ class Runner:
                     return None
                 import datetime as _dt
                 return int(_dt.datetime(int(m.group(1)), int(m.group(2)), int(m.group(3)), int(m.group(4)), int(m.group(5))).timestamp()) // 60
-            dmin = None
+            dmin = None; dlag = None
             if il["rawAt"] and live_at:
                 a, b = _minute(il["rawAt"]), _minute(live_at)
                 if a is not None and b is not None:
                     dmin = abs(a - b)
+                    dlag = b - a   # 기준 파일 시각 − 화면 시각: 양수면 화면이 뒤처짐, 음수면 화면이 더 새 파일을 받음
             if not il["hasFull"]:
                 self.fail(f"[{label}] index 키움 실시간 데이터가 kiwoom_live.json 전체가 아님(요약본 의심): rawAt={il['rawAt']}")
-            if live_at and (dmin is None or dmin > 2):
-                self.fail(f"[{label}] index 키움 실시간 시각이 kiwoom_live.json 과 2분 이상 차이: 화면 {il['rawAt']} vs 파일 {live_at}")
-            if live_at and (dmin is None or dmin > 2) and live_at[11:16] not in il["syncV"]:
+            if live_at and (dmin is None or dlag > 2):
+                self.fail(f"[{label}] index 키움 실시간 시각이 kiwoom_live.json 보다 2분 이상 뒤처짐: 화면 {il['rawAt']} vs 파일 {live_at}")
+            if live_at and (dmin is None or dlag > 2) and live_at[11:16] not in il["syncV"]:
                 self.fail(f"[{label}] index 라이브 스트립 동기화 시각 불일치: 화면 '{il['syncV']}' vs 파일 {live_at[11:16]}")
-            exp_names = live_names if (dmin is not None and dmin <= 2) else (il["rawNames"] or live_names)
+            exp_names = (il["rawNames"] or live_names) if (dmin is None or dlag <= 0) else live_names
             missing = [n for n in exp_names if n and n.replace('*', '') not in il["kwTxt"].replace('*', '')]
             if missing:
                 self.fail(f"[{label}] index 화면에 kiwoom_live.json 보유 종목 누락: {missing} (화면 {il['kwRows']}종목 / 파일 {len(exp_names)}종목)")
@@ -1111,7 +1112,16 @@ class Runner:
                 rowsTxt: ((document.getElementById('rows')||{}).innerText||''),
                 probeRows: p ? p.rows.filter(r=>r.acct==='kiwoom').map(r=>r.name) : null,
                 probeAt: p ? String(p.at||'') : '' }; }""")
-            if exp_ts and exp_ts not in ds["srcTs"]:
+            if use_live and live_at:
+                # 화면 srcTs("MM-DD HH:MM")가 기준 파일보다 2분 넘게 뒤처질 때만 실패 — 화면이 더 새 파일(1분 sync)을 받은 것은 통과.
+                def _disp_min(s):
+                    m = re.search(r"(\d{1,2})-(\d{1,2})\s+(\d{2}):(\d{2})", str(s or ""))
+                    return None if not m else ((int(m.group(1)) * 31 + int(m.group(2))) * 24 + int(m.group(3))) * 60 + int(m.group(4))
+                em, sm = _disp_min(exp_ts), _disp_min(ds["srcTs"])
+                lag = None if (em is None or sm is None) else (em - sm)
+                if sm is None or (lag is not None and lag > 2) or (exp_ts[:5] not in ds["srcTs"]):
+                    self.fail(f"[{label}] dashboard 기준 시각(srcTs)에 키움 실시간 {exp_ts} 미반영: '{ds['srcTs']}' (live {live_at} / data {data_at})")
+            elif exp_ts and exp_ts not in ds["srcTs"]:
                 self.fail(f"[{label}] dashboard 기준 시각(srcTs)에 키움 실시간 {exp_ts} 미반영: '{ds['srcTs']}' (live {live_at} / data {data_at})")
             pr = ds["probeRows"] or []
             missing = [n for n in exp_names if n and n.replace('*', '') not in ds["rowsTxt"].replace('*', '') and n not in pr]
