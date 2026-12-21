@@ -32,9 +32,9 @@
 <meta name="description" content="키움 일반·ISA·토스 연금·미래에셋·OKX를 한 화면에서. 실시간 총자산·계좌북·일봉 차트·보유종목·내일 매매 예상·젠포트 타점·BTC 3선·SEO·복권까지 스크롤 없이 봅니다.">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
-<link rel="preload" as="script" href="money-core.js?v=68">
-<link rel="preload" as="script" href="dashboard-app.js?v=68">
-<link rel="stylesheet" href="dashboard.css?v=68">
+<link rel="preload" as="script" href="money-core.js?v=69">
+<link rel="preload" as="script" href="dashboard-app.js?v=69">
+<link rel="stylesheet" href="dashboard.css?v=69">
 </head>
 <body>
 <div class="app pre">
@@ -128,7 +128,7 @@
       <div class="r"><span>시세 반영분 <s>(기준 대비)</s></span><b id="tLive">—</b></div>
       <div class="r"><span>보유주식 등락</span><b id="tStock">—</b></div>
       <div class="r"><span>코스피</span><b id="tKospi">—</b></div>
-      <div class="r pl"><span>총 평가손익</span><b id="tPl">—</b></div>
+      <div class="r pl"><span>오늘 순수 수익</span><b id="tPl">—</b></div>
     </div>
   </aside>
 
@@ -232,7 +232,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.6"/><path d="M20 20l-4.4-4.4"/></svg>
       </button><span class="findbox" id="findBox" hidden><input id="q" type="text" placeholder="종목·코드 검색" autocomplete="off" spellcheck="false"><button type="button" id="btnQClear" title="검색어 지우기" aria-label="검색어 지우기">×</button></span></span><span data-sort="avg">평단</span><span data-sort="px">현재가</span><span data-sort="pct">오늘</span><span data-sort="rt">수익률</span><span data-sort="ev">평가금</span><span data-sort="wt" id="wtHead" title="비중 = 보유 주식 평가금 대비">비중</span></div>
     <div class="mktseg" id="mktSeg" role="group" aria-label="시장 필터"><button type="button" data-mkt="all" class="on" aria-pressed="true">전체</button><button type="button" data-mkt="kr" aria-pressed="false">국내</button><button type="button" data-mkt="us" aria-pressed="false">해외</button></div>
-    <div class="hsum" id="hSum" aria-label="보유 요약"><b id="hsN">—</b><span class="hsv">평가금 <b id="hsEv">—</b>원</span><span class="hsp" id="hsP">평가손익 <b id="hsPlv">—</b>원 <s id="hsPlr"></s></span></div>
+    <div class="hsum" id="hSum" aria-label="보유 요약"><b id="hsN">—</b><span class="hsv">평가금 <b id="hsEv">—</b>원</span><span class="hsp" id="hsP"><span id="hsPlLbl">오늘 순수 수익</span> <b id="hsPlv">—</b>원 <s id="hsPlr"></s></span></div>
     <div class="hmap" id="hmap" aria-label="내 보유 미니 히트맵"></div>
     <div class="rows" id="rows"></div>
   </section>
@@ -383,7 +383,7 @@
   </div>
 </div>
 
-<script src="money-core.js?v=68"></script>
-<script src="dashboard-app.js?v=68"></script>
+<script src="money-core.js?v=69"></script>
+<script src="dashboard-app.js?v=69"></script>
 </body>
 </html>

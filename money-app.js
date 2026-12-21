@@ -1,7 +1,7 @@
 const MC = window.MoneyCore;
 
     /* ══ v61 코드 스플리팅 런타임 — 탭·딥 청크를 필요할 때만 받는다 ══════════ */
-MC.__VER = "68";
+MC.__VER = "69";
 MC.CHUNK_FILE = { portfolio: "tab-portfolio", deep: "portfolio-deep", lottery: "tab-lottery", journal: "tab-journal", seo: "tab-seo", worklog: "tab-worklog", ext: "ext-seo-lottery" };
 MC.__impl = MC.__impl || {};
 MC.__chunkP = MC.__chunkP || {};
@@ -1026,6 +1026,8 @@ ptrStart();
     // v64 — 딥 청크(딥 CSS 포함)는 화면에 들어올 때만 받는다(첫 화면 전송량 절감).
     //   '젠포트 패널로 바로 점프'처럼 중간 섹션을 건너뛰는 스크롤에서도 언스타일로 보이지 않게 여기서 받는다.
 MC.whenVisible("genportSection", function () { if (!MC.__impl.deep) { try { MC.loadChunk("deep"); } catch (e) { MC.warn("deep reveal", e); } } });
+    // v69 — 주도주 카드가 화면에 들어올 때 바로 딥 청크를 받아 순위가 늦게 뜨지 않게 한다(젠포트보다 위 섹션).
+MC.whenVisible("leadCard", function () { if (!MC.__impl.deep) { try { MC.loadChunk("deep"); } catch (e) { MC.warn("deep reveal lead", e); } } });
     /* v61: spotBoot·loadDivPlan·wlStart(딥) / ddayStart(복권) / wlToolsStart(작업일지)는
        각 청크가 로드될 때 그 청크 안에서 시작한다. */
     // 탭을 돌아오면 보이는 화면만 한 번 맞춘다(숨은 동안 그리지 않는다).
@@ -2388,7 +2390,7 @@ return true;
 var rawFetch = window.fetch ? window.fetch.bind(window) : null;
 if (!rawFetch) return;
 var TTL = {
-      "data.json": 15000, "kiwoom_live_summary.json": 15000, "kiwoom_live_full.json": 30000, "data-series.json": 30000, "genport_live.json": 15000,
+      "data.json": 15000, "kiwoom_live.json": 15000, "kiwoom_live_summary.json": 15000, "kiwoom_live_full.json": 30000, "data-series.json": 30000, "genport_live.json": 15000,
       "target_portfolio.json": 60000, "notes.json": 120000, "seo.json": 120000,
       "naver_seo_live.json": 120000, "lottery.json": 60000, "dividend_cache.json": 120000,
       "manifest.json": 30000
@@ -2837,7 +2839,7 @@ var el = $(id); if (el && !el.__v50io) { el.__v50io = 1; io.observe(el); }
 };
 }
 function sig() {
-try { return String((payload && payload.updated_at) || "") + "|" + String((typeof currentAcct !== "undefined") ? currentAcct : "") + "|" + String((typeof genportLive !== "undefined" && genportLive && genportLive.updated_at) || ""); } catch (e) { return ""; }
+try { return String((payload && payload.updated_at) || "") + "|" + String((typeof currentAcct !== "undefined") ? currentAcct : "") + "|" + String((typeof genportLive !== "undefined" && genportLive && genportLive.updated_at) || "") + "|" + String((typeof FD !== "undefined" && FD && FD.leadersAt) || 0) + "|" + (typeof leadEffective === "function" ? (() => { const e = leadEffective(); return e.market + "-" + e.kind; })() : ""); } catch (e) { return ""; }
 }
 ["renderGenportPanels", "renderDividends", "renderLeaders", "spotRender", "renderRebalance"].forEach(function (fnName) {
 var elId = fnName === "renderGenportPanels" ? "genportSection" : fnName === "renderDividends" ? "divCard" : fnName === "renderLeaders" ? "leadCard" : fnName === "renderRebalance" ? "rebalCard" : "spotBoard";

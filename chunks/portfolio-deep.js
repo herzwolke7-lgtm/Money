@@ -716,14 +716,41 @@ mktPollHeat();
 });
 }
 
+    // v69 — 데이터가 있는 탭으로 자동 폴백(사용자가 직접 탭을 누르기 전 !touched 일 때만).
+    //   장 초반처럼 코스피 '상승'이 0건이어도 같은 시장 '거래대금' → 코스닥 → 미국 순으로
+    //   실제 1건 이상 있는 조합을 골라 빈 화면("지금은 순위를 받아올 수 없습니다")이 뜨지 않게 한다.
+function leadHasData(m, k) {
+const s = FD.leaders && FD.leaders[m];
+return !!(s && Array.isArray(s[k]) && s[k].length);
+}
+function leadEffective() {
+let m = LEAD.market, k = LEAD.kind;
+if (FD.leaders && !LEAD.touched && !leadHasData(m, k)) {
+const altK = k === "up" ? "value" : "up";
+if (leadHasData(m, altK)) { k = altK; }
+else {
+const order = [m, "kosdaq", "us", "kospi"].filter((x, i, a) => a.indexOf(x) === i);
+let hit = null;
+for (const mm of order) {
+if (leadHasData(mm, "up")) { hit = { market: mm, kind: "up" }; break; }
+if (leadHasData(mm, "value")) { hit = { market: mm, kind: "value" }; break; }
+}
+if (hit) { m = hit.market; k = hit.kind; }
+}
+}
+return { market: m, kind: k };
+}
+window.leadEffective = leadEffective;   // 검증용(하네스가 자동 폴백 결과를 읽는다)
+
     // 주도주 줄 — 클릭하면 이 사이트 안의 상세 시트(1분·일·주 캔들)가 열린다.
 function leadRowsHtml() {
 const box = document.getElementById("leadRows");
 if (!box) return "";
 if (!FD.leaders) return skeletonRows(5);
-const set = FD.leaders[LEAD.market] || {};
-const rows = (set[LEAD.kind] || []).slice(0, 5);
-const us = LEAD.market === "us";
+const eff = leadEffective();
+const set = FD.leaders[eff.market] || {};
+const rows = (set[eff.kind] || []).slice(0, 5);
+const us = eff.market === "us";
 if (!rows.length) {
 const why = us && set.error
 ? "미국 순위를 지금 받아올 수 없습니다. 잠시 후 다시 시도합니다."
@@ -736,7 +763,7 @@ return rows.map((r, i) => {
 const pct = Number(r.pct);
 const cls = pct > 0 ? "c-up" : pct < 0 ? "c-down" : "c-flat";
 const pb = Number.isFinite(pct) ? Math.round((Math.abs(pct) / maxAbs) * 100) : 0;
-const right = LEAD.kind === "value"
+const right = eff.kind === "value"
 ? (r.valueText || (r.value ? (us ? "$" + Math.round(r.value / 1e6).toLocaleString() + "M" : Math.round(r.value / 1e8).toLocaleString() + "억원") : "—"))
 : (us ? "$" + Number(r.price || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 : Number(r.price || 0).toLocaleString() + "원");
@@ -761,12 +788,13 @@ box.classList.add("is-grow");
 clearTimeout(LDS.growT);
 LDS.growT = setTimeout(() => box.classList.remove("is-grow"), 900);
 }
-const us = LEAD.market === "us";
+const eff = leadEffective();
+const us = eff.market === "us";
 const meta = document.getElementById("leadMeta");
 if (meta) {
 const t = FD.leadersAt ? qtClock(FD.leadersAt) : "";
-const mLabel = us ? "미국" : (LEAD.market === "kospi" ? "코스피" : "코스닥");
-const kLabel = LEAD.kind === "value" ? (us ? "거래활발" : "거래대금") : "상승률";
+const mLabel = us ? "미국" : (eff.market === "kospi" ? "코스피" : "코스닥");
+const kLabel = eff.kind === "value" ? (us ? "거래활발" : "거래대금") : "상승률";
 meta.textContent = mLabel + " · " + kLabel + " 순" + (t ? " · " + t + " 갱신" : "");
 }
       // 미국 탭의 '거래활발'은 말이 다르다 — 버튼 이름도 같이 바꿔 둔다.
@@ -775,14 +803,15 @@ if (vBtn) vBtn.textContent = us ? "거래활발" : "거래대금";
 [["leadKospi", "market", "kospi"], ["leadKosdaq", "market", "kosdaq"], ["leadUs", "market", "us"], ["leadUp", "kind", "up"], ["leadValue", "kind", "value"]].forEach(([id, k, v]) => {
 const el = document.getElementById(id);
 if (!el) return;
-const on = LEAD[k] === v;
+const cur = k === "market" ? eff.market : eff.kind;
+const on = cur === v;
 el.classList.toggle("is-on", on);
 el.setAttribute("aria-selected", on ? "true" : "false");
 });
 paintSessionFocus();
 }
 function setLead(k, v) {
-if (k === "market") LEAD.touched = true;   // 직접 고른 시장은 시간이 지나도 그대로 둔다
+LEAD.touched = true;   // 직접 고른 시장·종류는 시간이 지나도 그대로 둔다(v69 — 종류 탭도 포함)
 LEAD[k] = v;
 renderLeaders(true);
 }
@@ -822,7 +851,7 @@ function openLeadFromRow(el) {
 const code = el && el.dataset ? el.dataset.lead : "";
 if (!code) return;
 const r = leadRowOf(code);
-openLeadSheet(code, r ? (r.name_kr || r.name) : code, LEAD.market);
+openLeadSheet(code, r ? (r.name_kr || r.name) : code, leadEffective().market);
 }
 function leadRowKey(e, el) {
 if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openLeadFromRow(el); }
@@ -3674,46 +3703,111 @@ activeDot.setAttribute("data-dot", "on");   // v18 — 재생 마커 추적용 �
 activeDot.setAttribute("cx", coords[coords.length - 1].x); activeDot.setAttribute("cy", coords[coords.length - 1].y);
 svg.appendChild(activeDot);
 
-      // ── 30 · 입출금 이벤트 마커 — 기간 안의 입·출금을 곡선 위에 점과 금액으로 표시 ──
+      // ── 30 · 입출금 이벤트 마커 (v69) — 날짜별 순액 1건 · 1만원 미만 제외 · 총자산 모드에서만 ──
 try {
+window.__trMarkers = [];
+if (mode === "asset") {
 const srcWant = currentAcct === "all" ? null : (ACCT_SOURCE[currentAcct] || null);
+const dayAgg = {};
 (payload.transfers || []).forEach(t => {
 if (!t || t.baseline || !t.date) return;
 if (srcWant && t.source !== srcWant) return;
 if (!srcWant && /이체/.test(String(t.name || ""))) return;   // 전체 보기에서는 계좌 간 내부 이체는 뺀다
-const tsStr = t.date + "T" + (t.time && t.time.length >= 8 ? t.time : "00:00:00");
-const ms = new Date(tsStr).getTime();
-if (!(ms >= minT && ms <= maxT)) return;
 const amt = Number(t.krw != null ? t.krw : t.qty) || 0;
 if (!amt) return;
+const sign = t.kind === "출금" ? -1 : 1;
+const day = String(t.date);
+if (!dayAgg[day]) dayAgg[day] = { date: day, net: 0, n: 0, time: "", items: [] };
+const a = dayAgg[day];
+a.net += sign * amt; a.n += 1;
+const hhmmss = t.time && t.time.length >= 8 ? t.time : "00:00:00";
+if (hhmmss > a.time) a.time = hhmmss;
+a.items.push((sign < 0 ? "출금 −" : "입금 +") + Math.round(amt).toLocaleString() + "원" + (t.name ? "(" + t.name + ")" : ""));
+});
+const firstDate = String(first.date || ""), lastDate = String(last.date || "");
+const markers = [];
+Object.keys(dayAgg).sort().forEach(d => {
+const a = dayAgg[d];
+if (Math.abs(a.net) < 10000) return;   // 1만 원 미만 소액은 마커에서 제외(전체 내역은 우측 누적 입출금 카드)
+if (d < firstDate || d > lastDate) return;
+let ms;
+if (isIntraday && !multiDayAxis) {
+ms = new Date(d + "T" + a.time).getTime();
+if (!(ms >= minT && ms <= maxT)) return;
+} else {
+ms = new Date(d + "T00:00:00").getTime();
+}
 const x = padL + Math.max(0, Math.min(1, (ms - minT) / tSpan)) * (w - padL - padR);
 let y = coords[coords.length - 1].y;
+if (ms <= minT) y = coords[0].y;
+else if (ms >= maxT) y = coords[coords.length - 1].y;
+else {
 for (let i = 0; i < coords.length - 1; i++) {
-const a = coords[i], b2 = coords[i + 1];
-const ta = parseMs(a.point), tb = parseMs(b2.point);
-if (ms >= ta && ms <= tb) { const k = tb > ta ? (ms - ta) / (tb - ta) : 0; y = a.y + (b2.y - a.y) * k; break; }
+const c1 = coords[i], c2 = coords[i + 1];
+const ta = parseMs(c1.point), tb = parseMs(c2.point);
+if (ms >= ta && ms <= tb) { const k = tb > ta ? (ms - ta) / (tb - ta) : 0; y = c1.y + (c2.y - c1.y) * k; break; }
 }
-const col = t.kind === "출금" ? "#3182F6" : "#C42233";
-const gM = document.createElementNS("http://www.w3.org/2000/svg", "g");
-gM.setAttribute("class", "tr-mk"); gM.setAttribute("data-kind", t.kind || "");
-const lm = document.createElementNS("http://www.w3.org/2000/svg", "line");
-lm.setAttribute("x1", x.toFixed(1)); lm.setAttribute("x2", x.toFixed(1));
-lm.setAttribute("y1", y.toFixed(1)); lm.setAttribute("y2", (h - padBot).toFixed(1));
-lm.setAttribute("stroke", col); lm.setAttribute("stroke-width", "1"); lm.setAttribute("stroke-dasharray", "3 3");
-const cm = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-cm.setAttribute("cx", x.toFixed(1)); cm.setAttribute("cy", y.toFixed(1)); cm.setAttribute("r", "3.2");
-cm.setAttribute("fill", "#fff"); cm.setAttribute("stroke", col); cm.setAttribute("stroke-width", "1.8");
-const tm = document.createElementNS("http://www.w3.org/2000/svg", "text");
-tm.setAttribute("x", Math.max(padL + 16, Math.min(w - padR - 34, x)).toFixed(1));
-tm.setAttribute("y", Math.max(padTop + 10, (y - 8)).toFixed(1));
-tm.setAttribute("text-anchor", "middle"); tm.setAttribute("font-size", "10"); tm.setAttribute("font-weight", "700");
-tm.setAttribute("fill", col);
-tm.textContent = (t.kind === "출금" ? "−" : "+") + (amt >= 10000 ? Math.round(amt / 10000) + "만" : amt.toLocaleString());
-const tt = document.createElementNS("http://www.w3.org/2000/svg", "title");
-tt.textContent = `${t.date} ${t.kind || ""} ${Math.round(amt).toLocaleString()}원 · ${t.name || ""}`;
-gM.appendChild(lm); gM.appendChild(cm); gM.appendChild(tm); gM.appendChild(tt);
-svg.appendChild(gM);
+}
+markers.push({ date: d, net: a.net, x, y, n: a.n, items: a.items, time: a.time });
 });
+const fmtMk = n => {
+const abs = Math.abs(n);
+const txt = abs >= 10000 ? Math.max(1, Math.round(abs / 10000)).toLocaleString() + "만" : Math.round(abs).toLocaleString();
+return (n > 0 ? "+" : "−") + txt;
+};
+      // 점·점선·툴팁은 모든 날짜에 그린다. 글자는 실제 getBBox 로 겹침·여백을 확인해 금액이 큰 순서로만 남긴다.
+const placed = [];
+const mkNS = "http://www.w3.org/2000/svg";
+markers.forEach(mk => {
+const isW = mk.net < 0;
+const col = isW ? "#3182F6" : "#C42233";
+const gM = document.createElementNS(mkNS, "g");
+gM.setAttribute("class", "tr-mk"); gM.setAttribute("data-kind", isW ? "출금" : "입금"); gM.setAttribute("data-date", mk.date);
+const lm = document.createElementNS(mkNS, "line");
+lm.setAttribute("x1", mk.x.toFixed(1)); lm.setAttribute("x2", mk.x.toFixed(1));
+lm.setAttribute("y1", mk.y.toFixed(1)); lm.setAttribute("y2", (h - padBot).toFixed(1));
+lm.setAttribute("stroke", col); lm.setAttribute("stroke-width", "1"); lm.setAttribute("stroke-dasharray", "3 3");
+const cm = document.createElementNS(mkNS, "circle");
+cm.setAttribute("cx", mk.x.toFixed(1)); cm.setAttribute("cy", mk.y.toFixed(1)); cm.setAttribute("r", "3.2");
+cm.setAttribute("fill", "#fff"); cm.setAttribute("stroke", col); cm.setAttribute("stroke-width", "1.8");
+const tt = document.createElementNS(mkNS, "title");
+tt.textContent = `${mk.date} 순입금 ${fmtMk(mk.net)} (${mk.net > 0 ? "+" : "−"}${Math.abs(Math.round(mk.net)).toLocaleString()}원) · ${mk.items.join(" / ")}`;
+gM.appendChild(lm); gM.appendChild(cm); gM.appendChild(tt);
+svg.appendChild(gM);
+mk._g = gM; mk._col = col;
+});
+const rectHit = (a, b) => a.x < b.x + b.w + 3 && a.x + a.w + 3 > b.x && a.y < b.y + b.h + 3 && a.y + a.h + 3 > b.y;
+markers.slice().sort((p, q) => Math.abs(q.net) - Math.abs(p.net)).forEach(mk => {
+const tm = document.createElementNS(mkNS, "text");
+tm.setAttribute("text-anchor", "middle"); tm.setAttribute("font-size", "10"); tm.setAttribute("font-weight", "700");
+tm.setAttribute("fill", mk._col);
+const txt = fmtMk(mk.net);
+tm.textContent = txt;
+tm.setAttribute("x", mk.x.toFixed(1)); tm.setAttribute("y", Math.max(padTop + 10, mk.y - 8).toFixed(1));
+mk._g.appendChild(tm);
+const estW = Math.max(18, txt.length * 6.2), estH = 11;
+const measure = () => {
+try { const b = tm.getBBox(); if (b && b.width > 0.5 && b.height > 0.5) return { x: b.x, y: b.y, w: b.width, h: b.height }; } catch (e) {}
+const cxm = parseFloat(tm.getAttribute("x")) || 0, cym = parseFloat(tm.getAttribute("y")) || 0;
+return { x: cxm - estW / 2, y: cym - 9, w: estW, h: estH };
+};
+const bw = measure().w;
+const minCx = padL + 2 + bw / 2, maxCx = w - padR - 2 - bw / 2;
+const cx = maxCx < minCx ? (padL + w - padR) / 2 : Math.max(minCx, Math.min(maxCx, mk.x));
+tm.setAttribute("x", cx.toFixed(1));
+const yCands = [Math.max(padTop + 10, mk.y - 8), Math.min(h - padBot - 4, mk.y + 17), Math.max(padTop + 10, mk.y - 22)];
+let keep = false;
+for (const cy of yCands) {
+tm.setAttribute("y", cy.toFixed(1));
+const r = measure();
+if (r.x < padL - 0.5 || r.x + r.w > w - padR + 0.5 || r.y < 0 || r.y + r.h > h - padBot + 2) continue;
+if (placed.some(p => rectHit(p, r))) continue;
+placed.push(r); keep = true; break;
+}
+if (!keep) { try { tm.remove(); } catch (e) { if (tm.parentNode) tm.parentNode.removeChild(tm); } }
+});
+window.__trMarkers = markers.map(mk => ({ date: mk.date, net: mk.net, x: Number(mk.x.toFixed(1)), y: Number(mk.y.toFixed(1)) }));
+}
 } catch (e) { MC.warn("portfolio-deep.js:3697 renderAssetChart", e); }
 
       // 오늘 탭은 장중 최고·최저를 아래 요약 줄이 시각과 함께 보여 준다 — 여기서 또 쓰지 않는다.
@@ -5885,6 +5979,8 @@ try { loadDivPlan(); } catch (e) { MC.warn("deep init divplan", e); }
 try { wlStart(); } catch (e) { MC.warn("deep init wl", e); }
 MC.__deepReady = true;
 try { fdStart(); } catch (e) { MC.warn("deep init fd", e); }
+      // v69 — 스크롤로 주도주 카드가 화면에 들어오면 이미 받아 둔 순위를 바로 다시 그린다(빈 화면 지연 방지).
+try { MC.whenVisible("leadCard", function () { if (FD.leaders) { try { renderLeaders(true); } catch (e) { MC.warn("lead reveal", e); } } }); } catch (e) { MC.warn("deep init leadvis", e); }
 try { if (window.__gp3Paint) window.__gp3Paint(); } catch (e) { MC.warn("deep init gp3", e); }
 try { if (window.__cnMarginPaint) window.__cnMarginPaint(); } catch (e) { MC.warn("deep init cnmargin", e); }
 if (typeof payload !== "undefined" && payload) {
@@ -6365,7 +6461,7 @@ try { wlPoll(true); } catch (e) { MC.warn("deep render wl", e); }
   /* #83 GitHub 토큰(pikkle) · PC 동기화 헬스 위젯 */
   var lastSum = null;
   function fetchSummary() {
-    fetch("./kiwoom_live_summary.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { lastSum = j; paintHealth(); }).catch(function (e) { MC.warn("health fetch", e); });
+    fetch("./kiwoom_live.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { lastSum = j; paintHealth(); }).catch(function (e) { MC.warn("health fetch", e); });
   }
   function ageMin(ts) { var m = String(ts || "").match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/); if (!m) return null; return Math.round((Date.now() - new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]).getTime()) / 60000); }
   function paintHealth() {

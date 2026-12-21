@@ -845,7 +845,7 @@ bootSkeletonShow();
 try {
 const [res, liveRes, gpRes, tpRes] = await Promise.all([
 fetch("./data.json?t=" + Date.now(), { cache: "no-store" }),
-fetch("./kiwoom_live_summary.json?t=" + Date.now(), { cache: "no-store" }).catch(() => null),
+fetch("./kiwoom_live.json?t=" + Date.now(), { cache: "no-store" }).catch(() => null),
 fetch("./genport_live.json?t=" + Date.now(), { cache: "no-store" }).catch(() => null),
 fetch("./target_portfolio.json?t=" + Date.now(), { cache: "no-store" }).catch(() => null),
 ]);
@@ -2527,8 +2527,7 @@ if (gj) { genportLive = gj; renderGenportPanels(); qtSyncCodes(); }
 }
 } catch (e) { MC.warn("tab-portfolio.js:2510 startLiveRefresh", e); }
 try {
-let r = await fetch("./kiwoom_live_summary.json?t=" + Date.now(), { cache: "no-store" });
-if (!r.ok) r = await fetch("./kiwoom_live.json?t=" + Date.now(), { cache: "no-store" });
+let r = await fetch("./kiwoom_live.json?t=" + Date.now(), { cache: "no-store" });
 if (!r.ok) return;
 const kl = await r.json();
 if (applyKiwoomLive(kl)) {

@@ -54,7 +54,7 @@ SNAP_JS = r"""
   };
   const vw = window.innerWidth;
   const out = { vw, sw: document.documentElement.scrollWidth, theme: document.documentElement.getAttribute('data-theme'), title: document.title };
-  const SKIP = '.v17-dock, .tape-track, .tape, .tk-view, .tk-track, .pal-veil, .sheet-veil, .ins-veil, .scrim, .scrim2, .bsheet, .help, .fx-pop, .toast-wrap, .ptr, .v21-dhost, #v18HealthPop, .v18-hp';
+  const SKIP = '.v17-dock, .tape-track, .tape, .tk-view, .tk-track, .pal-veil, .sheet-veil, .ins-veil, .scrim, .scrim2, .bsheet, .help, .fx-pop, .toast-wrap, .ptr, .v21-dhost, #v18HealthPop, .v18-hp, .swp';
   const over = [];
   for (const el of qa('body *')) {
     if (!vis(el) || el.closest(SKIP)) continue;
@@ -319,6 +319,7 @@ class Runner:
     # ───────────────────────── Index ─────────────────────────
     def run_index(self, browser, label, vp, theme):
         mobile = vp["width"] < 600
+        wk_has_data = None
         ctx = browser.new_context(viewport=vp, is_mobile=mobile, has_touch=mobile, color_scheme=theme)
         ctx.add_init_script("try{localStorage.setItem('money-theme',%s)}catch(e){}" % json.dumps(theme))
         page = ctx.new_page()
@@ -360,6 +361,48 @@ class Runner:
                 expect = nm["basisCur"] - nm["basisFrom"] - (nm.get("ptFlow") or 0)
                 if abs(expect - nm["ptInv"]) > 1:
                     self.fail(f"[{label}] 오늘 손익 산식 불일치: 현재−기준−순입금={expect} vs 요약 {nm['ptInv']}")
+
+        # ── v69 — 키움 실시간: 경량 요약본이 아니라 kiwoom_live.json 전체를 읽어 화면에 반영하는지 ──
+        try:
+            kl = json.loads(fetch(self.base, "kiwoom_live.json", timeout=25))
+            live_at = str(kl.get("updated_at") or "")
+            live_names = [str(s.get("name") or "") for s in ((kl.get("kiwoom") or {}).get("stocks") or [])]
+            il = page.evaluate("""()=>({
+                rawAt: (typeof kwLiveRaw !== 'undefined' && kwLiveRaw) ? String(kwLiveRaw.updated_at || '') : '',
+                rawNames: (typeof kwLiveRaw !== 'undefined' && kwLiveRaw && kwLiveRaw.kiwoom) ? (kwLiveRaw.kiwoom.stocks || []).map(s => String(s.name || '')) : null,
+                hasFull: (typeof kwLiveRaw !== 'undefined' && kwLiveRaw) ? (kwLiveRaw.kw_transfers !== undefined) : false,
+                syncV: ((document.getElementById('lsSyncV')||{}).innerText || '').replace(/\\s+/g,' ').trim(),
+                kwTxt: ((document.getElementById('kwRows')||{}).innerText || ''),
+                kwRows: document.querySelectorAll('#kwRows .holding-row').length
+            })""")
+            def _minute(s):
+                m = re.search(r"(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})", str(s or ""))
+                if not m:
+                    return None
+                import datetime as _dt
+                return int(_dt.datetime(int(m.group(1)), int(m.group(2)), int(m.group(3)), int(m.group(4)), int(m.group(5))).timestamp()) // 60
+            dmin = None
+            if il["rawAt"] and live_at:
+                a, b = _minute(il["rawAt"]), _minute(live_at)
+                if a is not None and b is not None:
+                    dmin = abs(a - b)
+            if not il["hasFull"]:
+                self.fail(f"[{label}] index 키움 실시간 데이터가 kiwoom_live.json 전체가 아님(요약본 의심): rawAt={il['rawAt']}")
+            if live_at and (dmin is None or dmin > 2):
+                self.fail(f"[{label}] index 키움 실시간 시각이 kiwoom_live.json 과 2분 이상 차이: 화면 {il['rawAt']} vs 파일 {live_at}")
+            if live_at and (dmin is None or dmin > 2) and live_at[11:16] not in il["syncV"]:
+                self.fail(f"[{label}] index 라이브 스트립 동기화 시각 불일치: 화면 '{il['syncV']}' vs 파일 {live_at[11:16]}")
+            exp_names = live_names if (dmin is not None and dmin <= 2) else (il["rawNames"] or live_names)
+            missing = [n for n in exp_names if n and n.replace('*', '') not in il["kwTxt"].replace('*', '')]
+            if missing:
+                self.fail(f"[{label}] index 화면에 kiwoom_live.json 보유 종목 누락: {missing} (화면 {il['kwRows']}종목 / 파일 {len(exp_names)}종목)")
+            if il["kwRows"] < len(exp_names):
+                self.fail(f"[{label}] index 키움 보유 종목 수 불일치: 화면 {il['kwRows']} < kiwoom_live {len(exp_names)}")
+            if il["rawNames"] is not None and live_names and dmin is not None and dmin <= 1 and len(il["rawNames"]) != len(live_names):
+                self.fail(f"[{label}] index kiwoom_live.json 보유 종목 수 불일치: 화면 {len(il['rawNames'])} vs 파일 {len(live_names)}")
+            self.checks.append(f"[{label}] v69 키움 실시간 full={il['hasFull']} at={il['rawAt']} 종목 화면 {il['kwRows']}/파일 {len(live_names)} 누락 {len(missing)}")
+        except Exception as e:
+            self.fail(f"[{label}] kiwoom_live.json 반영 검증 실패: {str(e)[:140]}")
 
         # ── 탭 순회 ──
         def main_tab(key):
@@ -462,6 +505,9 @@ class Runner:
         for i in range(1, 13):
             page.evaluate("(y)=>window.scrollTo(0,y)", i * 420); page.wait_for_timeout(140)
         self.wait_fn(page, "()=>{const e=document.getElementById('gp3cmp'); return e && (e.innerText||'').length>20;}", 7000)
+        # v69 — 주도주가 채워지며 레이아웃이 밀려도 차트 카드를 화면에 올려 lazy 렌더를 확실히 트리거
+        page.evaluate("()=>{const e=document.getElementById('perfCard'); if(e) e.scrollIntoView({block:'center'});}")
+        self.wait_fn(page, "()=>{const n=document.getElementById('chartNote'); return n && !/불러오는 중/.test(n.textContent||'');}", 5000)
         deep = page.evaluate("""()=>({deep:!!(window.MoneyCore&&MoneyCore.__impl&&MoneyCore.__impl.deep),
             gp3:((document.getElementById('gp3cmp')||{}).innerText||'').length,
             leadMeta:(document.getElementById('leadMeta')||{}).textContent,
@@ -481,6 +527,139 @@ class Runner:
             self.fail(f"[{label}] 자산추이 chartNote 미갱신: {deep['chartNote'][:60]}")
         self.snap(page, f"{label}/index", "deep_cards", expect_no_loading=False)
         self.shot(page, f"live_{label}_index_deep")
+
+        # ── v69 ① 시장 주도주: #leadRows .lead-row 실제 1건 이상 노출 (자동 폴백 포함) ──
+        page.evaluate("()=>{const e=document.getElementById('leadCard'); if(e) e.scrollIntoView({block:'center'});}")
+        self.wait_fn(page, "()=>document.querySelectorAll('#leadRows .lead-row').length>0 || !!document.querySelector('#leadRows .sh-empty')", 9000)
+        page.wait_for_timeout(250)
+        lead = page.evaluate("""()=>({
+            rows: document.querySelectorAll('#leadRows .lead-row').length,
+            meta: (document.getElementById('leadMeta')||{}).textContent || '',
+            empty: (document.querySelector('#leadRows .sh-empty')||{}).textContent || '',
+            marketOn: ['leadKospi','leadKosdaq','leadUs'].filter(id=>document.getElementById(id)&&document.getElementById(id).classList.contains('is-on')).length,
+            kindOn: ['leadUp','leadValue'].filter(id=>document.getElementById(id)&&document.getElementById(id).classList.contains('is-on')).length,
+            eff: (typeof window.leadEffective==='function') ? window.leadEffective() : null,
+            counts: (window.__fd && window.__fd.leaders) ? Object.fromEntries(Object.entries(window.__fd.leaders).map(([m,v])=>[m,{up:(v.up||[]).length,value:(v.value||[]).length}])) : null,
+            deep: !!(window.MoneyCore && MoneyCore.__impl && MoneyCore.__impl.deep)
+        })""")
+        if wk_has_data is None:
+            wk_has_data = False
+            try:
+                wj = json.loads(fetch(self.base, "https://kr-stock-quote.money-quotes.workers.dev/?leaders=1", timeout=15))
+                wl = wj.get("leaders") or wj
+                for m, v in wl.items():
+                    if isinstance(v, dict) and (len(v.get("up") or []) or len(v.get("value") or [])):
+                        wk_has_data = True
+            except Exception as e:
+                self.ext_warn.add("leaders-worker " + str(e)[:40])
+        if wk_has_data and lead["rows"] < 1:
+            self.fail(f"[{label}] 시장 주도주 #leadRows .lead-row 0건 (Worker에 데이터 있음: {lead.get('counts')}, meta={lead['meta'][:40]})")
+        if lead["rows"] >= 1:
+            if lead["marketOn"] != 1 or lead["kindOn"] != 1:
+                self.fail(f"[{label}] 주도주 활성 탭 이상: marketOn={lead['marketOn']} kindOn={lead['kindOn']}")
+            if lead["eff"]:
+                want_m = {"kospi": "leadKospi", "kosdaq": "leadKosdaq", "us": "leadUs"}[lead["eff"]["market"]]
+                want_k = "leadValue" if lead["eff"]["kind"] == "value" else "leadUp"
+                on_ids = page.evaluate("()=>[...document.querySelectorAll('.lead-btn.is-on')].map(b=>b.id)")
+                if want_m not in on_ids or want_k not in on_ids:
+                    self.fail(f"[{label}] 주도주 버튼 active 불일치: eff={lead['eff']} on={on_ids}")
+            # 자동 폴백 합성 검증 — kospi.up 0건이어도 데이터가 있는 탭으로 즉시 폴백, touched 면 유지
+            fb = page.evaluate("""()=>{
+                if (!window.__fd || !window.__fd.leaders || typeof renderLeaders !== 'function') return null;
+                const FD = window.__fd, LEAD = window.__lead;
+                const snap = { market: LEAD.market, kind: LEAD.kind, touched: LEAD.touched };
+                const orig = JSON.parse(JSON.stringify(FD.leaders));
+                const out = {};
+                const a = JSON.parse(JSON.stringify(orig)); a.kospi.up = [];
+                FD.leaders = a; LEAD.market = 'kospi'; LEAD.kind = 'up'; LEAD.touched = false; renderLeaders(false);
+                out.a = { rows: document.querySelectorAll('#leadRows .lead-row').length, valueOn: document.getElementById('leadValue').classList.contains('is-on'), eff: window.leadEffective() };
+                const b = JSON.parse(JSON.stringify(orig)); b.kospi.up = []; b.kospi.value = []; b.kosdaq.up = []; b.kosdaq.value = [];
+                if ((b.us.up || []).length || (b.us.value || []).length) {
+                    FD.leaders = b; LEAD.market = 'kospi'; LEAD.kind = 'up'; LEAD.touched = false; renderLeaders(false);
+                    out.b = { rows: document.querySelectorAll('#leadRows .lead-row').length, usOn: document.getElementById('leadUs').classList.contains('is-on'), eff: window.leadEffective() };
+                }
+                FD.leaders = a; LEAD.market = 'kospi'; LEAD.kind = 'up'; LEAD.touched = true; renderLeaders(false);
+                out.c = { rows: document.querySelectorAll('#leadRows .lead-row').length, kospiOn: document.getElementById('leadKospi').classList.contains('is-on') };
+                FD.leaders = orig; LEAD.market = snap.market; LEAD.kind = snap.kind; LEAD.touched = snap.touched; renderLeaders(false);
+                out.restore = document.querySelectorAll('#leadRows .lead-row').length;
+                return out;
+            }""")
+            if fb:
+                if not (fb["a"]["rows"] > 0 and fb["a"]["valueOn"]):
+                    self.fail(f"[{label}] 주도주 자동 폴백(코스피 상승 0건→거래대금) 실패: {fb['a']}")
+                if fb.get("b") and not (fb["b"]["rows"] > 0 and fb["b"]["usOn"]):
+                    self.fail(f"[{label}] 주도주 자동 폴백(코스피 빈 탭→미국) 실패: {fb['b']}")
+                if not (fb["c"]["rows"] == 0 and fb["c"]["kospiOn"]):
+                    self.fail(f"[{label}] 주도주 직접 선택(touched) 유지 실패: {fb['c']}")
+                if fb["restore"] < 1:
+                    self.fail(f"[{label}] 주도주 폴백 검증 후 원복 실패")
+        self.checks.append(f"[{label}] v69 주도주 rows={lead['rows']} eff={lead['eff']} meta={lead['meta'][:28]} worker_data={wk_has_data}")
+        self.shot(page, f"live_{label}_v69_lead")
+        self.snap(page, f"{label}/index", "v69_lead", expect_no_loading=False)
+
+        # ── v69 ② 자산 추이 차트 입출금 마커(.tr-mk text) 겹침 0건 — 키움 일반 3달/전체 + 순수수익 모드 0건 ──
+        def chart_overlap():
+            return page.evaluate("""()=>{
+                const svg = document.getElementById('chartSvg');
+                if (!svg) return { err: 'no svg' };
+                const vb = svg.viewBox.baseVal || { width: 0, height: 0 };
+                const txts = [...svg.querySelectorAll('.tr-mk text')];
+                const rects = txts.map(t => { const r = t.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, t: t.textContent }; });
+                const overlaps = [];
+                for (let i = 0; i < rects.length; i++) for (let j = i + 1; j < rects.length; j++) {
+                    const a = rects[i], b = rects[j];
+                    const ix = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+                    const iy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+                    if (ix > 0.2 && iy > 0.2) overlaps.push([a.t, b.t, Math.round(ix), Math.round(iy)]);
+                }
+                const oob = [];
+                for (const t of txts) {
+                    try { const b = t.getBBox(); if (b.x < -0.5 || b.x + b.width > vb.width + 0.5 || b.y < -0.5 || b.y + b.height > vb.height + 0.5) oob.push(t.textContent); } catch (e) {}
+                }
+                const mks = [...svg.querySelectorAll('.tr-mk')];
+                const dates = mks.map(g => g.getAttribute('data-date'));
+                return { markers: mks.length, texts: txts.map(t => t.textContent), overlaps, oob,
+                    dates, dupDates: dates.length - new Set(dates).size,
+                    nets: (window.__trMarkers || []).map(m => m.net),
+                    note: (document.getElementById('chartNote') || {}).textContent || '' };
+            }""")
+        self.click_text(page, "#acctTabs .pill-btn", "키움 일반", 400)
+        self.click_text(page, ".p-btn", "3달", 250)
+        self.click_text(page, "#chartModeSeg button", "총자산", 250)
+        page.evaluate("()=>{const e=document.getElementById('perfCard'); if(e) e.scrollIntoView({block:'center'});}")
+        self.wait_fn(page, "()=>{const n=document.getElementById('chartNote'); return n && /총자산/.test(n.textContent||'') && window.__trMarkers;}", 6000)
+        page.wait_for_timeout(350)
+        for per_name in ("3달", "전체"):
+            if per_name == "전체":
+                self.click_text(page, ".p-btn", "전체", 300)
+                page.wait_for_timeout(400)
+            ch = chart_overlap()
+            if ch.get("err"):
+                self.fail(f"[{label}] v69 자산추이 차트 SVG 없음: {ch}")
+                continue
+            if ch["overlaps"]:
+                self.fail(f"[{label}] v69 입출금 마커 글자 겹침 {len(ch['overlaps'])}건 ({per_name}): {ch['overlaps'][:3]}")
+            if ch["oob"]:
+                self.fail(f"[{label}] v69 입출금 마커 글자 차트 경계 이탈 ({per_name}): {ch['oob'][:3]}")
+            if ch["dupDates"] > 0:
+                self.fail(f"[{label}] v69 입출금 마커 같은 날짜 중복 ({per_name}): {ch['dates']}")
+            if any(abs(n) < 10000 for n in ch["nets"]):
+                self.fail(f"[{label}] v69 1만원 미만 소액 마커 잔존 ({per_name}): {ch['nets']}")
+            if per_name == "3달" and ch["markers"] < 1:
+                self.fail(f"[{label}] v69 키움 일반 3달 입출금 마커 0건(데이터 기대): note={ch['note'][:50]}")
+            if per_name == "3달":
+                self.shot(page, f"live_{label}_v69_chart_kiwoom_3m")
+            self.checks.append(f"[{label}] v69 마커({per_name}) markers={ch['markers']} texts={ch['texts']} overlaps=0")
+        # 순수 투자수익(입출금 제외) 모드 — 입출금 마커 없음
+        self.click_text(page, "#chartModeSeg button", "순수 투자수익", 300)
+        self.wait_fn(page, "()=>{const n=document.getElementById('chartNote'); return n && /순수 투자수익/.test(n.textContent||'');}", 4000)
+        page.wait_for_timeout(250)
+        inv_ch = chart_overlap()
+        if inv_ch.get("markers", 0) != 0:
+            self.fail(f"[{label}] v69 순수 투자수익 모드에 입출금 마커 {inv_ch['markers']}건 잔존")
+        self.click_text(page, "#chartModeSeg button", "총자산", 250)
+        self.click_text(page, ".p-btn", "3달", 200)
+        self.snap(page, f"{label}/index", "v69_chart_markers", expect_no_loading=False)
 
         # 에러 집계
         own_cons = [c for c in cons if "okx" not in c.lower() and "websocket" not in c.lower() and "failed to load resource" not in c.lower()]
@@ -511,11 +690,73 @@ class Runner:
         if page.evaluate("()=>!!document.getElementById('swReloadBar')"):
             self.fail(f"[{label}] dashboard 재방문 후 #swReloadBar 노출")
 
+        # ── v69 — 보유 요약 손익 = 오늘 순수 투자수익(히어로) 통일 검증 ──
+        uni = page.evaluate("""()=>{
+            const T = id => { const e=document.getElementById(id); return e ? (e.innerText||e.textContent||'').replace(/\\s+/g,' ').trim() : ''; };
+            const num = s => { const m=String(s||'').replace(/[−–]/g,'-').replace(/,/g,'').match(/-?\\d+(?:\\.\\d+)?/); return m ? Number(m[0]) : null; };
+            const plf = (document.querySelector('#rowsMore .plf')||{}).innerText || '';
+            const tPlP = document.getElementById('tPl'), cbP = document.getElementById('cbPl');
+            const probe = (typeof window.__feeProbe === 'function') ? window.__feeProbe() : null;
+            return {
+              hero: T('totDl'), heroN: num(T('totDl')),
+              tPl: T('tPl'), tPlN: num(T('tPl')), tPlLbl: tPlP && tPlP.parentNode ? ((tPlP.parentNode.innerText||'').split('\\n')[0]||'') : '',
+              cbPl: T('cbPl'), cbPlN: num(T('cbPl')), cashLbl: cbP && cbP.parentNode ? (cbP.parentNode.innerText||'') : '',
+              hmTopPl: T('hmTopPl'), hmTopN: num(T('hmTopPl')),
+              plf: plf.replace(/\\s+/g,' ').trim(), plfN: num(plf),
+              hsLbl: T('hsPlLbl'), hsN: num(T('hsPlv')), hsR: T('hsPlr'),
+              probeInv: probe && probe.today ? probe.today.inv : null
+            };
+        }""")
+        if uni["heroN"] is None:
+            self.fail(f"[{label}] dashboard 히어로 오늘 순수 투자수익을 읽지 못함: {uni['hero']}")
+        else:
+            for key in ("tPlN", "cbPlN", "hmTopN", "plfN", "hsN"):
+                if uni[key] is None or abs(uni[key] - uni["heroN"]) > 1:
+                    self.fail(f"[{label}] v69 대시보드 {key}({uni[key]}) ≠ 히어로 오늘 순수 투자수익({uni['heroN']}) — {uni}")
+            if uni.get("probeInv") is not None and abs(uni["probeInv"] - uni["heroN"]) > 1:
+                self.fail(f"[{label}] dashboard 히어로({uni['heroN']}) ≠ 기간요약 오늘 순수 투자수익({uni['probeInv']})")
+        for key, lab in (("tPlLbl", "왼쪽 오늘 요약"), ("cashLbl", "캐시바"), ("plf", "보유 푸터"), ("hsLbl", "모바일 보유 요약"), ("hmTopPl", "TOP3 배지")):
+            if "오늘" not in str(uni.get(key) or ""):
+                self.fail(f"[{label}] v69 {lab} 라벨에 '오늘' 표기 없음: {uni.get(key)!r}")
+        if "평가손익" in (str(uni.get("tPlLbl") or "") + str(uni.get("cashLbl") or "") + str(uni.get("plf") or "") + str(uni.get("hsLbl") or "")):
+            self.fail(f"[{label}] v69 요약 영역에 '평가손익' 라벨 잔존")
+        self.checks.append(f"[{label}] v69 대시보드 손익통일 hero={uni['hero']} tPl={uni['tPl']} cbPl={uni['cbPl']} plf={uni['plf'][:44]} hmTop={uni['hmTopPl']}")
+        self.shot(page, f"live_{label}_v69_dashboard_top")
+
+        # ── v69 — 키움 실시간(kiwoom_live.json) updated_at·보유 종목 수가 dashboard 화면에 반영 ──
+        try:
+            kl = json.loads(fetch(self.base, "kiwoom_live.json", timeout=25))
+            dj = json.loads(fetch(self.base, "data.json", timeout=25))
+            live_at = str(kl.get("updated_at") or "")
+            data_at = str(dj.get("updated_at") or "")
+            use_live = bool(live_at) and (not data_at or live_at >= data_at)
+            exp_names = [str(s.get("name") or "") for s in ((kl.get("kiwoom") or {}).get("stocks") or [])] if use_live \
+                else [str(s.get("name") or "") for s in ((((dj.get("latest") or {}).get("kiwoom") or {}).get("stocks")) or [])]
+            exp_ts = (live_at[5:16] if use_live else data_at[5:16])
+            ds = page.evaluate("""()=>{ const p = (typeof window.__feeProbe==='function') ? window.__feeProbe() : null; return {
+                srcTs: ((document.getElementById('srcTs')||{}).textContent||'').trim(),
+                rowsTxt: ((document.getElementById('rows')||{}).innerText||''),
+                probeRows: p ? p.rows.filter(r=>r.acct==='kiwoom').map(r=>r.name) : null,
+                probeAt: p ? String(p.at||'') : '' }; }""")
+            if exp_ts and exp_ts not in ds["srcTs"]:
+                self.fail(f"[{label}] dashboard 기준 시각(srcTs)에 키움 실시간 {exp_ts} 미반영: '{ds['srcTs']}' (live {live_at} / data {data_at})")
+            pr = ds["probeRows"] or []
+            missing = [n for n in exp_names if n and n.replace('*', '') not in ds["rowsTxt"].replace('*', '') and n not in pr]
+            if missing:
+                self.fail(f"[{label}] dashboard 화면에 키움 보유 종목 누락: {missing} (화면 {len(pr)}종목 / 파일 {len(exp_names)}종목)")
+            if exp_names and len(pr) < len(exp_names):
+                self.fail(f"[{label}] dashboard 키움 보유 종목 수 불일치: 화면 {len(pr)} < kiwoom_live {len(exp_names)}")
+            self.checks.append(f"[{label}] v69 dashboard 키움 실시간 {'live' if use_live else 'data'} {exp_ts} · 종목 화면 {len(pr)}/파일 {len(exp_names)} · srcTs={ds['srcTs']}")
+        except Exception as e:
+            self.fail(f"[{label}] dashboard kiwoom_live.json 반영 검증 실패: {str(e)[:140]}")
+
+
         # 세그먼트: 홈 → 차트 → 보유 → 젠포트
         for seg in ("chart", "hold", "gp", "home"):
             page.evaluate("(s)=>{const b=document.querySelector('#segTabs button[data-seg=\"'+s+'\"]'); if(b) b.click();}", seg)
             page.wait_for_timeout(600)
             self.snap(page, f"{label}/dash", "seg_" + seg, expect_no_loading=False)
+            if seg == "hold": self.shot(page, f"live_{label}_v69_dashboard_hold")
 
         # 차트: 기간 버튼·모드·툴팁
         page.evaluate("()=>{const b=document.querySelector('#segTabs button[data-seg=\"chart\"]'); if(b) b.click();}"); page.wait_for_timeout(700)

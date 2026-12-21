@@ -569,28 +569,56 @@
     return list.filter(hPass);
   }
   function plText(a) { return mSgn(a.pl) + "원 (" + fp(a.rt, 2) + ")"; }
+  /* v69 — 보유 요약 손익을 '오늘 순수 투자수익'(상단 히어로와 같은 값)으로 통일.
+     검색·시장·필터로 목록을 좁힌 경우에만 보이는 종목들의 '오늘 등락' 합계를 쓴다. */
+  function todayFullScope() {
+    return !S.query && S.mkt === "all" && !Object.keys(S.hfilter || {}).some(function (k) { return S.hfilter[k]; });
+  }
+  function todayOfList(list) {
+    var t = todayOf(S.filter);
+    if (todayFullScope()) return { krw: t.krw, pct: t.pct, full: true };
+    var sum = 0, prev = 0;
+    list.forEach(function (h) {
+      var q = h.us ? (S.us[h.code] || null) : (S.quotes[h.code] || null), chg = null;
+      if (!h.us && q && q.diff != null) chg = n0(q.diff) * n0(h.qty);
+      else if (q && q.pct != null && h.evlt) { var p = n0(q.pct); if (p > -100) chg = n0(h.evlt) - n0(h.evlt) / (1 + p / 100); }
+      if (chg != null) { sum += chg; prev += (n0(h.evlt) - chg); }
+    });
+    sum = Math.round(sum);
+    return { krw: sum, pct: prev ? sum / prev * 100 : 0, full: false };
+  }
+  function todayDisp(list) {
+    var td = todayOfList(list);
+    return { krw: td.krw, pct: td.pct, full: td.full, label: td.full ? "오늘 순수 수익" : "오늘 등락" };
+  }
   /* 좌측 오늘 · 예수금 바 · 모바일 홈 · 보유 푸터(= 검색 결과 포함)를 같은 식으로 다시 쓴다 */
   function paintPl() {
     if (!S.payload || !S.hold) return;
-    var a = plSum(plScope()), t = $id("tPl");
-    if (t) { setTxt(t, plText(a)); t.className = a.pl ? cls(a.pl) : ""; }
+    /* v69 — 왼쪽 '오늘' 요약 · 예수금 바 · 모바일 홈 TOP3 배지 · 보유 푸터/요약 바를 모두
+       '오늘 순수 투자수익'(상단 히어로와 같은 값)으로 통일한다. 예전처럼 평단 대비 누적
+       평가손익을 보여 주면 히어로의 오늘 수익과 달라 헷갈렸다. */
+    var tw = todayOf(S.filter), wTxt = mSgn(tw.krw) + "원 (" + fp(tw.pct, 2) + ")";
+    var t = $id("tPl");
+    if (t) { setTxt(t, wTxt); t.className = tw.krw ? cls(tw.krw) : ""; t.title = "오늘 순수 투자수익 — 자산 변화 − 순입금(상단 히어로와 같은 값)"; }
     var c = $id("cbPl");
-    if (c) { setTxt(c, plText(a)); c.className = "pl num " + (a.pl ? cls(a.pl) : ""); }
+    if (c) { setTxt(c, wTxt); c.className = "pl num " + (tw.krw ? cls(tw.krw) : ""); c.title = "오늘 순수 투자수익 — 상단 히어로와 같은 값"; }
     var h = $id("hmTopPl");
-    if (h) { setTxt(h, plText(a)); h.className = "hm-pl " + (a.pl ? cls(a.pl) : ""); }
-    // 푸터는 검색 중이면 검색 결과 기준 — 같은 줄의 평가금도 5초 틱에 함께 맞춰 두 숫자가 다른 순간을 만들지 않는다
+    if (h) { setTxt(h, "오늘 " + wTxt); h.className = "hm-pl " + (tw.krw ? cls(tw.krw) : ""); h.title = "오늘 순수 투자수익 — 상단 히어로와 같은 값"; }
+    // 푸터는 검색 중이면 검색 결과 기준 — 평가금은 5초 틱에 함께 맞추고, 손익은 오늘 기준으로 표시
     var list = visibleHold(), v = plSum(list), e = document.querySelector("#rowsMore .evf");
     if (e) setTxt(e, mAmt(v.ev));
-    var f = document.querySelector("#rowsMore .plf");
-    if (f) setHtml(f, "평가손익 <b class=\"" + (v.pl ? cls(v.pl) : "") + "\">" + mSgn(v.pl) + "원</b> (" + fp(v.rt, 2) + ")");
-    // v48 — 모바일 보유 탭 상단 요약 바: 푸터와 같은 list·같은 plSum → 두 곳 숫자가 1원까지 같다
+    var f = document.querySelector("#rowsMore .plf"), td = todayDisp(list);
+    if (f) setHtml(f, td.label + " <b class=\"" + (td.krw ? cls(td.krw) : "") + "\">" + mSgn(td.krw) + "원</b> (" + fp(td.pct, 2) + ")");
+    // v48 — 모바일 보유 탭 상단 요약 바: 푸터와 같은 list·같은 todayDisp → 두 곳 숫자가 1원까지 같다
     var sp = $id("hsP");
     if (sp) {
+      var td2 = todayDisp(list), lbl = $id("hsPlLbl");
       setTxt($id("hsN"), list.length + "종목");
       setTxt($id("hsEv"), mAmt(v.ev));
-      setTxt($id("hsPlv"), mSgn(v.pl));
-      setTxt($id("hsPlr"), "(" + fp(v.rt, 2) + ")");
-      $id("hsPlv").className = v.pl ? cls(v.pl) : "";   // 부호는 숫자에만 물들인다(라벨은 tx2 — 푸터와 같은 결)
+      if (lbl) setTxt(lbl, td2.label);
+      setTxt($id("hsPlv"), mSgn(td2.krw));
+      setTxt($id("hsPlr"), "(" + fp(td2.pct, 2) + ")");
+      $id("hsPlv").className = td2.krw ? cls(td2.krw) : "";   // 부호는 숫자에만 물들인다(라벨은 tx2 — 푸터와 같은 결)
     }
   }
   function weightBase() {
@@ -790,11 +818,11 @@
         + "</div>";
     });
     var sum = list.reduce(function (a, h) { return a + h.evlt; }, 0);
-    var psum = plSum(list), mkLbl = S.mkt === "kr" ? "국내" : S.mkt === "us" ? "해외" : "";
+    var tdList = todayDisp(list), mkLbl = S.mkt === "kr" ? "국내" : S.mkt === "us" ? "해외" : "";
     var moreHtml = '<span>' + (S.query ? "검색 " + list.length + "종목"
       : (S.filter === "all" ? (mkLbl || "전체") + " " + list.length + "종목" : ACCT[S.filter].label + (mkLbl ? " · " + mkLbl : "") + " " + list.length + "종목"))
-      + " · 평가금 <b class=\"evf\">" + mAmt(sum) + '</b>원<em class="plf">평가손익 <b class="' + (psum.pl ? cls(psum.pl) : "") + '">'
-      + mSgn(psum.pl) + "원</b> (" + fp(psum.rt, 2) + ')</em></span><span class="wtnote">비중 = '
+      + " · 평가금 <b class=\"evf\">" + mAmt(sum) + '</b>원<em class="plf">' + tdList.label + ' <b class="' + (tdList.krw ? cls(tdList.krw) : "") + '">'
+      + mSgn(tdList.krw) + "원</b> (" + fp(tdList.pct, 2) + ')</em></span><span class="wtnote">비중 = '
       + (mkLbl ? mkLbl + " 주식" : "보유주식") + " " + mAmt(wbase) + "원 대비</span>";
     box.classList.remove("sk");
     box.innerHTML = html;
@@ -2585,7 +2613,7 @@
     NT.kwAt = Date.now();
     D.nt = D.nt || { kw: 0, tick: 0, fire: 0 };
     D.nt.kw++;
-    fetch("kiwoom_live_summary.json?nt=" + Date.now(), { cache: "no-store" })
+    fetch("kiwoom_live.json?nt=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) { if (j) ntApplyKw(j); })
       .catch(function (er) { MC.warn("promise catch", er); });
@@ -3216,7 +3244,7 @@
     }
     // B14 — 487KB 잔고·1.2MB 자산 파일은 HTTP 재검증(ETag)으로 받는다: 바뀌지 않았으면 서버가 304,
     //        본문은 오지 않는다(매분 새로 읽어도 트래픽 거의 0). 부분 수신은 partialKw 가 막는다.
-    Promise.all([getJSONReval("data.json"), getJSONReval("kiwoom_live_summary.json"), getJSON("genport_live.json")])
+    Promise.all([getJSONReval("data.json"), getJSONReval("kiwoom_live.json"), getJSON("genport_live.json")])
       .then(function (r) {
         if (r[0]) S.payload = r[0];
         if (r[1] && !partialKw(r[1])) S.KW = r[1];
@@ -3414,7 +3442,7 @@
     bar.innerHTML = "<span>" + dot + "예수금(D+2) <b>" + mAmt(netCash) + '</b>원</span><span class="sepv"></span>'
       + "<span>주식 <b>" + mAmt(stock) + '</b>원</span><span class="sepv"></span>'
       + "<span>코인 <b>" + mAmt(coin) + '</b>원</span><span class="sepv"></span>'
-      + "<span>평가손익 <b id=\"cbPl\" class=\"pl num\">—</b></span>" + warn;
+      + "<span>오늘 순수 수익 <b id=\"cbPl\" class=\"pl num\">—</b></span>" + warn;
     bar.title = "예수금 = D+2 추정예수금 합계 · 주식 평가금 + 코인 + 예수금 = "
       + (S.filter === "all" ? "총자산 " : (ACCT[S.filter] || {}).label + " 총자산 ") + mAmt(accTot()) + "원 (index.html과 같은 기준)";
     var bd = $id("dataBadge");
@@ -4549,7 +4577,7 @@
     bindPull();
     bindInspSwipe();
     // B17 — 첫 페인트엔 핵심 3파일만(약 1.75MB). seo/notes/lottery(1.5MB)는 렌더 뒤 지연 로드.
-    Promise.all([getJSONReval("data.json"), getJSONReval("kiwoom_live_summary.json"), getJSON("genport_live.json")])
+    Promise.all([getJSONReval("data.json"), getJSONReval("kiwoom_live.json"), getJSON("genport_live.json")])
       .then(function (r) {
         S.payload = r[0]; S.KW = r[1]; S.GP = r[2];
         if (r[1] && partialKw(r[1])) S.KW = null;

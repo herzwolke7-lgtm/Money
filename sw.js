@@ -8,7 +8,7 @@
  *    'online' 이벤트·다음 요청 때 자동으로 다시 받는다.
  *  - 새 버전은 대기 없이(skipWaiting) 조용히 즉시 활성화한다.
  */
-const VERSION = "money-v68-nocache";
+const VERSION = "money-v69-nocache";
 const RT_CACHE = "money-rt-" + VERSION;
 const RETRY_KEY = "money-sw-retry-v61";
 
