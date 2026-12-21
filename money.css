@@ -2669,6 +2669,9 @@
     }
     /* 해외 종목 줄은 원화·달러·등락이 한 줄에 다 들어가지 않는다 — 폰에서는 줄바꿔 넘침을 막는다 */
     .h-px.is-us { flex-wrap: wrap; white-space: normal; row-gap: 3px; }
+    /* v75 — 시세 숫자 폭이 1px 만 밀려도 둘째 줄과 한 줄을 오가며 행 높이가 18px 튀었다.
+       해외 줄의 등락 칩은 항상 둘째 줄로 고정한다. */
+    .h-px.is-us .h-day { flex: 0 0 100%; max-width: max-content; }
     /* 해외 종목 이름 옆 티커(AAPL · QQQM) */
     .h-mkt {
       font-style: normal; font-size: 10px; font-weight: 600; color: var(--ink-4);
@@ -5029,6 +5032,8 @@
     /* 5 — 보유 종목 스파크라인 업그레이드 */
     .h-trace { position: relative; padding-top: 2px; }
     .h-spark { height: 30px; }
+    /* v75 — 차트 도착 전 자리 예약: 첫 차트가 들어와도 행 높이가 변하지 않는다(CLS 0) */
+    .h-spark-ph { display: block; height: 30px; }
     .h-spark-wrap { position: relative; display: block; width: 100%; }
     .h-spark-wrap .h-ping { top: 50%; }
 
@@ -5283,11 +5288,12 @@
 
     /* ── 31 — 뉴스·공시 인디케이터 ─────────────────────────────── */
     .v17-news-badge {
-      display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 28px; min-width: 48px; padding: 0 7px; margin-left: 5px;
+      /* v75 — 종목명 줄 높이(약 19px) 안에 맞춰 뉴스 배지가 늦게 붙어도 행 높이가 커지지 않게(CLS 0) */
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 18px; min-height: 0; min-width: 44px; padding: 0 6px; margin-left: 5px;
       border-radius: 5px; border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
       background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--accent);
       font-size: 10px; font-weight: 700; letter-spacing: .01em; cursor: pointer; font-family: inherit;
-      vertical-align: 1px; white-space: nowrap;
+      vertical-align: middle; white-space: nowrap; line-height: 1;
     }
     [data-theme="dark"] .v17-news-badge { color: var(--accent); }
     .v17-news-pop {

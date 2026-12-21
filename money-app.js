@@ -1,4 +1,20 @@
     const MC = window.MoneyCore;   // 공통 코어(money-core.js)
+    MC.__VER = "75";               // v75 — sw.js VERSION(money-v75-nocache)·HTML ?v=75 과 함께 올린다(live_harness 정적 검사)
+
+    /* v75 — 1초·5초·OKX WS 틱이 숫자만 바꿀 때는 v50 후처리(postRender)를 부르지 않는다.
+       (기존에는 textContent 변경이 portfolioView MutationObserver 를 깨워 초당 6회나
+        전체 DOM 스캔 arrowify·sectionFold 를 다시 돌렸다 — 렉·들썩거림의 원인)
+       DOM을 정말 새로 그리는 renderAll 등은 이 가드 밖에서 돌므로 후처리는 그대로 돈다. */
+    function mutQuiet(fn) {
+      try {
+        if (window.V50) {
+          window.V50.mutating = true;
+          clearTimeout(window.V50._mqt);
+          window.V50._mqt = setTimeout(function () { window.V50.mutating = false; }, 0);
+        }
+        return fn();
+      } catch (e) { return undefined; }
+    }
 
     /* ── 뮤즈 AI 작업일지 — index.html 에 날짜를 박지 않고 worklog.json 에서 부팅 때 그려 넣는다 ──
        같은 DOM 모양(section.panel[data-wl-date] · .wl-entry · div.wl-growth)으로 넣으므로
@@ -129,14 +145,17 @@
     // 히어로 손익 배지: 라벨은 작게, 금액은 크게, %는 보조로 — 한 덩어리 문자열 대신 위계를 준다.
     function setDeltaPill(pill, cls, label, amount, pct) {
       if (!pill) return;
-      pill.className = "delta-tag " + cls;
+      var clsN = "delta-tag " + cls;
+      if (pill.className !== clsN) pill.className = clsN;
       // ISA 조회가 실패해 값이 비어 있을 때 '0원 손익'이라고 단정하지 않는다.
-      pill.style.display = (currentAcct === "isa" && isaStatus().kind === "error") ? "none" : "";
+      var disp = (currentAcct === "isa" && isaStatus().kind === "error") ? "none" : "";
+      if (pill.style.display !== disp) pill.style.display = disp;
       // 시안 B: 배지 안에는 금액·수익률만, 기간 이름은 배지 옆 회색 글씨로.
-      pill.innerHTML = `<b>${escHtml(amount)}</b>` +
+      var html = `<b>${escHtml(amount)}</b>` +
         (pct != null ? ` <span class="dt-p">${escHtml(pct)}</span>` : "");
-      const lb = document.getElementById("periodPnlLabel");
-      if (lb) lb.textContent = label || "";
+      if (pill.__dh !== html) { pill.__dh = html; pill.innerHTML = html; }
+      var lb = document.getElementById("periodPnlLabel");
+      if (lb && lb.textContent !== (label || "")) lb.textContent = label || "";
     }
 
     function setBasisLine(html) {
@@ -1477,10 +1496,11 @@
 
     async function loadData() {
       try {
-        const [res, liveRes, gpRes, tpRes] = await Promise.all([
+        const [res, kl0, gpRes, tpRes] = await Promise.all([
           fetch("./data.json?t=" + Date.now(), { cache: "no-store" }),
-          fetch("./kiwoom_live.json?t=" + Date.now(), { cache: "no-store" }).catch(() => null),
-          fetch("./genport_live.json?t=" + Date.now(), { cache: "no-store" }).catch(() => null),
+          // v75 — GitHub Pages CDN(1~3분 지연) vs raw.githubusercontent.com 중 updated_at 이 더 새로운 쪽.
+          (MC.fetchNewestJSON ? MC.fetchNewestJSON("kiwoom_live.json") : fetch("./kiwoom_live.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null)).catch(() => null),
+          (MC.fetchNewestJSON ? MC.fetchNewestJSON("genport_live.json") : fetch("./genport_live.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null)).catch(() => null),
           fetch("./target_portfolio.json?t=" + Date.now(), { cache: "no-store" }).catch(() => null),
         ]);
         payload = await res.json();
@@ -1488,30 +1508,19 @@
         if (tpRes && tpRes.ok) {
           try { tossTarget = await tpRes.json(); } catch (e) { tossTarget = null; }
         }
-        // 기준 시각 — 폰에서는 아이콘이 설 자리를 내주고, 날짜를 줄여 한 줄에 넣는다.
-        const asOfEl = document.getElementById("asOf");
-        if (asOfEl) {
-          const mm = String(payload.updated_at || "").match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
-          asOfEl.textContent = (window.innerWidth <= 560 && mm)
-            ? `${mm[2]}.${mm[3]} ${mm[4]}:${mm[5]}`
-            : fmtAsOf(payload.updated_at);
-        }
 
         // 젠포트 오늘 매수·매도 예정 (자동매매 PC 09:00 동기화 파일을 그대로 읽는다)
         genportLive = null;
-        if (gpRes && gpRes.ok) {
-          try { genportLive = await gpRes.json(); } catch (e) { genportLive = null; }
-        }
+        if (gpRes) genportLive = gpRes;
+        genportStamp = genportLive && genportLive.updated_at ? String(genportLive.updated_at) : "";
 
         // 실시간 평가손익: data.json보다 최신인 키움 PC 동기화 파일이 있으면 그 값으로 다시 계산한다.
         baseKwStocks = ((payload.latest.kiwoom || {}).stocks || []).map(s => ({ name: s.name, qty: s.qty }));
         baseIsaStocks = ((payload.latest.kiwoom_isa || {}).stocks || []).map(s => ({ name: s.name, qty: s.qty }));
         liveApplied = null;
-        if (liveRes && liveRes.ok) {
-          let kl = null;
-          try { kl = await liveRes.json(); } catch (e) { kl = null; }
-          if (kl) applyKiwoomLive(kl);
-        }
+        liveAppliedStamp = "";
+        if (kl0) applyKiwoomLive(kl0);
+        paintAsOfLabel();
 
         const series = buildRealizedSeries("all");
         const hist = payload.history || [];
@@ -1580,6 +1589,8 @@
     // 총자산·순수 투자수익을 그 값으로 다시 계산한다. (외부 시세 API는 모두 CORS로 막혀 있어
     // 브라우저에서 직접 못 부른다 — 네이버·다음·야후 모두 실패 확인)
     let liveApplied = null;
+    let liveAppliedStamp = "";   // v75 — 같은 updated_at 을 두 번 적용하지 않는다(30초 틱마다 전체 렌더 방지)
+    let genportStamp = "";        // v75 — 젠포트 파일이 실제로 바뀔 때만 다시 그린다
     let kwLiveRaw = null;   // 마지막으로 읽은 kiwoom_live.json (ISA 조회 실패·지난값 표시에 쓴다)
     let baseKwStocks = null;
     let baseIsaStocks = null;
@@ -1592,6 +1603,24 @@
     function stampMs(s) {
       const m = String(s || "").match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
       return m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]).getTime() : 0;
+    }
+
+    // v75 — 상단 '기준 시각'은 data.json 과 키움 PC 1분 동기화(kiwoom_live.json) 중 더 새로운 시각.
+    //   (기존에는 data.json 시각만 보여 1분마다 갱신되는 키움 일반이 멈춘 것처럼 보였다)
+    function paintAsOfLabel() {
+      if (!payload) return;
+      const asOfEl = document.getElementById("asOf");
+      if (!asOfEl) return;
+      const dataAt = String(payload.updated_at || "");
+      const liveAt = (liveApplied && liveApplied.at) ? String(liveApplied.at) : "";
+      const useLive = stampMs(liveAt) > stampMs(dataAt);
+      const src = useLive ? liveAt : dataAt;
+      const mm = src.match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+      const txt = (window.innerWidth <= 560 && mm)
+        ? `${mm[2]}.${mm[3]} ${mm[4]}:${mm[5]}`
+        : fmtAsOf(src);
+      if (asOfEl.textContent !== txt) asOfEl.textContent = txt;
+      asOfEl.title = useLive ? ("키움 PC 1분 동기화 " + liveAt + " 기준") : ("data.json " + dataAt + " 기준");
     }
 
     // 실시간 반영 뒤에는 더하기·빼기로 값을 밀지 않고, 지금 실제 자산에서 기간 요약을 다시 계산한다.
@@ -1680,6 +1709,9 @@
       else if (payload.kiwoom_live_partial_at) delete payload.kiwoom_live_partial_at;
       const hasKw = !!kl.kiwoom && Array.isArray(kl.kiwoom.stocks) && !_kwPartial;
       if (!hasKw && !hasIsa && !_kwPartial) return false;
+      // v75 — 같은 파일(같은 updated_at)을 또 적용하면 30초 틱마다 전체 렌더가 돌아 화면이 들썩한다.
+      //   이미 이 시각 데이터를 반영했으면 아무 일도 하지 않는다.
+      if (liveApplied && liveAppliedStamp && liveAppliedStamp === String(kl.updated_at)) return false;
 
       const isaBefore = Number((payload.latest.kiwoom_isa || {}).total_est_krw || 0);
       const kwRes = hasKw ? applyLiveAccount("kiwoom", kl.kiwoom) : null;
@@ -1688,8 +1720,9 @@
       const totalEst = Number((payload.latest.kiwoom || {}).total_est_krw || 0);
       const isaEst = Number((payload.latest.kiwoom_isa || {}).total_est_krw || 0);
       const tossEst = Number((payload.latest.toss || {}).total_est_krw || 0);
+      const miraeEst = Number((payload.latest.mirae || {}).total_est_krw || 0);   // v75 — 미래에셋 누락 수정
       const okxKrw = Number((payload.latest.okx || {}).total_krw || 0);
-      const newAll = totalEst + isaEst + tossEst + okxKrw;
+      const newAll = totalEst + isaEst + tossEst + miraeEst + okxKrw;
 
       // ISA가 data.json에서는 0인데 동기화에 처음 나타났다면 그 돈은 대부분 '계좌로 들어온 입금'이다.
       // 입금으로 잡아 두지 않으면 화면이 그 금액을 하루 수익으로 보여 준다.
@@ -1716,6 +1749,7 @@
         last.kiwoom_krw = totalEst;
         last.kiwoom_isa_krw = isaEst;
         last.toss_krw = tossEst;
+        last.mirae_krw = miraeEst;
         last.okx_krw = okxKrw;
         last.total_krw = newAll;
         last.kw_inv_krw = totalEst - basisKw - kwNet;
@@ -1780,6 +1814,7 @@
       if (isaRes) syncHold("키움ISA", isaRes.stocks);
 
       liveApplied = { at: kl.updated_at, label: String(kl.updated_at).slice(11, 16), qtyChanged, isa: hasIsa };
+      liveAppliedStamp = String(kl.updated_at);
       return true;
     }
 
@@ -2509,7 +2544,7 @@
     }
 
     // BTC 한 틱 반영 — 현재가 플래시 · 24h% · 고저와 코인젠포트 게이지까지 같이 갱신
-    function lsApplyTicker(last, open24h, high24h, low24h) {
+    function lsApplyTickerCore(last, open24h, high24h, low24h) {
       const px = Number(last);
       if (!Number.isFinite(px) || px <= 0) return;
       const prev = MKT.last;
@@ -2521,28 +2556,36 @@
 
       const pxEl = document.getElementById("lsBtcPx");
       if (pxEl) {
-        pxEl.textContent = lsUsd(px, 1);
+        const ptxt = lsUsd(px, 1);
+        if (pxEl.textContent !== ptxt) pxEl.textContent = ptxt;
         if (prev && px !== prev) tickFlash(pxEl, px > prev ? 1 : -1);
       }
       const d = MKT.open24h ? (px / MKT.open24h - 1) * 100 : NaN;
       const dEl = document.getElementById("lsBtc24");
       if (dEl) {
-        dEl.textContent = Number.isFinite(d) ? "24h " + (d > 0 ? "+" : "") + d.toFixed(2) + "%" : "24h —";
-        dEl.className = "ls-delta " + (d > 0 ? "up" : d < 0 ? "down" : "flat");
+        const dtxt = Number.isFinite(d) ? "24h " + (d > 0 ? "+" : "") + d.toFixed(2) + "%" : "24h —";
+        const dcls = "ls-delta " + (d > 0 ? "up" : d < 0 ? "down" : "flat");
+        if (dEl.textContent !== dtxt) dEl.textContent = dtxt;
+        if (dEl.className !== dcls) dEl.className = dcls;
       }
       const subEl = document.getElementById("lsBtcSub");
       if (subEl) {
         const range = (MKT.low24h && MKT.high24h)
           ? `저 ${lsUsd(MKT.low24h, 0)} · 고 ${lsUsd(MKT.high24h, 0)}`
           : "OKX BTC-USDT 현물";
-        subEl.textContent = range;
-        subEl.title = `24h 저가 ${lsUsd(MKT.low24h, 1)} · 고가 ${lsUsd(MKT.high24h, 1)}`;
+        if (subEl.textContent !== range) subEl.textContent = range;
+        const ttl = `24h 저가 ${lsUsd(MKT.low24h, 1)} · 고가 ${lsUsd(MKT.high24h, 1)}`;
+        if (subEl.title !== ttl) subEl.title = ttl;
       }
       try { gpCoinPaint(); } catch (e) {}   // 코인젠포트 15·28·38봉 게이지도 같은 틱에 (0.8초 스로틀)
       try { spotBtcTick(); } catch (e) {}
       try { alBtc(); } catch (e) {}
-      hpSparkDraw();                              // v13.1 — BTC 1초 틱에도 끝점 좌표를 다시 맞춘다
+      // v75 — OKX WS 는 초당 수신이 잦다. 히어로 스파크는 1초에 한 번만, 전광판은 0.9초 스로틀.
+      if (Date.now() - (MKT.sparkAt || 0) >= 1000) { MKT.sparkAt = Date.now(); hpSparkDraw(); }
       if (Date.now() - TKT.at > 900) tkPaint();   // 1초마다 DOM을 훑지 않게 0.9초에 한 번만
+    }
+    function lsApplyTicker(last, open24h, high24h, low24h) {
+      return mutQuiet(() => lsApplyTickerCore(last, open24h, high24h, low24h));
     }
 
     async function loadOkxMa() {
@@ -2697,26 +2740,31 @@
       const dot = document.getElementById("lsSyncDot");
       if (!vEl) return;
       if (!MKT.syncAt) {
-        vEl.textContent = "—";
-        if (sEl) sEl.textContent = "아직 수신 전";
-        if (dot) dot.className = "ls-dot";
+        if (vEl.textContent !== "—") vEl.textContent = "—";
+        if (sEl && sEl.textContent !== "아직 수신 전") sEl.textContent = "아직 수신 전";
+        if (dot && dot.className !== "ls-dot") dot.className = "ls-dot";
         return;
       }
       const sec = Math.max(0, Math.floor((Date.now() - MKT.syncAt) / 1000));
       const hhmm = String(MKT.syncStamp || "").slice(11, 16);
       if (/^\d{2}:\d{2}$/.test(hhmm)) {
-        vEl.innerHTML = '<span class="ls-px">' + hhmm + '</span><em class="ls-delta flat">완료</em>';
-      } else {
+        // v75 — 1초마다 innerHTML 을 다시 만들지 않는다(같은 문자열이면 그대로).
+        const html = '<span class="ls-px">' + hhmm + '</span><em class="ls-delta flat">완료</em>';
+        if (vEl.__sh !== html) { vEl.__sh = html; vEl.innerHTML = html; }
+      } else if (vEl.textContent !== "수신 완료") {
         vEl.textContent = "수신 완료";
       }
-      vEl.style.color = sec > 3600 ? "var(--ink-3)" : "";
+      const col = sec > 3600 ? "var(--ink-3)" : "";
+      if (vEl.style.color !== col) vEl.style.color = col;
       if (sEl) {
         const ago = sec < 5 ? "방금" : sec < 60 ? sec + "초 전" : sec < 3600 ? Math.floor(sec / 60) + "분 전" : Math.floor(sec / 3600) + "시간 전";
         // 폰 360px에서도 잘리지 않게 — 1시간을 넘긴 값은 "3시간 전 수신"만 적는다(주기보다 신선도가 중요).
-        sEl.textContent = (sec < 3600 ? "1분 자동 · " : "") + ago + " 수신";
+        const stxt = (sec < 3600 ? "1분 자동 · " : "") + ago + " 수신";
+        if (sEl.textContent !== stxt) sEl.textContent = stxt;
       }
       // 1분 주기라 2분 반쯤 지나도 정상 — 2분 30초를 넘기면 노랑, 5분을 넘기면 회색(PC가 쉬는 중).
-      if (dot) dot.className = "ls-dot " + (sec <= 150 ? "is-live" : sec <= 300 ? "is-retry" : "");
+      const dcls = "ls-dot " + (sec <= 150 ? "is-live" : sec <= 300 ? "is-retry" : "");
+      if (dot && dot.className !== dcls) dot.className = dcls;
     }
 
     // 주식 시세 칸 — 지금 상태와 "다음 갱신까지 남은 초"를 1초마다 다시 센다.
@@ -2731,26 +2779,28 @@
       const pre = n > 0 && !open && stx.indexOf("PREOPEN") >= 0;   // 08:00~09:00 동시호가
       // 장 마감에는 30초 주기라 20초 기준으로 보면 절반이 '재연결 중'으로 깜빡인다 — 주기의 1.6배로 본다.
       const live = n > 0 && !!QT.lastOk && Date.now() - QT.lastOk < Math.max(20000, qtInterval() * 1.6);
+      const setT = (el, t) => { if (el && el.textContent !== t) el.textContent = t; };
       if (live) {
         const left = QT.nextAt ? Math.max(0, Math.ceil((QT.nextAt - Date.now()) / 1000)) : 5;
         if (!open) {
-          st.textContent = pre ? "동시호가" : "장 마감";
-          if (sb) sb.textContent = n + "종목 · " + qtClock(QT.lastTick) + (pre ? " 호가" : " 최종");
+          setT(st, pre ? "동시호가" : "장 마감");
+          setT(sb, n + "종목 · " + qtClock(QT.lastTick) + (pre ? " 호가" : " 최종"));
         } else if (left > 8) {
-          st.textContent = "갱신 지연";
-          if (sb) sb.textContent = n + "종목 · " + left + "초 후 재시도";
+          setT(st, "갱신 지연");
+          setT(sb, n + "종목 · " + left + "초 후 재시도");
         } else {
-          st.textContent = pre ? "5초 동시호가" : "5초 실시간";
-          if (sb) sb.textContent = n + "종목 · " + (left > 0 ? "다음 갱신 " + left + "초" : "갱신 중");
+          setT(st, pre ? "5초 동시호가" : "5초 실시간");
+          setT(sb, n + "종목 · " + (left > 0 ? "다음 갱신 " + left + "초" : "갱신 중"));
         }
       } else if (QT.lastOk) {
-        st.textContent = "재연결 중";
-        if (sb) sb.textContent = "마지막 " + qtClock(QT.lastTick) + " 값";
+        setT(st, "재연결 중");
+        setT(sb, "마지막 " + qtClock(QT.lastTick) + " 값");
       } else {
-        st.textContent = "연결 대기";
-        if (sb) sb.textContent = "kr-stock-quote · 5초";
+        setT(st, "연결 대기");
+        setT(sb, "kr-stock-quote · 5초");
       }
-      if (dot) dot.className = "ls-dot " + (live ? (open ? "is-live" : "is-rest") : QT.lastOk ? "is-retry" : "");
+      const dcls = "ls-dot " + (live ? (open ? "is-live" : "is-rest") : QT.lastOk ? "is-retry" : "");
+      if (dot && dot.className !== dcls) dot.className = dcls;
     }
 
     // ── 미국장 세션 — 한국시간이 아니라 뉴욕 현지 시각으로 판단한다 ──────────
@@ -2800,19 +2850,21 @@
     // 1초마다: 동기화 카운터 · 시세 카운트다운 · WS 감시(25초 무응답이면 재연결) · 38일선 10분 재확인
     function lsClock() {
       if (document.hidden) return;
-      lsTickSync();
-      lsTickQuote();
-      qtPaintUsMkt();
-      mkTick();
-      const now = Date.now();
-      if (MKT.ws) {
-        const rs = MKT.ws.readyState;
-        if (rs > 1) { MKT.ws = null; MKT.wsOpen = false; }
-        else if (rs === 0 && now - MKT.lastTry > 12000) { try { MKT.ws.close(); } catch (e) {} }
-        else if (rs === 1 && MKT.tickAt && now - MKT.tickAt > 35000) { try { MKT.ws.close(); } catch (e) {} }
-      }
-      if (!MKT.ws && !MKT.connectTimer && now - MKT.lastTry > 15000) lsConnect();
-      if (!MKT.ma || now - MKT.maAt > 10 * 60 * 1000) loadOkxMa();
+      mutQuiet(() => {
+        lsTickSync();
+        lsTickQuote();
+        qtPaintUsMkt();
+        mkTick();
+        const now = Date.now();
+        if (MKT.ws) {
+          const rs = MKT.ws.readyState;
+          if (rs > 1) { MKT.ws = null; MKT.wsOpen = false; }
+          else if (rs === 0 && now - MKT.lastTry > 12000) { try { MKT.ws.close(); } catch (e) {} }
+          else if (rs === 1 && MKT.tickAt && now - MKT.tickAt > 35000) { try { MKT.ws.close(); } catch (e) {} }
+        }
+        if (!MKT.ws && !MKT.connectTimer && now - MKT.lastTry > 15000) lsConnect();
+        if (!MKT.ma || now - MKT.maAt > 10 * 60 * 1000) loadOkxMa();
+      });
     }
 
     function startMarketStrip() {
@@ -3219,7 +3271,7 @@
     }
 
     // 지수·시세 칸을 갱신한다. 값이 바뀐 칸만 450ms 물들인다.
-    function qtPaintStrip() {
+    function qtPaintStripCore() {
       const live = QT.lastOk && Date.now() - QT.lastOk < 20000;
       const idx = (code, vId, dId, sId, digits, subOf) => {
         const q = QT.indices && QT.indices[code];
@@ -3251,6 +3303,7 @@
       if (src && window.__lsBaseSrc) src.textContent = window.__lsBaseSrc + (live ? " · 주식 5초" : "");
       tkPaint();   // v10 — 전광판도 같은 주기에 값만 제자리 갱신
     }
+    function qtPaintStrip() { return mutQuiet(qtPaintStripCore); }
 
     // 숫자를 다시 그린다 — 화면에 떠 있는 숫자끼리 어긋나지 않도록 전체 렌더를 다시 돌린다.
     function qtRepaint() {
@@ -3372,7 +3425,8 @@
     function qtSparkSvg(ch) {
       const pts = (ch && Array.isArray(ch.points) ? ch.points : [])
         .filter(p => p && Number.isFinite(Number(p[1])));
-      if (pts.length < 2) return `<svg class="h-spark is-empty" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true"></svg>`;
+      // v75 — 차트가 아직 안 왔을 때도 같은 높이의 자리를 비워 둔다(첫 차트 도착 때 카드가 30px 커지며 들썩이던 문제).
+      if (pts.length < 2) return `<span class="h-spark-wrap h-spark-ph" aria-hidden="true"><svg class="h-spark is-empty" viewBox="0 0 100 24" preserveAspectRatio="none"></svg></span>`;
       const prevClose = Number(ch.prevClose) || 0;
       const vals = pts.map(p => Number(p[1]));
       // 스파크라인은 당일 흐름만으로 축을 잡는다 — 전일 종가까지 넣으면 선이 바닥에 깔려 모양이 사라진다.
@@ -3888,6 +3942,10 @@
       if (!j || !j.supply) return;
       Object.keys(j.supply).forEach(c => { FD.supply[c] = j.supply[c]; });
       FD.supplyAt = Date.now();
+      // v75 — 수급 값이 그대로면 전체 렌더를 건너뛴다(55초마다 renderAll 로 화면을 다시 만들지 않게).
+      const supSig = JSON.stringify(j.supply);
+      if (FD.supplySig === supSig) return;
+      FD.supplySig = supSig;
       if (currentMode === "portfolio" && payload) {
         renderAll();
         if (sheetKey) renderSheet();
@@ -4633,21 +4691,28 @@
         if (document.hidden) return;
         // 같은 주기에 젠포트 예정 종목도 다시 읽는다(PC가 09:00보다 늦게 올려도 화면이 따라간다).
         try {
-          const g = await fetch("./genport_live.json?t=" + Date.now(), { cache: "no-store" });
-          if (g.ok) {
-            const gj = await g.json();
-            if (gj) { genportLive = gj; renderGenportPanels(); qtSyncCodes(); }
+          const gj = MC.fetchNewestJSON ? await MC.fetchNewestJSON("genport_live.json")
+            : await fetch("./genport_live.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null);
+          const gStamp = gj && gj.updated_at ? String(gj.updated_at) : "";
+          // v75 — 파일 시각이 그대로면 다시 그리지 않는다(30초마다 젠포트 카드 전체 재구성 방지).
+          if (gj && gStamp !== genportStamp) {
+            genportStamp = gStamp;
+            genportLive = gj;
+            renderGenportPanels(); qtSyncCodes();
           }
         } catch (e) { /* 다음 주기에 다시 시도 */ }
         try {
-          const r = await fetch("./kiwoom_live.json?t=" + Date.now(), { cache: "no-store" });
-          if (!r.ok) return;
-          const kl = await r.json();
-          if (applyKiwoomLive(kl)) {
+          // v75 — GitHub Pages CDN 지연(1~3분)을 피해 raw.githubusercontent.com 과 비교해 더 새 파일을 받는다.
+          const kl = MC.fetchNewestJSON ? await MC.fetchNewestJSON("kiwoom_live.json")
+            : await fetch("./kiwoom_live.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null);
+          if (kl && applyKiwoomLive(kl)) {
             // 파일이 더 새 값으로 갈렸으니 시세 기준값도 새로 잡는다.
+            paintAsOfLabel();
             qtBuildMap(); qtCaptureBase(); qtApply();
             if (!customRange) renderAll();
             if (document.getElementById("journalView").style.display !== "none") renderJournal();
+          } else if (kl) {
+            lsNoteSync(kl.updated_at);   // 값은 그대로여도 '받은 시각' 카운터는 맞춘다
           }
         } catch (e) { /* 다음 주기에 다시 시도 */ }
       }, 30000);   // 30초마다 — 키움 동기화 간격에 맞춰 라이브 카운터와 같이 움직인다.
@@ -6805,9 +6870,12 @@
       if (!code) return "";
       if (typeof FD === "undefined" || !FD || !FD.news) return "";
       const n = FD.news[code];
-      if (!n || !n.at) return "";
+      if (!n || !n.at) {
+        // v75 — 뉴스가 늦게 도착해도 줄바꿈·행 높이가 변하지 않게 같은 폭의 자리를 미리 잡아 둔다.
+        return '<button class="v17-news-badge is-ph" type="button" tabindex="-1" aria-hidden="true" style="visibility:hidden">뉴스 00</button>';
+      }
       const cnt = (n.news || []).length + (n.disc || []).length + (n.kr || []).length;
-      if (!cnt) return "";
+      if (!cnt) return '<button class="v17-news-badge is-ph" type="button" tabindex="-1" aria-hidden="true" style="visibility:hidden">뉴스 00</button>';
       return '<button class="v17-news-badge" type="button" data-news-code="' + escHtml(String(code)) + '"'
         + ' title="오늘 이 종목의 뉴스·공시 보기">뉴스 ' + cnt + "</button>";
     }
@@ -6818,6 +6886,9 @@
       if (el.childElementCount && el.__rowsHtml === html) return;
       el.__rowsHtml = html;
       el.innerHTML = html;
+      // v75 — 내부 클래스 교체 직후 행 접힘(모바일)을 같은 틱에 적용한다.
+      //   (postRender 의 90ms 지연을 기다리면 카드가 잠깐 펼쳐졌다 접혀 화면이 크게 들썩였다)
+      if (window.V50 && V50.rowFoldNow) { try { V50.rowFoldNow(); } catch (e) {} }
     }
 
     function renderAll() {
@@ -10006,27 +10077,35 @@
     }
     function ddayTick() {
       if (!ddayEls) return;
-      ["lotto", "pension"].forEach(function (kind) {
-        const c = DDAY_CONF[kind], el = ddayEls[kind];
-        if (!el || !el.nums.length) return;
-        const target = nextDrawAt(c.dow, c.hh, c.mm);
-        let ms = target.getTime() - kstNow().getTime();
-        if (ms < 0) ms = 0;
-        const sec = Math.floor(ms / 1000);
-        const parts = [Math.floor(sec / 86400), Math.floor((sec % 86400) / 3600), Math.floor((sec % 3600) / 60), sec % 60];
-        parts.forEach(function (v, i) {
-          const n = el.nums[i];
-          if (n) n.textContent = i === 0 ? String(v) : String(v).padStart(2, "0");
+      mutQuiet(() => {
+        ["lotto", "pension"].forEach(function (kind) {
+          const c = DDAY_CONF[kind], el = ddayEls[kind];
+          if (!el || !el.nums.length) return;
+          const target = nextDrawAt(c.dow, c.hh, c.mm);
+          let ms = target.getTime() - kstNow().getTime();
+          if (ms < 0) ms = 0;
+          const sec = Math.floor(ms / 1000);
+          const parts = [Math.floor(sec / 86400), Math.floor((sec % 86400) / 3600), Math.floor((sec % 3600) / 60), sec % 60];
+          parts.forEach(function (v, i) {
+            const n = el.nums[i];
+            const txt = i === 0 ? String(v) : String(v).padStart(2, "0");
+            if (n && n.textContent !== txt) n.textContent = txt;
+          });
+          if (el.fill) {
+            const fw = Math.max(0, Math.min(100, 100 - (ms / (7 * 86400000)) * 100)).toFixed(2) + "%";
+            if (el.fill.style.width !== fw) el.fill.style.width = fw;
+          }
+          const rnd = lotNextRound(kind, target);
+          const rtxt = (rnd ? "제 " + rnd + "회" : "다음 회차") + " · " + ymd(target) + " " + String(c.hh).padStart(2, "0") + ":" + String(c.mm).padStart(2, "0");
+          if (el.round && el.round.textContent !== rtxt) el.round.textContent = rtxt;
+          if (el.note) {
+            const st = lotData && lotData[kind] && lotData[kind].stats;
+            const nhtml = st && st.latest_round
+              ? "지난 회차 <b>제 " + st.latest_round + "회</b> (" + escHtml(st.latest_date) + ") 추첨 완료"
+              : "추첨까지 남은 시간";
+            if (el.note.__nh !== nhtml) { el.note.__nh = nhtml; el.note.innerHTML = nhtml; }
+          }
         });
-        if (el.fill) el.fill.style.width = Math.max(0, Math.min(100, 100 - (ms / (7 * 86400000)) * 100)).toFixed(2) + "%";
-        const rnd = lotNextRound(kind, target);
-        if (el.round) el.round.textContent = (rnd ? "제 " + rnd + "회" : "다음 회차") + " · " + ymd(target) + " " + String(c.hh).padStart(2, "0") + ":" + String(c.mm).padStart(2, "0");
-        if (el.note) {
-          const st = lotData && lotData[kind] && lotData[kind].stats;
-          el.note.innerHTML = st && st.latest_round
-            ? "지난 회차 <b>제 " + st.latest_round + "회</b> (" + escHtml(st.latest_date) + ") 추첨 완료"
-            : "추첨까지 남은 시간";
-        }
       });
     }
     function ddayMark() {
@@ -15481,7 +15560,21 @@
         const cnt = (n.news || []).length + (n.disc || []).length + (n.kr || []).length;
         if (!cnt) return;
         const nm = row.querySelector(".h-name");
-        if (!nm || nm.querySelector(".v17-news-badge")) return;
+        if (!nm) return;
+        const old = nm.querySelector(".v17-news-badge");
+        if (old) {
+          // v75 — 미리 잡아 둔 자리(placeholder)를 그대로 채운다(높이·줄바꿈 변화 0).
+          if (old.classList.contains("is-ph")) {
+            old.classList.remove("is-ph");
+            old.style.visibility = "";
+            old.removeAttribute("tabindex");
+            old.removeAttribute("aria-hidden");
+            old.setAttribute("data-news-code", code);
+          }
+          old.textContent = `뉴스 ${cnt}`;
+          old.title = "오늘 이 종목의 뉴스·공시 보기";
+          return;
+        }
         const b = V.el("button", "v17-news-badge");
         b.type = "button";
         b.setAttribute("data-news-code", code);
@@ -19134,7 +19227,28 @@
     var n = Math.round(Number(v) || 0);
     return (n > 0 ? "+" : n < 0 ? "-" : "") + Math.abs(n).toLocaleString() + "원";
   }
-  window.patchQuotes = function patchQuotes() {
+  /* v75 — 화살표(i.v50-arr)를 지우지 않고 글자 노드만 바꾼다.
+     예전에는 dayEl.textContent = … 가 화살표를 지우고 postRender 가 90ms 뒤 다시 붙여
+     매 5초 틱마다 .h-day 폭이 12px 씩 넓었다 좁아졌다 했다(들썩거림의 원인). */
+  function leafTextOf(el) {
+    var s = "";
+    if (!el) return s;
+    for (var n = el.firstChild; n; n = n.nextSibling) if (n.nodeType === 3) s += n.nodeValue;
+    return s;
+  }
+  function setLeafText(el, txt) {
+    if (!el) return false;
+    var tn = el.__vn;
+    if (!tn || tn.parentNode !== el) {
+      tn = null;
+      for (var n = el.firstChild; n; n = n.nextSibling) if (n.nodeType === 3) { tn = n; break; }
+      if (!tn) { tn = document.createTextNode(txt); el.insertBefore(tn, el.firstChild); }
+      el.__vn = tn;
+    }
+    if (tn.nodeValue !== txt) { tn.nodeValue = txt; return true; }
+    return false;
+  }
+  function patchQuotesCore() {
     if (typeof payload === "undefined" || !payload) return false;
     if (document.hidden || (typeof currentMode !== "undefined" && currentMode !== "portfolio")) return false;
     var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
@@ -19198,7 +19312,14 @@
         var pl = Math.round(Number(s.pl) || 0), rt = Number(s.rt) || 0;
         var cls = pl > 0 ? "c-up" : pl < 0 ? "c-down" : "c-flat";
         var nextCls = "h-pnl " + cls;
-        if (pnlEl.className !== nextCls) { pnlEl.className = nextCls; pnlEl.removeAttribute("data-arr"); pnlEl.innerHTML = esc(fmtKrwSafe(pl) + " (" + fmtPctSafe(rt) + ")"); markArrow(pnlEl); }
+        var pnlTxt = fmtKrwSafe(pl) + " (" + fmtPctSafe(rt) + ")";
+        if (pnlEl.className !== nextCls) {
+          pnlEl.className = nextCls; pnlEl.removeAttribute("data-arr"); pnlEl.__vn = null;
+          pnlEl.innerHTML = esc(pnlTxt); markArrow(pnlEl);
+        } else if (leafTextOf(pnlEl) !== pnlTxt) {
+          // v75 — 부호가 그대로여도 금액·수익률은 매 틱 바뀐다. 예전엔 클래스가 같으면 안 바뀌었다.
+          setLeafText(pnlEl, pnlTxt);
+        }
       }
       var dayEl = row.querySelector(".h-day");
       if (dayEl && q && Number.isFinite(Number(q.pct))) {
@@ -19208,8 +19329,9 @@
         var sg = pct > 0 ? "+" : pct < 0 ? "-" : "";
         var dtxt = dd + "(" + sg + Math.abs(pct).toFixed(2) + "%)";
         var dcls2 = "h-day " + dcls;
-        if (dayEl.className !== dcls2) dayEl.className = dcls2;
-        if (dayEl.textContent !== dtxt) dayEl.textContent = dtxt;
+        if (dayEl.className !== dcls2) { dayEl.className = dcls2; dayEl.removeAttribute("data-arr"); }
+        if (leafTextOf(dayEl) !== dtxt) setLeafText(dayEl, dtxt);
+        if (!dayEl.querySelector(":scope > i.v50-arr")) markArrow(dayEl);
       }
     }
     // 계좌 목록 금액
@@ -19249,6 +19371,10 @@
     V50.lastPatchMs = ((window.performance && performance.now) ? performance.now() : Date.now()) - t0;
     V50.patchCount = (V50.patchCount || 0) + 1;
     return true;
+  }
+  window.patchQuotes = function patchQuotes() {
+    // v75 — 행 안 숫자만 바꾸는 틱이므로 v50 postRender(DOM 전수 스캔)를 깨우지 않는다.
+    return mutQuiet(patchQuotesCore);
   };
 
   /* ── F9: 탭 간 BroadcastChannel 시세 공유 ────────────────────── */
@@ -20002,8 +20128,9 @@
       }
       if (mobile) {
         if (V50.fold[id] === undefined) V50.fold[id] = true;
-        el.classList.toggle("v50-sec-folded", !!V50.fold[id]);
-      } else {
+        var wantFold = !!V50.fold[id];
+        if (el.classList.contains("v50-sec-folded") !== wantFold) el.classList.toggle("v50-sec-folded", wantFold);
+      } else if (el.classList.contains("v50-sec-folded")) {
         el.classList.remove("v50-sec-folded");
       }
     });
@@ -20013,8 +20140,11 @@
     qsa(".v50-fold-btn").forEach(function (b) {
       var el = b.closest("section, .panel");
       var folded = el && el.classList.contains("v50-sec-folded");
-      b.textContent = folded ? "펼치기 ▾" : "접기 ▴";
-      b.setAttribute("aria-expanded", String(!folded));
+      // v75 — 같은 문구면 다시 쓰지 않는다(postRender 마다 11개 버튼 textContent·aria 변경 → DOM 변이 폭주).
+      var txt = folded ? "펼치기 ▾" : "접기 ▴";
+      if (b.textContent !== txt) b.textContent = txt;
+      var ae = String(!folded);
+      if (b.getAttribute("aria-expanded") !== ae) b.setAttribute("aria-expanded", ae);
     });
   }
   function rowFold() {
@@ -20038,9 +20168,10 @@
         old.addEventListener("click", function (e) { e.stopPropagation(); V50.rowExp[id] = !V50.rowExp[id]; old.remove(); rowFold(); });
         box.insertAdjacentElement("afterend", old);
       }
-      if (old) old.textContent = exp ? "접기 ▴" : "+ " + (rows.length - 2) + "종목 더 보기";
+      if (old) { var rtxt = exp ? "접기 ▴" : "+ " + (rows.length - 2) + "종목 더 보기"; if (old.textContent !== rtxt) old.textContent = rtxt; }
     });
   }
+  V50.rowFoldNow = rowFold;   // v75 — renderAll 직후 숨김을 바로 적용해 모바일 카드가 잠깐 펼쳐졌다 접히지 않게
 
   /* ── M34: 스크롤 시 1행 sticky 계좌 칩 바 ─────────────────────── */
   function ensureAcctBar() {

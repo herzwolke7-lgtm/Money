@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Money / Dashboard 라이브 하네스 v68 — 전수 클릭·시각·수치·계약 검증기.
+"""Money / Dashboard 라이브 하네스 v75 — 전수 클릭·시각·수치·계약 + CLS/롱태스크(들썩거림·렉) 검증기.
 
 실행 그래프(그래프 엔지니어링):
   [Node 1: 정적/SW 계약 검사]  — sw.js·index.html·dashboard.html·money-app.js 버전/캐시 일치,
@@ -14,6 +14,8 @@
   [Node 3: Dashboard 동적 검사 × 6컨텍스트] — 부팅·재방문, 홈/차트/보유/젠포트 세그,
         자산추이 차트 툴팁·기간 버튼·지표, 보유 행→상세 시트, 계좌 필터(PC 탭/모바일 시트),
         툴바(도움말·알림 로그·금액 가리기)
+  [Node 3.5: 안정성 관측 × PC_dark·M844_dark × 2페이지] — 부팅 후 18초 관측:
+        layout-shift CLS=0 · 섹션 Y/높이 변동 0px · longtask 0 · index renderAll 0 / dashboard 보유목록 재렌더 0
   [Node 4: SHIP / DO-NOT-SHIP 판정]
 
 외부 네트워크(OKX WebSocket, 시세 중계 Worker 등) 차단·502 는 '외부 제약'으로 따로 세고
@@ -31,6 +33,10 @@ import urllib.request
 from playwright.sync_api import sync_playwright
 
 BASE_URL = "https://herzwolke7-lgtm.github.io/Money/"
+
+# v75 — CLS·Long Task(들썩거림·렉) 관측은 대표 2컨텍스트(PC 다크 · 모바일 844 다크)에서 18초씩 본다.
+STABILITY_VIEWS = {"PC_dark", "M844_dark"}
+STABILITY_SECS = 18
 
 VIEWS = [
     ("PC_dark",    {"width": 1440, "height": 900}, "dark"),
@@ -151,6 +157,47 @@ NUM_JS = r"""
   const amts = ['allocKwAmt','allocIsaAmt','allocTossAmt','allocMiraeAmt','allocOkxAmt'].map((id) => num(txt(id))).filter((v) => v != null);
   out.allocSum = amts.length ? amts.reduce((a, b) => a + b, 0) : null;
   return out;
+}
+"""
+
+# v75 — Core Web Vitals(CLS) + Long Task(렉) + Y좌표·높이 변동(들썩거림) 실시간 관측기.
+#   부팅이 끝난 뒤 설치해 5초 시세 틱·30초/60초 자동 갱신을 지켜보며 잰다.
+STAB_INSTALL_JS = r"""
+() => {
+  const S = window.__stab = { cls: 0, clsList: [], shifts: [], maxY: 0, maxH: 0, longtasks: [], slowFrames: 0, frames: 0, mut: 0, renderAll: 0, rowRebuild: 0 };
+  const SEL = ['header', '.topbar', '.live-strip', '#tkView', '#heroCard', '.hero', '#heroSparkBox', '#totalVal', '#periodPnl', '#kpiGrid', '#acctCard', '#kiwoomCard', '#isaCard', '#tossCard', '#miraeCard', '#okxCard', '#perfCard', '#divCard', '#genportSection', '#xrayCard', '#accts', '#rows', '#chartWrap', '#gpList', '#insp', '#home', '#segTabs'];
+  const snap = () => {
+    const o = { _sy: Math.round(window.scrollY), _bh: Math.round(document.body.scrollHeight) };
+    SEL.forEach((s, i) => { const el = document.querySelector(s); if (!el) return; const r = el.getBoundingClientRect(); o[i] = [Math.round(r.top * 10) / 10, Math.round(r.height * 10) / 10]; });
+    return o;
+  };
+  let base = snap();
+  const cmp = (why) => {
+    const cur = snap();
+    for (const k in cur) {
+      const a = base[k], b = cur[k];
+      if (k[0] === '_') { if (a !== b) S.shifts.push({ why, k, a, b }); continue; }
+      if (!a || !b) { if (a || b) S.shifts.push({ why, k, a, b }); continue; }
+      const dy = Math.abs(a[0] - b[0]), dh = Math.abs(a[1] - b[1]);
+      if (dy > S.maxY) S.maxY = dy;
+      if (dh > S.maxH) S.maxH = dh;
+      if (dy >= 1 || dh >= 1) S.shifts.push({ why, k, a, b });
+    }
+    base = cur;
+    S.shifts = S.shifts.slice(-40);
+  };
+  let last = performance.now();
+  (function raf(t) { const dt = t - last; last = t; S.frames++; if (dt > 50) S.slowFrames++; requestAnimationFrame(raf); })(performance.now());
+  try { new PerformanceObserver(l => { for (const e of l.getEntries()) if (!e.hadRecentInput) { S.cls += e.value; S.clsList.push(+e.value.toFixed(4)); } }).observe({ type: 'layout-shift' }); } catch (e) {}
+  try { new PerformanceObserver(l => { for (const e of l.getEntries()) S.longtasks.push(Math.round(e.duration)); }).observe({ type: 'longtask' }); } catch (e) {}
+  const mo = new MutationObserver(ms => {
+    S.mut += ms.length;
+    for (const m of ms) if (m.type === 'childList' && m.target && m.target.id === 'rows' && (m.removedNodes || []).length > 3) S.rowRebuild++;
+    cmp('mut');
+  });
+  mo.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'style', 'hidden', 'data-v', 'data-px', 'data-arr', 'aria-expanded'] });
+  if (window.renderAll && !window.renderAll.__stab) { const o = window.renderAll; window.renderAll = function () { S.renderAll++; return o.apply(this, arguments); }; window.renderAll.__stab = 1; }
+  return true;
 }
 """
 
@@ -304,6 +351,41 @@ class Runner:
                 self.fail(f"[{label}] 모바일 독 가시성 이상 @{state}: {dr}")
         return d
 
+    def stability(self, page, label, kind, secs=STABILITY_SECS):
+        """v75 — 5초 틱·자동 갱신 중 CLS=0 · Y/H 변동 0px · 롱태스크 0 · 불필요한 전체 렌더 0."""
+        if label not in STABILITY_VIEWS:
+            return
+        page.wait_for_timeout(4500)   # 첫 차트·뉴스 자리 잡기까지 기다린 뒤 관측
+        try:
+            page.evaluate(STAB_INSTALL_JS)
+        except Exception as e:
+            self.fail(f"[{label}] {kind} v75 안정성 관측기 설치 실패: {str(e)[:120]}")
+            return
+        page.wait_for_timeout(int(secs * 1000))
+        try:
+            s = page.evaluate("() => window.__stab")
+        except Exception as e:
+            self.fail(f"[{label}] {kind} v75 안정성 결과 읽기 실패: {str(e)[:120]}")
+            return
+        cls = round(float(s.get("cls") or 0), 5)
+        maxy, maxh = float(s.get("maxY") or 0), float(s.get("maxH") or 0)
+        shifts, lt = s.get("shifts") or [], s.get("longtasks") or []
+        slow = int(s.get("slowFrames") or 0)
+        ra, rr = int(s.get("renderAll") or 0), int(s.get("rowRebuild") or 0)
+        if cls > 0.001:
+            self.fail(f"[{label}] {kind} v75 {secs}s 관측 CLS {cls:.4f} > 0.001: {s.get('clsList')[:5]}")
+        if maxy > 0.5 or maxh > 0.5 or shifts:
+            self.fail(f"[{label}] {kind} v75 {secs}s 관측 레이아웃 들썩 {len(shifts)}건 · maxY {maxy}px · maxH {maxh}px: {shifts[:2]}")
+        if lt:
+            self.fail(f"[{label}] {kind} v75 {secs}s 관측 롱태스크 {len(lt)}건: {lt[:5]}")
+        if kind == "index" and ra > 0:
+            self.fail(f"[{label}] index v75 관측 중 불필요한 renderAll {ra}회")
+        if kind == "dash" and rr > 0:
+            self.fail(f"[{label}] dashboard v75 관측 중 보유목록 전체 재렌더 {rr}회")
+        self.checks.append(
+            f"[{label}] {kind} v75 안정성 {secs}s: CLS={cls} · Y변동 max {maxy}px · H변동 max {maxh}px · 들썩 {len(shifts)}건 · 롱태스크 {len(lt)}건 · 느린프레임 {slow} · mut {s.get('mut')} · renderAll {ra} · rowRebuild {rr}"
+        )
+
     def click_text(self, page, sel, text, wait=250):
         ok = page.evaluate(
             "([sel,t])=>{const b=[...document.querySelectorAll(sel)].find(x=>(x.innerText||x.textContent||'').replace(/\\s+/g,' ').trim().includes(t)); if(!b) return false; b.click(); return true;}",
@@ -403,6 +485,9 @@ class Runner:
             self.checks.append(f"[{label}] v69 키움 실시간 full={il['hasFull']} at={il['rawAt']} 종목 화면 {il['kwRows']}/파일 {len(live_names)} 누락 {len(missing)}")
         except Exception as e:
             self.fail(f"[{label}] kiwoom_live.json 반영 검증 실패: {str(e)[:140]}")
+
+        # ── v75 — 5초 시세 틱·자동 갱신 중 CLS·들썩거림·렉 관측 ──
+        self.stability(page, label, "index")
 
         # ── 탭 순회 ──
         def main_tab(key):
@@ -750,6 +835,8 @@ class Runner:
         except Exception as e:
             self.fail(f"[{label}] dashboard kiwoom_live.json 반영 검증 실패: {str(e)[:140]}")
 
+        # ── v75 — 5초 시세 틱·60초 자동 갱신 중 CLS·들썩거림·렉 관측 ──
+        self.stability(page, label, "dash")
 
         # 세그먼트: 홈 → 차트 → 보유 → 젠포트
         for seg in ("chart", "hold", "gp", "home"):
@@ -854,7 +941,7 @@ def main():
             print("FAIL:", f)
         print(f"VERDICT: DO-NOT-SHIP ({len(runner.failures)} failures)")
         return 1
-    print("VERDICT: SHIP (0 failures · static/SW · 6 viewports × index+dashboard · tabs/계좌/기간/차트/모달/팔레트/수치/1원산식)")
+    print("VERDICT: SHIP (0 failures · static/SW · 6 viewports × index+dashboard · tabs/계좌/기간/차트/모달/팔레트/수치/1원산식 · v75 CLS=0/들썩 0px/롱태스크 0)")
     return 0
 
 

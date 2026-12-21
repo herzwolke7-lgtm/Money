@@ -3423,20 +3423,28 @@
       b.classList.add("spin");
       setTimeout(function () { b.classList.remove("spin"); }, 620);
     }
-    // B14 — 487KB 잔고·1.2MB 자산 파일은 HTTP 재검증(ETag)으로 받는다: 바뀌지 않았으면 서버가 304,
-    //        본문은 오지 않는다(매분 새로 읽어도 트래픽 거의 0). 부분 수신은 partialKw 가 막는다.
-    Promise.all([getJSONReval("data.json"), getJSONReval("kiwoom_live.json"), getJSON("genport_live.json")])
+    // B14 — 큰 파일은 HTTP 재검증(ETag)으로 받는다. v75 — kiwoom_live.json 은
+    //   GitHub Pages CDN 지연(1~3분)을 피해 raw.githubusercontent.com 과 updated_at 을 비교해 최신본을 쓴다.
+    Promise.all([getJSONReval("data.json"), MC.fetchNewestJSON ? MC.fetchNewestJSON("kiwoom_live.json") : getJSONReval("kiwoom_live.json"), getJSON("genport_live.json")])
       .then(function (r) {
         if (r[0]) S.payload = r[0];
         if (r[1] && !partialKw(r[1])) S.KW = r[1];
         if (r[2]) S.GP = r[2];
         if (NT.on && r[1]) ntApplyKw(r[1]);   // 새로고침이 이미 읽은 잔고로 체결 감지(추가 다운로드 없음)
-        applyArchive();                      // 매분 새 data.json 으로 갈아도 합쳐 둔 과거분이 유지되게
-        renderAll();
-        scheduleArchive();
+        // v75 — 파일 시각이 하나도 안 바뀌었으면 전체 재렌더를 건너뛴다(60초마다 화면 들썩·렉 방지).
+        var sig = fileSig();
+        if (sig !== S.fileSig) {
+          S.fileSig = sig;
+          applyArchive();                    // 매분 새 data.json 으로 갈아도 합쳐 둔 과거분이 유지되게
+          renderAll();
+          scheduleArchive();
+          if (S.sel) { if (S.bars === "day") loadCandles(S.sel, true); else loadIntraday(S.sel, true); }
+        }
         poll();
-        if (S.sel) { if (S.bars === "day") loadCandles(S.sel, true); else loadIntraday(S.sel, true); }
       });
+  }
+  function fileSig() {
+    return [S.payload && S.payload.updated_at, S.KW && S.KW.updated_at, S.GP && S.GP.updated_at].join("|");
   }
   function setPv(on) {
     S.pv = !!on;
@@ -4755,10 +4763,11 @@
     bindPull();
     bindInspSwipe();
     // B17 — 첫 페인트엔 핵심 3파일만(약 1.75MB). seo/notes/lottery(1.5MB)는 렌더 뒤 지연 로드.
-    Promise.all([getJSONReval("data.json"), getJSONReval("kiwoom_live.json"), getJSON("genport_live.json")])
+    Promise.all([getJSONReval("data.json"), MC.fetchNewestJSON ? MC.fetchNewestJSON("kiwoom_live.json") : getJSONReval("kiwoom_live.json"), getJSON("genport_live.json")])
       .then(function (r) {
         S.payload = r[0]; S.KW = r[1]; S.GP = r[2];
         if (r[1] && partialKw(r[1])) S.KW = null;
+        S.fileSig = fileSig();
         renderAll();
         bind();
         bindV43();

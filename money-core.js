@@ -97,6 +97,35 @@
     });
   };
 
+  /* ── 실시간 동기화 파일 최신본 고르기 (v75) ───────────────────────────
+     자동매매 PC 가 1분마다 올리는 kiwoom_live.json 은 GitHub Pages CDN 빌드가
+     1~3분 늦게 따라온다. raw.githubusercontent.com 은 커밋 즉시 반영되므로
+     같은 도메인 파일(./name)과 raw 를 함께 받아 updated_at 이 더 새로운 쪽을 채택한다. */
+  MC.RAW_BASE = "https://raw.githubusercontent.com/herzwolke7-lgtm/Money/main/";
+  MC.stampMs = function (s) {
+    var m = String(s || "").match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+    return m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]).getTime() : 0;
+  };
+  MC.fetchJSONBust = function (url, cacheMode) {
+    var sep = url.indexOf("?") >= 0 ? "&" : "?";
+    return fetch(url + sep + "t=" + Date.now(), { cache: cacheMode || "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; });
+  };
+  /* 같은 이름의 파일을 Pages 와 raw 에서 동시에 받아 updated_at 최신본을 돌려준다. */
+  MC.fetchNewestJSON = function (name) {
+    return Promise.all([
+      MC.fetchJSONBust("./" + name, "no-store"),
+      MC.RAW_BASE ? fetch(MC.RAW_BASE + name + "?t=" + Date.now(), { cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }) : null
+    ]).then(function (arr) {
+      var a = arr[0], b = arr[1];
+      if (!a) return b || null;
+      if (!b) return a;
+      return MC.stampMs(b.updated_at) > MC.stampMs(a.updated_at) ? b : a;
+    });
+  };
+
   /* ── 테마 상태 — 한 키로 통일 (기존 money.theme → money-theme 이전) ──── */
   MC.THEME_KEY = "money-theme";
   MC.THEME_LEGACY = ["money.theme"];
