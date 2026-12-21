@@ -60,7 +60,7 @@
  *    복원(날짜별 순액·1만원 미만 제외·SVG getBBox 겹침 0), 대시보드 종목 인스펙터 상단에 오늘 등락금액·등락률과
  *    평단 대비 평가손익 표시.
  */
-const VERSION = "money-v71-nocache";
+const VERSION = "money-v73-nocache";
 
 self.addEventListener("install", (e) => {
   self.skipWaiting();
