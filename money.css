@@ -5288,8 +5288,9 @@
 
     /* ── 31 — 뉴스·공시 인디케이터 ─────────────────────────────── */
     .v17-news-badge {
-      /* v75 — 종목명 줄 높이(약 19px) 안에 맞춰 뉴스 배지가 늦게 붙어도 행 높이가 커지지 않게(CLS 0) */
-      display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 18px; min-height: 0; min-width: 44px; padding: 0 6px; margin-left: 5px;
+      /* v75 — 종목명 줄 높이(약 19px) 안에 맞춰 뉴스 배지가 늦게 붙어도 행 높이가 커지지 않게(CLS 0).
+         자리 표시(뉴스 00)와 실제 배지(뉴스 8)의 폭을 같게 고정해 줄바꿈이 바뀌지 않는다. */
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 18px; min-height: 0; width: 48px; padding: 0; margin-left: 5px;
       border-radius: 5px; border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
       background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--accent);
       font-size: 10px; font-weight: 700; letter-spacing: .01em; cursor: pointer; font-family: inherit;

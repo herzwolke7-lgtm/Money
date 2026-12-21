@@ -1533,6 +1533,9 @@
         });
         // 히어로 숫자와 '기준 → 현재'가 몇 원씩 어긋나지 않게, 지금 계좌 합으로 기간 요약을 다시 계산한다.
         syncPeriodSummaryNow();
+        // v75 — 첫 렌더 전에 종목코드 사전을 먼저 만든다. 그래야 미국 종목(미래에셋)도 첫 페인트부터
+        //   스파크라인·뉴스 배지 자리를 잡아 두어, 첫 차트 도착 뒤 renderAll 때 행 높이가 17px씩 튀지 않는다.
+        try { qtBuildMap(); } catch (e) { MC.warn("qtBuildMap(부팅)", e); }
         renderAll();
         // 매매일지는 그 탭을 열 때 setMode가 그린다 — 첫 화면에서 숨은 탭을 미리 그리지 않는다.
         if (currentMode === "journal") renderJournal();
