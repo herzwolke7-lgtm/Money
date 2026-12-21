@@ -451,7 +451,14 @@ class Runner:
 
         # ── v69 — 키움 실시간: 경량 요약본이 아니라 kiwoom_live.json 전체를 읽어 화면에 반영하는지 ──
         try:
+            # v75 — 상세보기·대시보드처럼 Pages 와 raw 중 updated_at 이 더 새로운 파일을 기준으로 본다
             kl = json.loads(fetch(self.base, "kiwoom_live.json", timeout=25))
+            try:
+                kl_raw = json.loads(fetch("https://raw.githubusercontent.com/", "herzwolke7-lgtm/Money/main/kiwoom_live.json", timeout=25))
+                if str(kl_raw.get("updated_at") or "") > str(kl.get("updated_at") or ""):
+                    kl = kl_raw
+            except Exception:
+                pass
             live_at = str(kl.get("updated_at") or "")
             live_names = [str(s.get("name") or "") for s in ((kl.get("kiwoom") or {}).get("stocks") or [])]
             il = page.evaluate("""()=>({
@@ -815,7 +822,14 @@ class Runner:
 
         # ── v69 — 키움 실시간(kiwoom_live.json) updated_at·보유 종목 수가 dashboard 화면에 반영 ──
         try:
+            # v75 — Pages CDN 지연을 피해 raw 쪽이 더 새로우면 그 파일을 기준으로 기대값을 잡는다
             kl = json.loads(fetch(self.base, "kiwoom_live.json", timeout=25))
+            try:
+                kl_raw = json.loads(fetch("https://raw.githubusercontent.com/", "herzwolke7-lgtm/Money/main/kiwoom_live.json", timeout=25))
+                if str(kl_raw.get("updated_at") or "") > str(kl.get("updated_at") or ""):
+                    kl = kl_raw
+            except Exception:
+                pass
             dj = json.loads(fetch(self.base, "data.json", timeout=25))
             live_at = str(kl.get("updated_at") or "")
             data_at = str(dj.get("updated_at") or "")
