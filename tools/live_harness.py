@@ -355,7 +355,12 @@ class Runner:
         """v75 — 5초 틱·자동 갱신 중 CLS=0 · Y/H 변동 0px · 롱태스크 0 · 불필요한 전체 렌더 0."""
         if label not in STABILITY_VIEWS:
             return
-        page.wait_for_timeout(4500)   # 첫 차트·뉴스 자리 잡기까지 기다린 뒤 관측
+        # v75 — 부팅 직후의 첫 시세·첫 차트 렌더를 기다린 뒤(안정 상태)부터 18초를 관측한다.
+        if kind == "index":
+            self.wait_fn(page, "()=>window.__qt && Object.keys(window.__qt.charts||{}).length>0 && document.querySelectorAll('#portfolioView .h-spark:not(.is-empty)').length>0 && document.querySelectorAll('#portfolioView .holding-row .h-day').length>0", 20000)
+        else:
+            self.wait_fn(page, "()=>document.querySelectorAll('#chart path').length>0 && document.querySelectorAll('#rows .row[data-code]').length>0", 15000)
+        page.wait_for_timeout(2000)   # 첫 차트·뉴스 자리 잡기까지 기다린 뒤 관측
         try:
             page.evaluate(STAB_INSTALL_JS)
         except Exception as e:
