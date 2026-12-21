@@ -1,5 +1,5 @@
 {
-    "updated_at":  "2026-12-21 14:07",
+    "updated_at":  "2026-12-21 14:08",
     "kw_transfers_isa":  [
                              {
                                  "source":  "키움ISA",
@@ -1046,9 +1046,9 @@
                      ],
     "history_at":  "2026-12-21 14:01",
     "kiwoom_isa":  {
-                       "tot_prft_rt":  1.59,
+                       "tot_prft_rt":  1.57,
                        "ord_alow_krw":  0,
-                       "total_est_krw":  102045,
+                       "total_est_krw":  102020,
                        "stocks":  [
                                       {
                                           "pl":  865,
@@ -1060,31 +1060,31 @@
                                           "rt":  5.04
                                       },
                                       {
-                                          "pl":  590,
+                                          "pl":  585,
                                           "name":  "TIGER 미국S\u0026P500",
                                           "qty":  1,
                                           "avg":  23600,
-                                          "evlt":  24190,
-                                          "cur":  24190,
-                                          "rt":  2.5
+                                          "evlt":  24185,
+                                          "cur":  24185,
+                                          "rt":  2.48
                                       },
                                       {
-                                          "pl":  1175,
+                                          "pl":  1170,
                                           "name":  "KODEX 미국나스닥100",
                                           "qty":  1,
                                           "avg":  23480,
-                                          "evlt":  24655,
-                                          "cur":  24655,
-                                          "rt":  5
+                                          "evlt":  24650,
+                                          "cur":  24650,
+                                          "rt":  4.98
                                       },
                                       {
-                                          "pl":  -755,
+                                          "pl":  -765,
                                           "name":  "ACE KRX금현물",
                                           "qty":  1,
                                           "avg":  22550,
-                                          "evlt":  21795,
-                                          "cur":  21795,
-                                          "rt":  -3.35
+                                          "evlt":  21785,
+                                          "cur":  21785,
+                                          "rt":  -3.39
                                       },
                                       {
                                           "pl":  -285,
@@ -1099,10 +1099,10 @@
                        "cash_krw":  140,
                        "d2_deposit_krw":  140,
                        "tot_pur_krw":  100310,
-                       "tot_evlt_krw":  101900,
+                       "tot_evlt_krw":  101880,
                        "account":  "6689-0572",
                        "deposit_krw":  140,
-                       "tot_pl_krw":  1590
+                       "tot_pl_krw":  1570
                    },
     "kw_isa_total_realized_pl":  -141737,
     "kiwoom_isa_error":  null,
@@ -5718,36 +5718,27 @@
                    ],
     "kw_total_realized_pl":  -706106,
     "kiwoom":  {
-                   "tot_prft_rt":  1.6,
+                   "tot_prft_rt":  -2.89,
                    "ord_alow_krw":  0,
-                   "total_est_krw":  6264352,
+                   "total_est_krw":  6231649,
                    "stocks":  [
                                   {
-                                      "pl":  -35736,
+                                      "pl":  -40926,
                                       "name":  "넥스아이",
                                       "qty":  260,
                                       "avg":  5445,
-                                      "evlt":  1383200,
-                                      "cur":  5320,
-                                      "rt":  -2.52
-                                  },
-                                  {
-                                      "pl":  208309,
-                                      "name":  "*삼미금속",
-                                      "qty":  919,
-                                      "avg":  10169,
-                                      "evlt":  9575980,
-                                      "cur":  10420,
-                                      "rt":  2.23
+                                      "evlt":  1378000,
+                                      "cur":  5300,
+                                      "rt":  -2.89
                                   }
                               ],
                    "cash_krw":  7332,
-                   "d2_deposit_krw":  1564,
-                   "tot_pur_krw":  10761450,
-                   "tot_evlt_krw":  10959180,
+                   "d2_deposit_krw":  4856605,
+                   "tot_pur_krw":  1415760,
+                   "tot_evlt_krw":  1378000,
                    "account":  "5280-4774",
                    "deposit_krw":  7332,
-                   "tot_pl_krw":  172573
+                   "tot_pl_krw":  -40926
                },
     "trades":  [
                    {
