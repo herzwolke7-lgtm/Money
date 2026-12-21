@@ -212,9 +212,15 @@ def _js_balance(text):
 
 
 def check_chunks():
-    """v61 코드 스플리팅 — 청크 존재 · 문법(괄호) · stub↔구현 정합."""
+    """v61 코드 스플리팅 — 청크 존재 · 문법(괄호) · stub↔구현 정합.
+    v70: 440e3b91 복원으로 단일 파일 구조(chunks/ 없음, money-app.js 에 var G 없음)로 돌아갔으므로
+    두 구조 중 하나만 맞으면 통과시킨다(단일 구조에서 청크 검사는 건너뛴다)."""
     app = read("money-app.js")
+    cdir = os.path.join(ROOT, "chunks")
     m = re.search(r"var G = (\[.*?\]);\n", app)
+    if not os.path.isdir(cdir) and not m:
+        warns.append("단일 파일 구조(v70 복원): chunks/ 청크 검사 건너뜀")
+        return
     if not m:
         fails.append("money-app.js: 청크 stub 목록(var G) 없음")
         return
@@ -224,7 +230,6 @@ def check_chunks():
         fails.append(f"money-app.js stub 목록 파싱 실패: {e}")
         return
     impl = {}
-    cdir = os.path.join(ROOT, "chunks")
     if not os.path.isdir(cdir):
         fails.append("chunks/ 디렉터리 없음")
         return
@@ -371,7 +376,8 @@ def check_sw():
     sw = read("sw.js")
     if "self.skipWaiting()" not in sw:
         fails.append("sw.js: install 시 self.skipWaiting() 누락 (새 버전 배너 반복 노출 위험)")
-    if "swReloadBar" in read("chunks/tab-portfolio.js") and "document.createElement(\"div\")" in read("chunks/tab-portfolio.js"):
+    tp = os.path.join(ROOT, "chunks/tab-portfolio.js")
+    if os.path.exists(tp) and "swReloadBar" in read("chunks/tab-portfolio.js") and "document.createElement(\"div\")" in read("chunks/tab-portfolio.js"):
         # swBannerShow 안이 비워져 있으면 안전, 만약 createElement가 다시 들어가면 경고
         m = re.search(r"function swBannerShow\b[\s\S]*?\n\}", read("chunks/tab-portfolio.js"))
         if m and "createElement" in m.group(0):

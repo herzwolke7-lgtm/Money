@@ -108,7 +108,7 @@
         var old = localStorage.getItem(legacy[i]);
         if (old != null && old !== "") { localStorage.setItem(canon, old); return old; }
       }
-    } catch (e) { MC.warn("money-core.js:111 global", e); }
+    } catch (e) {}
     return null;
   };
   MC.themeGet = function () {
@@ -119,8 +119,8 @@
     if (t !== "light" && t !== "dark") return;
     try {
       localStorage.setItem(MC.THEME_KEY, t);
-      MC.THEME_LEGACY.forEach(function (k) { try { localStorage.setItem(k, t); } catch (e) { MC.warn("money-core.js:122 global", e); } });
-    } catch (e) { MC.warn("money-core.js:123 global", e); }
+      MC.THEME_LEGACY.forEach(function (k) { try { localStorage.setItem(k, t); } catch (e) {} });
+    } catch (e) {}
   };
 
   /* ── 프라이버시(금액 가리기) — 한 키로 통일 (money.pv.v1, "1"/"0") ───── */
@@ -133,14 +133,14 @@
       if (localStorage.getItem("money.privacy.v1") === "on") return true;
       if (localStorage.getItem("money.privacy.v1") === "off") return false;
       if (localStorage.getItem("money.pv") === "1") return true;
-    } catch (e) { MC.warn("money-core.js:136 global", e); }
+    } catch (e) {}
     return false;
   };
   MC.pvSet = function (on) {
     try {
       localStorage.setItem(MC.PV_KEY, on ? "1" : "0");
       localStorage.setItem("money.privacy.v1", on ? "on" : "off");
-    } catch (e) { MC.warn("money-core.js:143 global", e); }
+    } catch (e) {}
   };
 
 
@@ -155,51 +155,6 @@
       parts.push(a && a.message ? a.message : String(a));
     }
     g.__jsWarn.push(parts.join(" "));
-  };
-
-
-  /* ── 단일 타이머 스케줄러 ─────────────────────────────────────────────
-     페이지의 모든 반복 작업(시계·시세 폴링·카운트다운·상태 점검 …)을 한 틱 위에서 돌린다.
-     · 한 개의 네이티브 setInterval(100ms)만 쓰고, 각 작업은 자기 주기(ms)가 되면 실행한다.
-     · document.hidden 이면 반복 작업을 쉬고, 다시 보이면 즉시 한 번 따라잡는다.
-     · MC.timers 로 등록된 작업 목록·마지막 실행 시각을 들여다볼 수 있다(진단·검증용). */
-  MC.timers = [];
-  MC._tickTimer = null;
-  MC.every = function (name, ms, fn, opts) {
-    opts = opts || {};
-    var t = { name: name, ms: Math.max(50, Number(ms) || 1000), fn: fn, last: 0, running: false, dead: false, hidden: opts.hidden === true };
-    MC.timers.push(t);
-    MC._ensureTick();
-    return t;
-  };
-  MC.offTimer = function (t) {
-    if (!t) return;
-    if (typeof t === "string") { MC.timers.forEach(function (x) { if (x.name === t) x.dead = true; }); return; }
-    t.dead = true;
-  };
-  MC._pulse = function (force) {
-    var now = Date.now(), hidden = document.hidden;
-    var list = MC.timers;
-    for (var i = list.length - 1; i >= 0; i--) {
-      if (list[i].dead) { list.splice(i, 1); continue; }
-    }
-    for (var j = 0; j < list.length; j++) {
-      var t = list[j];
-      if (t.running) continue;
-      if (hidden && !t.hidden) continue;
-      if (!force && now - t.last < t.ms) continue;
-      t.last = now; t.running = true;
-      try { t.fn(); } catch (e) { MC.warn("timer " + t.name, e); } finally { t.running = false; }
-    }
-    if (!MC.timers.length && MC._tickTimer) { clearInterval(MC._tickTimer); MC._tickTimer = null; }
-  };
-  MC._ensureTick = function () {
-    if (MC._tickTimer) return;
-    MC._tickTimer = setInterval(function () { MC._pulse(false); }, 100);
-    if (!MC._visBound) {
-      MC._visBound = true;
-      document.addEventListener("visibilitychange", function () { if (!document.hidden) MC._pulse(true); });
-    }
   };
 
   /* ── 부팅 단계 등록 ──────────────────────────────────────────────────
@@ -227,7 +182,7 @@
   };
   /* 자료 파일(worklog.json 등)을 부팅 전에 기다린다 — 늦어도 2.5초 뒤엔 화면을 띄운다. */
   MC.bootWaiters = [];
-  MC.waitBoot = function (p) { MC.bootWaiters.push(Promise.resolve(p).catch(function (er) { MC.warn("promise catch", er); })); };
+  MC.waitBoot = function (p) { MC.bootWaiters.push(Promise.resolve(p).catch(function () {})); };
   MC._runBoot = function () {
     if (MC._booted) return;
     MC._booted = true;
@@ -242,265 +197,5 @@
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", MC._runBoot, { once: true });
   else MC._runBoot();
-
-  /* ══════════════════════════════════════════════════════════════════════
-     v61 공통 — 안전 저장소 · 인앱 알림 · API 타임아웃/재시도/서킷브레이커 ·
-     부분 패치 헬퍼 · 진단 패널 · 키보드 단축키 안내 · 포커스 트랩
-     ══════════════════════════════════════════════════════════════════════ */
-  MC.store = {
-    get: function (k, d) {
-      try { var v = localStorage.getItem(k); return v == null ? (d === undefined ? null : d) : v; }
-      catch (e) { MC.warn("store get", e); return d === undefined ? null : d; }
-    },
-    set: function (k, v) {
-      try { localStorage.setItem(k, v); return true; }
-      catch (e) { MC.warn("store set (quota/private)", e); return false; }
-    },
-    remove: function (k) {
-      try { localStorage.removeItem(k); return true; }
-      catch (e) { MC.warn("store remove", e); return false; }
-    },
-    json: function (k, d) {
-      var v = MC.store.get(k);
-      if (v == null) return d;
-      try { return JSON.parse(v); } catch (e) { MC.warn("store json", e); return d; }
-    }
-  };
-
-  /* 이전 innerHTML 과 같으면 다시 쓰지 않는다 — 5초 시세 틱의 재파싱·깜빡임 방지 */
-  MC.html = function (el, html) {
-    if (!el) return false;
-    if (el.__mcH === html) return false;
-    el.__mcH = html;
-    el.innerHTML = html;
-    return true;
-  };
-
-  /* 인앱 모달(alert/confirm 대체) — 브라우저 기본 창을 쓰지 않는다 */
-  MC.ui = (function () {
-    function ov() {
-      var o = document.getElementById("mcUiVeil");
-      if (o) return o;
-      o = document.createElement("div");
-      o.id = "mcUiVeil";
-      o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true");
-      o.style.cssText = "position:fixed;inset:0;z-index:var(--z-toast,130);display:flex;align-items:center;justify-content:center;background:rgba(10,12,18,.46);padding:18px;";
-      document.body.appendChild(o);
-      o.addEventListener("click", function (e) { if (e.target === o && o.__cancel) o.__cancel(); });
-      document.addEventListener("keydown", function (e) {
-        if (e.key === "Escape" && o.style.display !== "none") { if (o.__cancel) o.__cancel(); else o.style.display = "none"; }
-      });
-      return o;
-    }
-    function box(title, msg, buttons) {
-      var o = ov();
-      o.innerHTML = '<div style="max-width:360px;width:100%;background:var(--surface,#fff);color:var(--ink,#17150f);border-radius:14px;padding:18px 18px 14px;box-shadow:0 18px 48px rgba(0,0,0,.28);font-family:inherit">'
-        + '<div style="font-size:13px;font-weight:800;margin-bottom:6px">' + MC.esc(title) + '</div>'
-        + '<div style="font-size:13px;line-height:1.55;color:var(--ink-2,#55514a);white-space:pre-wrap">' + MC.esc(msg) + '</div>'
-        + '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"></div></div>';
-      var row = o.firstChild.lastChild;
-      buttons.forEach(function (b) {
-        var btn = document.createElement("button");
-        btn.type = "button"; btn.textContent = b.label;
-        btn.style.cssText = "font-size:12px;font-weight:700;padding:8px 14px;border-radius:9px;border:1px solid var(--line-2,#ddd);background:" + (b.primary ? "var(--accent,#232B4A)" : "transparent") + ";color:" + (b.primary ? "#fff" : "var(--ink,#17150f)") + ";cursor:pointer";
-        btn.onclick = function () { o.style.display = "none"; o.__cancel = null; if (b.onClick) b.onClick(); };
-        row.appendChild(btn);
-      });
-      o.style.display = "flex";
-      return o;
-    }
-    return {
-      alert: function (msg, title) { return box(title || "안내", String(msg), [{ label: "확인", primary: true }]); },
-      confirm: function (msg, onOk, onCancel, title) {
-        var o = box(title || "확인", String(msg), [
-          { label: "취소", onClick: onCancel },
-          { label: "확인", primary: true, onClick: onOk }
-        ]);
-        o.__cancel = function () { o.style.display = "none"; o.__cancel = null; if (onCancel) onCancel(); };
-        return o;
-      },
-      close: function () { var o = document.getElementById("mcUiVeil"); if (o) o.style.display = "none"; }
-    };
-  })();
-
-  /* 외부 API 공통 — 타임아웃 · 지수 백오프 재시도 · 서킷브레이커 · 지연 통계 */
-  MC.apiState = {};
-  MC.apiStats = { calls: 0, ok: 0, fail: 0, lastMs: 0, byHost: {} };
-  MC.apiFetch = function (url, opts, cfg) {
-    cfg = cfg || {};
-    var timeout = cfg.timeout || 8000, retries = cfg.retries == null ? 1 : cfg.retries;
-    var host = "self";
-    try { host = new URL(url, location.href).host; } catch (e) { MC.warn("apiFetch url", e); }
-    var st = MC.apiState[host] || (MC.apiState[host] = { fail: 0, openUntil: 0, hit: 0 });
-    var hs = MC.apiStats.byHost[host] || (MC.apiStats.byHost[host] = { calls: 0, ok: 0, fail: 0, ms: 0 });
-    if (st.openUntil > Date.now()) {
-      st.hit++;
-      MC.warn("circuit-open " + host);
-      return Promise.reject(new Error("circuit-open:" + host));
-    }
-    function once(attempt) {
-      var ctl = (typeof AbortController !== "undefined") ? new AbortController() : null;
-      var o = {}; for (var k in (opts || {})) o[k] = opts[k];
-      if (ctl) o.signal = ctl.signal;
-      var t0 = Date.now();
-      var tm = setTimeout(function () { try { if (ctl) ctl.abort(); } catch (e) { MC.warn("abort", e); } }, timeout);
-      hs.calls++; MC.apiStats.calls++;
-      return fetch(url, o).then(function (r) {
-        clearTimeout(tm);
-        if (!r.ok) throw new Error("http " + r.status);
-        st.fail = 0; hs.ok++; MC.apiStats.ok++;
-        hs.ms = Date.now() - t0; MC.apiStats.lastMs = hs.ms;
-        return r;
-      }).catch(function (e) {
-        clearTimeout(tm);
-        hs.fail++; MC.apiStats.fail++;
-        if (attempt < retries) {
-          var wait = 300 * Math.pow(2, attempt);
-          return new Promise(function (res) { setTimeout(res, wait); }).then(function () { return once(attempt + 1); });
-        }
-        st.fail++;
-        if (st.fail >= 3) { st.openUntil = Date.now() + 30000; st.fail = 0; }
-        throw e;
-      });
-    }
-    return once(0);
-  };
-
-  /* 진단 패널 (window.__diag) — 경고 · API 지연 · 캐시/전송량 · 청크 상태 */
-  MC.diagData = function () {
-    var res = (performance && performance.getEntriesByType) ? performance.getEntriesByType("resource") : [];
-    var local = res.filter(function (r) { return r.name.indexOf(location.origin) === 0; });
-    var hits = local.filter(function (r) { return r.transferSize === 0 && r.decodedBodySize > 0; }).length;
-    return {
-      warns: (window.__jsWarn || []).slice(-20),
-      errors: (window.__jsErrors || []).slice(-10),
-      api: JSON.parse(JSON.stringify(MC.apiStats)),
-      chunks: Object.keys(MC.__impl || {}),
-      timers: (MC.timers || []).map(function (t) { return { name: t.name, ms: t.ms, dead: t.dead }; }),
-      resources: { count: res.length, local: local.length, cacheHits: hits, transferKB: Math.round(local.reduce(function (a, r) { return a + (r.transferSize || 0); }, 0) / 1024) },
-      lazyCalled: (window.__lazyLog || []).length
-    };
-  };
-  MC.diagPanel = function () {
-    var el = document.getElementById("mcDiagPanel");
-    if (el) el.remove();
-    var d = MC.diagData();
-    el = document.createElement("div");
-    el.id = "mcDiagPanel";
-    el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "진단 패널");
-    el.style.cssText = "position:fixed;right:12px;bottom:64px;z-index:var(--z-toast,130);width:min(360px,92vw);max-height:70vh;overflow:auto;background:var(--surface,#fff);color:var(--ink,#17150f);border:1px solid var(--line-2,#ddd);border-radius:14px;box-shadow:0 18px 48px rgba(0,0,0,.25);padding:12px 14px;font-size:11.5px;line-height:1.5;font-variant-numeric:tabular-nums";
-    var apiRows = Object.keys(d.api.byHost).map(function (h) {
-      var s = d.api.byHost[h];
-      return '<div>' + MC.esc(h) + ' · 호출 ' + s.calls + ' · 성공 ' + s.ok + ' · 실패 ' + s.fail + ' · 최근 ' + s.ms + 'ms</div>';
-    }).join("") || "<div>외부 API 호출 기록 없음</div>";
-    el.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b>진단 패널 · v61</b>'
-      + '<button type="button" onclick="MC.diagPanel()" style="border:0;background:transparent;font-size:16px;cursor:pointer;color:inherit" aria-label="진단 패널 닫기">×</button></div>'
-      + '<div><b>청크</b> ' + MC.esc(d.chunks.join(", ") || "-") + ' · 지연호출 ' + d.lazyCalled + '</div>'
-      + '<div><b>로컬 전송</b> ' + d.resources.transferKB + 'KB (' + d.resources.local + '건 · 캐시적중 ' + d.resources.cacheHits + ')</div>'
-      + '<div style="margin-top:4px"><b>API 지연</b> 총 ' + d.api.calls + '회 · 성공 ' + d.api.ok + ' · 실패 ' + d.api.fail + ' · 최근 ' + d.api.lastMs + 'ms</div>'
-      + apiRows
-      + '<div style="margin-top:4px"><b>타이머</b> ' + d.timers.length + '개</div>'
-      + '<div style="margin-top:4px"><b>경고 ' + d.warns.length + '</b></div>'
-      + '<div style="max-height:120px;overflow:auto;font-family:monospace;font-size:11px">' + (d.warns.map(function (w) { return MC.esc(w); }).join("<br>") || "없음") + '</div>'
-      + (d.errors.length ? '<div><b>오류</b><br>' + d.errors.map(function (x) { return MC.esc(x); }).join("<br>") + '</div>' : '');
-    document.body.appendChild(el);
-    if (window.__diag && typeof window.__diag === "object") {
-      window.__diag.warns = d.warns.length; window.__diag.api = d.api; window.__diag.chunks = d.chunks; window.__diag.resources = d.resources;
-    }
-    return el;
-  };
-  window.__diagPanel = MC.diagPanel;
-
-  /* 키보드 단축키 안내 (?) — 두 화면 공통 */
-  MC.SHORTCUTS = [
-    ["1 ~ 5", "탭 이동 (투자·매매일지·복권·메모·SEO·작업일지)"],
-    ["/", "통합 검색 (커맨드 팔레트)"],
-    ["R", "새로고침"],
-    ["P", "금액 가리기 (프라이버시)"],
-    ["T", "다크/라이트 테마 전환"],
-    ["?", "이 단축키 안내"]
-  ];
-  MC.showShortcuts = function () {
-    var o = document.getElementById("mcScVeil");
-    if (o) { o.remove(); return; }
-    o = document.createElement("div");
-    o.id = "mcScVeil"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "키보드 단축키");
-    o.style.cssText = "position:fixed;inset:0;z-index:var(--z-toast,130);display:flex;align-items:center;justify-content:center;background:rgba(10,12,18,.46);padding:18px";
-    o.innerHTML = '<div style="max-width:380px;width:100%;background:var(--surface,#fff);color:var(--ink,#17150f);border-radius:14px;padding:18px;box-shadow:0 18px 48px rgba(0,0,0,.28)">'
-      + '<div style="font-size:14px;font-weight:800;margin-bottom:10px">키보드 단축키</div>'
-      + MC.SHORTCUTS.map(function (s) { return '<div style="display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line,#eee);font-size:12.5px"><b style="font-family:monospace">' + MC.esc(s[0]) + '</b><span style="color:var(--ink-2,#55514a)">' + MC.esc(s[1]) + '</span></div>'; }).join("")
-      + '<div style="margin-top:12px;text-align:right"><button type="button" onclick="MC.showShortcuts()" style="font-size:12px;font-weight:700;padding:8px 14px;border-radius:9px;border:0;background:var(--accent,#232B4A);color:#fff;cursor:pointer">닫기</button></div></div>';
-    o.addEventListener("click", function (e) { if (e.target === o) o.remove(); });
-    document.body.appendChild(o);
-    var btn = o.querySelector("button"); if (btn) btn.focus();
-    MC.trapFocus(o, function () { o.remove(); });
-  };
-  MC.bindShortcuts = function (handler) {
-    if (MC._scBound) return; MC._scBound = true;
-    document.addEventListener("keydown", function (e) {
-      if (/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || "")) return;
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
-      if (e.key === "?") { e.preventDefault(); MC.showShortcuts(); return; }
-      if (typeof handler === "function") handler(e);
-    });
-  };
-
-  /* 포커스 트랩 — 모달·드로어 안에서 Tab 이 빠져나가지 않게 */
-  MC.trapFocus = function (el, onEsc) {
-    if (!el) return;
-    var sel = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
-    function onKey(e) {
-      if (!document.body.contains(el)) { document.removeEventListener("keydown", onKey, true); return; }
-      if (e.key === "Escape") { if (onEsc) { e.stopPropagation(); onEsc(); } return; }
-      if (e.key !== "Tab") return;
-      var items = Array.prototype.slice.call(el.querySelectorAll(sel)).filter(function (x) { return x.offsetParent !== null; });
-      if (!items.length) return;
-      var first = items[0], last = items[items.length - 1];
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-    }
-    el.addEventListener("keydown", onKey, true);
-  };
-
-  /* 이벤트 위임·통합 — visibilitychange / resize 를 한 벌로 모은다 */
-  MC._vhHandlers = []; MC._rszHandlers = []; MC._rszTimer = null;
-  MC.onVisible = function (fn) {
-    if (typeof fn !== "function") return;
-    MC._vhHandlers.push(fn);
-    if (!MC._vhBound) {
-      MC._vhBound = true;
-      document.addEventListener("visibilitychange", function () {
-        MC._vhHandlers.forEach(function (h) { if (!document.hidden) { try { h(); } catch (e) { MC.warn("visible handler", e); } } });
-      });
-    }
-  };
-  MC.onResize = function (fn) {
-    if (typeof fn !== "function") return;
-    MC._rszHandlers.push(fn);
-    if (!MC._rszBound) {
-      MC._rszBound = true;
-      window.addEventListener("resize", function () {
-        clearTimeout(MC._rszTimer);
-        MC._rszTimer = setTimeout(function () {
-          MC._rszHandlers.forEach(function (h) { try { h(); } catch (e) { MC.warn("resize handler", e); } });
-        }, 150);
-      });
-    }
-  };
-  MC.delegate = function (root, ev, sel, fn) {
-    root = root || document;
-    if (!root.__mcDel) {
-      root.__mcDel = {};
-      root.addEventListener(ev, function (e) {
-        var list = root.__mcDel[ev] || [];
-        for (var i = 0; i < list.length; i++) {
-          var t = e.target && e.target.closest ? e.target.closest(list[i].sel) : null;
-          if (t && root.contains(t)) { try { list[i].fn(e, t); } catch (err) { MC.warn("delegate " + list[i].sel, err); } }
-        }
-      });
-    }
-    (root.__mcDel[ev] = root.__mcDel[ev] || []).push({ sel: sel, fn: fn });
-  };
-
-    global.MoneyCore = MC;
+  global.MoneyCore = MC;
 })(window);

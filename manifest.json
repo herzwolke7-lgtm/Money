@@ -1,7 +1,7 @@
 {
   "name": "Money · 자산 현황",
   "short_name": "Money",
-  "description": "키움 일반·ISA·토스 연금·미래에셋 웰스테크·OKX 자산과 매매일지, 배당, 복권, SEO·방글이 작업일지를 한 화면에서.",
+  "description": "키움 일반·ISA·토스 연금·OKX 자산과 매매일지, 배당, 복권을 한 화면에서.",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./index.html",
@@ -12,53 +12,8 @@
   "background_color": "#F7F6F3",
   "theme_color": "#232B4A",
   "icons": [
-    {
-      "src": "icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    },
-    {
-      "src": "icon-180.png",
-      "sizes": "180x180",
-      "type": "image/png",
-      "purpose": "any"
-    }
-  ],
-  "display_override": [
-    "standalone",
-    "minimal-ui"
-  ],
-  "categories": [
-    "finance",
-    "productivity"
-  ],
-  "shortcuts": [
-    {
-      "name": "한눈에 대시보드",
-      "short_name": "한눈에",
-      "description": "실시간 총자산·계좌북·보유종목·젠포트 타점을 한눈에",
-      "url": "./dashboard.html",
-      "icons": [
-        {
-          "src": "icon-192.png",
-          "sizes": "192x192",
-          "type": "image/png"
-        }
-      ]
-    }
-  ],
-  "prefer_related_applications": false
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
 }

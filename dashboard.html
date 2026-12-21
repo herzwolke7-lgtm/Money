@@ -32,9 +32,7 @@
 <meta name="description" content="키움 일반·ISA·토스 연금·미래에셋·OKX를 한 화면에서. 실시간 총자산·계좌북·일봉 차트·보유종목·내일 매매 예상·젠포트 타점·BTC 3선·SEO·복권까지 스크롤 없이 봅니다.">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
-<link rel="preload" as="script" href="money-core.js?v=69">
-<link rel="preload" as="script" href="dashboard-app.js?v=69">
-<link rel="stylesheet" href="dashboard.css?v=69">
+<link rel="stylesheet" href="dashboard.css">
 </head>
 <body>
 <div class="app pre">
@@ -42,18 +40,18 @@
   <header class="top">
     <div class="brand"><i></i>MONEY<em>머니 데스크</em></div>
     <div class="mode" id="modeSw" role="group" aria-label="보기 모드">
-      <button type="button" data-view="glance" class="on" aria-pressed="true">한눈에</button>
-      <button type="button" data-view="all" aria-pressed="false">전체</button>
+      <button data-view="glance" class="on" aria-pressed="true">한눈에</button>
+      <button data-view="all" aria-pressed="false">전체</button>
     </div>
     <nav class="tabs desk" id="tabs" aria-label="계좌 필터">
-      <button type="button" class="on" data-acc="all">전체</button>
-      <button type="button" data-acc="kiwoom">키움 일반</button>
-      <button type="button" data-acc="isa">ISA</button>
-      <button type="button" data-acc="toss">토스</button>
-      <button type="button" data-acc="mirae">미래에셋</button>
-      <button type="button" data-acc="okx">OKX</button>
+      <button class="on" data-acc="all">전체</button>
+      <button data-acc="kiwoom">키움 일반</button>
+      <button data-acc="isa">ISA</button>
+      <button data-acc="toss">토스</button>
+      <button data-acc="mirae">미래에셋</button>
+      <button data-acc="okx">OKX</button>
     </nav>
-    <button type="button" class="accbtn" id="accBtn" aria-haspopup="dialog" aria-label="계좌 선택">
+    <button class="accbtn" id="accBtn" aria-haspopup="dialog" aria-label="계좌 선택">
       <span id="accBtnTxt">전체 5계좌</span>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
     </button>
@@ -61,22 +59,22 @@
       <span class="mkt" id="mkt"><b>KRX</b> —</span>
       <span class="clock num" id="clock">--:--:--</span>
       <span class="pill"><i></i><span>실시간 5초</span></span>
-      <button type="button" class="icobtn" id="btnAlertLog" title="알림 센터 (N)" aria-label="알림 센터">
+      <button class="icobtn" id="btnAlertLog" title="알림 센터 (N)" aria-label="알림 센터">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
         <span class="abadge" id="alertBadge" hidden>0</span>
       </button>
-      <button type="button" class="icobtn" id="btnHelp" title="단축키 (?)" aria-label="단축키 도움말">?</button>
-      <button type="button" class="icobtn" id="btnTheme" title="다크/라이트 테마 (T)" aria-label="테마 바꾸기">
+      <button class="icobtn" id="btnHelp" title="단축키 (?)" aria-label="단축키 도움말">?</button>
+      <button class="icobtn" id="btnTheme" title="다크/라이트 테마 (T)" aria-label="테마 바꾸기">
         <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></svg>
         <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.2 8.2 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
       </button>
-      <button type="button" class="icobtn" id="btnPv" aria-pressed="false" title="금액 감추기 (P)" aria-label="금액 감추기">
+      <button class="icobtn" id="btnPv" aria-pressed="false" title="금액 감추기 (P)" aria-label="금액 감추기">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M2 12s3.6-6.4 10-6.4S22 12 22 12s-3.6 6.4-10 6.4S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M3.4 3.4l17.2 17.2"/></svg>
       </button>
-      <button type="button" class="icobtn" id="btnRefresh" title="즉시 새로고침 (R)" aria-label="새로고침">
+      <button class="icobtn" id="btnRefresh" title="즉시 새로고침 (R)" aria-label="새로고침">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20.4 12a8.4 8.4 0 1 1-2.5-6"/><path d="M20.6 4.2v6.2h-6.2"/></svg>
       </button>
-      <button type="button" class="icobtn alert" id="alertBtn" aria-pressed="false" title="윈도우 알림 켜기 (매수·매도·목표 +7%)" aria-label="윈도우 알림">
+      <button class="icobtn alert" id="alertBtn" aria-pressed="false" title="윈도우 알림 켜기 (매수·매도·목표 +7%)" aria-label="윈도우 알림">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 8.7a5.9 5.9 0 1 0-11.8 0c0 4.5-1.7 5.9-1.7 5.9h15.2s-1.7-1.4-1.7-5.9z"/><path d="M9.9 18.4a2.4 2.4 0 0 0 4.2 0"/></svg>
         <span class="al" id="alertLbl">알림 켜기</span>
       </button>
@@ -88,12 +86,12 @@
 
   <!-- B2 — 모바일 계좌 필터 칩(가로 스크롤). 데스크톱의 #tabs 와 같은 상태를 쓴다 -->
   <nav class="tabs mob" id="tabsM" aria-label="계좌 필터">
-    <button type="button" class="on" data-acc="all">전체</button>
-    <button type="button" data-acc="kiwoom">키움 일반</button>
-    <button type="button" data-acc="isa">ISA</button>
-    <button type="button" data-acc="toss">토스</button>
-    <button type="button" data-acc="mirae">미래에셋</button>
-    <button type="button" data-acc="okx">OKX</button>
+    <button class="on" data-acc="all">전체</button>
+    <button data-acc="kiwoom">키움 일반</button>
+    <button data-acc="isa">ISA</button>
+    <button data-acc="toss">토스</button>
+    <button data-acc="mirae">미래에셋</button>
+    <button data-acc="okx">OKX</button>
   </nav>
 
   <aside class="rail-l">
@@ -104,27 +102,26 @@
       <div class="src num" id="totSrc">기준 <b id="srcTs">—</b> · 5초 시세 <b id="srcLive" class="flat">—</b> <b id="srcBase" hidden>—</b></div>
     </div>
     <div class="blk book">
-      <div class="bk-h"><span>계좌북</span><s id="bkHint">평가금 · 오늘 · 비중</s><button type="button" id="bkReset" hidden title="계좌 필터 해제 (Esc)">↺ 전체 보기</button></div>
+      <div class="bk-h"><span>계좌북</span><s id="bkHint">평가금 · 오늘 · 비중</s><button id="bkReset" hidden title="계좌 필터 해제 (Esc)">↺ 전체 보기</button></div>
       <div id="accts">
-        <div class="arow" data-acc="kiwoom"><div class="an">키움 일반</div><div class="av">—</div><div class="ap">—</div><div class="aw">—</div><div class="bar"><i class="u-width-0-background-f04452"></i></div></div>
-        <div class="arow" data-acc="isa"><div class="an">키움 ISA</div><div class="av">—</div><div class="ap">—</div><div class="aw">—</div><div class="bar"><i class="u-width-0-background-e8b34b"></i></div></div>
-        <div class="arow" data-acc="toss"><div class="an">토스 연금</div><div class="av">—</div><div class="ap">—</div><div class="aw">—</div><div class="bar"><i class="u-width-0-background-4caf7d"></i></div></div>
-        <div class="arow" data-acc="okx"><div class="an">OKX</div><div class="av">—</div><div class="ap">—</div><div class="aw">—</div><div class="bar"><i class="u-width-0-background-3182f6"></i></div></div>
-        <div class="arow" data-acc="mirae"><div class="an">미래에셋</div><div class="av">—</div><div class="ap">—</div><div class="aw">—</div><div class="bar"><i class="u-width-0-background-9b7bd6"></i></div></div>
+        <div class="arow" data-acc="kiwoom"><div class="an">키움 일반</div><div class="av">—</div><div class="ap">—</div><div class="aw">—</div><div class="bar"><i style="width:0;background:#F04452"></i></div></div>
+        <div class="arow" data-acc="isa"><div class="an">키움 ISA</div><div class="av">—</div><div class="ap">—</div><div class="aw">—</div><div class="bar"><i style="width:0;background:#E8B34B"></i></div></div>
+        <div class="arow" data-acc="toss"><div class="an">토스 연금</div><div class="av">—</div><div class="ap">—</div><div class="aw">—</div><div class="bar"><i style="width:0;background:#4CAF7D"></i></div></div>
+        <div class="arow" data-acc="okx"><div class="an">OKX</div><div class="av">—</div><div class="ap">—</div><div class="aw">—</div><div class="bar"><i style="width:0;background:#3182F6"></i></div></div>
+        <div class="arow" data-acc="mirae"><div class="an">미래에셋</div><div class="av">—</div><div class="ap">—</div><div class="aw">—</div><div class="bar"><i style="width:0;background:#9B7BD6"></i></div></div>
       </div>
       <div class="spec" id="spec"></div>
       <div class="lg" id="lg">
-        <span data-lg="kiwoom"><em class="c-bg-1"></em>키움 0.0%</span>
-        <span data-lg="isa"><em class="c-bg-2"></em>ISA 0.0%</span>
-        <span data-lg="toss"><em class="c-bg-3"></em>토스 0.0%</span>
-        <span data-lg="okx"><em class="c-bg-4"></em>OKX 0.0%</span>
-        <span data-lg="mirae"><em class="c-bg-5"></em>미래 0.0%</span>
+        <span data-lg="kiwoom"><em style="background:#F04452"></em>키움 0.0%</span>
+        <span data-lg="isa"><em style="background:#E8B34B"></em>ISA 0.0%</span>
+        <span data-lg="toss"><em style="background:#4CAF7D"></em>토스 0.0%</span>
+        <span data-lg="okx"><em style="background:#3182F6"></em>OKX 0.0%</span>
+        <span data-lg="mirae"><em style="background:#9B7BD6"></em>미래 0.0%</span>
       </div>
       <div class="bkfoot num" id="bkFoot">—</div>
     </div>
     <div class="blk today">
-      <div class="lbl u-mb2"><span>오늘</span><span id="todayNote">입출금 제외</span></div>
-      <!-- v64 — '순수 투자수익'은 바로 위 큰 숫자(오늘 순수 투자수익)가 이미 보여 준다(중복 제거) -->
+      <div class="lbl" style="margin-bottom:2px"><span>오늘</span><span id="todayNote">입출금 제외</span></div>
       <div class="r"><span>시세 반영분 <s>(기준 대비)</s></span><b id="tLive">—</b></div>
       <div class="r"><span>보유주식 등락</span><b id="tStock">—</b></div>
       <div class="r"><span>코스피</span><b id="tKospi">—</b></div>
@@ -135,10 +132,10 @@
   <!-- B3 — 한눈에 모드의 중앙 4세그먼트(모바일 전용) -->
   <nav class="segtabs" id="segTabs" role="tablist" aria-label="중앙 패널">
     <span class="seg-ink" id="segInk" aria-hidden="true"></span>
-    <button type="button" data-seg="home" class="on" role="tab" aria-selected="true">홈</button>
-    <button type="button" data-seg="chart" role="tab" aria-selected="false">차트</button>
-    <button type="button" data-seg="hold" role="tab" aria-selected="false">보유</button>
-    <button type="button" data-seg="gp" role="tab" aria-selected="false">젠포트</button>
+    <button data-seg="home" class="on" role="tab" aria-selected="true">홈</button>
+    <button data-seg="chart" role="tab" aria-selected="false">차트</button>
+    <button data-seg="hold" role="tab" aria-selected="false">보유</button>
+    <button data-seg="gp" role="tab" aria-selected="false">젠포트</button>
   </nav>
 
   <section class="center">
@@ -149,24 +146,24 @@
       </div>
       <div class="hm-card">
         <div class="hm-h"><span>포트폴리오 구성</span>
-          <div class="hm-seg" id="hmSeg"><button type="button" data-hs="acct" class="on">계좌</button><button type="button" data-hs="mix">현금/주식/코인</button><button type="button" data-hs="market">국내/해외</button></div>
+          <div class="hm-seg" id="hmSeg"><button data-hs="acct" class="on">계좌</button><button data-hs="mix">현금/주식/코인</button><button data-hs="market">국내/해외</button></div>
         </div>
         <div class="hm-donut-row"><svg id="hmDonut" role="img" aria-label="포트폴리오 도넛"></svg><div class="hm-legend" id="hmLegend"></div></div>
       </div>
       <div class="hm-card">
-        <div class="hm-h" data-seg-jump="hold"><span>보유 TOP3</span><span class="hm-pl" id="hmTopPl">—</span><button type="button" class="hm-more" data-seg-jump="hold">전체 ›</button></div>
+        <div class="hm-h" data-seg-jump="hold"><span>보유 TOP3</span><span class="hm-pl" id="hmTopPl">—</span><button class="hm-more" data-seg-jump="hold">전체 ›</button></div>
         <div class="hm-top" id="hmTop"></div>
       </div>
       <div class="hm-card">
-        <div class="hm-h" data-seg-jump="gp"><span>젠포트 · 오늘 타점</span><button type="button" class="hm-more" data-seg-jump="gp">자세히 ›</button></div>
+        <div class="hm-h" data-seg-jump="gp"><span>젠포트 · 오늘 타점</span><button class="hm-more" data-seg-jump="gp">자세히 ›</button></div>
         <div id="hmGp" class="hm-lines"></div>
       </div>
       <div class="hm-card">
-        <div class="hm-h" data-open="journal"><span>방글이 작업일지</span><button type="button" class="hm-more" data-open="journal">전체 ›</button></div>
+        <div class="hm-h" data-open="journal"><span>방글이 작업일지</span><button class="hm-more" data-open="journal">전체 ›</button></div>
         <div id="hmFeed" class="hm-lines"></div>
       </div>
       <div class="hm-card">
-        <div class="hm-h" data-open="lottery"><span>내 복권</span><button type="button" class="hm-more" data-open="lottery">당첨 대조 ›</button></div>
+        <div class="hm-h" data-open="lottery"><span>내 복권</span><button class="hm-more" data-open="lottery">당첨 대조 ›</button></div>
         <div id="hmLot" class="hm-lot"></div>
       </div>
       <div class="hm-card">
@@ -174,7 +171,7 @@
         <div id="hmCashDiv" class="hm-lines"></div>
       </div>
       <div class="hm-card">
-        <div class="hm-h" data-open="seo"><span>스테이앤플랜 SEO</span><button type="button" class="hm-more" data-open="seo">14일 추세 ›</button></div>
+        <div class="hm-h" data-open="seo"><span>스테이앤플랜 SEO</span><button class="hm-more" data-open="seo">14일 추세 ›</button></div>
         <div id="hmSeo" class="hm-lines"></div>
       </div>
     </section>
@@ -190,26 +187,26 @@
       </div>
       <div class="ch-val"><b id="chVal">—</b><span id="chPct">—</span></div>
       <div class="ch-tabs" id="chTabs">
-        <button type="button" data-mode="asset" class="on">자산추이</button>
+        <button data-mode="asset" class="on">자산추이</button>
         <div class="bgrp" id="barTabs" hidden>
-          <button type="button" data-bars="1m">1분</button>
-          <button type="button" data-bars="5m">5분</button>
-          <button type="button" data-bars="day">일봉</button>
+          <button data-bars="1m">1분</button>
+          <button data-bars="5m">5분</button>
+          <button data-bars="day">일봉</button>
         </div>
         <span class="sp"></span>
-        <button type="button" data-rng="today" class="on">오늘</button>
-        <button type="button" data-rng="1w">1주</button>
-        <button type="button" data-rng="1m">1달</button>
-        <button type="button" data-rng="3m">3달</button>
-        <button type="button" data-rng="6m">6개월</button>
-        <button type="button" data-rng="1y">1년</button>
-        <button type="button" data-rng="all">전체</button>
+        <button data-rng="today" class="on">오늘</button>
+        <button data-rng="1w">1주</button>
+        <button data-rng="1m">1달</button>
+        <button data-rng="3m">3달</button>
+        <button data-rng="6m">6개월</button>
+        <button data-rng="1y">1년</button>
+        <button data-rng="all">전체</button>
       </div>
       <div class="indtabs" id="indTabs" hidden>
-        <button type="button" data-ind="bb" title="볼린저밴드 20·2">BB</button>
-        <button type="button" data-ind="rsi" title="RSI 14">RSI</button>
-        <button type="button" data-ind="macd" title="MACD 12·26·9">MACD</button>
-        <button type="button" data-ind="week" title="주봉으로 합산">주봉</button>
+        <button data-ind="bb" title="볼린저밴드 20·2">BB</button>
+        <button data-ind="rsi" title="RSI 14">RSI</button>
+        <button data-ind="macd" title="MACD 12·26·9">MACD</button>
+        <button data-ind="week" title="주봉으로 합산">주봉</button>
         <span id="indHelp">지표는 보조 서브차트</span>
       </div>
     </div>
@@ -217,7 +214,7 @@
       <svg class="chart" id="chart" preserveAspectRatio="none" role="img" aria-label="자산 추이 차트"></svg>
       <div class="tip" id="tip" hidden></div>
     </div>
-    <section class="pf" id="pf" aria-label="기간 성과">
+    <section class="pf" aria-label="기간 성과">
       <div class="bh"><span>기간 성과 <s id="pfRng">—</s></span></div>
       <div class="pfr" id="pfRows">
         <div class="r"><span>순수 투자수익</span><b id="pfInv">—</b></div>
@@ -228,9 +225,9 @@
       </div>
     </section>
     <div class="cashbar" id="cashBar"><span>예수금 —</span></div>
-    <div class="th"><span class="thbar" id="thBar"><b id="thName">보유 종목</b><button type="button" class="chipbtn rst" id="btnReset" hidden title="전체 초기화 (Esc)">↺ 초기화</button><button type="button" class="chipbtn" id="btnView" title="표/히트맵 (B)">히트맵</button><button type="button" class="chipbtn" id="btnSort" title="정렬 (헤더 클릭)">기본</button><button type="button" class="chipbtn" id="btnCols" title="필터·열 설정">설정</button><button type="button" class="icobtn sm" id="btnFind" title="종목 검색 (/)" aria-label="종목 검색">
+    <div class="th"><span class="thbar" id="thBar"><b id="thName">보유 종목</b><button class="chipbtn rst" id="btnReset" hidden title="전체 초기화 (Esc)">↺ 초기화</button><button class="chipbtn" id="btnView" title="표/히트맵 (B)">히트맵</button><button class="chipbtn" id="btnSort" title="정렬 (헤더 클릭)">기본</button><button class="chipbtn" id="btnCols" title="필터·열 설정">설정</button><button class="icobtn sm" id="btnFind" title="종목 검색 (/)" aria-label="종목 검색">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.6"/><path d="M20 20l-4.4-4.4"/></svg>
-      </button><span class="findbox" id="findBox" hidden><input id="q" type="text" placeholder="종목·코드 검색" autocomplete="off" spellcheck="false"><button type="button" id="btnQClear" title="검색어 지우기" aria-label="검색어 지우기">×</button></span></span><span data-sort="avg">평단</span><span data-sort="px">현재가</span><span data-sort="pct">오늘</span><span data-sort="rt">수익률</span><span data-sort="ev">평가금</span><span data-sort="wt" id="wtHead" title="비중 = 보유 주식 평가금 대비">비중</span></div>
+      </button><span class="findbox" id="findBox" hidden><input id="q" type="text" placeholder="종목·코드 검색" autocomplete="off" spellcheck="false"><button id="btnQClear" title="검색어 지우기" aria-label="검색어 지우기">×</button></span></span><span data-sort="avg">평단</span><span data-sort="px">현재가</span><span data-sort="pct">오늘</span><span data-sort="rt">수익률</span><span data-sort="ev">평가금</span><span data-sort="wt" id="wtHead" title="비중 = 보유 주식 평가금 대비">비중</span></div>
     <div class="mktseg" id="mktSeg" role="group" aria-label="시장 필터"><button type="button" data-mkt="all" class="on" aria-pressed="true">전체</button><button type="button" data-mkt="kr" aria-pressed="false">국내</button><button type="button" data-mkt="us" aria-pressed="false">해외</button></div>
     <div class="hsum" id="hSum" aria-label="보유 요약"><b id="hsN">—</b><span class="hsv">평가금 <b id="hsEv">—</b>원</span><span class="hsp" id="hsP"><span id="hsPlLbl">오늘 순수 수익</span> <b id="hsPlv">—</b>원 <s id="hsPlr"></s></span></div>
     <div class="hmap" id="hmap" aria-label="내 보유 미니 히트맵"></div>
@@ -247,7 +244,7 @@
       <div class="icard-b" id="radarBody"></div>
     </section>
     <section class="icard" id="winCard" aria-label="오늘 승자 패자">
-      <div class="bh"><span>오늘 승자 · 패자</span><span class="wctog" id="wcToggle"><button type="button" data-wc="today" class="on">오늘</button><button type="button" data-wc="1w">1주</button><button type="button" data-wc="1m">1달</button></span></div>
+      <div class="bh"><span>오늘 승자 · 패자</span><span class="wctog" id="wcToggle"><button data-wc="today" class="on">오늘</button><button data-wc="1w">1주</button><button data-wc="1m">1달</button></span></div>
       <div class="icard-b" id="winBody"></div>
     </section>
     <section class="icard" id="cashDivCard" aria-label="현금 배당 입출금">
@@ -278,9 +275,9 @@
         <div class="cp"><b id="cnPx">—</b><span id="cnPct">—</span><s>24h</s></div>
         <svg id="btcMini" role="img" aria-label="BTC 일봉 40개"></svg>
         <div class="cn" id="cnRows">
-          <div class="r"><span>15봉 <s>—</s></span><div class="m"><u class="u-width-0"></u><s class="u-left-0"></s><em class="u-left-0"></em></div><b>—</b></div>
-          <div class="r"><span>28봉 <s>—</s></span><div class="m"><u class="u-width-0"></u><s class="u-left-0"></s><em class="u-left-0"></em></div><b>—</b></div>
-          <div class="r"><span>38봉 <s>—</s></span><div class="m"><u class="u-width-0"></u><s class="u-left-0"></s><em class="u-left-0"></em></div><b>—</b></div>
+          <div class="r"><span>15봉 <s>—</s></span><div class="m"><u style="width:0"></u><s style="left:0"></s><em style="left:0"></em></div><b>—</b></div>
+          <div class="r"><span>28봉 <s>—</s></span><div class="m"><u style="width:0"></u><s style="left:0"></s><em style="left:0"></em></div><b>—</b></div>
+          <div class="r"><span>38봉 <s>—</s></span><div class="m"><u style="width:0"></u><s style="left:0"></s><em style="left:0"></em></div><b>—</b></div>
         </div>
         <div class="cnote" id="cnNote">3선 위 = 매수 허용 · 아래 = 관망</div>
       </section>
@@ -305,14 +302,14 @@
 
   <!-- M25 · B7 · M33 — 하단 엄지 퀵액션 바(모바일): 새로고침·감추기·알림·검색·상세 -->
   <nav class="thumb" id="thumbBar" aria-label="빠른 실행">
-    <button type="button" data-act="refresh" aria-label="새로고침"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20.4 12a8.4 8.4 0 1 1-2.5-6"/><path d="M20.6 4.2v6.2h-6.2"/></svg><span class="lb">새로고침</span></button>
-    <button type="button" data-act="find" aria-label="종목 검색"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.6"/><path d="M20 20l-4.4-4.4"/></svg><span class="lb">검색</span></button>
-    <button type="button" data-act="pv" id="thumbPv" aria-pressed="false" aria-label="금액 감추기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M2 12s3.6-6.4 10-6.4S22 12 22 12s-3.6 6.4-10 6.4S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M3.4 3.4l17.2 17.2"/></svg><span class="lb">감추기</span></button>
+    <button data-act="refresh" aria-label="새로고침"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20.4 12a8.4 8.4 0 1 1-2.5-6"/><path d="M20.6 4.2v6.2h-6.2"/></svg><span class="lb">새로고침</span></button>
+    <button data-act="find" aria-label="종목 검색"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.6"/><path d="M20 20l-4.4-4.4"/></svg><span class="lb">검색</span></button>
+    <button data-act="pv" id="thumbPv" aria-pressed="false" aria-label="금액 감추기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M2 12s3.6-6.4 10-6.4S22 12 22 12s-3.6 6.4-10 6.4S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M3.4 3.4l17.2 17.2"/></svg><span class="lb">감추기</span></button>
     <a href="index.html" aria-label="상세보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span class="lb">상세</span></a>
   </nav>
 
   <!-- M31 — 오프라인·연속 실패 배너 -->
-  <div class="off" id="offBanner" hidden><span>오프라인 · 시세 <b id="offMin">0</b>분 경과</span><button type="button" id="offRetry">다시 시도</button></div>
+  <div class="off" id="offBanner" hidden><span>오프라인 · 시세 <b id="offMin">0</b>분 경과</span><button id="offRetry">다시 시도</button></div>
 
   <!-- v41 — 알림과 같이 뜨는 미니 토스트(고정 오버레이 · 클릭 방해 없음) -->
   <div class="ntoast" id="ntoast" role="status" aria-live="polite" hidden>
@@ -326,17 +323,17 @@
     <div class="insp-grab" id="inspGrab" aria-hidden="true"></div>
     <div class="insp-h">
       <div class="nm"><span id="inspName">—</span><s id="inspCode">—</s></div>
-      <button type="button" class="x" id="inspX" title="닫기 (Esc)" aria-label="닫기">×</button>
+      <button class="x" id="inspX" title="닫기 (Esc)" aria-label="닫기">×</button>
     </div>
     <div class="insp-nav" id="inspNav">
-      <button type="button" id="inspPrev" aria-label="이전 종목">‹</button>
+      <button id="inspPrev" aria-label="이전 종목">‹</button>
       <span id="inspPos">—</span>
-      <button type="button" id="inspNext" aria-label="다음 종목">›</button>
+      <button id="inspNext" aria-label="다음 종목">›</button>
     </div>
     <div class="insp-p">
       <div class="insp-priceline">
         <div class="insp-big"><b id="inspPx">—</b><s id="inspPct">—</s></div>
-        <div class="insp-bars" id="inspBars"><button type="button" data-bars="1m">1분</button><button type="button" data-bars="5m">5분</button><button type="button" data-bars="day">일봉</button></div>
+        <div class="insp-bars" id="inspBars"><button data-bars="1m">1분</button><button data-bars="5m">5분</button><button data-bars="day">일봉</button></div>
       </div>
       <div class="insp-tiles" id="inspTiles"></div>
       <div class="insp-chartwrap">
@@ -347,21 +344,21 @@
       <div class="insp-memo" id="inspMemo" hidden>
         <textarea id="inspMemoTa" placeholder="이 종목 메모 (이 기기에 저장)" spellcheck="false"></textarea>
         <div class="row2">
-          <button type="button" id="inspMemoSave" class="pri">저장</button>
-          <button type="button" id="inspAlertSet" class="pri">알림 설정</button>
-          <button type="button" id="inspAlertClear">알림 해제</button>
+          <button id="inspMemoSave" class="pri">저장</button>
+          <button id="inspAlertSet" class="pri">알림 설정</button>
+          <button id="inspAlertClear">알림 해제</button>
         </div>
       </div>
     </div>
     <div class="insp-note" id="inspNote">
-      <button type="button" id="inspMemoBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l11-11a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>메모</button>
-      <button type="button" id="inspAlertBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 8.7a5.9 5.9 0 1 0-11.8 0c0 4.5-1.7 5.9-1.7 5.9h15.2s-1.7-1.4-1.7-5.9z"/><path d="M9.9 18.4a2.4 2.4 0 0 0 4.2 0"/></svg>가격 알림</button>
+      <button id="inspMemoBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l11-11a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>메모</button>
+      <button id="inspAlertBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 8.7a5.9 5.9 0 1 0-11.8 0c0 4.5-1.7 5.9-1.7 5.9h15.2s-1.7-1.4-1.7-5.9z"/><path d="M9.9 18.4a2.4 2.4 0 0 0 4.2 0"/></svg>가격 알림</button>
     </div>
   </aside>
   <div class="scrim2" id="bsScrim" hidden></div>
   <div class="bsheet" id="bsheet" role="dialog" aria-modal="false" hidden>
     <div class="bs-grab" id="bsGrab" aria-hidden="true"></div>
-    <div class="bs-h"><b id="bsTitle">—</b><button type="button" id="bsX" aria-label="닫기">×</button></div>
+    <div class="bs-h"><b id="bsTitle">—</b><button id="bsX" aria-label="닫기">×</button></div>
     <div class="bs-b" id="bsBody"></div>
   </div>
   <div class="help" id="helpBox" hidden role="dialog" aria-modal="true" aria-label="단축키 안내">
@@ -383,7 +380,7 @@
   </div>
 </div>
 
-<script src="money-core.js?v=69"></script>
-<script src="dashboard-app.js?v=69"></script>
+<script src="money-core.js"></script>
+<script src="dashboard-app.js"></script>
 </body>
 </html>
