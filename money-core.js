@@ -160,6 +160,149 @@
       .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
   };
 
+  /* ── v77 — 오늘 자산추이: 실제 시계열 우선 + 1분봉 델타 접속 ─────────────
+     data-series.json 의 kw_live_series · kw_isa_live_series · snapshots 에는
+     실제 계좌 총자산과 누적 inv 가 들어 있다. 기존 qtMinuteCurve/assetMinuteCurve 는
+     '현재 보유수량 × 과거 1분봉'으로 09:00 을 역산해 장중 매매 뒤 시작값이 망가졌다.
+     그래서 오늘 실측 시리즈가 있으면 09:00~lastRealTs 는 그 값을 그대로 쓰고,
+     lastRealTs 이후만 1분봉의 '변화량'을 더해(realLast + curve[t] − curve[lastRealTs])
+     현재 시각까지 잇는다. index · dashboard 가 이 함수 하나를 공유한다. */
+  MC.mergeTodayActualSeries = function (payload, day, minuteCurve) {
+    var curve = Array.isArray(minuteCurve) ? minuteCurve : [];
+    if (!payload || !day) return curve;
+    var date0 = String(day);
+    function num(v) { var n = Number(v); return isFinite(n) ? n : 0; }
+    function normTs(s) { return String(s || "").slice(0, 19); }
+    function isSyntheticLive(r, isIsa) {
+      if (!r) return false;
+      var flowKey = isIsa ? "kw_isa_net_flow_krw" : "kw_net_flow_krw";
+      // applyKiwoomLive 가 지금 값을 차트용으로 끼워 넣은 행(label 있고 entr 없음)은
+      // 두 화면의 원천(data-series raw)이 달라지므로 실측 타임라인에서 뺀다.
+      return r.entr_krw == null && r.label != null && r[flowKey] == null;
+    }
+    var kl = (payload.kw_live_series || []).filter(function (r) {
+      return r && String(r.date) === date0 && r.ts && !isSyntheticLive(r, false);
+    });
+    if (!kl.length) return curve;   // 오늘 실측 시리즈가 없으면 기존 1분봉 폴백
+    var il = (payload.kw_isa_live_series || []).filter(function (r) {
+      return r && String(r.date) === date0 && r.ts && !isSyntheticLive(r, true);
+    });
+    var sn = (payload.snapshots || []).filter(function (r) {
+      return r && String(r.date) === date0 && r.ts;
+    });
+
+    var ps = ((payload.period_summary || {}).today) || {};
+    var hist = payload.history || [];
+    var baseRow = null;
+    if (ps.from_value_ts) {
+      for (var bi = 0; bi < hist.length; bi++) {
+        if (String(hist[bi].value_ts || hist[bi].ts) >= ps.from_value_ts) { baseRow = hist[bi]; break; }
+      }
+    }
+    if (!baseRow) baseRow = hist[0] || null;
+
+    var TOT = ["kiwoom_krw", "kiwoom_isa_krw", "toss_krw", "mirae_krw", "okx_krw"];
+    var INV = ["kw_inv_krw", "kw_isa_inv_krw", "toss_inv_krw", "mirae_inv_krw", "okx_inv_krw"];
+    var st = {};
+    TOT.forEach(function (k) { st[k] = baseRow ? num(baseRow[k]) : 0; });
+    INV.forEach(function (k) { st[k] = baseRow ? num(baseRow[k]) : 0; });
+    st.okx_usd = baseRow && baseRow.okx_usd != null ? num(baseRow.okx_usd) : 0;
+    st.okx_inv_usd = baseRow && baseRow.okx_inv_usd != null ? num(baseRow.okx_inv_usd) : 0;
+    st.kw_net_flow_krw = baseRow ? num(baseRow.kw_net_flow_krw) : 0;
+    st.kw_isa_net_flow_krw = baseRow ? num(baseRow.kw_isa_net_flow_krw) : 0;
+    var hasOkxUsd = !!(baseRow && baseRow.okx_usd != null);
+    var hasOkxInvUsd = !!(baseRow && baseRow.okx_inv_usd != null);
+
+    var events = [];
+    kl.forEach(function (r) { events.push({ ts: normTs(r.ts), kind: "kw", r: r }); });
+    il.forEach(function (r) { events.push({ ts: normTs(r.ts), kind: "isa", r: r }); });
+    sn.forEach(function (r) { events.push({ ts: normTs(r.ts), kind: "snap", r: r }); });
+    events.sort(function (a, b) { return a.ts.localeCompare(b.ts); });
+
+    function applyEvent(ev) {
+      var r = ev.r;
+      if (ev.kind === "kw") {
+        if (r.kiwoom_krw != null) st.kiwoom_krw = num(r.kiwoom_krw);
+        if (r.kw_inv_krw != null) st.kw_inv_krw = num(r.kw_inv_krw);
+        if (r.kw_net_flow_krw != null) st.kw_net_flow_krw = num(r.kw_net_flow_krw);
+      } else if (ev.kind === "isa") {
+        if (r.kiwoom_isa_krw != null) st.kiwoom_isa_krw = num(r.kiwoom_isa_krw);
+        if (r.kw_isa_inv_krw != null) st.kw_isa_inv_krw = num(r.kw_isa_inv_krw);
+        if (r.kw_isa_net_flow_krw != null) st.kw_isa_net_flow_krw = num(r.kw_isa_net_flow_krw);
+      } else {
+        TOT.forEach(function (k) { if (r[k] != null) st[k] = num(r[k]); });
+        INV.forEach(function (k) { if (r[k] != null) st[k] = num(r[k]); });
+        if (r.okx_usd != null) st.okx_usd = num(r.okx_usd);
+        if (r.okx_inv_usd != null) st.okx_inv_usd = num(r.okx_inv_usd);
+        if (r.kw_net_flow_krw != null) st.kw_net_flow_krw = num(r.kw_net_flow_krw);
+        if (r.kw_isa_net_flow_krw != null) st.kw_isa_net_flow_krw = num(r.kw_isa_net_flow_krw);
+      }
+    }
+    function makePoint(ts) {
+      var o = { ts: ts, date: date0, label: ts.slice(11, 16) };
+      TOT.forEach(function (k) { o[k] = Math.round(st[k]); });
+      INV.forEach(function (k) { o[k] = Math.round(st[k]); });
+      o.total_krw = TOT.reduce(function (a, k) { return a + o[k]; }, 0);
+      o.inv_krw = INV.reduce(function (a, k) { return a + o[k]; }, 0);
+      if (hasOkxUsd) o.okx_usd = st.okx_usd;
+      if (hasOkxInvUsd) o.okx_inv_usd = st.okx_inv_usd;
+      o.kw_net_flow_krw = Math.round(st.kw_net_flow_krw);
+      o.kw_isa_net_flow_krw = Math.round(st.kw_isa_net_flow_krw);
+      return o;
+    }
+
+    var startMin = date0 + "T09:00";
+    var points = [], prePoint = null;
+    var i = 0;
+    while (i < events.length) {
+      var minKey = events[i].ts.slice(0, 16);
+      var lastTs = events[i].ts;
+      while (i < events.length && events[i].ts.slice(0, 16) === minKey) {
+        applyEvent(events[i]);
+        lastTs = events[i].ts;
+        i += 1;
+      }
+      if (minKey < startMin) prePoint = makePoint(lastTs);
+      else points.push(makePoint(lastTs));
+    }
+    if (!points.length) {
+      if (!prePoint) return curve;
+      points = [prePoint];
+    }
+
+    var lastReal = points[points.length - 1];
+    var lastMin = String(lastReal.ts || "").slice(0, 16);
+    var out = points.slice();
+    if (curve.length) {
+      var baseIdx = -1;
+      for (var ci = 0; ci < curve.length; ci++) {
+        if (String(curve[ci].ts || "").slice(0, 16) <= lastMin) baseIdx = ci;
+        else break;
+      }
+      var startIdx = baseIdx + 1;
+      var base = baseIdx >= 0 ? curve[baseIdx] : curve[0];
+      if (baseIdx < 0) startIdx = 1;
+      for (var cj = startIdx; cj < curve.length; cj++) {
+        var cp = curve[cj];
+        var cts = normTs(cp.ts);
+        var cm = cts.slice(0, 16);
+        if (cm <= lastMin) continue;
+        if (out.length && String(out[out.length - 1].ts || "").slice(0, 16) === cm) continue;
+        var o = { ts: cts, date: date0, label: cp.label || cts.slice(11, 16) };
+        TOT.forEach(function (k) { o[k] = Math.round(num(lastReal[k]) + (num(cp[k]) - num(base[k]))); });
+        INV.forEach(function (k) { o[k] = Math.round(num(lastReal[k]) + (num(cp[k]) - num(base[k]))); });
+        o.total_krw = TOT.reduce(function (a, k) { return a + o[k]; }, 0);
+        o.inv_krw = INV.reduce(function (a, k) { return a + o[k]; }, 0);
+        if (hasOkxUsd) o.okx_usd = cp.okx_usd != null && base.okx_usd != null ? num(lastReal.okx_usd) + (num(cp.okx_usd) - num(base.okx_usd)) : num(lastReal.okx_usd);
+        if (hasOkxInvUsd) o.okx_inv_usd = cp.okx_inv_usd != null && base.okx_inv_usd != null ? num(lastReal.okx_inv_usd) + (num(cp.okx_inv_usd) - num(base.okx_inv_usd)) : num(lastReal.okx_inv_usd);
+        if (lastReal.kw_net_flow_krw != null) o.kw_net_flow_krw = lastReal.kw_net_flow_krw;
+        if (lastReal.kw_isa_net_flow_krw != null) o.kw_isa_net_flow_krw = lastReal.kw_isa_net_flow_krw;
+        out.push(o);
+      }
+    }
+    return out;
+  };
+
   /* ── 테마 상태 — 한 키로 통일 (기존 money.theme → money-theme 이전) ──── */
   MC.THEME_KEY = "money-theme";
   MC.THEME_LEGACY = ["money.theme"];

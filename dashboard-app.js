@@ -87,7 +87,7 @@
      키움 API 는 평가손익에 매도비용을 이미 넣어 준다(내재 ~0.23%) — 기준가에서는 원본 pl 을 그대로. */
   /* 매도비용률·순손익·수익률·포맷 산식은 money-core.js 한 벌만 쓴다(index.html 과 공유). */
   var MC = window.MoneyCore;
-  if (MC) MC.__VER = "76";   // v76 — dashboard 도 버전을 들고 있다(sw.js·HTML ?v=76 과 함께 올린다)
+  if (MC) MC.__VER = "77";   // v77 — dashboard 도 버전을 들고 있다(sw.js·HTML ?v=77 과 함께 올린다)
   var FEE = MC.FEE;
   var ETF_NAME = MC.ETF_NAME;
   function feeRateOf(acct, name) { return MC.feeRateOf(acct, name); }
@@ -301,8 +301,17 @@
     var pts = assetPoints();
     var last = pts[pts.length - 1] || null;
     var bad = pts.filter(function (q) { return !isFinite(q.t) || !isFinite(q.v); });
+    var sampleIdx = [];
+    [0, 0.125, 0.25, 0.5, 0.75, 0.875, 1].forEach(function (f) {
+      var ix = Math.max(0, Math.min(pts.length - 1, Math.round((pts.length - 1) * f)));
+      if (sampleIdx.indexOf(ix) < 0) sampleIdx.push(ix);
+    });
     return {
       rng: S.rng, filter: S.filter, n: pts.length,
+      samples: sampleIdx.map(function (ix) {
+        var q = pts[ix];
+        return { t: q.t, v: Math.round(q.v), inv: Math.round(q.inv), raw: Math.round(q.raw), ts: q.ts || "", date: q.date || "", label: q.label || "" };
+      }),
       first: pts[0] ? { t: pts[0].t, v: Math.round(pts[0].v), inv: Math.round(pts[0].inv), ts: pts[0].ts || "", date: pts[0].date || "" } : null,
       last: last ? { t: last.t, v: Math.round(last.v), inv: Math.round(last.inv), raw: Math.round(last.raw), ts: last.ts || "", date: last.date || "", label: last.label || "" } : null,
       hasNaN: bad.length > 0, badN: bad.length,
@@ -945,13 +954,14 @@
   function assetMinuteCurve(day) {
     if (!S.payload || !day) return [];
     if (day !== localYmd(Date.now())) return [];
+    var finishCurve = function (raw) { return MC.mergeTodayActualSeries ? MC.mergeTodayActualSeries(S.payload, day, raw) : raw; };
     var codes = assetChartCodes();
-    if (!codes.length) return [];
+    if (!codes.length) return finishCurve([]);
     var haveChart = codes.some(function (c) { return S.charts[c] && Array.isArray(S.charts[c].points) && S.charts[c].points.length; });
-    if (!haveChart) return [];
+    if (!haveChart) return finishCurve([]);
     var nowK = kst();
     var endMin = Math.min(1530, nowK.getHours() * 100 + nowK.getMinutes());
-    if (endMin <= 901) return [];
+    if (endMin <= 901) return finishCurve([]);
     var accts = [
       { key: "kiwoom", totalKey: "kiwoom_krw", invKey: "kw_inv_krw", acct: "kiwoom" },
       { key: "kiwoom_isa", totalKey: "kiwoom_isa_krw", invKey: "kw_isa_inv_krw", acct: "isa" },
@@ -981,11 +991,11 @@
       var totalNow = n0(S.byAcct[a.acct]);
       return { key: a.key, totalKey: a.totalKey, invKey: a.invKey, acct: a.acct, stocks: stocks, cashNet: totalNow - evNow, now: totalNow };
     });
-    if (!lastChartMin) return [];
+    if (!lastChartMin) return finishCurve([]);
     var end = Math.min(endMin, lastChartMin);
     var mins = [];
     for (var hm = 900; hm <= end; hm = (hm % 100 === 59 ? hm + 41 : hm + 1)) mins.push(String(hm).padStart(4, "0"));
-    if (mins.length < 2) return [];
+    if (mins.length < 2) return finishCurve([]);
     accs.forEach(function (a) {
       var arr = new Array(mins.length).fill(0);
       a.stocks.forEach(function (st) {
@@ -1018,7 +1028,7 @@
     var okxInvBase = baseRow ? n0(baseRow.okx_inv_krw) : 0;
     var miraeInv = (stM && Number.isFinite(Number(stM.inv_return_krw))) ? miraeInvBase + Number(stM.inv_return_krw) : miraeInvBase;
     var okxInv = (stO && Number.isFinite(Number(stO.inv_return_krw))) ? okxInvBase + Number(stO.inv_return_krw) : okxInvBase;
-    return mins.map(function (mm, i) {
+    return finishCurve(mins.map(function (mm, i) {
       var hh = mm.slice(0, 2), mi = mm.slice(2);
       var o = { ts: day + "T" + hh + ":" + mi + ":00", date: day, label: hh + ":" + mi,
         okx_krw: okxNow, okx_inv_krw: okxInv, mirae_krw: miraeNow, mirae_inv_krw: miraeInv };
@@ -1031,7 +1041,7 @@
       o.total_krw = Math.round(total);
       o.inv_krw = Math.round(inv);
       return o;
-    });
+    }));
   }
   /* 1분봉이 없을 때 — data-series.json 의 snapshots · kw_live_series · kw_isa_live_series 를
      분 단위로 합친다(상세페이지 todayIntradayPoints 와 같은 규칙: 빠진 계좌는 직전 값 이어 쓰기). */
@@ -1147,12 +1157,12 @@
         var d = String(h.date || "");
         return { t: new Date(d + "T00:00:00").getTime(), total: accValOf(h), inv: n0(h[invF]), ts: h.ts, date: d, label: d.slice(5).replace("-", "/") };
       }).filter(function (q) { return q.total > 0 && isFinite(q.t); });
-      // 오늘(마지막 점)은 현재 시각·실시간 자산으로 이어 그린다 — 1분 곡선의 끝점(없으면 실시간 점).
+      // 오늘(마지막 점)은 현재 시각·실시간 자산으로 이어 그린다 — v77: 오늘 곡선 끝점은 실측+1분봉 델타라
+      // 실시간 잔고와 다를 수 있으므로, 기간 차트의 오늘 점은 현재 live 행으로 1원 맞춘다.
       var lastD = hist.length ? String(hist[hist.length - 1].date || "") : "";
       if (body.length && lastD && String(body[body.length - 1].date) === lastD) {
-        var curve = assetMinuteCurve(lastD);
-        var tail = curve.length ? curve[curve.length - 1] : liveDashRow(lastD, localIso(Date.now()));
-        body[body.length - 1] = { t: body[body.length - 1].t, total: accValOf(tail), inv: n0(tail[invF]), ts: tail.ts, date: lastD, label: lastD.slice(5).replace("-", "/") };
+        var liveTail = liveDashRow(lastD, localIso(Date.now()));
+        body[body.length - 1] = { t: body[body.length - 1].t, total: accValOf(liveTail), inv: n0(liveTail[invF]), ts: liveTail.ts, date: lastD, label: lastD.slice(5).replace("-", "/") };
       }
     }
     var baseAsset = baseRow ? accValOf(baseRow) : (body[0] ? body[0].total : 0);

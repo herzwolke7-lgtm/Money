@@ -69,8 +69,10 @@
  *  - v76: 자산추이 실시간 연동 수리 — data-series.json(장중 시계열)을 data.json 에 병합, 상세보기·대시보드 차트가
  *    5초 시세 틱·현재 시각·실시간 자산까지 이어진다(12:01 고정 버그 수정). 오늘 곡선에 미래에셋 포함,
  *    대시보드 자산추이를 상세페이지와 같은 기준(입출금 제외 곡선·1분봉·입출금 마커·십자선 툴팁)으로 통일.
+ *  - v77: 오늘 자산추이 09:00 장중 매매 수량 역산 버그 수리 — kw_live_series·kw_isa_live_series·snapshots 의
+ *    실제 계좌 총자산·순수수익을 09:00~lastRealTs 우선 사용하고, 이후 구간만 1분봉 델타로 현재 자산까지 접속.
  */
-const VERSION = "money-v76-nocache";
+const VERSION = "money-v77-nocache";
 
 self.addEventListener("install", (e) => {
   self.skipWaiting();

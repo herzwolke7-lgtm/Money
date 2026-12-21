@@ -1,5 +1,5 @@
     const MC = window.MoneyCore;   // 공통 코어(money-core.js)
-    MC.__VER = "76";               // v76 — sw.js VERSION(money-v76-nocache)·HTML ?v=76 과 함께 올린다(live_harness 정적 검사)
+    MC.__VER = "77";               // v77 — sw.js VERSION(money-v77-nocache)·HTML ?v=77 과 함께 올린다(live_harness 정적 검사)
 
     /* v75 — 1초·5초·OKX WS 틱이 숫자만 바꿀 때는 v50 후처리(postRender)를 부르지 않는다.
        (기존에는 textContent 변경이 portfolioView MutationObserver 를 깨워 초당 6회나
@@ -289,11 +289,12 @@
     function qtMinuteCurve(day, okxNowKrw) {
       if (!payload || !day) return [];
       if (day !== localYmdStr(Date.now())) return [];        // 오늘 차트에만 쓴다
+      const finishCurve = raw => (MC.mergeTodayActualSeries ? MC.mergeTodayActualSeries(payload, day, raw) : raw);
       const chartCodes = Object.keys(QT.charts || {});
-      if (!chartCodes.length) return [];
+      if (!chartCodes.length) return finishCurve([]);
       const d = new Date();
       const endMin = Math.min(1530, d.getHours() * 100 + d.getMinutes());
-      if (endMin <= 901) return [];
+      if (endMin <= 901) return finishCurve([]);
       const accts = [
         { key: "kiwoom", totalKey: "kiwoom_krw", invKey: "kw_inv_krw" },
         { key: "kiwoom_isa", totalKey: "kiwoom_isa_krw", invKey: "kw_isa_inv_krw" },
@@ -324,11 +325,11 @@
         const cashNet = Number(acc.total_est_krw || 0) - Number(acc.tot_evlt_krw || 0);
         return { ...a, stocks, cashNet, now: Number(acc.total_est_krw || 0) };
       });
-      if (!lastChartMin) return [];
+      if (!lastChartMin) return finishCurve([]);
       const end = Math.min(endMin, lastChartMin);
       const mins = [];
       for (let hm = 900; hm <= end; hm = (hm % 100 === 59 ? hm + 41 : hm + 1)) mins.push(String(hm).padStart(4, "0"));
-      if (mins.length < 2) return [];
+      if (mins.length < 2) return finishCurve([]);
       // 분별 평가금액 → 계좌 총액
       accs.forEach(a => {
         const arr = new Array(mins.length).fill(0);
@@ -369,7 +370,7 @@
       const miraeStat = ps.mirae || null;
       const miraeInvBase = baseRow ? invOfAcct(baseRow, "mirae") : 0;
       const miraeInv = miraeStat && Number.isFinite(Number(miraeStat.inv_return_krw)) ? miraeInvBase + Number(miraeStat.inv_return_krw) : miraeInvBase;
-      return mins.map((mm, i) => {
+      return finishCurve(mins.map((mm, i) => {
         const hh = mm.slice(0, 2), mi = mm.slice(2);
         const o = {
           ts: `${day}T${hh}:${mi}:00`, date: day, label: `${hh}:${mi}`,
@@ -385,7 +386,7 @@
         o.total_krw = Math.round(total);
         o.inv_krw = Math.round(inv);
         return o;
-      });
+      }));
     }
 
     // 오늘 차트는 키움 PC 5분 시계열과 스냅샷을 분 단위로 합쳐 가장 최근 값까지 이어 그린다.
@@ -9082,16 +9083,11 @@
         rows = rows.filter(r => r.date >= cutoff);
       }
       if (rows.length < 2) rows = hist.slice(-2);
-      // 마지막 점(오늘)은 지금 화면의 총자산과 1원까지 맞춘다 — 1분 곡선의 마지막 점(없으면 실시간 점)을 그대로 쓴다.
+      // 마지막 점(오늘)은 지금 화면의 총자산과 1원까지 맞춘다 — v77: 오늘 곡선은 실측+1분봉 델타라
+      // 끝점이 실시간 잔고와 다를 수 있으므로, 기간 차트의 오늘 점도 explicit live 행으로 맞춘다.
       if (rows.length && String(rows[rows.length - 1].date) === latestDateStr) {
-        const curve = qtMinuteCurve(latestDateStr);
-        if (curve.length) {
-          const now = curve[curve.length - 1];
-          rows = rows.slice(0, -1).concat([Object.assign({}, rows[rows.length - 1], now, { date: latestDateStr, ts: now.ts })]);
-        } else {
-          const live = liveTodayRow(latestDateStr, localIsoNow(Date.now()));
-          rows = rows.slice(0, -1).concat([Object.assign({}, rows[rows.length - 1], live, { date: latestDateStr })]);
-        }
+        const live = liveTodayRow(latestDateStr, localIsoNow(Date.now()));
+        rows = rows.slice(0, -1).concat([Object.assign({}, rows[rows.length - 1], live, { date: latestDateStr, ts: live.ts })]);
       }
       return { points: rebasePoints(rows, pBase), label: `${label} 자산 추이${basisSuffix(period)}`, isIntraday: false, stat };
     }
