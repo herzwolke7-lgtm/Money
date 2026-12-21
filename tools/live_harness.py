@@ -203,6 +203,93 @@ IDX_CHART_JS = r"""
 """
 
 
+
+# v79 — DOM 바운딩 박스 겹침 전수 검사기.
+#   · 컨테이너(sel) 안의 보이는 '글자 있는 잎 요소'끼리 교집합 면적 > 0.5px² 이면 겹침으로 판정
+#   · overflow 로 잘려 안 보이는 부분(clip)은 잘린 사각형 기준으로 비교해 오탐 제거
+#     (예: .today .r span 의 ellipsis, 스크롤 컨테이너에 가려진 인스펙터 푸터)
+#   · #portfolioView .h-top 의 좌(.h-left)/우(.h-right) 칸 사각형도 직접 교차 검사
+OVERLAP_JS = r"""
+(args) => {
+  const sel = args.sel;
+  const vis = (el) => { const c=getComputedStyle(el); if(c.display==='none'||c.visibility==='hidden'||parseFloat(c.opacity)<=0.05) return false; const r=el.getBoundingClientRect(); return r.width>0.5&&r.height>0.5; };
+  const rect = el => { const r=el.getBoundingClientRect(); return {l:r.left,t:r.top,r:r.right,b:r.bottom,w:r.width,h:r.height}; };
+  const inter = (a,b) => Math.max(0, Math.min(a.r,b.r)-Math.max(a.l,b.l)) * Math.max(0, Math.min(a.b,b.b)-Math.max(a.t,b.t));
+  const SKIP = '.v17-dock, .tape-track, .tape, .tk-view, .tk-track, .pal-veil, .sheet-veil, .ins-veil, .scrim, .scrim2, .bsheet, .help, .fx-pop, .toast-wrap, .ptr, .v21-dhost, #v18HealthPop, .v18-hp, .swp, .dbar, .mprog, .h-range, .h-goal-tr, .h-trace svg, svg';
+  // 여러 줄로 감긴 inline 요소의 union rect 는 줄 사이 빈 곳까지 덮어 오탐이 난다 →
+  // 텍스트 노드마다 Range.getClientRects() 로 '줄 조각' 사각형을 얻어 비교한다.
+  function textRuns(el) {
+    const out = [];
+    for (const n of el.childNodes) {
+      if (n.nodeType !== 3 || !n.textContent.trim()) continue;
+      const rg = document.createRange();
+      rg.selectNodeContents(n);
+      for (const r of rg.getClientRects()) {
+        if (r.width > 0.5 && r.height > 0.5) out.push({ l: r.left, t: r.top, r: r.right, b: r.bottom, el });
+      }
+    }
+    return out;
+  }
+  function clipBox(el, r) {
+    let l=r.l, t=r.t, rr=r.r, b=r.b;
+    let p=el;
+    while (p && p!==document.body) {
+      const cs=getComputedStyle(p);
+      if (/(auto|scroll|hidden|clip)/.test(cs.overflowY+','+cs.overflowX+','+cs.overflow)) {
+        if (cs.display!=='inline' && (cs.position!=='static' || /(auto|scroll|hidden|clip)/.test(cs.overflow))) {
+          const pr=rect(p); l=Math.max(l,pr.l); t=Math.max(t,pr.t); rr=Math.min(rr,pr.r); b=Math.min(b,pr.b);
+        }
+      }
+      p=p.parentElement;
+    }
+    l=Math.max(l,0); t=Math.max(t,0); rr=Math.min(rr,window.innerWidth); b=Math.min(b,window.innerHeight);
+    if (rr<=l+0.5 || b<=t+0.5) return null;
+    return {l,t,r:rr,b};
+  }
+  const leaves=[...document.querySelectorAll('body *')].filter(e=>{
+    if (!vis(e) || e.closest(SKIP)) return false;
+    const det = e.closest('details:not([open])');
+    if (det && !e.closest('summary')) return false;   // 닫힌 <details> 안쪽은 화면에 그려지지 않는다
+    return [...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim().length);
+  });
+  const byCont={};
+  leaves.forEach(e=>{
+    let p=e.parentElement, c=null;
+    while (p && p!==document.body) { if (p.matches && p.matches(sel)) { c=p; break; } p=p.parentElement; }
+    if (!c) return;
+    const id=c.__v79oid || (c.__v79oid=Math.random().toString(36).slice(2));
+    const rec = (byCont[id]=byCont[id]||{c,runs:[]});
+    for (const run of textRuns(e)) rec.runs.push({ el: e, box: run });
+  });
+  const bad=[];
+  Object.values(byCont).forEach(({c,runs})=>{
+    // clip first
+    const clips=[];
+    runs.forEach(r=>{
+      const cb=clipBox(r.el, r.box); if (cb) clips.push({el:r.el, cb});
+    });
+    for (let i=0;i<clips.length;i++) {
+      const A=clips[i];
+      for (let j=i+1;j<clips.length;j++) {
+        const B=clips[j];
+        if (A.el===B.el || A.el.contains(B.el) || B.el.contains(A.el)) continue;
+        const area=inter(A.cb,B.cb);
+        if (area>0.5) bad.push({ cont:(c.className||c.tagName).toString().slice(0,26), a:(A.el.className||A.el.tagName).toString().slice(0,32)+':'+A.el.textContent.trim().slice(0,28), b:(B.el.className||B.el.tagName).toString().slice(0,32)+':'+B.el.textContent.trim().slice(0,28), area:+area.toFixed(1) });
+      }
+    }
+  });
+  const colBad=[];
+  document.querySelectorAll('#portfolioView .h-top').forEach(t=>{
+    const L=t.querySelector('.h-left'), R=t.querySelector('.h-right');
+    if (!L||!R||!vis(L)||!vis(R)) return;
+    const area=inter(rect(L),rect(R));
+    if (area>0.5) colBad.push({row:(((t.closest('.holding-row')||{}).querySelector('.h-name')||{}).textContent||'').trim().slice(0,30), area:+area.toFixed(1)});
+  });
+  return { bad: bad.slice(0,12), colBad, nLeaves: leaves.length };
+}
+"""
+
+
 def kst_now():
     import datetime as _dt
     return _dt.datetime.now(_dt.timezone(_dt.timedelta(hours=9)))
@@ -473,6 +560,27 @@ class Runner:
                 self._exp_series = None
         return self._exp_series
 
+    # v79 — 글자/요소 겹침 전수 검사 (index 보유 카드 · dashboard 카드/행/인스펙터)
+    OVERLAP_INDEX_SEL = ".panel, .ins-sheet, .stock-sheet, #rows .row"
+    OVERLAP_DASH_SEL = ".blk, .hm-card, #rows .row[data-code], #rows .row.more, #gpList .rp, #gpList .rps, #insp, .bsheet .bs-item"
+
+    def overlap(self, page, label, state, sel=None, tag="겹침"):
+        if sel is None:
+            sel = self.OVERLAP_INDEX_SEL if "/index" in label else self.OVERLAP_DASH_SEL
+        try:
+            r = page.evaluate(OVERLAP_JS, {"sel": sel})
+        except Exception as e:
+            self.fail(f"[{label}] {tag} 검사 실패 @{state}: {str(e)[:120]}")
+            return None
+        bad = r.get("bad") or []
+        col = r.get("colBad") or []
+        if bad:
+            self.fail(f"[{label}] v79 {tag} @{state}: {len(bad)}건 — {bad[:3]}")
+        if col:
+            self.fail(f"[{label}] v79 보유 카드 좌/우 칸 겹침 @{state}: {col[:3]}")
+        self.checks.append(f"[{label}] v79 {tag} @{state}: leaves={r.get('nLeaves')} overlaps={len(bad)} colBad={len(col)}")
+        return r
+
     def snap(self, page, label, state, expect_no_loading=True, expect_no_op0=True):
         try:
             d = page.evaluate(SNAP_JS)
@@ -510,6 +618,9 @@ class Runner:
             dr = d["dock"]
             if dr["h"] < 30 or dr["bot"] > dr["vh"] + 2:
                 self.fail(f"[{label}] 모바일 독 가시성 이상 @{state}: {dr}")
+        # v79 — 모든 상태에서 보이는 카드·행 내부 글자 겹침을 전수 검사한다.
+        if state not in ("chart_tip",):
+            self.overlap(page, label, state)
         return d
 
     def stability(self, page, label, kind, secs=STABILITY_SECS):
@@ -767,6 +878,28 @@ class Runner:
         self.click_text(page, "#chartModeSeg button", "순수 투자수익", 150)
         self.click_text(page, "#chartModeSeg button", "총자산", 150)
         self.snap(page, f"{label}/index", "periods_chartmode")
+
+        # v79 — 차트 호버(십자선·호버 수치) 동작: NaN/undefined 없음
+        page.evaluate("()=>{const e=document.getElementById('chartSvg'); if(e) e.scrollIntoView({block:'center'});}")
+        page.wait_for_timeout(250)
+        hb = page.evaluate("()=>{const e=document.getElementById('chartSvg'); if(!e) return null; const r=e.getBoundingClientRect(); return {x:r.left,y:r.top,w:r.width,h:r.height};}")
+        if hb and hb["w"] > 20 and hb["h"] > 20:
+            page.mouse.move(hb["x"] + hb["w"] * 0.55, hb["y"] + hb["h"] * 0.5)
+            page.wait_for_timeout(250)
+            hv = page.evaluate("()=>({d:(document.getElementById('hoverDate')||{}).textContent||'', v:(document.getElementById('hoverVal')||{}).innerText||'', bad:/NaN|undefined|Infinity/.test((document.getElementById('hoverVal')||{}).innerText||'')})")
+            if hv["bad"] or "총자산" not in hv["v"]:
+                self.fail(f"[{label}] v79 차트 호버 수치 이상: {hv}")
+            self.checks.append(f"[{label}] v79 차트 호버: date='{hv['d'][:24]}' val={'ok' if '총자산' in hv['v'] and not hv['bad'] else 'BAD'}")
+        else:
+            self.fail(f"[{label}] v79 차트 호버: 차트 영역 없음 {hb}")
+        # v79 — 새로고침(loadData) 버튼 클릭 → 다시 로드되고 NaN/오류 없음
+        clicked_ref = page.evaluate("()=>{const b=[...document.querySelectorAll('header button')].find(x=>(x.getAttribute('onclick')||'')==='loadData()'); if(!b) return false; b.click(); return true;}")
+        if not clicked_ref:
+            self.fail(f"[{label}] v79 새로고침(loadData) 버튼 미발견")
+        else:
+            self.wait_fn(page, "()=>{const a=document.getElementById('asOf'); return a && a.textContent && !/불러오는 중/.test(a.textContent);}", 8000)
+            page.wait_for_timeout(500)
+            self.snap(page, f"{label}/index", "refresh_click", expect_no_loading=False)
 
         # 전체 지표 펼치기 (모바일)
         if mobile:
@@ -1265,6 +1398,30 @@ class Runner:
                 page.evaluate("(a)=>{const b=document.querySelector('#tabs button[data-acc=\"'+a+'\"]'); if(b) b.click();}", acc); page.wait_for_timeout(250)
         self.snap(page, f"{label}/dash", "acct_filters", expect_no_loading=False)
 
+        # v79 — 검색(찾기): 종목명 일부 입력 → 필터 · 지우기 복원 · NaN/오류 없음
+        before_n = page.evaluate("()=>document.querySelectorAll('#rows .row[data-code]').length")
+        qq = page.evaluate("()=>{const s=document.querySelector('#rows .row[data-code] .nm span'); return s ? s.textContent.trim().slice(0,3) : '';}")
+        if qq and before_n >= 1:
+            clicked_f = page.evaluate("()=>{const b=document.getElementById('btnFind'); if(b && b.offsetParent) { b.click(); return true; } const m=document.querySelector('button[data-act=\"find\"]'); if(m) { m.click(); return true; } return false;}")
+            if not clicked_f:
+                self.fail(f"[{label}] v79 검색: 찾기 버튼 미발견")
+            else:
+                page.wait_for_timeout(350)
+                page.evaluate("(q)=>{const i=document.getElementById('q'); if(i){ i.value=q; i.dispatchEvent(new Event('input',{bubbles:true})); }}", qq)
+                page.wait_for_timeout(350)
+                fr = page.evaluate("()=>({n:document.querySelectorAll('#rows .row[data-code]').length, q:(document.getElementById('q')||{}).value||'', names:[...document.querySelectorAll('#rows .row[data-code] .nm span')].map(x=>x.textContent.trim())})")
+                if fr["n"] < 1 or (before_n > 1 and fr["n"] >= before_n) or (fr["n"] > 0 and not all(qq in nm for nm in fr["names"])):
+                    self.fail(f"[{label}] v79 검색 필터 이상: q='{qq}' before={before_n} → {fr['n']} {fr['names'][:3]}")
+                self.snap(page, f"{label}/dash", "search_filter", expect_no_loading=False)
+                self.click_id(page, "btnQClear", 300)
+                after_n = page.evaluate("()=>document.querySelectorAll('#rows .row[data-code]').length")
+                if after_n != before_n:
+                    self.fail(f"[{label}] v79 검색 지우기 후 행 수 복원 실패: {before_n} → {after_n}")
+                page.keyboard.press("Escape"); page.wait_for_timeout(200)
+                self.checks.append(f"[{label}] v79 검색: '{qq}' {before_n}→{fr['n']}종목 → 지우기 복원 {after_n}")
+        else:
+            self.fail(f"[{label}] v79 검색 테스트: 보유 행 없음")
+
         # 툴바: 전체보기 전환·도움말·금액 가리기
         page.evaluate("()=>{const b=document.querySelector('#modeSw button[data-view=\"all\"]'); if(b) b.click();}"); page.wait_for_timeout(400)
         page.evaluate("()=>{const b=document.querySelector('#modeSw button[data-view=\"glance\"]'); if(b) b.click();}"); page.wait_for_timeout(400)
@@ -1279,6 +1436,448 @@ class Runner:
         if own_cons: self.fail(f"[{label}] dashboard console.error: {own_cons[:2]}")
         if own_http: self.fail(f"[{label}] dashboard 자사 HTTP>=400: {own_http[:2]}")
         ctx.close()
+
+
+    # ══════════════════════════════════════════════════════════════
+    #  v79 — 겹침 스트레스 검사 (사용자 제보 *삼미금속 +1,600 (+18.80%) + 긴 이름/금액)
+    # ══════════════════════════════════════════════════════════════
+    def _stress_fixture(self):
+        if getattr(self, "_stress_fx", None):
+            return self._stress_fx
+        try:
+            data = json.loads(fetch(self.base, "data.json?t=%d" % int(time.time() * 1000)))
+        except Exception:
+            return None
+        if not isinstance(data, dict) or not isinstance(data.get("latest"), dict):
+            return None
+        d = json.loads(json.dumps(data))
+        L = d.setdefault("latest", {})
+        kw = L.setdefault("kiwoom", {})
+        # 사용자 제보 상태(*삼미금속 10,110원 +1,600 (+18.80%)) + 오른쪽 평가손익 글자가 길어지는 종목
+        # — 계좌 합계(total_est_krw)는 실데이터 그대로 둬 오늘 손익·비중이 비현실적으로 커지지 않게 한다.
+        kw["stocks"] = [
+            {"name": "*삼미금속", "qty": 926, "avg": 10475, "cur": 10110, "evlt": 9361860, "pl": -359742, "rt": -3.71},
+            {"name": "넥스아이", "qty": 26000, "avg": 5445, "cur": 5320, "evlt": 138320000, "pl": -3250000, "rt": -2.30},
+        ]
+        toss = L.setdefault("toss", {})
+        tst = toss.setdefault("stocks", [])
+        # 종목 정렬은 평가금 내림차순 — 모바일에서도 첫 줄에 보이도록 가장 큰 종목의 이름을 길게 바꾼다.
+        long_name = "TIGER 미국배당다우존스타겟데일리커버드콜 장기배당성장형"
+        if tst:
+            big = max(tst, key=lambda r: float((r or {}).get("evlt") or 0))
+            big["name"] = long_name
+        else:
+            tst.append({"name": long_name, "code": "0008S0", "qty": 4, "avg": 9359, "cur": 9280,
+                        "evlt": 37120, "pl": -316, "rt": -0.84})
+        stale = {"updated_at": "2020-01-01 00:00", "kiwoom": {"stocks": []}, "kiwoom_isa": {"stocks": []}}
+        codes = ["012210", "493410"]
+        for k in ("toss",):
+            for st in (L.get(k) or {}).get("stocks", []) or []:
+                c = str(st.get("code") or "")
+                if c and len(c) == 6 and c not in codes:
+                    codes.append(c)
+        us_codes = [str(st.get("code")).upper() for st in ((L.get("mirae") or {}).get("stocks") or []) if st.get("code")]
+        base_worker = {"ok": True, "quotes": {}, "indices": {}, "fx": None, "us": {}, "us_session": None, "charts": {}}
+        try:
+            q = "?codes=%s&indices=1%s" % (",".join(codes), ("&us=" + ",".join(us_codes)) if us_codes else "")
+            j = json.loads(fetch("https://kr-stock-quote.money-quotes.workers.dev/", q, timeout=15))
+            if j.get("ok") is True:
+                for k in ("quotes", "indices", "fx", "us", "us_session", "charts"):
+                    if j.get(k) is not None:
+                        base_worker[k] = j.get(k)
+        except Exception:
+            pass
+        quotes = base_worker.get("quotes") or {}
+        quotes["012210"] = {"price": 10110, "diff": 1600, "pct": 18.80, "open": 9500, "high": 11000, "low": 9000,
+                            "volume": 1234567, "name": "삼미금속", "marketStatus": "OPEN", "tradedAt": "2026-12-21T16:30:00+09:00"}
+        quotes["493410"] = {"price": 5320, "diff": -12345, "pct": -12.34, "open": 9500, "high": 11000, "low": 9000,
+                            "volume": 1234567, "name": "넥스아이", "marketStatus": "OPEN", "tradedAt": "2026-12-21T16:30:00+09:00"}
+        base_worker["quotes"] = quotes
+        if not base_worker.get("fx"):
+            fx = (base_worker.get("indices") or {}).get("USDKRW") or {"price": 1332.56, "diff": 5.2, "pct": 0.39, "high": 1400, "low": 1300}
+            base_worker["fx"] = fx
+            base_worker.setdefault("indices", {})["USDKRW"] = fx
+        self._stress_fx = (json.dumps(d, ensure_ascii=False), json.dumps(stale), json.dumps(base_worker, ensure_ascii=False))
+        return self._stress_fx
+
+    def run_overlap_stress(self, browser, label, vp, theme):
+        fx = self._stress_fixture()
+        if not fx:
+            self.checks.append(f"[{label}] v79 겹침 스트레스 건너뜀(data.json 없음)")
+            return
+        payload_s, stale_s, worker_s = fx
+        mobile = vp["width"] < 600
+        ctx = browser.new_context(viewport=vp, is_mobile=mobile, has_touch=mobile, color_scheme=theme)
+        ctx.add_init_script("try{localStorage.setItem('money-theme',%s)}catch(e){}" % json.dumps(theme))
+        empty_series = json.dumps({"updated_at": "2020-01-01 00:00", "snapshots": [], "trades": [],
+                                   "kw_cash_series": [], "kw_live_series": [], "kw_isa_live_series": []})
+        empty_ok = json.dumps({"ok": True, "quotes": {}, "indices": {}, "charts": {}, "us": {}})
+
+        def handler(route):
+            u = route.request.url
+            try:
+                if "kr-stock-quote.money-quotes.workers.dev" in u:
+                    if any(k in u for k in ("charts=", "candles=", "chart=", "supply=", "leaders=", "heatmap=",
+                                            "news=", "search=", "orderbook=")):
+                        route.fulfill(status=200, body=empty_ok, content_type="application/json"); return
+                    route.fulfill(status=200, body=worker_s, content_type="application/json"); return
+                if "okx.com" in u or "yahoo" in u or "deribit" in u:
+                    route.abort("failed"); return
+                if u.startswith(self.base):
+                    p = u.split("?", 1)[0]
+                    if p.endswith("/data.json"): route.fulfill(status=200, body=payload_s, content_type="application/json"); return
+                    if p.endswith("/kiwoom_live.json"): route.fulfill(status=200, body=stale_s, content_type="application/json"); return
+                    if p.endswith("/data-series.json"): route.fulfill(status=200, body=empty_series, content_type="application/json"); return
+                    if p.endswith("/data-archive.json"): route.fulfill(status=200, body="{}", content_type="application/json"); return
+                    route.continue_(); return
+                if u.startswith("https://raw.githubusercontent.com/"):
+                    fn = u.split("/Money/main/")[-1].split("?")[0]
+                    if fn == "data.json": route.fulfill(status=200, body=payload_s, content_type="application/json"); return
+                    if fn == "kiwoom_live.json": route.fulfill(status=200, body=stale_s, content_type="application/json"); return
+                    if fn == "data-series.json": route.fulfill(status=200, body=empty_series, content_type="application/json"); return
+                    if fn == "data-archive.json": route.fulfill(status=200, body="{}", content_type="application/json"); return
+                    route.continue_(); return
+                route.abort("failed")
+            except Exception:
+                try: route.abort("failed")
+                except Exception: pass
+
+        ctx.route("**/*", handler)
+        # index
+        page = ctx.new_page()
+        errs = []
+        page.on("pageerror", lambda e: errs.append(str(e)[:200]))
+        try:
+            page.goto(self.base, wait_until="load", timeout=45000)
+            self.wait_fn(page, "()=>!!document.querySelector('#kiwoomCard .h-day') && /18\\.80%/.test(document.body.innerText||'') && document.getElementById('totalVal') && document.getElementById('totalVal').dataset.v!==undefined", 18000)
+            page.wait_for_timeout(700)
+            page.evaluate("()=>{const e=document.getElementById('kiwoomCard'); if(e) e.scrollIntoView({block:'center'});}")
+            page.wait_for_timeout(400)
+            r = self.overlap(page, f"{label}/stress", "index", "#portfolioView .holding-row.is-stock", tag="겹침 스트레스(index)")
+            has_day = page.evaluate("()=>{const c=document.getElementById('kiwoomCard'); return !!(c && /\\+1,600 \\(\\+18\\.80%\\)/.test((c.innerText||'').replace(/\\s+/g,' ')));}")
+            if not has_day:
+                self.fail(f"[{label}] v79 겹침 스트레스: 키움 일반 카드에 '+1,600 (+18.80%)' 등락 칩 미표시")
+            has_long = page.evaluate("()=>/장기배당성장형/.test(document.body.innerText||'')")
+            if not has_long:
+                self.fail(f"[{label}] v79 겹침 스트레스: 긴 종목명 행 미표시")
+            if errs:
+                self.fail(f"[{label}] v79 겹침 스트레스 index pageerror: {errs[:2]}")
+            self.shot(page, f"v79_overlap_fixed_{label}_index")
+            if r is not None:
+                self.checks.append(f"[{label}] v79 겹침 스트레스 index: '+1,600 (+18.80%)' 칩·긴 종목명 표시 · overlaps={len(r.get('bad') or [])} · colBad={len(r.get('colBad') or [])}")
+        except Exception as e:
+            self.fail(f"[{label}] v79 겹침 스트레스 index 예외: {str(e)[:160]}")
+        page.close()
+        # dashboard
+        page = ctx.new_page()
+        errs2 = []
+        page.on("pageerror", lambda e: errs2.append(str(e)[:200]))
+        try:
+            page.goto(self.base + "dashboard.html", wait_until="load", timeout=45000)
+            self.wait_fn(page, "()=>document.querySelectorAll('#rows .row[data-code]').length>0", 18000)
+            page.wait_for_timeout(600)
+            if mobile:
+                page.evaluate("()=>{const b=document.querySelector('#segTabs button[data-seg=\"hold\"]'); if(b) b.click();}")
+                page.wait_for_timeout(600)
+            self.overlap(page, f"{label}/stress", "dashboard", "#rows .row[data-code], #rows .row.more, .hm-card, .blk, #gpList .rp, #gpList .rps", tag="겹침 스트레스(dashboard)")
+            clicked = page.evaluate("()=>{const r=document.querySelector('#rows .row[data-code=\"012210\"]') || document.querySelector('#rows .row[data-code]'); if(!r) return false; r.click(); return true;}")
+            page.wait_for_timeout(800)
+            if clicked:
+                self.overlap(page, f"{label}/stress", "dashboard-insp", "#insp .insp-rows .r, #insp .insp-big, #insp .insp-note, #insp .insp-h", tag="겹침 스트레스(인스펙터)")
+                page.evaluate("()=>{const b=document.getElementById('inspX'); if(b) b.click();}")
+                page.wait_for_timeout(250)
+            else:
+                self.fail(f"[{label}] v79 겹침 스트레스 dashboard: 보유 행이 없어 인스펙터 검사 불가")
+            if errs2:
+                self.fail(f"[{label}] v79 겹침 스트레스 dashboard pageerror: {errs2[:2]}")
+            self.shot(page, f"v79_overlap_fixed_{label}_dashboard")
+        except Exception as e:
+            self.fail(f"[{label}] v79 겹침 스트레스 dashboard 예외: {str(e)[:160]}")
+        page.close()
+        ctx.close()
+
+    # ══════════════════════════════════════════════════════════════
+    #  v79 — 엣지케이스 모킹 회귀 검증 (page.route 로 실데이터 변형 주입)
+    #   partial kiwoom_live · 낡은 live 유령 보유 · 계좌/히스토리 누락 · 전액 0원
+    #   · worker 502 · data-series 502 · 깨진 localStorage · 장전/주말 시계
+    # ══════════════════════════════════════════════════════════════
+    def _edge_live(self):
+        if getattr(self, "_edge_live_fx", None):
+            return self._edge_live_fx
+        data = json.loads(fetch(self.base, "data.json?t=%d" % int(time.time() * 1000)))
+        try:
+            kl = json.loads(fetch("https://raw.githubusercontent.com/",
+                                  "herzwolke7-lgtm/Money/main/kiwoom_live.json?t=%d" % int(time.time() * 1000), timeout=20))
+        except Exception:
+            try: kl = json.loads(fetch(self.base, "kiwoom_live.json?t=%d" % int(time.time() * 1000)))
+            except Exception: kl = None
+        self._edge_live_fx = (data, kl)
+        return self._edge_live_fx
+
+    def run_edge_mocks(self, browser):
+        """v79 — 엣지케이스 10종을 PC 컨텍스트에서 모킹 검증. 실패 1건도 VERDICT FAIL."""
+        try:
+            data, kl = self._edge_live()
+        except Exception as e:
+            self.fail(f"[edge] 기준 데이터 조회 실패: {str(e)[:140]}")
+            return
+        import copy as _copy
+        def add_min(s, m):
+            import datetime as _dt
+            try:
+                t = _dt.datetime.strptime(str(s)[:16], "%Y-%m-%d %H:%M") + _dt.timedelta(minutes=m)
+                return t.strftime("%Y-%m-%d %H:%M")
+            except Exception:
+                return str(s)
+        stale = {"updated_at": "2020-01-01 00:00", "kiwoom": {"stocks": []}, "kiwoom_isa": {"stocks": []}}
+        empty_series = json.dumps({"updated_at": "2020-01-01 00:00", "snapshots": [], "trades": [], "kw_cash_series": [], "kw_live_series": [], "kw_isa_live_series": []})
+        empty_ok = json.dumps({"ok": True, "quotes": {}, "indices": {}, "charts": {}, "us": {}})
+        bad_re = re.compile(r"(NaN|undefined|Infinity|\[object Object\]|Invalid Date)")
+
+        def run_case(name, d, k, worker="empty", series="empty", worker_status=0, clock=None, seed=None, expect_parity=True, expect=None):
+            ctx = browser.new_context(viewport={"width": 1440, "height": 900}, timezone_id="Asia/Seoul", locale="ko-KR")
+            ctx.add_init_script("try{localStorage.setItem('money-theme','dark')}catch(e){}")
+            if clock:
+                ctx.add_init_script("""(function(){const FIXED=new Date(%s).getTime();const RD=Date;class FD extends RD{constructor(...a){if(a.length===0)super(FIXED);else super(...a);}static now(){return FIXED;}}window.Date=FD;})();""" % json.dumps(clock))
+            if seed:
+                ctx.add_init_script("(function(){const s=%s;for(const k in s){try{localStorage.setItem(k,s[k]);}catch(e){}}})(window);" % json.dumps(seed))
+            def handler(route):
+                u = route.request.url
+                try:
+                    if "kr-stock-quote.money-quotes.workers.dev" in u:
+                        if worker == "502":
+                            route.fulfill(status=502, body="bad gateway", content_type="text/plain")
+                        elif worker == "timeout":
+                            route.abort("timedout")
+                        else:
+                            route.fulfill(status=200, body=empty_ok, content_type="application/json")
+                        return
+                    if "okx.com" in u or "yahoo" in u or "deribit" in u:
+                        route.abort("failed"); return
+                    if u.startswith(self.base):
+                        p = u.split("?", 1)[0]
+                        if p.endswith("/data.json"):
+                            route.fulfill(status=200, body=json.dumps(d), content_type="application/json"); return
+                        if p.endswith("/kiwoom_live.json"):
+                            route.fulfill(status=200, body=json.dumps(k if k is not None else stale), content_type="application/json"); return
+                        if p.endswith("/data-series.json"):
+                            if series == "502": route.fulfill(status=502, body="bad gateway", content_type="text/plain")
+                            else: route.fulfill(status=200, body=empty_series, content_type="application/json")
+                            return
+                        if p.endswith("/data-archive.json"):
+                            route.fulfill(status=200, body="{}", content_type="application/json"); return
+                        route.continue_(); return
+                    if u.startswith("https://raw.githubusercontent.com/"):
+                        fn = u.split("/Money/main/")[-1].split("?")[0]
+                        if fn == "data.json": route.fulfill(status=200, body=json.dumps(d), content_type="application/json"); return
+                        if fn == "kiwoom_live.json": route.fulfill(status=200, body=json.dumps(k if k is not None else stale), content_type="application/json"); return
+                        if fn == "data-series.json":
+                            if series == "502": route.fulfill(status=502, body="bad gateway", content_type="text/plain")
+                            else: route.fulfill(status=200, body=empty_series, content_type="application/json")
+                            return
+                        if fn == "data-archive.json": route.fulfill(status=200, body="{}", content_type="application/json"); return
+                        route.continue_(); return
+                    route.abort("failed")
+                except Exception:
+                    try: route.abort("failed")
+                    except Exception: pass
+            ctx.route("**/*", handler)
+            res = {}
+            for pgname in ("index", "dash"):
+                pg = ctx.new_page()
+                errs, cons = [], []
+                pg.on("pageerror", lambda e: errs.append(str(e)[:180]))
+                def _con(m):
+                    if m.type == "error" and "Failed to load resource" not in m.text and "WebSocket" not in m.text:
+                        cons.append(m.text[:180])
+                pg.on("console", _con)
+                url = self.base if pgname == "index" else self.base + "dashboard.html"
+                pg.goto(url, wait_until="load", timeout=45000)
+                if pgname == "index":
+                    ok = self.wait_fn(pg, "()=>!!window.MoneyCore&&!!document.getElementById('totalVal')&&document.getElementById('totalVal').dataset.v!==undefined&&document.getElementById('asOf')&&!/불러오는 중/.test(document.getElementById('asOf').textContent||'')", 12000)
+                    pg.wait_for_timeout(350)
+                    r = pg.evaluate("""()=>({tot:Number(document.getElementById('totalVal').dataset.v||0),
+                        bad:(document.body.innerText.match(/NaN|undefined|Infinity|\\[object Object\\]|Invalid Date/g)||[]).slice(0,3),
+                        basis:((document.getElementById('periodBasis')||{}).textContent||'').trim().slice(0,50),
+                        warns:(window.__jsWarn||[]).slice(0,4),
+                        note:((document.getElementById('chartNote')||{}).textContent||'').trim().slice(0,60),
+                        kwTotal:(typeof payload!=='undefined'&&payload&&payload.latest&&payload.latest.kiwoom)?Number(payload.latest.kiwoom.total_est_krw||0):null,
+                        isaStocks:(typeof payload!=='undefined'&&payload&&payload.latest&&payload.latest.kiwoom_isa&&Array.isArray(payload.latest.kiwoom_isa.stocks))?payload.latest.kiwoom_isa.stocks.length:-1})""")
+                else:
+                    ok = self.wait_fn(pg, "()=>{const p=window.__feeProbe&&window.__feeProbe();const t=document.getElementById('tot');return !!p && t && /원/.test(t.textContent||'');}", 12000)
+                    pg.wait_for_timeout(350)
+                    r = pg.evaluate("""()=>{const p=window.__feeProbe?window.__feeProbe():null;return {tot:p?p.tot:null,accts:p?p.accts:null,
+                        bad:(document.body.innerText.match(/NaN|undefined|Infinity|\\[object Object\\]|Invalid Date/g)||[]).slice(0,3),
+                        warns:(window.__jsWarn||[]).slice(0,4),diag:(window.__diag&&window.__diag.errors||[]).slice(0,4)};}""")
+                r.update({"errs": errs, "cons": cons, "ok": ok})
+                if errs: self.fail(f"[edge:{name}] {pgname} pageerror: {errs[:2]}")
+                if cons: self.fail(f"[edge:{name}] {pgname} console.error: {cons[:2]}")
+                if r.get("bad"): self.fail(f"[edge:{name}] {pgname} NaN/undefined: {r.get('bad')}")
+                if r.get("warns"): self.fail(f"[edge:{name}] {pgname} MC.warn: {r.get('warns')[:3]}")
+                if not ok: self.fail(f"[edge:{name}] {pgname} 로딩 미완료")
+                res[pgname] = r
+                pg.close()
+            ctx.close()
+            idx, dash = res["index"]["tot"], res["dash"]["tot"]
+            if expect_parity and idx is not None and dash is not None and abs(idx - dash) > 1:
+                self.fail(f"[edge:{name}] 상세({idx}) ≠ 대시보드({dash}) 1원 초과")
+            if expect:
+                expect(res, idx, dash)
+            self.checks.append(f"[edge:{name}] index tot={idx} · dash tot={dash} · parity={'ok' if (not expect_parity or (idx is not None and dash is not None and abs(idx-dash)<=1)) else 'FAIL'}")
+            return res
+
+        # 1) partial kiwoom_live: 빈 stocks + 부분실패 플래그 → 두 화면 모두 data.json 보유 유지
+        kpart = _copy.deepcopy(kl) if kl else _copy.deepcopy(stale)
+        if kl:
+            kpart["updated_at"] = add_min(data.get("updated_at"), 3)
+            kpart["kiwoom"]["stocks"] = []
+            kpart["kiwoom_live_partial_at"] = kpart["updated_at"]
+        def _chk_partial(res, idx, dash):
+            kwt = res["index"].get("kwTotal")
+            exp = float((data.get("latest") or {}).get("kiwoom", {}).get("total_est_krw") or 0)
+            if kwt is None or abs(kwt - exp) > 0.5:
+                self.fail(f"[edge:partial_kl] 부분실패인데 키움 일반이 live 빈 잔고로 덮임: 화면 {kwt} vs data {exp}")
+        run_case("partial_kl", data, kpart, expect=_chk_partial)
+
+        # 2) 낡은 kiwoom_live 가 data.json 의 0주 ISA 보유를 되살리지 않는다 (유령 보유 금지)
+        dz = _copy.deepcopy(data)
+        dz["latest"]["kiwoom_isa"] = {"total_est_krw": 0, "tot_pur_krw": 0, "tot_evlt_krw": 0, "tot_pl_krw": 0, "tot_prft_rt": 0, "cash_krw": 0, "d2_deposit_krw": 0, "stocks": []}
+        if dz.get("history"):
+            dz["history"][-1].update({"kiwoom_isa_krw": 0, "kw_isa_inv_krw": 0})
+        kold = _copy.deepcopy(kl) if kl else _copy.deepcopy(stale)
+        if kl:
+            kold["updated_at"] = add_min(data.get("updated_at"), -30)
+            # kold 에는 ISA 보유가 남아 있음(낡은 파일)
+        def _chk_stale(res, idx, dash):
+            ac = (res["dash"].get("accts") or {}).get("isa") or {}
+            if abs(float(ac.get("total") or 0)) > 0.5:
+                self.fail(f"[edge:stale_kl] 낡은 live 로 ISA 유령 보유 부활: dashboard isa total={ac.get('total')}")
+        run_case("stale_kl_zero_isa", dz, kold, expect=_chk_stale)
+
+        # 3) latest.okx 누락
+        dno = _copy.deepcopy(data); dno["latest"].pop("okx", None)
+        run_case("missing_okx", dno, stale)
+        # 4) latest.kiwoom 누락
+        dnk = _copy.deepcopy(data); dnk["latest"].pop("kiwoom", None)
+        run_case("missing_kiwoom", dnk, stale)
+        # 5) history·period_summary 누락
+        dnh = _copy.deepcopy(data); dnh.pop("history", None); dnh.pop("period_summary", None)
+        def _chk_nohist(res, idx, dash):
+            b = res["index"].get("basis") or ""
+            if "불러오는 중" in b or not b:
+                self.fail(f"[edge:missing_history] 기준 문구 미갱신: '{b}'")
+        run_case("missing_history", dnh, stale, expect=_chk_nohist)
+        # 6) 전액 0원 (모든 계좌 0)
+        dz0 = _copy.deepcopy(data)
+        dz0["history"] = []; dz0["period_summary"] = {}; dz0["transfers"] = []; dz0["dividends"] = []
+        dz0["trades"] = []; dz0["symbol_summaries"] = []
+        dz0["latest"] = {"kiwoom": {"total_est_krw": 0, "stocks": [], "d2_deposit_krw": 0, "cash_krw": 0},
+                         "kiwoom_isa": {"total_est_krw": 0, "stocks": []}, "toss": {"total_est_krw": 0, "stocks": []},
+                         "mirae": {"total_est_krw": 0, "stocks": []}, "okx": {"total_krw": 0, "total_usd": 0, "holdings": [], "positions": []}}
+        def _chk_zero(res, idx, dash):
+            if abs(float(idx or 0)) > 0.5 or abs(float(dash or 0)) > 0.5:
+                self.fail(f"[edge:zero_all] 전액 0원인데 총자산 0 아님: index {idx} / dash {dash}")
+        run_case("zero_all", dz0, stale, expect=_chk_zero)
+        # 7) worker 502 (시세 폴백)
+        run_case("worker_502", data, stale, worker="502")
+        # 8) data-series 502
+        run_case("series_502", data, stale, series="502")
+        # 9) 깨진 localStorage
+        seed = {"money.noteStars.v1": "123", "money.noti.hit.v1": "123", "money.noti.sent.v1": "[[[",
+                "money.divPlanMonthly.v1": "abc", "money.lot.mode": "???", "money-theme": "neon",
+                "money.pv.v1": "x", "money.lot.sim.v1": "bad", "money.hf.v1": "123", "money.cols.v1": "123",
+                "money.ntlog.v1": "123", "money.memo.v1": "123", "money.calert.v1": "123",
+                "gpf.hist.v1": "123", "money.leaders.v1": "123", "money.alerts.v1": "123", "money.alerts.v1.seen": "123",
+                "money.oi.v1": "123", "money_lottery_tickets_v1": "123", "money.spot.v1": "123",
+                "money.view": "badview", "money.seg": "badseg"}
+        run_case("corrupt_ls", data, stale, seed=seed)
+        # 10) 장전 시계 (오늘 08:30) — 오늘 차트·appendLivePoint 가 미래 시각 점을 만들지 않고 오류 없음
+        today = kst_now().strftime("%Y-%m-%d")
+        run_case("clock_premarket", data, stale, clock=today + "T08:30:00+09:00")
+        # 11) 주말 시계 (지난 토요일 12:00) — 휴장 상태에서 차트·시세 틱이 오류 없이 돈다
+        import datetime as _dt2
+        _now = kst_now()
+        _sat = (_now - _dt2.timedelta(days=(_now.weekday() - 5) % 7 + (0 if _now.weekday() == 5 else 7 if _now.weekday() < 5 else 0))).strftime("%Y-%m-%d")
+        if _now.weekday() == 5: _sat = _now.strftime("%Y-%m-%d")
+        elif _now.weekday() == 6: _sat = (_now - _dt2.timedelta(days=1)).strftime("%Y-%m-%d")
+        elif _now.weekday() < 5: _sat = (_now - _dt2.timedelta(days=_now.weekday() + 2)).strftime("%Y-%m-%d")
+        run_case("clock_weekend", data, stale, clock=_sat + "T12:00:00+09:00")
+
+        # 12) ISA 부분 실패(빈 stocks + 현금 불변) — 두 화면 모두 data.json ISA 보유 유지
+        kisa = _copy.deepcopy(kl) if kl else _copy.deepcopy(stale)
+        if kl:
+            kisa["updated_at"] = add_min(data.get("updated_at"), 3)
+            kisa["kiwoom_isa"]["stocks"] = []
+            di = (data.get("latest") or {}).get("kiwoom_isa") or {}
+            for ck in ("cash_krw", "d2_deposit_krw"):
+                if ck in di: kisa["kiwoom_isa"][ck] = di.get(ck)
+        def _chk_partial_isa(res, idx, dash):
+            exp_n = len(((data.get("latest") or {}).get("kiwoom_isa") or {}).get("stocks") or [])
+            got_n = res["index"].get("isaStocks")
+            if exp_n > 0 and got_n != exp_n:
+                self.fail(f"[edge:partial_kl_isa] ISA 부분실패인데 빈 live 로 덮임: 화면 {got_n}종목 vs data {exp_n}종목")
+        run_case("partial_kl_isa", data, kisa, expect=_chk_partial_isa)
+
+        # 13) 미수(예수금 음수) + OKX 0원 — NaN 없이 두 화면 일치
+        dcr = _copy.deepcopy(data)
+        dcr["latest"]["kiwoom"]["d2_deposit_krw"] = -350000
+        dcr["latest"]["kiwoom"]["cash_krw"] = -350000
+        dcr["latest"]["okx"] = {"total_krw": 0, "total_usd": 0, "holdings": [], "positions": [], "trading_usd": 0, "funding_usd": 0, "earn_usd": 0, "pnl_usd": 0, "pnl_pct": 0}
+        run_case("credit_negative_okx0", dcr, stale)
+
+        # 14) worker 타임아웃 — data.json 값으로 폴백
+        run_case("worker_timeout", data, stale, worker="timeout")
+
+        # 15) 입출금 0건 · 같은 날짜 복수/내부 이체 중복 — 마커 계산 오류 없음
+        dtr = _copy.deepcopy(data)
+        dtr["transfers"] = []
+        run_case("transfers_zero", dtr, stale)
+        dtr2 = _copy.deepcopy(data)
+        base_t = (data.get("transfers") or [{}])[0]
+        dup = []
+        for i, (src, kind, qty, nm) in enumerate([("키움", "출금", 200000, "키움 일반 출금 → 토스 연금저축 입금"),
+                                                  ("토스연금", "입금", 200000, "키움 일반계좌 출금 → 토스 연금저축 입금"),
+                                                  ("키움", "출금", 300000, "키움 일반 출금 → 미래에셋 이체"),
+                                                  ("미래에셋", "입금", 300000, "키움 일반 출금 → 미래에셋 이체")]):
+            r = dict(base_t); r.update({"id": f"edge_dup_{i}", "source": src, "kind": kind, "qty": qty, "krw": qty, "name": nm, "date": "2026-12-18", "time": "10:00:00", "baseline": False})
+            dup.append(r)
+        dtr2["transfers"] = dup
+        run_case("transfers_dup_internal", dtr2, stale)
+
+        # 16) 알림 로직 — 최초 기준(prime) · 같은/역전 updated_at 무시 · 새 체결 1건당 1회 · 중복 방지
+        try:
+            ctx = browser.new_context(viewport={"width": 1440, "height": 900}, timezone_id="Asia/Seoul", locale="ko-KR")
+            ctx.route("**/*", lambda route: (route.fulfill(status=200, body=empty_ok, content_type="application/json") if "workers.dev" in route.request.url else (route.abort("failed") if "okx.com" in route.request.url else (route.fulfill(status=200, body=json.dumps(stale), content_type="application/json") if (route.request.url.split("?", 1)[0].endswith("/kiwoom_live.json") or (route.request.url.startswith("https://raw.githubusercontent.com/") and "kiwoom_live.json" in route.request.url)) else route.continue_()))))
+            pg = ctx.new_page()
+            pg.goto(self.base + "dashboard.html", wait_until="load", timeout=45000)
+            self.wait_fn(pg, "()=>!!(window.__ntProcess&&window.__ntProbe)", 10000)
+            pg.wait_for_timeout(300)
+            nt = pg.evaluate("""() => {
+              const day = (()=>{const d=new Date(); const z=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate());})();
+              const mk = (at, trades) => ({updated_at: day+' '+at, kiwoom:{stocks:[{name:'나노신소재',qty:10,cur:100,avg:90}]}, trades});
+              const T = (id, side) => ({id, date: day, time:'10:00', symbol:'나노신소재', side, qty:1});
+              const before = (window.__diag.nt && window.__diag.nt.fire) || 0;
+              window.__ntProcess(mk('10:00',[T('t1','매수')]));
+              const afterPrime = (window.__diag.nt && window.__diag.nt.fire) || 0;
+              window.__ntProcess(mk('10:00',[T('t1','매수')]));
+              window.__ntProcess(mk('09:00',[T('t2','매도')]));
+              const afterOld = (window.__diag.nt && window.__diag.nt.fire) || 0;
+              window.__ntProcess(mk('10:05',[T('t1','매수'),T('t2','매도')]));
+              const afterNew = (window.__diag.nt && window.__diag.nt.fire) || 0;
+              window.__ntProcess(mk('10:05',[T('t1','매수'),T('t2','매도')]));
+              window.__ntProcess(mk('10:06',[T('t3','매수')]));
+              const afterT3 = (window.__diag.nt && window.__diag.nt.fire) || 0;
+              return {before, afterPrime, afterOld, afterNew, afterT3, probe: window.__ntProbe()};
+            }""")
+            ok = (nt["afterPrime"] == nt["before"] and nt["afterOld"] == nt["before"]
+                  and nt["afterNew"] == nt["before"] + 1 and nt["afterT3"] == nt["before"] + 2
+                  and set(["t1", "t2", "t3"]).issubset(set(nt["probe"].get("sent") or [])))
+            if not ok:
+                self.fail(f"[edge:notification_dedupe] 알림 기준/중복/역전 판정 이상: {nt}")
+            self.checks.append(f"[edge:notification_dedupe] prime/old/new/dup fires={nt['before']}→{nt['afterPrime']}/{nt['afterOld']}→{nt['afterNew']}→{nt['afterT3']} sent={len(nt['probe'].get('sent') or [])}")
+            pg.close(); ctx.close()
+        except Exception as e:
+            self.fail(f"[edge:notification_dedupe] 예외: {str(e)[:160]}")
 
 
 def main():
@@ -1305,6 +1904,16 @@ def main():
                 runner.run_dashboard(browser, label, vp, theme)
             except Exception as e:
                 runner.fail(f"[{label}] dashboard 실행 예외: {str(e)[:200]}")
+            try:
+                runner.run_overlap_stress(browser, label, vp, theme)
+            except Exception as e:
+                runner.fail(f"[{label}] v79 겹침 스트레스 실행 예외: {str(e)[:200]}")
+        # v79 엣지케이스 모킹 회귀는 대표 PC 컨텍스트 1회만 실행한다.
+        if not want or "PC_dark" in want:
+            try:
+                runner.run_edge_mocks(browser)
+            except Exception as e:
+                runner.fail(f"[edge] 엣지케이스 모킹 실행 예외: {str(e)[:200]}")
         browser.close()
 
     for c in runner.checks:
@@ -1317,7 +1926,7 @@ def main():
             print("FAIL:", f)
         print(f"VERDICT: DO-NOT-SHIP ({len(runner.failures)} failures)")
         return 1
-    print("VERDICT: SHIP (0 failures · static/SW · 6 viewports × index+dashboard · tabs/계좌/기간/차트/모달/팔레트/수치/1원산식 · v77 오늘 자산추이 09:00 실측·끝값 1원·data-series 병합·입출금 마커 0겹침 · v75 CLS=0/들썩 0px/롱태스크 0)")
+    print("VERDICT: SHIP (0 failures · static/SW · 6 viewports × index+dashboard · tabs/계좌/기간/차트/모달/팔레트/수치/1원산식 · v77 오늘 자산추이 09:00 실측·끝값 1원·data-series 병합·입출금 마커 0겹침 · v75 CLS=0/들썩 0px/롱태스크 0 · v79 DOM 겹침 전수 0·겹침 스트레스 6뷰·엣지케이스 17종)")
     return 0
 
 

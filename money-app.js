@@ -1,5 +1,5 @@
     const MC = window.MoneyCore;   // 공통 코어(money-core.js)
-    MC.__VER = "78";               // v78 — sw.js VERSION(money-v78-nocache)·HTML ?v=78 과 함께 올린다(live_harness 정적 검사)
+    MC.__VER = "79";               // v79 — sw.js VERSION(money-v79-nocache)·HTML ?v=79 과 함께 올린다(live_harness 정적 검사)
 
     /* v75 — 1초·5초·OKX WS 틱이 숫자만 바꿀 때는 v50 후처리(postRender)를 부르지 않는다.
        (기존에는 textContent 변경이 portfolioView MutationObserver 를 깨워 초당 6회나
@@ -190,8 +190,8 @@
     }
     function usdKrwRate() {
       if (!payload) return 1347;
-      const o = payload.latest.okx;
-      return o.total_usd ? (o.total_krw / o.total_usd) : 1347;
+      const o = (payload.latest && payload.latest.okx) || {};
+      return (Number(o.total_usd) > 0 && Number.isFinite(Number(o.total_krw) / Number(o.total_usd))) ? (Number(o.total_krw) / Number(o.total_usd)) : 1347;
     }
 
     function buildRealizedSeries(acct) {
@@ -1603,7 +1603,9 @@
         qtStart();   // 종목코드 사전 · 시세 기준값을 잡고 5초 폴링을 시작한다
         scheduleArchiveLoad();   // 경량 data.json 뒤에 과거분(data-archive.json)을 유휴 시간에 합친다
       } catch (e) {
-        document.getElementById("chartNote").textContent = "데이터를 불러오지 못했습니다";
+        MC.warn("loadData", e, e && e.stack);
+        const cn = document.getElementById("chartNote");
+        if (cn) cn.textContent = "데이터를 불러오지 못했습니다";
       }
     }
 
@@ -1724,6 +1726,7 @@
 
     // 계좌 한 개(일반 5280-4774 또는 ISA 6689-0572)를 동기화 값으로 갈아끼운다.
     function applyLiveAccount(accountKey, k) {
+      if (!payload.latest || typeof payload.latest !== "object") payload.latest = {};
       const stocks = liveStocksOf(k);
       const totEvlt = stocks.reduce((a, s) => a + s.evlt, 0);
       const totPur = Number(k.tot_pur_krw || 0) || stocks.reduce((a, s) => a + s.avg * s.qty, 0);
@@ -2196,7 +2199,7 @@
 
     function gpfHistStore() {
       if (!GPF.store) {
-        try { GPF.store = JSON.parse(localStorage.getItem(GPF.key) || "{}") || {}; } catch (e) { GPF.store = {}; }
+        try { var _gs = JSON.parse(localStorage.getItem(GPF.key) || "{}"); GPF.store = (_gs && typeof _gs === "object" && !Array.isArray(_gs)) ? _gs : {}; } catch (e) { GPF.store = {}; }
       }
       return GPF.store;
     }
@@ -4839,7 +4842,7 @@
 
     async function refreshOkxLive() {
       if (!payload || document.hidden) return;
-      const okx = payload.latest.okx;
+      const okx = (payload.latest && payload.latest.okx) || null;
       const positions = okxOpenPositions();
       if (!okx || !positions.length) return;
       // data.json의 마지막 기록이 오늘일 때만 실시간으로 밀어 넣는다(지난 기록을 흔들지 않게).
@@ -6959,16 +6962,18 @@
       // 전체 탭에서만 다열 보유 카드, 개별 계좌 탭에서는 카드 하나가 폭을 꽉 채운다.
       const holdGrid = document.querySelector("#portfolioView .hold-grid");
       if (holdGrid) holdGrid.classList.toggle("is-single", currentAcct !== "all");
-      const latest = payload.history[payload.history.length - 1];
-      const kw = payload.latest.kiwoom;
-      const isa = payload.latest.kiwoom_isa || { total_est_krw: 0, tot_pur_krw: 0, tot_evlt_krw: 0, tot_pl_krw: 0, tot_prft_rt: 0, deposit_krw: 0, d2_deposit_krw: 0, stocks: [] };
+      const _hist = Array.isArray(payload.history) ? payload.history : [];
+      const latest = _hist[_hist.length - 1] || {};
+      const _L = (payload.latest && typeof payload.latest === "object") ? payload.latest : {};
+      const kw = _L.kiwoom || { total_est_krw: 0, tot_pur_krw: 0, tot_evlt_krw: 0, tot_pl_krw: 0, tot_prft_rt: 0, cash_krw: 0, deposit_krw: 0, d2_deposit_krw: 0, stocks: [] };
+      const isa = _L.kiwoom_isa || { total_est_krw: 0, tot_pur_krw: 0, tot_evlt_krw: 0, tot_pl_krw: 0, tot_prft_rt: 0, deposit_krw: 0, d2_deposit_krw: 0, stocks: [] };
       const isaStocks = isa.stocks || [];
-      const okx = payload.latest.okx;
-      const toss = payload.latest.toss || { total_est_krw: 0, tot_pur_krw: 0, tot_evlt_krw: 0, tot_pl_krw: 0, tot_prft_rt: 0,
+      const okx = _L.okx || { total_krw: 0, total_usd: 0, trading_usd: 0, funding_usd: 0, holdings: [], positions: [] };
+      const toss = _L.toss || { total_est_krw: 0, tot_pur_krw: 0, tot_evlt_krw: 0, tot_pl_krw: 0, tot_prft_rt: 0,
                                              cash_krw: 0, stocks: [] };
       const tossStocks = toss.stocks || [];
       // 미래에셋 웰스테크(미국주식 모으기) — 지금은 잔고 0원이다. 값이 없으면 0원 그대로 쓴다.
-      const mirae = payload.latest.mirae || { total_est_krw: 0, tot_pur_krw: 0, tot_evlt_krw: 0,
+      const mirae = _L.mirae || { total_est_krw: 0, tot_pur_krw: 0, tot_evlt_krw: 0,
                                               cash_krw: 0, stocks: [], pending: true };
 
       const kwV = Number(kw.total_est_krw || 0);
@@ -7177,7 +7182,7 @@
         setHeroVal(valEl, okx.total_krw);
         const rate = okx.total_usd ? okx.total_krw / okx.total_usd : 0;
         heroSub.style.display = "block";
-        heroSub.textContent = `$${okx.total_usd.toFixed(2)}${rate ? ` · 1$ = ${Math.round(rate).toLocaleString()}원` : ""}`;
+        heroSub.textContent = `$${Number(okx.total_usd || 0).toFixed(2)}${rate ? ` · 1$ = ${Math.round(rate).toLocaleString()}원` : ""}`;
         setText("allocSum", "USDT 현금성 · 선물 없음");
         setText("acctCardMeta", "USD · 원화 환산");
         // OKX 탭에서는 계좌 카드의 Trading·Funding 줄이 바로 아래 OKX 보유 카드와 같은 값을 두 번 보여 준다 → 카드를 숨긴다.
@@ -7204,7 +7209,11 @@
         // v50 P2 — 지금 보고 있지 않은 계좌의 보유 줄은 만들지 않는다(비활성 계좌 렌더 스킵).
         if (currentAcct !== "all" && currentAcct !== acct) return "";
         const sellMap = holdSellMap();
-        return holdArrange(stocksAll, sellMap).map(s => {
+        return holdArrange(stocksAll, sellMap).map(s0 => {
+        const s = Object.assign({}, s0, {
+          qty: Number(s0.qty) || 0, avg: Number(s0.avg) || 0, cur: Number(s0.cur) || 0,
+          evlt: Number(s0.evlt) || 0, pl: Number(s0.pl) || 0, rt: Number(s0.rt) || 0,
+        });
         const cls = s.pl > 0 ? "c-up" : s.pl < 0 ? "c-down" : "c-flat";
         const weight = totalEvlt ? ((s.evlt / totalEvlt) * 100).toFixed(1) : "0.0";
         // 키움 일반은 단기 매매 계좌라 보유 카드에 배당 줄을 달지 않는다(배당 집계에서도 제외).
@@ -7351,7 +7360,9 @@
       okxSub.textContent = fmtUsd(okx.pnl_usd) + " (" + fmtPct(okx.pnl_pct) + ")";
       okxSub.className = "sec-meta " + (okx.pnl_usd > 0 ? "up" : okx.pnl_usd < 0 ? "down" : "flat");
 
-      setRowsHtml("okxRows", ((currentAcct === "all" || currentAcct === "okx") ? okx.holdings.map(h => `
+      setRowsHtml("okxRows", ((currentAcct === "all" || currentAcct === "okx") ? (Array.isArray(okx.holdings) ? okx.holdings : []).map(h0 => {
+        const h = { name: h0 && h0.name, sub: h0 && h0.sub, usd: Number(h0 && h0.usd) || 0, krw: Number(h0 && h0.krw) || 0 };
+        return `
         <div class="holding-row" data-k="okx:${escHtml(h.name)}">
           <div class="h-left">
             <div class="h-name">${escHtml(h.name)}</div>
@@ -7361,7 +7372,8 @@
             <div class="h-val" data-v="${h.usd}">$${h.usd.toFixed(2)}</div>
             <div class="h-pnl c-flat">${h.krw.toLocaleString()}원</div>
           </div>
-        </div>`).join("") : ""));
+        </div>`;
+      }).join("") : ""));
 
       applyPeriod(currentPeriod);
       renderTransferPanels();
@@ -7401,7 +7413,8 @@
     const SPOT_KEY = "money.spot.v1";
     function spotBoot() {
       try {
-        const o = JSON.parse(localStorage.getItem(SPOT_KEY) || "{}") || {};
+        const _so = JSON.parse(localStorage.getItem(SPOT_KEY) || "{}");
+        const o = (_so && typeof _so === "object" && !Array.isArray(_so)) ? _so : {};
         ["stop", "isaLimit", "isaOpen", "penRate", "lev", "seed", "side", "cur"].forEach(k => {
           if (o[k] !== undefined && o[k] !== null && o[k] !== "") SPOT[k] = o[k];
         });
@@ -7921,7 +7934,7 @@
     function spotOiRemember(v) {
       const now = Date.now();
       let arr = [];
-      try { arr = JSON.parse(localStorage.getItem(OI_KEY) || "[]") || []; } catch (e) { arr = []; }
+      try { var _oi = JSON.parse(localStorage.getItem(OI_KEY) || "[]"); arr = Array.isArray(_oi) ? _oi : []; } catch (e) { arr = []; }
       if (!Array.isArray(arr)) arr = [];
       arr = arr.filter(s => s && Number(s.v) > 0 && now - Number(s.t) < 27 * 3600000);
       arr.push({ t: now, v: v });
@@ -9794,7 +9807,7 @@
     const LOT_STORE_KEY = "money_lottery_tickets_v1";
 
     function getTickets() {
-      try { return JSON.parse(localStorage.getItem(LOT_STORE_KEY) || "[]"); }
+      try { var _t = JSON.parse(localStorage.getItem(LOT_STORE_KEY) || "[]"); return Array.isArray(_t) ? _t : []; }
       catch { return []; }
     }
     function setTickets(arr) {
@@ -10613,7 +10626,7 @@
     }
     function alStart() {
       try { if (localStorage.getItem(AL.key) === "off") AL.on = false; } catch (e) {}
-      try { AL.seen = JSON.parse(sessionStorage.getItem(AL.seenKey) || "{}") || {}; } catch (e) { AL.seen = {}; }
+      try { var _as = JSON.parse(sessionStorage.getItem(AL.seenKey) || "{}"); AL.seen = (_as && typeof _as === "object" && !Array.isArray(_as)) ? _as : {}; } catch (e) { AL.seen = {}; }
       alPaintBtn();
     }
     function alToggle() {
@@ -11945,7 +11958,7 @@
       const m = LDS.mem[k];
       if (m && m.at === at) return m.mv;
       let store = {};
-      try { store = JSON.parse(localStorage.getItem(LDS.key) || "{}") || {}; } catch (e) { store = {}; }
+      try { var _ls = JSON.parse(localStorage.getItem(LDS.key) || "{}"); store = (_ls && typeof _ls === "object" && !Array.isArray(_ls)) ? _ls : {}; } catch (e) { store = {}; }
       const today = localYmdStr(Date.now());
       const prev = store.d === today && store.s ? store.s[k] : null;
       const mv = rows.map((r, i) => {
@@ -12553,8 +12566,8 @@
     const UA = { key: "money.alerts.v1", map: {}, seen: {} };
     window.__ua = UA;
     function uaStart() {
-      try { UA.map = JSON.parse(localStorage.getItem(UA.key) || "{}") || {}; } catch (e) { UA.map = {}; }
-      try { UA.seen = JSON.parse(sessionStorage.getItem(UA.key + ".seen") || "{}") || {}; } catch (e) { UA.seen = {}; }
+      try { var _um = JSON.parse(localStorage.getItem(UA.key) || "{}"); UA.map = (_um && typeof _um === "object" && !Array.isArray(_um)) ? _um : {}; } catch (e) { UA.map = {}; }
+      try { var _us = JSON.parse(sessionStorage.getItem(UA.key + ".seen") || "{}"); UA.seen = (_us && typeof _us === "object" && !Array.isArray(_us)) ? _us : {}; } catch (e) { UA.seen = {}; }
     }
     function uaOf(code) { return code ? (UA.map[String(code).toUpperCase()] || null) : null; }
     // 차트 참조선 목록에 내 목표·손절을 얹는다(젠포트 목표·평단과 같은 방식).
@@ -19270,14 +19283,24 @@
         var lKw = kl.kiwoom || {};
         var lSt = Array.isArray(lKw.stocks) ? lKw.stocks : [];
         var cashSame = Math.abs(Number(lKw.cash_krw || 0) - Number(pKw.cash_krw || 0)) <= Math.max(1000, Number(pKw.cash_krw || 0) * 0.001);
-        var flag = !!(kl.kiwoom_live_partial_at || kl.partial_at || pKw.partial_at);
+        var flag = !!(kl.kiwoom_live_partial_at || kl.partial_at || pKw.partial_at || (payload.latest || {}).kiwoom_partial_at);
         var kwPartial = !!kl.kiwoom && (flag || (lSt.length === 0 && pSt.length > 0 && cashSame));
-        if (kwPartial) {
+        // ISA 도 같은 규칙으로 부분 실패를 가린다 — 빈 stocks + 현금 불변이면 직전 data.json 보유를 유지.
+        var pIsa = (payload.latest || {}).kiwoom_isa || {};
+        var pIsaSt = Array.isArray(pIsa.stocks) ? pIsa.stocks : [];
+        var lIsa = kl.kiwoom_isa || {};
+        var lIsaSt = Array.isArray(lIsa.stocks) ? lIsa.stocks : [];
+        var pIsaCash = Number(pIsa.cash_krw != null ? pIsa.cash_krw : (pIsa.d2_deposit_krw || 0));
+        var lIsaCash = Number(lIsa.cash_krw != null ? lIsa.cash_krw : (lIsa.d2_deposit_krw || 0));
+        var isaCashSame = Math.abs(lIsaCash - pIsaCash) <= Math.max(1000, pIsaCash * 0.001);
+        var isaPartial = !!kl.kiwoom_isa && (flag || (lIsaSt.length === 0 && pIsaSt.length > 0 && isaCashSame));
+        if (kwPartial || isaPartial) {
           var clone = Object.assign({}, kl);
-          // 부분 실패: 키움 일반은 비워 보내되 data.json 직전 보유를 덮지 않게 kiwoom을 잠시 비운다.
-          clone.kiwoom = undefined;
+          // 부분 실패: 해당 계좌는 비워 보내되 data.json 직전 보유를 덮지 않게 잠시 비운다.
+          if (kwPartial) clone.kiwoom = undefined;
+          if (isaPartial) clone.kiwoom_isa = undefined;
           var r = baseApplyLive.call(this, clone);
-          payload.kiwoom_live_partial_at = kl.kiwoom_live_partial_at || kl.partial_at || kl.updated_at || "";
+          if (kwPartial) payload.kiwoom_live_partial_at = kl.kiwoom_live_partial_at || kl.partial_at || kl.updated_at || "";
           try { if (typeof renderAll === "function" && currentMode === "portfolio") schedulePost(); } catch (e) {}
           return r;
         }

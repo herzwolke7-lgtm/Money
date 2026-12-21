@@ -7219,3 +7219,41 @@ html.v50-lock, html.v50-lock body { overflow: hidden !important; overscroll-beha
   #worklogView .wl-rt-list { grid-template-columns: minmax(0, 1fr); }
   #worklogView .wl-rt-chip { min-height: 0; }
 }
+
+/* ══════════════════════════════════════════════════════════════
+   v79 — 보유 카드 겹침 완전 차단
+   PC 4열·모바일처럼 가로가 좁은 카드에서 긴 현재가·등락 칩·평가손익이
+   오른쪽 손익 칸과 수평으로 부딪히던 문제(*삼미금속 +18.80% 사례).
+   · .h-top 을 격자(minmax(0,1fr) | 142px)로 바꿔 두 칸의 경계를 고정
+   · .h-px / .h-right 안 숫자는 필요하면 줄을 바꾼다(넘침·겹침 0)
+   · 좁은 카드(4열·모바일)에서는 당일 등락 칩을 항상 둘째 줄로 고정해
+     시세가 바뀌어도 줄 수(=카드 높이)가 변하지 않게 한다(CLS 0).
+   ══════════════════════════════════════════════════════════════ */
+.hold-grid .holding-row.is-stock .h-top {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 142px) !important;
+  column-gap: 10px !important;
+  align-items: start !important;
+}
+.hold-grid .holding-row.is-stock .h-top > .h-left { min-width: 0; max-width: 100%; }
+.hold-grid .holding-row.is-stock .h-top > .h-right {
+  flex: initial !important; width: auto !important; min-width: 0 !important; max-width: 100% !important; text-align: right;
+}
+.hold-grid .holding-row.is-stock .h-top > .h-right .h-val,
+.hold-grid .holding-row.is-stock .h-top > .h-right .h-pnl {
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.35;
+}
+.hold-grid .h-px { flex-wrap: wrap !important; white-space: normal !important; min-width: 0; row-gap: 2px; }
+.hold-grid .h-px > * { min-width: 0; max-width: 100%; }
+.hold-grid .h-day { white-space: normal !important; overflow-wrap: anywhere; max-width: 100%; }
+.hold-grid .h-name { overflow-wrap: anywhere; }
+.hold-grid .h-sub .nw { white-space: normal; }
+@media (min-width: 1400px) {
+  .hold-grid:not(.is-single) .h-day { flex: 0 0 100%; width: max-content; max-width: 100%; }
+}
+@media (max-width: 639px) {
+  .hold-grid .h-day { flex: 0 0 100%; width: max-content; max-width: 100%; }
+}

@@ -72,10 +72,14 @@
  *  - v77: 오늘 자산추이 09:00 장중 매매 수량 역산 버그 수리 — kw_live_series·kw_isa_live_series·snapshots 의
  *    실제 계좌 총자산·순수수익을 09:00~lastRealTs 우선 사용하고, 이후 구간만 1분봉 델타로 현재 자산까지 접속.
  *  - v78: 모바일 대시보드 캐시바 줄바꿈 복원 — v66 에서 고친 '예수금·주식·코인·오늘 순수 수익' 한 줄 고정
+ *  - v79: 보유 카드 겹침 전수 차단 — PC 4열·모바일에서 현재가·등락 칩과 평가손익이 수평으로 부딪히던
+ *    문제(*삼미금속 +1,600 (+18.80%))를 .h-top 격자 + 줄바꿈 허용 + 좁은 카드 등락 칩 별도 줄 고정(CLS 0)으로 수정.
+ *    계좌/히스토리 누락·부분실패 kiwoom_live(일반·ISA)·깨진 localStorage(비객체 JSON) 예외 강화,
+ *    live_harness 에 DOM 겹침 전수 검사·겹침 스트레스·엣지케이스 16종 영구 추가.
  *    (overflow:hidden) 잘림이 v70 복원에서 빠져 차트 탭에서 '오늘 순수 수익'이 중간에 잘리던 버그 수리 +
  *    종목 차트 이평선 clipPath 중복 id(pclip 둘→pclipA/pclipB) v66 수정분 복원.
  */
-const VERSION = "money-v78-nocache";
+const VERSION = "money-v79-nocache";
 
 self.addEventListener("install", (e) => {
   self.skipWaiting();

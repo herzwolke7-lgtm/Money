@@ -87,7 +87,7 @@
      키움 API 는 평가손익에 매도비용을 이미 넣어 준다(내재 ~0.23%) — 기준가에서는 원본 pl 을 그대로. */
   /* 매도비용률·순손익·수익률·포맷 산식은 money-core.js 한 벌만 쓴다(index.html 과 공유). */
   var MC = window.MoneyCore;
-  if (MC) MC.__VER = "78";   // v78 — dashboard 도 버전을 들고 있다(sw.js·HTML ?v=78 과 함께 올린다)
+  if (MC) MC.__VER = "79";   // v79 — dashboard 도 버전을 들고 있다(sw.js·HTML ?v=79 과 함께 올린다)
   var FEE = MC.FEE;
   var ETF_NAME = MC.ETF_NAME;
   function feeRateOf(acct, name) { return MC.feeRateOf(acct, name); }
@@ -165,10 +165,25 @@
     // 키움·ISA 는 자동매매 PC 의 1분 동기화(kiwoom_live.json)가 data.json 보다 새로울 때 그 값.
     // 조건은 index.html applyKiwoomLive 와 같다(더 새울 것 + 같은 날 기록일 때만).
     var live = S.KW || {}, liveAt = tsMs(live.updated_at), dataAt = tsMs((S.payload || {}).updated_at);
+    var _Ldata = (S.payload || {}).latest || {};
+    var _liveFlag = !!(live.kiwoom_live_partial_at || live.partial_at || live.partial === true || _Ldata.kiwoom_partial_at);
+    // v79 — 계좌별 부분 실패(빈 stocks + 현금 불변)를 거르고, data.json 이 비어 있을 때 낡은 kiwoom_live 보유를 되살리지 않는다.
+    var _livePartial = function (lk, dk) {
+      if (!live[lk]) return true;
+      if (_liveFlag) return true;
+      var lSt = Array.isArray(live[lk].stocks) ? live[lk].stocks : [];
+      var dSt = Array.isArray((_Ldata[dk] || {}).stocks) ? _Ldata[dk].stocks : [];
+      if (lSt.length === 0 && dSt.length > 0) {
+        var lc = n0(live[lk].cash_krw != null ? live[lk].cash_krw : (live[lk].d2_deposit_krw || 0));
+        var dc = n0((_Ldata[dk] || {}).cash_krw != null ? _Ldata[dk].cash_krw : ((_Ldata[dk] || {}).d2_deposit_krw || 0));
+        if (Math.abs(lc - dc) <= Math.max(1000, dc * 0.001)) return true;
+      }
+      return false;
+    };
     if (liveAt && (!dataAt || liveAt > dataAt) && String(last.date) === String(live.updated_at).slice(0, 10)) {
-      if (live.kiwoom) { S.base.kiwoom = n0(live.kiwoom.total_est_krw); S.liveOn.kiwoom = true; }
-      if (live.kiwoom_isa) { S.base.isa = n0(live.kiwoom_isa.total_est_krw); S.liveOn.isa = true; }
-      S.baseTs = String(live.updated_at).slice(5, 16).replace("T", " ");
+      if (live.kiwoom && !_livePartial("kiwoom", "kiwoom")) { S.base.kiwoom = n0(live.kiwoom.total_est_krw); S.liveOn.kiwoom = true; }
+      if (live.kiwoom_isa && !_livePartial("kiwoom_isa", "kiwoom_isa")) { S.base.isa = n0(live.kiwoom_isa.total_est_krw); S.liveOn.isa = true; }
+      if (S.liveOn.kiwoom || S.liveOn.isa) S.baseTs = String(live.updated_at).slice(5, 16).replace("T", " ");
     }
     S.totBase = 0;
     ORD.forEach(function (k) { S.totBase += S.base[k]; });
@@ -243,8 +258,9 @@
     var live = (S.KW || {})[k] || {};
     var data = ((S.payload || {}).latest || {})[k] || {};
     if ((S.liveOn || {})[k === "kiwoom" ? "kiwoom" : "isa"]) return live.stocks || [];
-    var st = data.stocks || [];
-    return st.length ? st : (live.stocks || []);
+    // v79 — data.json 이 기준일 때는 data.json 보유만 쓴다. 낡은 kiwoom_live 보유를 되살리면
+    //   전량 매도·0종목 계좌가 유령 평가금으로 잡혀 상세보기와 총자산이 갈라졌다.
+    return Array.isArray(data.stocks) ? data.stocks : [];
   }
 
   function compute() {
@@ -2646,7 +2662,7 @@
   function gpfMd(ymd) { return String(ymd || "").slice(5).replace("-", "/"); }
   function gpfHistStore() {
     if (!GPF.store) {
-      try { GPF.store = JSON.parse(localStorage.getItem(GPF.key) || "{}") || {}; } catch (e) { GPF.store = {}; }
+      try { var _gs = JSON.parse(localStorage.getItem(GPF.key) || "{}"); GPF.store = (_gs && typeof _gs === "object" && !Array.isArray(_gs)) ? _gs : {}; } catch (e) { GPF.store = {}; }
     }
     return GPF.store;
   }
@@ -4126,8 +4142,8 @@
   }
   /* ── M32 · 종목 메모 · 이 가격 알림 ──────────────────────────── */
   function loadStore() {
-    try { S.memo = JSON.parse(localStorage.getItem(MOK) || "{}") || {}; } catch (e) { S.memo = {}; }
-    try { S.calert = JSON.parse(localStorage.getItem(CAK) || "{}") || {}; } catch (e) { S.calert = {}; }
+    try { var _mo = JSON.parse(localStorage.getItem(MOK) || "{}"); S.memo = (_mo && typeof _mo === "object" && !Array.isArray(_mo)) ? _mo : {}; } catch (e) { S.memo = {}; }
+    try { var _ca = JSON.parse(localStorage.getItem(CAK) || "{}"); S.calert = (_ca && typeof _ca === "object" && !Array.isArray(_ca)) ? _ca : {}; } catch (e) { S.calert = {}; }
   }
   function saveMemo() { try { localStorage.setItem(MOK, JSON.stringify(S.memo)); } catch (e) {} }
   function saveCalert() { try { localStorage.setItem(CAK, JSON.stringify(S.calert)); } catch (e) {} }
@@ -4298,9 +4314,9 @@
     } catch (e) {}
   }
   function loadPrefs() {
-    try { var hf = JSON.parse(localStorage.getItem("money.hf.v1") || "{}"); if (hf && typeof hf === "object") S.hfilter = hf; } catch (e) {}
+    try { var hf = JSON.parse(localStorage.getItem("money.hf.v1") || "{}"); if (hf && typeof hf === "object" && !Array.isArray(hf)) S.hfilter = hf; } catch (e) {}
     delete S.hfilter.dom; delete S.hfilter.us;   // v51 — 저장된 옛 국내/해외 토글이 보이지 않는 필터로 남지 않게
-    try { var cl = JSON.parse(localStorage.getItem("money.cols.v1") || "null"); if (cl && typeof cl === "object") S.cols = cl; } catch (e) {}
+    try { var cl = JSON.parse(localStorage.getItem("money.cols.v1") || "null"); if (cl && typeof cl === "object" && !Array.isArray(cl)) S.cols = cl; } catch (e) {}
     try {
       if (localStorage.getItem("money.hview.v1") === "hmap") {
         S.hmapOn = true;
@@ -4310,7 +4326,12 @@
       }
     } catch (e) {}
   }
-  function ntLogs() { try { return JSON.parse(localStorage.getItem("money.ntlog.v1") || "[]") || []; } catch (e) { return []; } }
+  function ntLogs() {
+    try {
+      var v = JSON.parse(localStorage.getItem("money.ntlog.v1") || "[]");
+      return Array.isArray(v) ? v.filter(function (x) { return x && typeof x === "object"; }) : [];
+    } catch (e) { return []; }
+  }
   function ntLogPush(kind, title, body) {
     var l = ntLogs();
     l.unshift({ k: kind, t: title, b: body, a: Date.now(), r: false });
@@ -5176,7 +5197,8 @@
     }
     try {
       NT.on = localStorage.getItem(NTK) === "1" && ("Notification" in window) && Notification.permission === "granted";
-      NT.hit = JSON.parse(localStorage.getItem(NTH) || "{}") || {};
+      var _hit = JSON.parse(localStorage.getItem(NTH) || "{}");
+      NT.hit = (_hit && typeof _hit === "object" && !Array.isArray(_hit)) ? _hit : {};
       ntLoadSent();
     } catch (e) { NT.on = false; NT.hit = {}; NT.sent = {}; NT.sentDay = dayKey(); }
     ntBtn(); updateAlertBadge();
