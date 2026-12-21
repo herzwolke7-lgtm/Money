@@ -87,7 +87,7 @@
      키움 API 는 평가손익에 매도비용을 이미 넣어 준다(내재 ~0.23%) — 기준가에서는 원본 pl 을 그대로. */
   /* 매도비용률·순손익·수익률·포맷 산식은 money-core.js 한 벌만 쓴다(index.html 과 공유). */
   var MC = window.MoneyCore;
-  if (MC) MC.__VER = "77";   // v77 — dashboard 도 버전을 들고 있다(sw.js·HTML ?v=77 과 함께 올린다)
+  if (MC) MC.__VER = "78";   // v78 — dashboard 도 버전을 들고 있다(sw.js·HTML ?v=78 과 함께 올린다)
   var FEE = MC.FEE;
   var ETF_NAME = MC.ETF_NAME;
   function feeRateOf(acct, name) { return MC.feeRateOf(acct, name); }
@@ -1724,10 +1724,12 @@
         started = true;
       });
       if (dd) {
-        var cp = el("clipPath", { id: "pclip" });
+        // v78 — v66 에서 고친 clipPath 중복 id(pclip 둘) 복원: 두 이평선이 서로 다른 clipPath 를 쓰게 한다.
+        var cid = "pclip" + (pair[0] === "#E8B34B" ? "a" : "b");
+        var cp = el("clipPath", { id: cid });
         cp.appendChild(el("rect", { x: pad.l, y: pad.t, width: pw, height: priceH }));
         svg.appendChild(cp);
-        svg.appendChild(el("path", { d: dd, fill: "none", stroke: pair[0], "stroke-width": 1.1, opacity: .92, "clip-path": "url(#pclip)" }));
+        svg.appendChild(el("path", { d: dd, fill: "none", stroke: pair[0], "stroke-width": 1.1, opacity: .92, "clip-path": "url(#" + cid + ")" }));
       }
     });
     var lx0 = pad.l + 1;

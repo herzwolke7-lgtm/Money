@@ -1910,3 +1910,12 @@
     #q{height:26px;font-size:12px;padding:0 7px}
     #btnQClear{width:26px;height:26px}
   }
+
+/* v78 — v66 에서 고친 모바일 캐시바 줄바꿈(예수금·주식·코인·오늘 순수 수익 한 줄 고정 overflow:hidden 잘림)이
+   v70 440e3b91 복원에서 빠지며 차트 탭에서 '오늘 순수 수익 +…원'이 중간에 잘리던 버그 복원. */
+@media (max-width:1024px){
+  .cashbar,.app.view-all .cashbar{display:flex;flex-wrap:wrap;height:auto;min-height:32px;padding:4px 10px;row-gap:2px;column-gap:8px;white-space:normal;overflow:visible}
+  .app.view-all .cashbar{min-height:36px}
+  .cashbar>span,.app.view-all .cashbar>span{flex:0 1 auto}
+  .cashbar .sepv,.app.view-all .cashbar .sepv{display:none}
+}

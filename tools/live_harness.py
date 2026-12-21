@@ -1,22 +1,32 @@
 #!/usr/bin/env python3
-"""Money / Dashboard 라이브 하네스 v75 — 전수 클릭·시각·수치·계약 + CLS/롱태스크(들썩거림·렉) 검증기.
+"""Money / Dashboard 라이브 하네스 v78 — 전수 클릭·시각·수치·계약 + CLS/롱태스크(들썩거림·렉) 검증기.
 
 실행 그래프(그래프 엔지니어링):
   [Node 1: 정적/SW 계약 검사]  — sw.js·index.html·dashboard.html·money-app.js 버전/캐시 일치,
                                  CSS calc() 공백·var() 정의, skipWaiting 존재
   [Node 2: Index 동적 검사 × 6컨텍스트]  — PC 1440×900 / M 390×844 / 인앱 390×720 × 다크·라이트
         ├─ 부팅·재방문(SW 배너/대기 없음)
+        ├─ v76/v77: data-series.json 병합 · 오늘 자산추이 09:00 실측 시작값(파이썬 독립 산출) · 끝값=총자산 1원 ·
+        │           기간별 끝값 1원 일치 · NaN 0
         ├─ 4개 메인 탭(투자·매매일지·복권·메모·SEO·작업일지) + 서브탭 전환
-        ├─ 투자: 계좌 6개 필터·기간 7개·차트모드·배당 탭 4개(월별 세후 실수령 포함)
-        │        ·종목 상세 시트·인사이트 시트·커맨드 팔레트(칩·분류 필터)·전체지표 토글
-        ├─ 깊은 카드 회귀: 주도주 meta·시장 히트맵·젠포트 3단 비교·코인젠포트 진입 여유폭
+        ├─ 투자: 계좌 6개 필터·기간 7개·차트모드·배당 탭 4개(월별 차트·범례·상세·12개월 표)
+        │        ·종목 상세 시트·인사이트 시트·커맨드 팔레트(행·그룹·검색 필터)·전체지표 토글
+        ├─ 깊은 카드 회귀(v70+ 단일 파일): 주도주(탭 클릭·빈 상태 안내)·시장 히트맵·젠포트(내일 매매 예상·
+        │        요약·일반/ISA/코인 행)·X-Ray·관심종목·전환 요약·리밸런싱 · 스크롤 리빌 공개
+        ├─ v69/v76 입출금 마커: 키움 일반 3달/전체 · 전체 계좌 3달/전체 글자 겹침 0 · 경계 이탈 0 ·
+        │        같은 날짜 중복 0 · 1만원 미만 0 · 순수 투자수익 모드 0건
         └─ 수치 1원 산식: 5계좌 합산 vs 히어로 vs 자산배분 합, 기준→현재 vs 오늘 손익 배지
   [Node 3: Dashboard 동적 검사 × 6컨텍스트] — 부팅·재방문, 홈/차트/보유/젠포트 세그,
-        자산추이 차트 툴팁·기간 버튼·지표, 보유 행→상세 시트, 계좌 필터(PC 탭/모바일 시트),
-        툴바(도움말·알림 로그·금액 가리기)
+        v76/v77 오늘 자산추이 09:00 실측 시작값(상세=대시보드)·끝값=accTot 1원·기간별 NaN 0·
+        입출금 마커(전체 기간) 겹침 0·순수 투자수익 모드 0건, 차트 툴팁·기간 버튼·지표,
+        보유 행→상세 시트, 계좌 필터(PC 탭/모바일 시트), 툴바(도움말·알림 로그·금액 가리기)
   [Node 3.5: 안정성 관측 × PC_dark·M844_dark × 2페이지] — 부팅 후 18초 관측:
         layout-shift CLS=0 · 섹션 Y/높이 변동 0px · longtask 0 · index renderAll 0 / dashboard 보유목록 재렌더 0
   [Node 4: SHIP / DO-NOT-SHIP 판정]
+
+v70 440e3b91 복원으로 단일 파일 구조(chunks/ 없음, MoneyCore.__impl 없음) · `.panel` 스크롤 리빌
+(html.js-reveal .panel:not(.is-in){opacity:0}) · `#rows .row.more .plf` 푸터 · `window.__lead` 상태를 쓴다.
+`op0` 은 '지금 뷰포트 안인데 투명한 패널'만 잡아 스크롤 리빌 대기를 오탐하지 않는다.
 
 외부 네트워크(OKX WebSocket, 시세 중계 Worker 등) 차단·502 는 '외부 제약'으로 따로 세고
 판정 실패로 잡지 않는다. 자사 same-origin 4xx/5xx·JS 오류·pageerror 만 실패.
@@ -84,7 +94,9 @@ SNAP_JS = r"""
   out.bad = bad;
   const idc = {}; for (const el of qa('[id]')) idc[el.id] = (idc[el.id] || 0) + 1;
   out.dupIds = Object.keys(idc).filter((k) => idc[k] > 1).slice(0, 10);
-  out.op0 = qa('.panel').filter((p) => { const cs = getComputedStyle(p); if (cs.display === 'none' || cs.visibility === 'hidden' || p.hidden) return false; const r = p.getBoundingClientRect(); return r.width > 1 && r.height > 1 && parseFloat(cs.opacity) < 0.05; }).map((p) => p.id || (typeof p.className === 'string' ? p.className : '').slice(0, 30)).slice(0, 8);
+  // v78 — v70 복원의 스크롤 리빌(html.js-reveal .panel:not(.is-in){opacity:0}) 때문에 화면 밖 패널은 스크롤 전 투명하다.
+  //        '지금 뷰포트에 걸쳐 있는데 투명한 패널'(진짜 안 보이는 패널)만 잡는다.
+  out.op0 = qa('.panel').filter((p) => { const cs = getComputedStyle(p); if (cs.display === 'none' || cs.visibility === 'hidden' || p.hidden) return false; const r = p.getBoundingClientRect(); if (r.width <= 1 || r.height <= 1) return false; if (r.bottom <= 1 || r.top >= window.innerHeight - 1) return false; return parseFloat(cs.opacity) < 0.05; }).map((p) => p.id || (typeof p.className === 'string' ? p.className : '').slice(0, 30)).slice(0, 8);
   // inline handlers pointing at undefined globals
   const built = new Set(['if','for','while','switch','return','typeof','function','else','var','const','new','void','delete','this','event','document','window','String','Number','parseInt','parseFloat','Math','JSON','Date','Boolean','Array','Object','RegExp','setTimeout','clearTimeout','setInterval','isNaN','isFinite','requestAnimationFrame','encodeURIComponent','decodeURIComponent','alert','confirm','prompt','fetch','navigator','location','history','performance','console','localStorage','sessionStorage']);
   const miss = [];
@@ -159,6 +171,137 @@ NUM_JS = r"""
   return out;
 }
 """
+
+# v76/v77 — 상세보기 오늘 자산추이(__lastChart)와 data-series 병합 상태를 읽는다.
+IDX_CHART_JS = r"""
+() => {
+  const L = window.__lastChart || null;
+  const pay = (typeof payload !== 'undefined' && payload) ? payload : null;
+  const pts = (L && L.points) || [];
+  const num = (v) => { const n = Number(v); return isFinite(n) ? n : null; };
+  const cl = pts.map((p) => ({ ts: String(p.ts || p.date || ''), date: String(p.date || ''), total: num(p.total_krw), inv: num(p.inv_krw) }));
+  const svg = document.getElementById('chartSvg');
+  let svgBad = false;
+  if (svg) {
+    for (const el of svg.querySelectorAll('*')) {
+      for (const a of el.attributes || []) { if (/NaN|undefined|Infinity/.test(a.value || '')) { svgBad = true; break; } }
+      if (svgBad) break;
+    }
+  }
+  return {
+    label: L ? String(L.label || '') : '', intra: L ? !!L.isIntraday : null, n: cl.length,
+    bad: cl.filter((p) => p.total === null || p.inv === null).length, svgBad,
+    first: cl[0] || null, last: cl[cl.length - 1] || null,
+    hero: Number(((document.getElementById('totalVal') || {}).dataset || {}).v || 0),
+    snaps: pay ? (pay.snapshots || []).length : -1,
+    live: pay ? (pay.kw_live_series || []).length : -1,
+    isaLive: pay ? (pay.kw_isa_live_series || []).length : -1,
+    trades: pay ? (pay.trades || []).length : -1,
+    note: ((document.getElementById('chartNote') || {}).innerText || '').replace(/\s+/g, ' ').slice(0, 90)
+  };
+}
+"""
+
+
+def kst_now():
+    import datetime as _dt
+    return _dt.datetime.now(_dt.timezone(_dt.timedelta(hours=9)))
+
+
+def _numf(v):
+    try:
+        n = float(v)
+        return n if (n == n and abs(n) != float("inf")) else 0.0
+    except Exception:
+        return 0.0
+
+
+def expected_today_series(base, timeout=25):
+    """v77 — 오늘 '오늘 자산추이'의 실측 09:00 시작값을 data.json + data-series.json 에서 독립 산출한다.
+
+    `MC.mergeTodayActualSeries` 와 같은 규칙(오늘 kw_live_series · kw_isa_live_series · snapshots 를
+    ts 순으로 적용, 09:00 이전은 prePoint )을 브라우저 밖 파이썬에서 다시 계산해
+    화면의 09:00 시작값이 490만원대 역산으로 회귀하지 않았는지 검증한다.
+    """
+    try:
+        dj = json.loads(fetch(base, "data.json", timeout=timeout))
+    except Exception:
+        return None
+    series = None
+    try:
+        series = json.loads(fetch(base, "data-series.json", timeout=timeout))
+        try:
+            raw = json.loads(fetch("https://raw.githubusercontent.com/", "herzwolke7-lgtm/Money/main/data-series.json?t=%d" % int(time.time() * 1000), timeout=timeout))
+            if str(raw.get("updated_at") or "") > str((series or {}).get("updated_at") or ""):
+                series = raw
+        except Exception:
+            pass
+    except Exception:
+        series = None
+    if not series:
+        return None
+    date0 = kst_now().strftime("%Y-%m-%d")
+    ps = ((dj.get("period_summary") or {}).get("today")) or {}
+    hist = dj.get("history") or []
+    base_row = None
+    if ps.get("from_value_ts"):
+        for r in hist:
+            if str(r.get("value_ts") or r.get("ts") or "") >= str(ps["from_value_ts"]):
+                base_row = r; break
+    if base_row is None and hist:
+        base_row = hist[0]
+    TOT = ["kiwoom_krw", "kiwoom_isa_krw", "toss_krw", "mirae_krw", "okx_krw"]
+    INV = ["kw_inv_krw", "kw_isa_inv_krw", "toss_inv_krw", "mirae_inv_krw", "okx_inv_krw"]
+    st = {k: _numf((base_row or {}).get(k)) for k in TOT + INV}
+    kl = [r for r in (series.get("kw_live_series") or []) if str(r.get("date")) == date0 and r.get("ts")]
+    il = [r for r in (series.get("kw_isa_live_series") or []) if str(r.get("date")) == date0 and r.get("ts")]
+    sn = [r for r in (series.get("snapshots") or []) if str(r.get("date")) == date0 and r.get("ts")]
+    events = []
+    for r in kl: events.append((str(r["ts"])[:19], "kw", r))
+    for r in il: events.append((str(r["ts"])[:19], "isa", r))
+    for r in sn: events.append((str(r["ts"])[:19], "snap", r))
+    events.sort(key=lambda x: x[0])
+
+    def apply(kind, r):
+        if kind == "kw":
+            if r.get("kiwoom_krw") is not None: st["kiwoom_krw"] = _numf(r.get("kiwoom_krw"))
+            if r.get("kw_inv_krw") is not None: st["kw_inv_krw"] = _numf(r.get("kw_inv_krw"))
+        elif kind == "isa":
+            if r.get("kiwoom_isa_krw") is not None: st["kiwoom_isa_krw"] = _numf(r.get("kiwoom_isa_krw"))
+            if r.get("kw_isa_inv_krw") is not None: st["kw_isa_inv_krw"] = _numf(r.get("kw_isa_inv_krw"))
+        else:
+            for k in TOT:
+                if r.get(k) is not None: st[k] = _numf(r.get(k))
+            for k in INV:
+                if r.get(k) is not None: st[k] = _numf(r.get(k))
+
+    i = 0; pts = []; start_min = date0 + "T09:00"
+    while i < len(events):
+        mk = events[i][0][:16]; last = events[i][0]
+        while i < len(events) and events[i][0][:16] == mk:
+            apply(events[i][1], events[i][2]); last = events[i][0]; i += 1
+        o = {k: round(st[k]) for k in TOT + INV}
+        o["ts"] = last
+        o["total_krw"] = sum(o[k] for k in TOT)
+        o["inv_krw"] = sum(o[k] for k in INV)
+        if mk >= start_min: pts.append(o)
+    out = {
+        "date": date0,
+        "snapshots": len(series.get("snapshots") or []),
+        "kw_live_series": len(series.get("kw_live_series") or []),
+        "kw_isa_live_series": len(series.get("kw_isa_live_series") or []),
+        "trades": len(series.get("trades") or []),
+        "series_updated": str(series.get("updated_at") or ""),
+        "today_kw": len(kl), "has_today": len(kl) > 0,
+        "first": None,
+    }
+    if pts:
+        # 상세보기·대시보드 차트는 rebasePoints(기간 기준 행의 inv 를 뺀 값)로 그린다 — 화면의 inv_krw 와 같은 기준.
+        base_inv = {k: _numf((base_row or {}).get(k)) for k in INV}
+        inv_rebased = int(round(sum(pts[0].get(k, 0) - base_inv[k] for k in INV)))
+        out["first"] = {"ts": pts[0]["ts"], "total": pts[0]["total_krw"], "inv": pts[0]["inv_krw"], "inv_rebased": inv_rebased}
+    return out
+
 
 # v75 — Core Web Vitals(CLS) + Long Task(렉) + Y좌표·높이 변동(들썩거림) 실시간 관측기.
 #   부팅이 끝난 뒤 설치해 5초 시세 틱·30초/60초 자동 갱신을 지켜보며 잰다.
@@ -294,6 +437,8 @@ class Runner:
         self.checks = []
         self.states = 0
         self.ext_warn = set()
+        self.today_first = {}   # v77 — 컨텍스트별 상세보기 오늘 자산추이 09:00 시작값(대시보드와 대조)
+        self._exp_series = False
 
     def fail(self, msg):
         if msg not in self.failures:
@@ -320,12 +465,28 @@ class Runner:
             page.wait_for_timeout(120)
         return False
 
+    def expected_series(self):
+        if self._exp_series is False:
+            try:
+                self._exp_series = expected_today_series(self.base)
+            except Exception:
+                self._exp_series = None
+        return self._exp_series
+
     def snap(self, page, label, state, expect_no_loading=True, expect_no_op0=True):
         try:
             d = page.evaluate(SNAP_JS)
         except Exception as e:
             self.fail(f"[{label}] snapshot 실패 @{state}: {str(e)[:120]}")
             return None
+        if expect_no_op0 and d.get("op0"):
+            # v78 — 스크롤 리빌(is-in) 전환(0.35s) 중이거나 첫 시세 렌더 직후일 수 있어 한 번 더 기다려 재본다.
+            page.wait_for_timeout(550)
+            try:
+                d2 = page.evaluate(SNAP_JS)
+                d["op0"] = d2.get("op0") or []
+            except Exception:
+                pass
         self.states += 1
         if d["sw"] > d["vw"] + 1:
             self.fail(f"[{label}] 가로 넘침 @{state}: scrollWidth {d['sw']} > {d['vw']}")
@@ -449,12 +610,48 @@ class Runner:
                 if abs(expect - nm["ptInv"]) > 1:
                     self.fail(f"[{label}] 오늘 손익 산식 불일치: 현재−기준−순입금={expect} vs 요약 {nm['ptInv']}")
 
+        # ── v76/v77 — data-series.json 병합 + 오늘 자산추이 09:00 실측 시작값(파이썬 독립 산출) · 끝값=힐어로 1원 ──
+        exp = self.expected_series()
+        self.wait_fn(page, "()=>{try{return !!(window.__lastChart && (window.__lastChart.points||[]).length>50 && typeof payload!=='undefined' && payload && (payload.snapshots||[]).length>0 && (payload.kw_live_series||[]).length>0);}catch(e){return false;}}", 12000)
+        page.wait_for_timeout(300)
+        ic = page.evaluate(IDX_CHART_JS)
+        if ic["snaps"] <= 0 or ic["live"] <= 0 or ic["isaLive"] <= 0:
+            self.fail(f"[{label}] v76 data-series.json 병합 누락: snapshots={ic['snaps']} kw_live={ic['live']} isa_live={ic['isaLive']}")
+        elif exp and (ic["snaps"] < exp["snapshots"] or ic["live"] < exp["kw_live_series"] or ic["isaLive"] < exp["kw_isa_live_series"]):
+            self.fail(f"[{label}] v76 data-series.json 병합 건수 부족: 화면 {ic['snaps']}/{ic['live']}/{ic['isaLive']} < 파일 {exp['snapshots']}/{exp['kw_live_series']}/{exp['kw_isa_live_series']}")
+        if ic["bad"] > 0 or ic["svgBad"]:
+            self.fail(f"[{label}] v77 오늘 자산추이 NaN/undefined: bad={ic['bad']} svgBad={ic['svgBad']}")
+        if ic["n"] < 100:
+            self.fail(f"[{label}] v77 오늘 자산추이 점 부족: n={ic['n']} label={ic['label'][:40]}")
+        f0, l0 = ic.get("first") or {}, ic.get("last") or {}
+        if not str(f0.get("ts") or "").startswith(kst_now().strftime("%Y-%m-%d") + "T09:0"):
+            self.fail(f"[{label}] v77 오늘 자산추이 시작 시각이 09:00대가 아님: {f0.get('ts')}")
+        if exp and exp.get("has_today") and exp.get("first"):
+            e0 = exp["first"]
+            if f0.get("total") is None or abs(int(f0["total"]) - int(e0["total"])) > 1:
+                self.fail(f"[{label}] v77 오늘 09:00 실측 시작값 불일치: 화면 {f0.get('total')}원 vs data-series 실측 {e0['total']}원 (490만 역산 회귀 의심)")
+            if f0.get("inv") is not None and abs(int(f0["inv"]) - int(e0["inv_rebased"])) > 1:
+                self.fail(f"[{label}] v77 오늘 09:00 순수수익 불일치: 화면 {f0.get('inv')} vs 실측(rebase) {e0['inv_rebased']}")
+        if l0.get("total") is None or abs(int(l0["total"]) - int(ic["hero"])) > 1:
+            self.fail(f"[{label}] v77 오늘 자산추이 끝값({l0.get('total')}) ≠ 현재 총자산({ic['hero']}) 1원 일치 아님")
+        try:
+            import datetime as _dt
+            lts = str(l0.get("ts") or "")
+            t_end = _dt.datetime.fromisoformat(lts[:19]).replace(tzinfo=_dt.timezone(_dt.timedelta(hours=9)))
+            age = abs((kst_now() - t_end).total_seconds())
+            if age > 180:
+                self.fail(f"[{label}] v77 오늘 자산추이 끝 시각이 현재와 {int(age)}s 차이(>180s): {lts}")
+        except Exception:
+            self.fail(f"[{label}] v77 오늘 자산추이 끝 시각 파싱 실패: {l0.get('ts')}")
+        self.today_first[label] = {"first_ts": f0.get("ts"), "first_total": f0.get("total"), "last": l0.get("total"), "hero": ic["hero"]}
+        self.checks.append(f"[{label}] v77 오늘 자산추이 시작 {f0.get('ts')} {f0.get('total')}원(실측 {exp['first']['total'] if exp and exp.get('first') else '—'}) · n={ic['n']} · 끝 {l0.get('total')}원=총자산 {ic['hero']}원 · snapshots {ic['snaps']}/kw_live {ic['live']}/isa {ic['isaLive']}")
+
         # ── v69 — 키움 실시간: 경량 요약본이 아니라 kiwoom_live.json 전체를 읽어 화면에 반영하는지 ──
         try:
             # v75 — 상세보기·대시보드처럼 Pages 와 raw 중 updated_at 이 더 새로운 파일을 기준으로 본다
             kl = json.loads(fetch(self.base, "kiwoom_live.json", timeout=25))
             try:
-                kl_raw = json.loads(fetch("https://raw.githubusercontent.com/", "herzwolke7-lgtm/Money/main/kiwoom_live.json", timeout=25))
+                kl_raw = json.loads(fetch("https://raw.githubusercontent.com/", "herzwolke7-lgtm/Money/main/kiwoom_live.json?t=%d" % int(time.time() * 1000), timeout=25))
                 if str(kl_raw.get("updated_at") or "") > str(kl.get("updated_at") or ""):
                     kl = kl_raw
             except Exception:
@@ -548,6 +745,24 @@ class Runner:
         # 기간 버튼 · 차트 모드
         for pl in ("오늘", "1주", "1달", "3달", "6개월", "1년", "전체"):
             self.click_text(page, ".p-btn", pl, 140)
+        # v77 — 기간별 끝점 = 현재 총자산 1원 일치 · NaN/SVG NaN 0 · 오늘 시작값 재조회 일치
+        for per_name in ("오늘", "1주", "3달", "전체"):
+            self.click_text(page, ".p-btn", per_name, 420)
+            self.wait_fn(page, "()=>{const L=window.__lastChart; return !!L && String(L.label||'').indexOf(%s)===0 && (L.points||[]).length>0;}" % json.dumps(per_name), 4000)
+            page.wait_for_timeout(250)
+            pc = page.evaluate(IDX_CHART_JS)
+            if pc["bad"] > 0 or pc["svgBad"]:
+                self.fail(f"[{label}] v77 {per_name} 자산추이 NaN/undefined: bad={pc['bad']} svgBad={pc['svgBad']}")
+            if per_name != "오늘" and pc["n"] < 2:
+                self.fail(f"[{label}] v77 {per_name} 자산추이 점 부족: n={pc['n']}")
+            if not pc.get("last") or pc["last"].get("total") is None or abs(int(pc["last"]["total"]) - int(pc["hero"])) > 1:
+                self.fail(f"[{label}] v77 {per_name} 자산추이 끝값({(pc.get('last') or {}).get('total')}) ≠ 현재 총자산({pc['hero']}) 1원 일치 아님")
+            if per_name == "오늘" and pc.get("first") and (self.today_first.get(label) or {}).get("first_total") is not None:
+                if abs(int(pc["first"]["total"]) - int(self.today_first[label]["first_total"])) > 1:
+                    self.fail(f"[{label}] v77 오늘 자산추이 재조회 시작값 변동: {pc['first']['total']} vs {self.today_first[label]['first_total']}")
+            if per_name == "전체":
+                self.checks.append(f"[{label}] v77 기간별 자산추이: 오늘/1주/3달/전체 NaN 0 · 끝값=현재 총자산 1원 일치 (전체 n={pc['n']}, 끝 {pc['last']['total'] if pc.get('last') else None}={pc['hero']})")
+        self.click_text(page, ".p-btn", "전체", 200)
         self.click_text(page, "#chartModeSeg button", "순수 투자수익", 150)
         self.click_text(page, "#chartModeSeg button", "총자산", 150)
         self.snap(page, f"{label}/index", "periods_chartmode")
@@ -574,70 +789,98 @@ class Runner:
             page.wait_for_timeout(450)
             self.snap(page, f"{label}/index", "ins_sheet")
             page.evaluate("()=>{try{insClose()}catch(e){}}"); page.wait_for_timeout(250)
-        # 커맨드 팔레트 — 칩 생성·분류 필터·검색 (v68 버그 수정 회귀)
+        # 커맨드 팔레트 — v70+ 단일 파일 팔레트: 행·그룹(이동/동작) 생성 · 검색 필터 (v61PalCats 칩 없음)
         page.evaluate("()=>{try{palOpen()}catch(e){}}"); page.wait_for_timeout(350)
-        pal = page.evaluate("()=>({chips:document.querySelectorAll('#v61PalCats button').length, rows:document.querySelectorAll('#palList .pal-row').length})")
-        if pal["chips"] < 5 or pal["rows"] < 3:
-            self.fail(f"[{label}] 커맨드 팔레트 칩/행 이상: {pal}")
+        pal = page.evaluate("()=>({rows:document.querySelectorAll('#palList .pal-row').length, grps:[...document.querySelectorAll('#palList .pal-grp')].map(e=>(e.textContent||'').trim()), veil:!!(document.getElementById('palVeil')||{}).classList?.contains('on')})")
+        if pal["rows"] < 6 or len(pal["grps"]) < 2 or not pal["veil"]:
+            self.fail(f"[{label}] 커맨드 팔레트 행/그룹 이상: {pal}")
         else:
-            page.evaluate("()=>{const b=document.querySelector('#v61PalCats button[data-cat=\"동작\"]'); if(b) b.click();}"); page.wait_for_timeout(200)
-            visn = page.evaluate("()=>[...document.querySelectorAll('#palList .pal-row')].filter(r=>r.style.display!=='none').length")
+            page.evaluate("()=>{try{palInputChange('배당')}catch(e){}}"); page.wait_for_timeout(120)
+            visn = page.evaluate("()=>document.querySelectorAll('#palList .pal-row').length")
             if not (1 <= visn < pal["rows"]):
-                self.fail(f"[{label}] 팔레트 분류 필터 미작동: {visn}/{pal['rows']}")
-            page.evaluate("()=>{const b=document.querySelector('#v61PalCats button[data-cat=\"전체\"]'); if(b) b.click();}"); page.wait_for_timeout(150)
+                self.fail(f"[{label}] 팔레트 검색 필터 미작동: {visn}/{pal['rows']}")
+            page.evaluate("()=>{try{palInputChange('')}catch(e){}}"); page.wait_for_timeout(150)
         page.evaluate("()=>{try{palClose()}catch(e){}}"); page.wait_for_timeout(150)
 
-        # 배당 탭 — 월별 캘린더 + 세후 실수령(v68 회귀)
+        # 배당 탭 — v77 월별·일정: 막대 차트 · 머리글 · 범례 · 선택 달 상세 · 12개월 표 (v68 #divNetNote 없음)
         page.evaluate("()=>{const c=document.getElementById('divCard'); if(c) c.scrollIntoView({block:'start'});}"); page.wait_for_timeout(900)
         self.click_text(page, "#dvSeg .dv-seg-btn", "월별", 500)
-        self.wait_fn(page, "()=>{const s=document.getElementById('divMonthChart'); return s && s.children.length>0;}", 5000)
-        dv = page.evaluate("()=>({kids:(document.getElementById('divMonthChart')||{}).children?.length||0, net:(document.getElementById('divNetNote')||{}).innerText?.slice(0,60)||'', model:!!window.__dvMonthModel})")
-        if dv["kids"] < 5 or not dv["net"]:
-            self.fail(f"[{label}] 배당 월별 차트/세후 실수령 누락: {dv}")
+        self.wait_fn(page, "()=>{const s=document.getElementById('divMonthChart'); return !!s && s.children.length>0 && ((document.getElementById('divMonthLegend')||{}).innerText||'').trim().length>8;}", 5000)
+        dv = page.evaluate("""()=>({
+            kids:(document.getElementById('divMonthChart')||{}).children?.length||0,
+            head:((document.getElementById('divMonthHead')||{}).innerText||'').replace(/\\s+/g,' ').trim().slice(0,40),
+            legend:((document.getElementById('divMonthLegend')||{}).innerText||'').replace(/\\s+/g,' ').trim().length,
+            detail:((document.getElementById('divMonthDetail')||{}).innerText||'').replace(/\\s+/g,' ').trim().length,
+            rows:document.querySelectorAll('#divMonthTable .dv-mrow').length,
+            sub:((document.getElementById('divCardSub')||{}).innerText||'').trim(),
+            model:!!window.__dvMonthModel
+        })""")
+        if dv["kids"] < 5 or not dv["head"] or dv["legend"] < 8 or dv["detail"] < 8 or dv["rows"] < 12 or not dv["model"]:
+            self.fail(f"[{label}] 배당 월별 차트/머리글/범례/상세/표 누락: {dv}")
         for t in ("배당 성장", "시뮬", "종목 구성"):
             self.click_text(page, "#dvSeg .dv-seg-btn", t, 250)
         self.snap(page, f"{label}/index", "dividend_tabs")
 
-        # 깊은 카드 회귀 — 스크롤해서 lazy 청크 로드
-        for i in range(1, 13):
-            page.evaluate("(y)=>window.scrollTo(0,y)", i * 420); page.wait_for_timeout(140)
-        self.wait_fn(page, "()=>{const e=document.getElementById('gp3cmp'); return e && (e.innerText||'').length>20;}", 7000)
-        # v69 — 주도주가 채워지며 레이아웃이 밀려도 차트 카드를 화면에 올려 lazy 렌더를 확실히 트리거
+        # 깊은 카드 회귀 (v70+ 단일 파일) — 끝까지 스크롤해 리빌 공개 + 아래 카드들이 실제 내용을 그리는지
+        for i in range(1, 25):
+            page.evaluate("(y)=>window.scrollTo(0,y)", i * 420); page.wait_for_timeout(110)
         page.evaluate("()=>{const e=document.getElementById('perfCard'); if(e) e.scrollIntoView({block:'center'});}")
-        self.wait_fn(page, "()=>{const n=document.getElementById('chartNote'); return n && !/불러오는 중/.test(n.textContent||'');}", 5000)
-        deep = page.evaluate("""()=>({deep:!!(window.MoneyCore&&MoneyCore.__impl&&MoneyCore.__impl.deep),
-            gp3:((document.getElementById('gp3cmp')||{}).innerText||'').length,
-            leadMeta:(document.getElementById('leadMeta')||{}).textContent,
-            cnMargin:!!document.getElementById('cnMargin'),
-            cnTxt:(document.getElementById('cnMargin')||{}).textContent||'',
+        self.wait_fn(page, "()=>{const n=document.getElementById('chartNote'); return !!n && !/불러오는 중/.test(n.textContent||'') && document.querySelectorAll('#chartSvg path').length>0;}", 6000)
+        page.evaluate("()=>{const e=document.getElementById('genportSection'); if(e) e.scrollIntoView({block:'center'});}")
+        self.wait_fn(page, "()=>{const t=(document.getElementById('gpForecast')||{}).innerText||''; return t.length>20 && !/계산 중/.test(t) && ((document.getElementById('gpfAsOf')||{}).textContent||'').length>0 && !/불러오는 중/.test((document.getElementById('gpfAsOf')||{}).textContent||'');}", 9000)
+        page.wait_for_timeout(500)   # 리빌 전환(0.35s) 완료 대기
+        deep = page.evaluate("""()=>({
+            gp:((document.getElementById('gpForecast')||{}).innerText||'').replace(/\\s+/g,' ').slice(0,40),
+            gpfAsOf:((document.getElementById('gpfAsOf')||{}).innerText||'').trim(),
+            gpSummary:((document.getElementById('gpSummary')||{}).innerText||'').replace(/\\s+/g,' ').trim().slice(0,60),
+            kwRows:((document.getElementById('kwGenportRows')||{}).innerText||'').trim().length,
+            isaRows:((document.getElementById('isaGenportRows')||{}).innerText||'').trim().length,
+            cnRows:((document.getElementById('cnGenportList')||{}).innerText||'').trim().length,
+            kwMeta:((document.getElementById('kwGenportMeta')||{}).innerText||'').trim(),
+            isaMeta:((document.getElementById('isaGenportMeta')||{}).innerText||'').trim(),
+            cnMeta:((document.getElementById('cnGenportMeta')||{}).innerText||'').trim(),
+            leadMeta:((document.getElementById('leadMeta')||{}).textContent||''),
+            xray:((document.getElementById('xrayCard')||{}).innerText||'').length,
+            watch:((document.getElementById('watchCard')||{}).innerText||'').length,
+            mkt:((document.getElementById('mktCard')||{}).innerText||'').length,
+            rebal:((document.getElementById('rebalCard')||{}).innerText||'').length,
+            transfer:((document.getElementById('transferSummaryCard')||{}).innerText||'').length,
+            chartPaths:document.querySelectorAll('#chartSvg path').length,
             chartNote:((document.getElementById('chartNote')||{}).textContent||''),
-            warns:(window.__jsWarn||[]).slice(0,8)})""")
-        if not deep["deep"]:
-            self.fail(f"[{label}] deep 청크가 스크롤 후에도 로드되지 않음")
-        if deep["gp3"] < 20:
-            self.fail(f"[{label}] 젠포트 3단 비교(#gp3cmp) 비어 있음")
+            warns:(window.__jsWarn||[]).slice(0,8)
+        })""")
+        if deep["gp"] and "계산 중" in deep["gp"]:
+            self.fail(f"[{label}] 젠포트 내일 매매 예상이 계속 '계산 중': {deep['gp'][:40]}")
+        if not deep["gp"] or not deep["gpfAsOf"] or "불러오는 중" in deep["gpfAsOf"]:
+            self.fail(f"[{label}] 젠포트 내일 매매 예상(#gpForecast) 비어 있음: gp={deep['gp']!r} asOf={deep['gpfAsOf']!r}")
+        if not deep["gpSummary"] or deep["kwRows"] < 12 or deep["isaRows"] < 12 or deep["cnRows"] < 8:
+            self.fail(f"[{label}] 젠포트 카드 내용 누락: summary={deep['gpSummary']!r} kw={deep['kwRows']} isa={deep['isaRows']} cn={deep['cnRows']}")
+        for k in ("kwMeta", "isaMeta", "cnMeta"):
+            if "불러오는 중" in str(deep[k] or ""):
+                self.fail(f"[{label}] 젠포트 {k} 가 계속 '불러오는 중': {deep[k]!r}")
         if deep["leadMeta"] and "불러오는 중" in deep["leadMeta"]:
             self.fail(f"[{label}] 주도주 메타가 계속 '불러오는 중'")
+        if deep["xray"] < 30 or deep["watch"] < 20 or deep["mkt"] < 30 or deep["rebal"] < 30 or deep["transfer"] < 30:
+            self.fail(f"[{label}] 깊은 카드 내용 누락: xray={deep['xray']} watch={deep['watch']} mkt={deep['mkt']} rebal={deep['rebal']} transfer={deep['transfer']}")
         if deep["warns"]:
             self.fail(f"[{label}] MC.warn(깊은 카드): {deep['warns'][:3]}")
-        if (not deep["chartNote"]) or "불러오는 중" in deep["chartNote"]:
-            self.fail(f"[{label}] 자산추이 chartNote 미갱신: {deep['chartNote'][:60]}")
+        if (not deep["chartNote"]) or "불러오는 중" in deep["chartNote"] or deep["chartPaths"] < 1:
+            self.fail(f"[{label}] 자산추이 chartNote/차트 미갱신: paths={deep['chartPaths']} note={deep['chartNote'][:60]}")
         self.snap(page, f"{label}/index", "deep_cards", expect_no_loading=False)
         self.shot(page, f"live_{label}_index_deep")
 
-        # ── v69 ① 시장 주도주: #leadRows .lead-row 실제 1건 이상 노출 (자동 폴백 포함) ──
+        # ── 주도주 (v70+ 단일 파일): #leadRows .lead-row 실제 노출 · 활성 탭=window.__lead · 탭 클릭 · 빈 상태 안내 ──
         page.evaluate("()=>{const e=document.getElementById('leadCard'); if(e) e.scrollIntoView({block:'center'});}")
         self.wait_fn(page, "()=>document.querySelectorAll('#leadRows .lead-row').length>0 || !!document.querySelector('#leadRows .sh-empty')", 9000)
         page.wait_for_timeout(250)
         lead = page.evaluate("""()=>({
             rows: document.querySelectorAll('#leadRows .lead-row').length,
-            meta: (document.getElementById('leadMeta')||{}).textContent || '',
-            empty: (document.querySelector('#leadRows .sh-empty')||{}).textContent || '',
+            meta: ((document.getElementById('leadMeta')||{}).textContent||'').trim(),
+            empty: ((document.querySelector('#leadRows .sh-empty')||{}).textContent||'').trim(),
             marketOn: ['leadKospi','leadKosdaq','leadUs'].filter(id=>document.getElementById(id)&&document.getElementById(id).classList.contains('is-on')).length,
             kindOn: ['leadUp','leadValue'].filter(id=>document.getElementById(id)&&document.getElementById(id).classList.contains('is-on')).length,
-            eff: (typeof window.leadEffective==='function') ? window.leadEffective() : null,
-            counts: (window.__fd && window.__fd.leaders) ? Object.fromEntries(Object.entries(window.__fd.leaders).map(([m,v])=>[m,{up:(v.up||[]).length,value:(v.value||[]).length}])) : null,
-            deep: !!(window.MoneyCore && MoneyCore.__impl && MoneyCore.__impl.deep)
+            lead: window.__lead || null,
+            counts: (window.__fd && window.__fd.leaders) ? Object.fromEntries(Object.entries(window.__fd.leaders).map(([m,v])=>[m,{up:(v.up||[]).length,value:(v.value||[]).length}])) : null
         })""")
         if wk_has_data is None:
             wk_has_data = False
@@ -652,45 +895,51 @@ class Runner:
         if wk_has_data and lead["rows"] < 1:
             self.fail(f"[{label}] 시장 주도주 #leadRows .lead-row 0건 (Worker에 데이터 있음: {lead.get('counts')}, meta={lead['meta'][:40]})")
         if lead["rows"] >= 1:
-            if lead["marketOn"] != 1 or lead["kindOn"] != 1:
-                self.fail(f"[{label}] 주도주 활성 탭 이상: marketOn={lead['marketOn']} kindOn={lead['kindOn']}")
-            if lead["eff"]:
-                want_m = {"kospi": "leadKospi", "kosdaq": "leadKosdaq", "us": "leadUs"}[lead["eff"]["market"]]
-                want_k = "leadValue" if lead["eff"]["kind"] == "value" else "leadUp"
-                on_ids = page.evaluate("()=>[...document.querySelectorAll('.lead-btn.is-on')].map(b=>b.id)")
-                if want_m not in on_ids or want_k not in on_ids:
-                    self.fail(f"[{label}] 주도주 버튼 active 불일치: eff={lead['eff']} on={on_ids}")
-            # 자동 폴백 합성 검증 — kospi.up 0건이어도 데이터가 있는 탭으로 즉시 폴백, touched 면 유지
-            fb = page.evaluate("""()=>{
+            cur = lead.get("lead") or {}
+            want_m = {"kospi": "leadKospi", "kosdaq": "leadKosdaq", "us": "leadUs"}.get(cur.get("market"))
+            want_k = "leadValue" if cur.get("kind") == "value" else "leadUp"
+            on_ids = page.evaluate("()=>[...document.querySelectorAll('.lead-btn.is-on')].map(b=>b.id)")
+            if lead["marketOn"] != 1 or lead["kindOn"] != 1 or want_m not in on_ids or want_k not in on_ids:
+                self.fail(f"[{label}] 주도주 활성 탭 불일치: lead={cur} on={on_ids} marketOn={lead['marketOn']} kindOn={lead['kindOn']}")
+            # 탭 클릭 → window.__lead 상태 · active · 행 갱신 (v77은 자동 폴백 없이 고른 탭만 그린다)
+            tgt_kind = "value" if cur.get("kind") != "value" else "up"
+            tgt_kind_id = "leadValue" if tgt_kind == "value" else "leadUp"
+            tgt_market = "kospi" if cur.get("market") != "kospi" else "us"
+            tgt_market_id = {"kospi": "leadKospi", "kosdaq": "leadKosdaq", "us": "leadUs"}[tgt_market]
+            page.evaluate("(id)=>{const b=document.getElementById(id); if(b) b.click();}", tgt_kind_id); page.wait_for_timeout(220)
+            st1 = page.evaluate("()=>({lead:window.__lead||null, rows:document.querySelectorAll('#leadRows .lead-row').length, empty:((document.querySelector('#leadRows .sh-empty')||{}).textContent||'').trim(), on:[...document.querySelectorAll('.lead-btn.is-on')].map(b=>b.id), meta:((document.getElementById('leadMeta')||{}).textContent||'').trim()})")
+            if (st1["lead"] or {}).get("kind") != tgt_kind or tgt_kind_id not in st1["on"]:
+                self.fail(f"[{label}] 주도주 종류 탭 클릭 미반영: {st1}")
+            if st1["rows"] < 1 and not st1["empty"]:
+                self.fail(f"[{label}] 주도주 종류 탭 변경 후 행·빈 안내 모두 없음: {st1}")
+            page.evaluate("(id)=>{const b=document.getElementById(id); if(b) b.click();}", tgt_market_id); page.wait_for_timeout(250)
+            st2 = page.evaluate("()=>({lead:window.__lead||null, rows:document.querySelectorAll('#leadRows .lead-row').length, empty:((document.querySelector('#leadRows .sh-empty')||{}).textContent||'').trim(), on:[...document.querySelectorAll('.lead-btn.is-on')].map(b=>b.id)})")
+            if (st2["lead"] or {}).get("market") != tgt_market or (st2["lead"] or {}).get("touched") is not True or tgt_market_id not in st2["on"]:
+                self.fail(f"[{label}] 주도주 시장 탭 클릭/수동선택(touched) 미반영: {st2}")
+            if st2["rows"] < 1 and not st2["empty"]:
+                self.fail(f"[{label}] 주도주 시장 탭 변경 후 행·빈 안내 모두 없음: {st2}")
+            # 빈 데이터 상태 — v77은 자동 폴백 없이 .sh-empty 안내를 보여 준다. 끝나면 원래 상태로 원복.
+            eb = page.evaluate("""()=>{
                 if (!window.__fd || !window.__fd.leaders || typeof renderLeaders !== 'function') return null;
                 const FD = window.__fd, LEAD = window.__lead;
-                const snap = { market: LEAD.market, kind: LEAD.kind, touched: LEAD.touched };
-                const orig = JSON.parse(JSON.stringify(FD.leaders));
-                const out = {};
-                const a = JSON.parse(JSON.stringify(orig)); a.kospi.up = [];
-                FD.leaders = a; LEAD.market = 'kospi'; LEAD.kind = 'up'; LEAD.touched = false; renderLeaders(false);
-                out.a = { rows: document.querySelectorAll('#leadRows .lead-row').length, valueOn: document.getElementById('leadValue').classList.contains('is-on'), eff: window.leadEffective() };
-                const b = JSON.parse(JSON.stringify(orig)); b.kospi.up = []; b.kospi.value = []; b.kosdaq.up = []; b.kosdaq.value = [];
-                if ((b.us.up || []).length || (b.us.value || []).length) {
-                    FD.leaders = b; LEAD.market = 'kospi'; LEAD.kind = 'up'; LEAD.touched = false; renderLeaders(false);
-                    out.b = { rows: document.querySelectorAll('#leadRows .lead-row').length, usOn: document.getElementById('leadUs').classList.contains('is-on'), eff: window.leadEffective() };
-                }
-                FD.leaders = a; LEAD.market = 'kospi'; LEAD.kind = 'up'; LEAD.touched = true; renderLeaders(false);
-                out.c = { rows: document.querySelectorAll('#leadRows .lead-row').length, kospiOn: document.getElementById('leadKospi').classList.contains('is-on') };
-                FD.leaders = orig; LEAD.market = snap.market; LEAD.kind = snap.kind; LEAD.touched = snap.touched; renderLeaders(false);
+                const origData = FD.leaders, o = { market: LEAD.market, kind: LEAD.kind, touched: LEAD.touched };
+                FD.leaders = { kospi: {up: [], value: []}, kosdaq: {up: [], value: []}, us: {up: [], value: []} };
+                renderLeaders(false);
+                const out = { empty: ((document.querySelector('#leadRows .sh-empty')||{}).textContent||'').trim().slice(0, 40), rows: document.querySelectorAll('#leadRows .lead-row').length, meta: ((document.getElementById('leadMeta')||{}).textContent||'').trim() };
+                FD.leaders = origData; LEAD.market = o.market; LEAD.kind = o.kind; LEAD.touched = o.touched;
+                renderLeaders(false);
                 out.restore = document.querySelectorAll('#leadRows .lead-row').length;
                 return out;
             }""")
-            if fb:
-                if not (fb["a"]["rows"] > 0 and fb["a"]["valueOn"]):
-                    self.fail(f"[{label}] 주도주 자동 폴백(코스피 상승 0건→거래대금) 실패: {fb['a']}")
-                if fb.get("b") and not (fb["b"]["rows"] > 0 and fb["b"]["usOn"]):
-                    self.fail(f"[{label}] 주도주 자동 폴백(코스피 빈 탭→미국) 실패: {fb['b']}")
-                if not (fb["c"]["rows"] == 0 and fb["c"]["kospiOn"]):
-                    self.fail(f"[{label}] 주도주 직접 선택(touched) 유지 실패: {fb['c']}")
-                if fb["restore"] < 1:
-                    self.fail(f"[{label}] 주도주 폴백 검증 후 원복 실패")
-        self.checks.append(f"[{label}] v69 주도주 rows={lead['rows']} eff={lead['eff']} meta={lead['meta'][:28]} worker_data={wk_has_data}")
+            if eb is not None:
+                if eb["rows"] != 0 or not eb["empty"]:
+                    self.fail(f"[{label}] 주도주 빈 데이터 상태 안내(.sh-empty) 누락: {eb}")
+                if eb["restore"] < 1:
+                    self.fail(f"[{label}] 주도주 빈 상태 검증 후 원복 실패: {eb}")
+            # 원래 시장·종류 탭으로 되돌리기
+            page.evaluate("(ids)=>{ids.forEach(id=>{const b=document.getElementById(id); if(b) b.click();});}", [{"kospi": "leadKospi", "kosdaq": "leadKosdaq", "us": "leadUs"}.get(cur.get("market"), "leadUs"), "leadValue" if cur.get("kind") == "value" else "leadUp"])
+            page.wait_for_timeout(200)
+        self.checks.append(f"[{label}] 주도주(v77) rows={lead['rows']} lead={lead.get('lead')} meta={lead['meta'][:30]} worker_data={wk_has_data}")
         self.shot(page, f"live_{label}_v69_lead")
         self.snap(page, f"{label}/index", "v69_lead", expect_no_loading=False)
 
@@ -747,6 +996,26 @@ class Runner:
             if per_name == "3달":
                 self.shot(page, f"live_{label}_v69_chart_kiwoom_3m")
             self.checks.append(f"[{label}] v69 마커({per_name}) markers={ch['markers']} texts={ch['texts']} overlaps=0")
+        # v76 — 전체 계좌 · 전체 기간에서도 입출금 마커 글자 겹침 0 · 경계 이탈 0 · 날짜 중복 0
+        self.click_text(page, "#acctTabs .pill-btn", "전체", 400)
+        self.click_text(page, ".p-btn", "전체", 400)
+        self.wait_fn(page, "()=>{const n=document.getElementById('chartNote'); return n && /총자산/.test(n.textContent||'') && Array.isArray(window.__trMarkers);}", 6000)
+        page.wait_for_timeout(350)
+        all_ch = chart_overlap()
+        if all_ch.get("err"):
+            self.fail(f"[{label}] v76 전체 계좌 자산추이 차트 SVG 없음: {all_ch}")
+        else:
+            if all_ch["overlaps"]:
+                self.fail(f"[{label}] v76 전체 계좌 입출금 마커 글자 겹침 {len(all_ch['overlaps'])}건: {all_ch['overlaps'][:3]}")
+            if all_ch["oob"]:
+                self.fail(f"[{label}] v76 전체 계좌 입출금 마커 글자 차트 경계 이탈: {all_ch['oob'][:3]}")
+            if all_ch["dupDates"] > 0:
+                self.fail(f"[{label}] v76 전체 계좌 입출금 마커 같은 날짜 중복: {all_ch['dates']}")
+            if any(abs(n) < 10000 for n in all_ch["nets"]):
+                self.fail(f"[{label}] v76 1만원 미만 소액 마커 잔존(전체 계좌): {all_ch['nets']}")
+            if all_ch["markers"] < 1:
+                self.fail(f"[{label}] v76 전체 계좌 전체 기간 입출금 마커 0건(데이터 기대): note={all_ch['note'][:50]}")
+            self.checks.append(f"[{label}] v76 마커(전체 계좌·전체) markers={all_ch['markers']} texts={all_ch['texts']} overlaps=0")
         # 순수 투자수익(입출금 제외) 모드 — 입출금 마커 없음
         self.click_text(page, "#chartModeSeg button", "순수 투자수익", 300)
         self.wait_fn(page, "()=>{const n=document.getElementById('chartNote'); return n && /순수 투자수익/.test(n.textContent||'');}", 4000)
@@ -791,7 +1060,7 @@ class Runner:
         uni = page.evaluate("""()=>{
             const T = id => { const e=document.getElementById(id); return e ? (e.innerText||e.textContent||'').replace(/\\s+/g,' ').trim() : ''; };
             const num = s => { const m=String(s||'').replace(/[−–]/g,'-').replace(/,/g,'').match(/-?\\d+(?:\\.\\d+)?/); return m ? Number(m[0]) : null; };
-            const plf = (document.querySelector('#rowsMore .plf')||{}).innerText || '';
+            const plf = (document.querySelector('#rows .row.more .plf')||{}).innerText || '';
             const tPlP = document.getElementById('tPl'), cbP = document.getElementById('cbPl');
             const probe = (typeof window.__feeProbe === 'function') ? window.__feeProbe() : null;
             return {
@@ -825,7 +1094,7 @@ class Runner:
             # v75 — Pages CDN 지연을 피해 raw 쪽이 더 새로우면 그 파일을 기준으로 기대값을 잡는다
             kl = json.loads(fetch(self.base, "kiwoom_live.json", timeout=25))
             try:
-                kl_raw = json.loads(fetch("https://raw.githubusercontent.com/", "herzwolke7-lgtm/Money/main/kiwoom_live.json", timeout=25))
+                kl_raw = json.loads(fetch("https://raw.githubusercontent.com/", "herzwolke7-lgtm/Money/main/kiwoom_live.json?t=%d" % int(time.time() * 1000), timeout=25))
                 if str(kl_raw.get("updated_at") or "") > str(kl.get("updated_at") or ""):
                     kl = kl_raw
             except Exception:
@@ -865,9 +1134,46 @@ class Runner:
             if seg == "hold": self.shot(page, f"live_{label}_v69_dashboard_hold")
 
         # 차트: 기간 버튼·모드·툴팁
-        page.evaluate("()=>{const b=document.querySelector('#segTabs button[data-seg=\"chart\"]'); if(b) b.click();}"); page.wait_for_timeout(700)
+        page.evaluate("()=>{const b=document.querySelector('#segTabs button[data-seg=\"chart\"]'); if(b) b.click();}")
+        self.wait_fn(page, "()=>{const p=window.__assetProbe&&window.__assetProbe(); return !!(p&&p.charts>=5&&p.n>=2);}", 15000)
+        page.evaluate("()=>{const b=document.querySelector('[data-rng=\"today\"]'); if(b) b.click();}")
+        self.wait_fn(page, "()=>{const p=window.__assetProbe&&window.__assetProbe(); return !!(p&&p.n>=100);}", 15000)
+        page.wait_for_timeout(400)
+        # ── v76/v77 — 대시보드 오늘 자산추이: data-series 병합 · 09:00 실측 시작값(상세=대시보드) · 끝값=accTot 1원 ──
+        exp = self.expected_series()
+        dt = page.evaluate("()=>window.__assetProbe?window.__assetProbe():null")
+        if not dt:
+            self.fail(f"[{label}] dashboard v76 자산추이 probe(__assetProbe) 없음")
+        else:
+            f0, l0 = dt.get("first") or {}, dt.get("last") or {}
+            if dt.get("hasNaN") or dt.get("n", 0) < 100:
+                self.fail(f"[{label}] dashboard v77 오늘 자산추이 이상: n={dt.get('n')} hasNaN={dt.get('hasNaN')} bad={dt.get('badPts')[:1]}")
+            if not str(f0.get("ts") or "").startswith(kst_now().strftime("%Y-%m-%d") + "T09:0"):
+                self.fail(f"[{label}] dashboard 오늘 자산추이 시작 시각이 09:00대가 아님: {f0.get('ts')}")
+            if exp and exp.get("has_today") and exp.get("first"):
+                e0 = exp["first"]
+                if f0.get("v") is None or abs(int(f0["v"]) - int(e0["total"])) > 1:
+                    self.fail(f"[{label}] dashboard 오늘 09:00 실측 시작값 불일치: 화면 {f0.get('v')}원 vs data-series 실측 {e0['total']}원 (490만 역산 회귀 의심)")
+            idx_t = self.today_first.get(label) or {}
+            if idx_t.get("first_total") is not None and (f0.get("v") is None or abs(int(f0["v"]) - int(idx_t["first_total"])) > 1):
+                self.fail(f"[{label}] 오늘 09:00 시작값 상세({idx_t['first_total']}) ≠ 대시보드({f0.get('v')})")
+            if l0.get("v") is None or abs(int(l0["v"]) - int(dt["accTot"])) > 1 or (l0.get("raw") is not None and abs(int(l0["raw"]) - int(dt["accTot"])) > 1):
+                self.fail(f"[{label}] dashboard v77 오늘 자산추이 끝값(v={l0.get('v')} raw={l0.get('raw')}) ≠ 현재 총자산 accTot({dt['accTot']}) 1원 일치 아님")
+            try:
+                import datetime as _dt
+                lts = str(l0.get("ts") or "")
+                t_end = _dt.datetime.fromisoformat(lts[:19]).replace(tzinfo=_dt.timezone(_dt.timedelta(hours=9)))
+                age = abs((kst_now() - t_end).total_seconds())
+                if age > 180:
+                    self.fail(f"[{label}] dashboard 오늘 자산추이 끝 시각이 현재와 {int(age)}s 차이(>180s): {lts}")
+            except Exception:
+                self.fail(f"[{label}] dashboard 오늘 자산추이 끝 시각 파싱 실패: {l0.get('ts')}")
+            self.checks.append(f"[{label}] v77 dashboard 오늘 자산추이 시작 {f0.get('ts')} {f0.get('v')}원 · n={dt['n']} · 끝 {l0.get('v')}원=accTot {dt['accTot']}원 · 상세 시작 {idx_t.get('first_total')}원")
         for rg in ("1w", "1m", "3m", "6m", "1y", "all", "today"):
             page.evaluate("(r)=>{const b=document.querySelector('[data-rng=\"'+r+'\"]'); if(b) b.click();}", rg); page.wait_for_timeout(250)
+            rp = page.evaluate("()=>window.__assetProbe?window.__assetProbe():null")
+            if not rp or rp.get("n", 0) < 2 or rp.get("hasNaN"):
+                self.fail(f"[{label}] dashboard 기간 {rg} 자산추이 이상: n={(rp or {}).get('n')} hasNaN={(rp or {}).get('hasNaN')} bad={((rp or {}).get('badPts') or [])[:1]}")
         for md in ("asset", "inv"):
             page.evaluate("(m)=>{const b=document.querySelector('#chTabs button[data-mode=\"'+m+'\"]'); if(b) b.click();}", md); page.wait_for_timeout(200)
         page.evaluate("(m)=>{const b=document.querySelector('#chTabs button[data-mode=\"asset\"]'); if(b) b.click();}", md); page.wait_for_timeout(200)
@@ -885,10 +1191,51 @@ class Runner:
         self.snap(page, f"{label}/dash", "chart_tip", expect_no_loading=False)
         self.shot(page, f"live_{label}_dashboard_chart")
 
+        # ── v76 — 대시보드 입출금 마커(전체 기간): 글자 겹침 0 · 경계 이탈 0 · 같은 날짜 중복 0 · 1만원 미만 0 ──
+        page.evaluate("()=>{const b=document.querySelector('#chTabs button[data-mode=\"asset\"]'); if(b) b.click();}")
+        page.evaluate("()=>{const b=document.querySelector('[data-rng=\"all\"]'); if(b) b.click();}")
+        self.wait_fn(page, "()=>{const g=document.querySelectorAll('#chart .tr-mk').length; const p=window.__assetProbe&&window.__assetProbe(); return g>=1 && !!(p&&p.markers&&p.markers.length>=1);}", 6000)
+        page.wait_for_timeout(300)
+        dmark = page.evaluate("""()=>{
+            const svg = document.getElementById('chart'); if (!svg) return { err: 'no svg' };
+            const vb = svg.viewBox.baseVal || { width: 0, height: 0 };
+            const txts = [...svg.querySelectorAll('.tr-mk text')];
+            const rects = txts.map(t => { const r = t.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, t: t.textContent }; });
+            const overlaps = [];
+            for (let i = 0; i < rects.length; i++) for (let j = i + 1; j < rects.length; j++) {
+                const a = rects[i], b = rects[j];
+                const ix = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+                const iy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+                if (ix > 0.2 && iy > 0.2) overlaps.push([a.t, b.t]);
+            }
+            const oob = [];
+            for (const t of txts) { try { const b = t.getBBox(); if (b.x < -0.5 || b.x + b.width > vb.width + 0.5 || b.y < -0.5 || b.y + b.height > vb.height + 0.5) oob.push(t.textContent); } catch (e) {} }
+            const mks = [...svg.querySelectorAll('.tr-mk')];
+            const dates = mks.map(g => g.getAttribute('data-date'));
+            const p = window.__assetProbe ? window.__assetProbe() : null;
+            return { markers: mks.length, texts: txts.map(t => t.textContent), overlaps, oob, dates,
+                dupDates: dates.length - new Set(dates).size,
+                nets: p && p.markers ? p.markers.map(m => m.net) : [] };
+        }""")
+        if dmark.get("err"):
+            self.fail(f"[{label}] dashboard 입출금 마커 SVG 없음: {dmark}")
+        else:
+            if dmark["overlaps"]:
+                self.fail(f"[{label}] dashboard 입출금 마커 글자 겹침 {len(dmark['overlaps'])}건: {dmark['overlaps'][:3]}")
+            if dmark["oob"]:
+                self.fail(f"[{label}] dashboard 입출금 마커 글자 차트 경계 이탈: {dmark['oob'][:3]}")
+            if dmark["dupDates"] > 0:
+                self.fail(f"[{label}] dashboard 입출금 마커 같은 날짜 중복: {dmark['dates']}")
+            if any(abs(n) < 10000 for n in dmark["nets"]):
+                self.fail(f"[{label}] dashboard 1만원 미만 소액 마커 잔존: {dmark['nets']}")
+            if dmark["markers"] < 1:
+                self.fail(f"[{label}] dashboard 전체 기간 입출금 마커 0건(데이터 기대)")
+            self.checks.append(f"[{label}] v76 dashboard 마커(전체) markers={dmark['markers']} texts={dmark['texts']} overlaps=0")
+
         # 보유: 행·더보기·상세 시트
         page.evaluate("()=>{const b=document.querySelector('#segTabs button[data-seg=\"hold\"]'); if(b) b.click();}"); page.wait_for_timeout(700)
-        hold = page.evaluate("()=>({rows:document.querySelectorAll('#rows .row, #rows tr').length, more:((document.getElementById('rowsMore')||{}).innerText||'').replace(/\\s+/g,' ').slice(0,60)})")
-        if hold["rows"] < 1 or not hold["more"]:
+        hold = page.evaluate("()=>({rows:document.querySelectorAll('#rows .row[data-code]').length, more:((document.querySelector('#rows .row.more')||{}).innerText||'').replace(/\\s+/g,' ').trim().slice(0,80), plf:((document.querySelector('#rows .row.more .plf')||{}).innerText||'').replace(/\\s+/g,' ').trim()})")
+        if hold["rows"] < 1 or not hold["more"] or "오늘" not in hold["plf"]:
             self.fail(f"[{label}] dashboard 보유 탭 행/합계 이상: {hold}")
         else:
             page.evaluate("()=>{const r=document.querySelector('#rows .row, #rows tr'); if(r) r.click();}"); page.wait_for_timeout(700)
@@ -960,7 +1307,7 @@ def main():
             print("FAIL:", f)
         print(f"VERDICT: DO-NOT-SHIP ({len(runner.failures)} failures)")
         return 1
-    print("VERDICT: SHIP (0 failures · static/SW · 6 viewports × index+dashboard · tabs/계좌/기간/차트/모달/팔레트/수치/1원산식 · v75 CLS=0/들썩 0px/롱태스크 0)")
+    print("VERDICT: SHIP (0 failures · static/SW · 6 viewports × index+dashboard · tabs/계좌/기간/차트/모달/팔레트/수치/1원산식 · v77 오늘 자산추이 09:00 실측·끝값 1원·data-series 병합·입출금 마커 0겹침 · v75 CLS=0/들썩 0px/롱태스크 0)")
     return 0
 
 

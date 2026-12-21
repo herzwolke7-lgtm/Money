@@ -71,8 +71,11 @@
  *    대시보드 자산추이를 상세페이지와 같은 기준(입출금 제외 곡선·1분봉·입출금 마커·십자선 툴팁)으로 통일.
  *  - v77: 오늘 자산추이 09:00 장중 매매 수량 역산 버그 수리 — kw_live_series·kw_isa_live_series·snapshots 의
  *    실제 계좌 총자산·순수수익을 09:00~lastRealTs 우선 사용하고, 이후 구간만 1분봉 델타로 현재 자산까지 접속.
+ *  - v78: 모바일 대시보드 캐시바 줄바꿈 복원 — v66 에서 고친 '예수금·주식·코인·오늘 순수 수익' 한 줄 고정
+ *    (overflow:hidden) 잘림이 v70 복원에서 빠져 차트 탭에서 '오늘 순수 수익'이 중간에 잘리던 버그 수리 +
+ *    종목 차트 이평선 clipPath 중복 id(pclip 둘→pclipA/pclipB) v66 수정분 복원.
  */
-const VERSION = "money-v77-nocache";
+const VERSION = "money-v78-nocache";
 
 self.addEventListener("install", (e) => {
   self.skipWaiting();
