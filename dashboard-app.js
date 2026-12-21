@@ -262,7 +262,8 @@
       // 수익률 = 손익 / 매입금액 (파일·index.html 과 같은 기준 — 두 사이트 같은 소수 둘째 자리)
       h.rt = MC.retPct(h.pl, h.buy);
       h.pct = h.us ? null : (q && q.pct != null ? n0(q.pct) : null);
-      if (!h.us && q && q.diff != null) { var dl = n0(q.diff) * h.qty; stockPl += dl; plBy[h.acct] = (plBy[h.acct] || 0) + dl; }
+      h.diff = (!h.us && q && q.diff != null) ? n0(q.diff) : null;
+      if (h.diff != null) { var dl = h.diff * h.qty; stockPl += dl; plBy[h.acct] = (plBy[h.acct] || 0) + dl; }
       byAcct[h.acct] += (h.evlt - h.evlt0) - (h.fee - h.fee0);
       holdSum += h.evlt;
     });
@@ -2410,11 +2411,22 @@
   /* ── 윈도우 알림 — 매수·매도 체결 · 목표 +7% ────────────────────────────
      머니사이트 탭이 열려 있는 동안에만 감시한다(탭을 닫으면 스크립트째로 끝난다).
      숨은 탭에서도 30초 가벼운 확인(잔고 파일 + 티커)은 돌고, 무거운 화면 렌더는 기존처럼 쉰다. */
-  var NT = { on: false, primed: false, timer: null, kw: null, kwAt: 0, hit: {}, actx: null, icon: null, tmr: null };
-  var NTK = "money.noti.v1", NTH = "money.noti.hit.v1";
+  var NT = { on: false, primed: false, timer: null, kw: null, kwAt: 0, kwUp: 0, sent: {}, sentDay: "", hit: {}, actx: null, icon: null, tmr: null };
+  var NTK = "money.noti.v1", NTH = "money.noti.hit.v1", NTS = "money.noti.sent.v1";
 
   function ntSave() { try { localStorage.setItem(NTK, NT.on ? "1" : "0"); } catch (e) {} }
   function ntSaveHit() { try { localStorage.setItem(NTH, JSON.stringify(NT.hit)); } catch (e) {} }
+  /* v71 — 이미 알림을 보낸 체결(trade.id) 목록을 하루 단위로 저장해 1건당 정확히 1회만 알린다. */
+  function ntLoadSent() {
+    try {
+      var j = JSON.parse(localStorage.getItem(NTS) || "null");
+      if (j && j.day === dayKey() && j.ids && typeof j.ids === "object") { NT.sentDay = j.day; NT.sent = j.ids; }
+      else { NT.sentDay = dayKey(); NT.sent = {}; }
+    } catch (e) { NT.sentDay = dayKey(); NT.sent = {}; }
+  }
+  function ntSaveSent() {
+    try { localStorage.setItem(NTS, JSON.stringify({ day: NT.sentDay || dayKey(), ids: NT.sent || {} })); } catch (e) {}
+  }
   function ntDenied() { return ("Notification" in window) && Notification.permission === "denied"; }
   function ntBtn() {
     var b = $id("alertBtn"), l = $id("alertLbl");
@@ -2521,27 +2533,68 @@
     Object.keys(out).forEach(function (k) { out[k].avg = out[k].qty > 0 ? out[k].w / out[k].qty : 0; });
     return out;
   }
-  function ntApplyKw(kw) {
-    if (!NT.on || !kw || !kw.kiwoom) return;
-    var snap = ntSnap(kw);
-    NT.kwAt = Date.now();
-    if (!NT.primed) { NT.kw = snap; NT.primed = true; return; }   // 켠 직후 첫 값은 기준으로만 잡는다
-    var old = NT.kw || {}, msgs = [];
-    Object.keys(snap).forEach(function (nm) {
-      var a = snap[nm], b = old[nm], d = a.qty - (b ? b.qty : 0);
-      if (d > 0) msgs.push(["buy", "[매수 완료] " + nm, "+" + f0(d) + "주 (총 " + f0(a.qty) + "주)"
-        + (a.avg > 0 ? " · 평단 " + mAmt(a.avg) + "원 · +7% " + mAmt(Math.round(a.avg * 1.07)) + "원" : "")]);
-      else if (d < 0) msgs.push(["sell", "[매도 완료] " + nm, "-" + f0(-d) + "주 ("
-        + (a.qty > 0 ? "잔여 " + f0(a.qty) + "주" : "전량 매도") + ")"
-        + (b && b.avg > 0 ? " · 평단 " + mAmt(b.avg) + "원" : "")]);
-    });
-    Object.keys(old).forEach(function (nm) {
-      if (snap[nm] || !(old[nm].qty > 0)) return;
-      msgs.push(["sell", "[매도 완료] " + nm, "-" + f0(old[nm].qty) + "주 (전량 매도)"]);
-    });
-    NT.kw = snap;
-    msgs.forEach(function (m) { ntFire(m[0], m[1], m[2], "kw-" + m[0] + "-" + m[1] + "-" + Date.now()); });
+  /* v71 — 매수·매도 완료 알림은 잔고 수량 차이가 아니라 kiwoom_live.json 의 오늘 실제 체결(trades)만 보고 판단한다.
+     - updated_at 이 이전에 본 시각보다 과거이거나 같으면 무시(캐시·이전 스냅샷 역전 방어)
+     - 이미 알린 trade.id 는 localStorage 에 저장해 실제 체결 1건당 정확히 1회만 알림
+     - 최초 로드·알림 켜기 첫 스냅샷은 기준(seen)만 잡고 지나간 과거 체결을 도배하지 않는다 */
+  function ntTradeIsToday(t, today) {
+    if (!t || !t.id) return false;
+    var d = String(t.date || "");
+    if (d) return d === today;
+    return /^kw_today_/.test(String(t.id));
   }
+  function ntProcessKw(kw) {
+    if (!kw || kw.partial === true) return;
+    var upMs = tsMs(kw.updated_at);
+    if (!upMs || upMs <= (NT.kwUp || 0)) return;
+    NT.kwUp = upMs;
+    var today = dayKey();
+    if (NT.sentDay !== today) { NT.sentDay = today; NT.sent = {}; }
+    NT.sent = NT.sent || {};
+    var snap = ntSnap(kw);
+    NT.kw = snap;
+    var trades = Array.isArray(kw.trades) ? kw.trades : [];
+    if (!NT.primed) {
+      trades.forEach(function (t) { if (ntTradeIsToday(t, today)) NT.sent[String(t.id)] = 1; });
+      NT.primed = true;
+      ntSaveSent();
+      return;
+    }
+    trades.filter(function (t) { return ntTradeIsToday(t, today) && !NT.sent[String(t.id)]; })
+      .sort(function (a, b) {
+        return String((a.date || "") + " " + (a.time || "") + " " + a.id).localeCompare(String((b.date || "") + " " + (b.time || "") + " " + b.id));
+      })
+      .forEach(function (t) {
+        var id = String(t.id), nm = String(t.symbol || "").replace(/^\*/, "").trim();
+        NT.sent[id] = 1;
+        if (!nm) return;
+        var qty = n0(t.qty), a = snap[nm] || null, side = String(t.side || "");
+        var isBuy = side.indexOf("매수") >= 0 || side === "buy";
+        var isSell = side.indexOf("매도") >= 0 || side === "sell";
+        if (isBuy) {
+          ntFire("buy", "[매수 완료] " + nm,
+            "+" + f0(qty) + "주 (총 " + f0(a ? a.qty : qty) + "주)"
+            + (a && a.avg > 0 ? " · 평단 " + mAmt(a.avg) + "원 · +7% " + mAmt(Math.round(a.avg * 1.07)) + "원" : ""),
+            "kw-tr-" + id);
+        } else if (isSell) {
+          ntFire("sell", "[매도 완료] " + nm,
+            "-" + f0(qty) + "주 (" + (a && a.qty > 0 ? "잔여 " + f0(a.qty) + "주" : "전량 매도") + ")"
+            + (a && a.qty > 0 && a.avg > 0 ? " · 평단 " + mAmt(a.avg) + "원" : ""),
+            "kw-tr-" + id);
+        }
+      });
+    ntSaveSent();
+  }
+  function ntApplyKw(kw) {
+    if (!NT.on || !kw) return;
+    NT.kwAt = Date.now();
+    ntProcessKw(kw);
+  }
+  /* 검증용 — 하네스가 NT.on 없이도 체결 판정(역전 방어·중복 방지·최초 기준)을 그대로 시험한다 */
+  window.__ntProcess = ntProcessKw;
+  window.__ntProbe = function () {
+    return { on: NT.on, primed: NT.primed, kwUp: NT.kwUp, sentDay: NT.sentDay, sent: Object.keys(NT.sent || {}) };
+  };
   function ntFetchKw() {
     NT.kwAt = Date.now();
     D.nt = D.nt || { kw: 0, tick: 0, fire: 0 };
@@ -2967,7 +3020,9 @@
       g.w += n0(h.avg) * h.qty;
       g.evlt += h.evlt;
       if (h.px > 0) g.px = h.px;
-      if (h.pct != null) { g.pct = h.pct; g.chg += (h.px - h.px / (1 + h.pct / 100)) * h.qty; }
+      if (h.pct != null) g.pct = h.pct;
+      if (h.diff != null) g.chg += h.diff * h.qty;
+      else if (h.pct != null) g.chg += (h.px - h.px / (1 + h.pct / 100)) * h.qty;
     });
     if (!g || !(g.qty > 0)) return null;
     g.avg = g.w / g.qty;
@@ -2992,11 +3047,12 @@
     setTxt($id("inspCode"), (g.code ? g.code + " · " : "") + g.label + (g.n > 1 ? " · " + g.n + "행 합산" : ""));
     setTxt($id("inspPx"), mAmt(g.px) + "원");
     var pc = $id("inspPct");
-    pc.textContent = "오늘 " + (g.pct == null ? "\u2014" : fp(g.pct, 2)) + " · 수익률 " + fp(g.rt, 2);
+    // v71 — 종목을 누르면 오늘 등락금액·등락률을 맨 위에 바로 보여 준다 (예: 오늘 -280원 (-5.04%))
+    pc.textContent = g.pct == null ? "오늘 \u2014" : "오늘 " + mSgn(g.chg) + "원 (" + fp(g.pct, 2) + ")";
     pc.className = cls(g.pct == null ? g.rt : g.pct);
     var tiles = [
       ["평가금", mAmt(g.evlt) + "원", ""],
-      ["평가손익", mSgn(g.pl) + "원", cls(g.pl)],
+      ["평단 대비 평가손익", mSgn(g.pl) + "원", cls(g.pl)],
       ["수익률", fp(g.rt, 2), cls(g.rt)]
     ];
     var it = $id("inspTiles");
@@ -4452,7 +4508,8 @@
     try {
       NT.on = localStorage.getItem(NTK) === "1" && ("Notification" in window) && Notification.permission === "granted";
       NT.hit = JSON.parse(localStorage.getItem(NTH) || "{}") || {};
-    } catch (e) { NT.on = false; NT.hit = {}; }
+      ntLoadSent();
+    } catch (e) { NT.on = false; NT.hit = {}; NT.sent = {}; NT.sentDay = dayKey(); }
     ntBtn(); updateAlertBadge();
     loadStore(); loadPrefs();
     var qs = new URLSearchParams(location.search);

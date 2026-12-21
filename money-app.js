@@ -9370,6 +9370,113 @@
       activeDot.setAttribute("cx", coords[coords.length - 1].x); activeDot.setAttribute("cy", coords[coords.length - 1].y);
       svg.appendChild(activeDot);
 
+      // ── 30 · 입출금 이벤트 마커 (v69) — 날짜별 순액 1건 · 1만원 미만 제외 · 총자산 모드에서만 ──
+      try {
+        window.__trMarkers = [];
+        if (mode === "asset") {
+          const srcWant = currentAcct === "all" ? null : (ACCT_SOURCE[currentAcct] || null);
+          const dayAgg = {};
+          (payload.transfers || []).forEach(t => {
+            if (!t || t.baseline || !t.date) return;
+            if (srcWant && t.source !== srcWant) return;
+            if (!srcWant && /이체/.test(String(t.name || ""))) return;   // 전체 보기에서는 계좌 간 내부 이체는 뺀다
+            const amt = Number(t.krw != null ? t.krw : t.qty) || 0;
+            if (!amt) return;
+            const sign = t.kind === "출금" ? -1 : 1;
+            const day = String(t.date);
+            if (!dayAgg[day]) dayAgg[day] = { date: day, net: 0, n: 0, time: "", items: [] };
+            const a = dayAgg[day];
+            a.net += sign * amt; a.n += 1;
+            const hhmmss = t.time && t.time.length >= 8 ? t.time : "00:00:00";
+            if (hhmmss > a.time) a.time = hhmmss;
+            a.items.push((sign < 0 ? "출금 −" : "입금 +") + Math.round(amt).toLocaleString() + "원" + (t.name ? "(" + t.name + ")" : ""));
+          });
+          const firstDate = String(first.date || ""), lastDate = String(last.date || "");
+          const markers = [];
+          Object.keys(dayAgg).sort().forEach(d => {
+            const a = dayAgg[d];
+            if (Math.abs(a.net) < 10000) return;   // 1만 원 미만 소액은 마커에서 제외(전체 내역은 우측 누적 입출금 카드)
+            if (d < firstDate || d > lastDate) return;
+            let ms;
+            if (isIntraday && !multiDayAxis) {
+              ms = new Date(d + "T" + a.time).getTime();
+              if (!(ms >= minT && ms <= maxT)) return;
+            } else {
+              ms = new Date(d + "T00:00:00").getTime();
+            }
+            const x = padL + Math.max(0, Math.min(1, (ms - minT) / tSpan)) * (w - padL - padR);
+            let y = coords[coords.length - 1].y;
+            if (ms <= minT) y = coords[0].y;
+            else if (ms >= maxT) y = coords[coords.length - 1].y;
+            else {
+              for (let i = 0; i < coords.length - 1; i++) {
+                const c1 = coords[i], c2 = coords[i + 1];
+                const ta = parseMs(c1.point), tb = parseMs(c2.point);
+                if (ms >= ta && ms <= tb) { const k = tb > ta ? (ms - ta) / (tb - ta) : 0; y = c1.y + (c2.y - c1.y) * k; break; }
+              }
+            }
+            markers.push({ date: d, net: a.net, x, y, n: a.n, items: a.items, time: a.time });
+          });
+          const fmtMk = n => {
+            const abs = Math.abs(n);
+            const txt = abs >= 10000 ? Math.max(1, Math.round(abs / 10000)).toLocaleString() + "만" : Math.round(abs).toLocaleString();
+            return (n > 0 ? "+" : "−") + txt;
+          };
+          // 점·점선·툴팁은 모든 날짜에 그린다. 글자는 실제 getBBox 로 겹침·여백을 확인해 금액이 큰 순서로만 남긴다.
+          const placed = [];
+          const mkNS = "http://www.w3.org/2000/svg";
+          markers.forEach(mk => {
+            const isW = mk.net < 0;
+            const col = isW ? "#3182F6" : "#C42233";
+            const gM = document.createElementNS(mkNS, "g");
+            gM.setAttribute("class", "tr-mk"); gM.setAttribute("data-kind", isW ? "출금" : "입금"); gM.setAttribute("data-date", mk.date);
+            const lm = document.createElementNS(mkNS, "line");
+            lm.setAttribute("x1", mk.x.toFixed(1)); lm.setAttribute("x2", mk.x.toFixed(1));
+            lm.setAttribute("y1", mk.y.toFixed(1)); lm.setAttribute("y2", (h - padBot).toFixed(1));
+            lm.setAttribute("stroke", col); lm.setAttribute("stroke-width", "1"); lm.setAttribute("stroke-dasharray", "3 3");
+            const cm = document.createElementNS(mkNS, "circle");
+            cm.setAttribute("cx", mk.x.toFixed(1)); cm.setAttribute("cy", mk.y.toFixed(1)); cm.setAttribute("r", "3.2");
+            cm.setAttribute("fill", "#fff"); cm.setAttribute("stroke", col); cm.setAttribute("stroke-width", "1.8");
+            const tt = document.createElementNS(mkNS, "title");
+            tt.textContent = `${mk.date} 순입금 ${fmtMk(mk.net)} (${mk.net > 0 ? "+" : "−"}${Math.abs(Math.round(mk.net)).toLocaleString()}원) · ${mk.items.join(" / ")}`;
+            gM.appendChild(lm); gM.appendChild(cm); gM.appendChild(tt);
+            svg.appendChild(gM);
+            mk._g = gM; mk._col = col;
+          });
+          const rectHit = (a, b) => a.x < b.x + b.w + 3 && a.x + a.w + 3 > b.x && a.y < b.y + b.h + 3 && a.y + a.h + 3 > b.y;
+          markers.slice().sort((p, q) => Math.abs(q.net) - Math.abs(p.net)).forEach(mk => {
+            const tm = document.createElementNS(mkNS, "text");
+            tm.setAttribute("text-anchor", "middle"); tm.setAttribute("font-size", "10"); tm.setAttribute("font-weight", "700");
+            tm.setAttribute("fill", mk._col);
+            const txt = fmtMk(mk.net);
+            tm.textContent = txt;
+            tm.setAttribute("x", mk.x.toFixed(1)); tm.setAttribute("y", Math.max(padTop + 10, mk.y - 8).toFixed(1));
+            mk._g.appendChild(tm);
+            const estW = Math.max(18, txt.length * 6.2), estH = 11;
+            const measure = () => {
+              try { const b = tm.getBBox(); if (b && b.width > 0.5 && b.height > 0.5) return { x: b.x, y: b.y, w: b.width, h: b.height }; } catch (e) {}
+              const cxm = parseFloat(tm.getAttribute("x")) || 0, cym = parseFloat(tm.getAttribute("y")) || 0;
+              return { x: cxm - estW / 2, y: cym - 9, w: estW, h: estH };
+            };
+            const bw = measure().w;
+            const minCx = padL + 2 + bw / 2, maxCx = w - padR - 2 - bw / 2;
+            const cx = maxCx < minCx ? (padL + w - padR) / 2 : Math.max(minCx, Math.min(maxCx, mk.x));
+            tm.setAttribute("x", cx.toFixed(1));
+            const yCands = [Math.max(padTop + 10, mk.y - 8), Math.min(h - padBot - 4, mk.y + 17), Math.max(padTop + 10, mk.y - 22)];
+            let keep = false;
+            for (const cy of yCands) {
+              tm.setAttribute("y", cy.toFixed(1));
+              const r = measure();
+              if (r.x < padL - 0.5 || r.x + r.w > w - padR + 0.5 || r.y < 0 || r.y + r.h > h - padBot + 2) continue;
+              if (placed.some(p => rectHit(p, r))) continue;
+              placed.push(r); keep = true; break;
+            }
+            if (!keep) { try { tm.remove(); } catch (e) { if (tm.parentNode) tm.parentNode.removeChild(tm); } }
+          });
+          window.__trMarkers = markers.map(mk => ({ date: mk.date, net: mk.net, x: Number(mk.x.toFixed(1)), y: Number(mk.y.toFixed(1)) }));
+        }
+      } catch (e) { MC.warn("money-app.js:renderAssetChart transfer markers", e); }
+
       // 오늘 탭은 장중 최고·최저를 아래 요약 줄이 시각과 함께 보여 준다 — 여기서 또 쓰지 않는다.
       const isTodayView = isIntraday && !multiDayAxis && currentPeriod === "today";
       const modeTxt = mode === "inv" ? "순수 투자수익(입출금 제외)" : "총자산";

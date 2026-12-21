@@ -55,8 +55,12 @@
  *    기준가에서는 파일 원본(키움 HTS) 손익을 그대로 쓴다. 수익률은 두 사이트 모두 손익/매입금액 기준.
  *  - v51: 보유종목 시장 필터 — 폰 보유 탭 툴바 아래·PC 표 머리 아래에 [전체 | 국내 | 해외] 칩을 두어
  *    해외(미래에셋 등)·국내만 골라 본다. 행·요약 바·푸터 합계·히트맵·인스펙터가 같은 목록으로 함께 바뀐다.
+ *  - v71: 체결 알림을 잔고 수량 비교가 아니라 kiwoom_live.json 오늘 실제 체결(trades.id) 기준으로만 판정
+ *    (updated_at 역전 방어·체결 1건당 1회 localStorage·최초 로드 도배 방지), 자산추이 총자산 모드 입출금 마커
+ *    복원(날짜별 순액·1만원 미만 제외·SVG getBBox 겹침 0), 대시보드 종목 인스펙터 상단에 오늘 등락금액·등락률과
+ *    평단 대비 평가손익 표시.
  */
-const VERSION = "money-v72-nocache";
+const VERSION = "money-v71-nocache";
 
 self.addEventListener("install", (e) => {
   self.skipWaiting();
