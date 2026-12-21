@@ -1,5 +1,5 @@
     const MC = window.MoneyCore;   // 공통 코어(money-core.js)
-    MC.__VER = "75";               // v75 — sw.js VERSION(money-v75-nocache)·HTML ?v=75 과 함께 올린다(live_harness 정적 검사)
+    MC.__VER = "76";               // v76 — sw.js VERSION(money-v76-nocache)·HTML ?v=76 과 함께 올린다(live_harness 정적 검사)
 
     /* v75 — 1초·5초·OKX WS 틱이 숫자만 바꿀 때는 v50 후처리(postRender)를 부르지 않는다.
        (기존에는 textContent 변경이 portfolioView MutationObserver 를 깨워 초당 6회나
@@ -363,13 +363,20 @@
       const okxStat = ps.okx || null;
       const okxInvBase = baseRow ? invOfAcct(baseRow, "okx") : 0;
       const okxInv = okxStat && Number.isFinite(Number(okxStat.inv_return_krw)) ? okxInvBase + Number(okxStat.inv_return_krw) : okxInvBase;
+      // v76 — 미래에셋(미국주식)이 빠져 차트 끝이 히어로 총자산보다 5만원가량 낮았다. 한국장 시간엔 미국장이 휴장이라
+      //   현재 평가액을 하루 상수로 얹는다(OKX 와 같은 방식).
+      const miraeNow = Number(((payload.latest || {}).mirae || {}).total_est_krw || 0);
+      const miraeStat = ps.mirae || null;
+      const miraeInvBase = baseRow ? invOfAcct(baseRow, "mirae") : 0;
+      const miraeInv = miraeStat && Number.isFinite(Number(miraeStat.inv_return_krw)) ? miraeInvBase + Number(miraeStat.inv_return_krw) : miraeInvBase;
       return mins.map((mm, i) => {
         const hh = mm.slice(0, 2), mi = mm.slice(2);
         const o = {
           ts: `${day}T${hh}:${mi}:00`, date: day, label: `${hh}:${mi}`,
           okx_krw: okxNow, okx_inv_krw: okxInv,
+          mirae_krw: miraeNow, mirae_inv_krw: miraeInv,
         };
-        let total = okxNow, inv = okxInv;
+        let total = okxNow + miraeNow, inv = okxInv + miraeInv;
         accs.forEach(a => {
           o[a.totalKey] = Math.round(a.arr[i]);
           o[a.invKey] = Math.round(a.inv[i]);
@@ -387,7 +394,7 @@
       if (!payload) return [];
       // 1분봉으로 빈틈없는 곡선을 만들 수 있으면 그것이 먼저 — 동기화 공백을 직선으로 메우지 않는다.
       const qtPts = qtMinuteCurve(day, okxNowKrw);
-      if (qtPts.length >= 2) return qtPts;
+      if (qtPts.length >= 2) return appendLivePoint(qtPts, day);
       const map = {};
       const slotOf = ts => {
         const k = ts.slice(0, 16);
@@ -417,7 +424,7 @@
       // 두 계좌의 동기화 시각이 조금 달라도 선이 끊기지 않게, 없는 값은 직전 값으로 이어 쓴다.
       let prevKw = null, prevIsa = null;
       const keys = Object.keys(map).sort();
-      return keys.map(k => {
+      const out = keys.map(k => {
         const r = map[k];
         if (prevKw === null) prevKw = 0;
         const kw = r.kiwoom_krw !== undefined ? r.kiwoom_krw : prevKw;
@@ -433,6 +440,55 @@
           inv_krw: kwInv + isaInv + (Number(tossInvNow) || 0) + okxInvNow,
         };
       });
+      return appendLivePoint(out, day);
+    }
+
+    // v76 — 오늘 곡선 끝점을 '지금 이 순간'(현재 시각·현재 계좌 자산)으로 이어 놓는다.
+    //   마지막 분봉·스냅샷이 몇 분 전에서 멈춰도(장 마감 후·시계열 지연) 차트가 현재 자산에서 끝나게 한다.
+    function localIsoNow(ms) {
+      const d = ms ? new Date(ms) : new Date();
+      const z = n => String(n).padStart(2, "0");
+      return d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()) + "T" + z(d.getHours()) + ":" + z(d.getMinutes()) + ":" + z(d.getSeconds());
+    }
+    function psKeyOfAcct(acct) { return acct === "isa" ? "kiwoom_isa" : acct; }
+    function invNowOf(acct) {
+      const baseRow = periodRows("today")[0] || null;
+      const st = (((payload || {}).period_summary || {}).today || {})[psKeyOfAcct(acct)] || null;
+      const invBase = baseRow ? invOfAcct(baseRow, acct) : 0;
+      if (st && Number.isFinite(Number(st.inv_return_krw))) return invBase + Number(st.inv_return_krw);
+      return invBase;
+    }
+    function liveTodayRow(day, iso) {
+      const L = (payload || {}).latest || {};
+      const kw = Number((L.kiwoom || {}).total_est_krw || 0);
+      const isa = Number((L.kiwoom_isa || {}).total_est_krw || 0);
+      const toss = Number((L.toss || {}).total_est_krw || 0);
+      const mirae = Number((L.mirae || {}).total_est_krw || 0);
+      const okx = Number((L.okx || {}).total_krw || 0);
+      const kwI = invNowOf("kiwoom"), isaI = invNowOf("isa"), tossI = invNowOf("toss"), miraeI = invNowOf("mirae"), okxI = invNowOf("okx");
+      return {
+        ts: iso, date: day, label: iso.slice(11, 16),
+        kiwoom_krw: kw, kiwoom_isa_krw: isa, toss_krw: toss, mirae_krw: mirae, okx_krw: okx,
+        kw_inv_krw: kwI, kw_isa_inv_krw: isaI, toss_inv_krw: tossI, mirae_inv_krw: miraeI, okx_inv_krw: okxI,
+        total_krw: kw + isa + toss + mirae + okx,
+        inv_krw: kwI + isaI + tossI + miraeI + okxI,
+      };
+    }
+    function appendLivePoint(pts, day) {
+      if (!pts || !pts.length) return pts || [];
+      const out = pts.slice();
+      const iso = localIsoNow(Date.now());
+      if (String(day) !== iso.slice(0, 10)) return out;
+      const live = liveTodayRow(day, iso);
+      const last = out[out.length - 1];
+      const lastTs = String(last.ts || "");
+      if (iso < lastTs) return out;                        // 미래 시각 점은 만들지 않는다
+      if (lastTs.slice(0, 16) === iso.slice(0, 16)) {
+        out[out.length - 1] = Object.assign({}, last, live, { ts: iso, label: iso.slice(11, 16) });
+      } else {
+        out.push(live);
+      }
+      return out;
     }
 
     function computeMetrics(acct, customStartDate, customEndDate, periodOverride) {
@@ -1496,14 +1552,17 @@
 
     async function loadData() {
       try {
-        const [res, kl0, gpRes, tpRes] = await Promise.all([
+        const [res, kl0, gpRes, tpRes, seriesRes] = await Promise.all([
           fetch("./data.json?t=" + Date.now(), { cache: "no-store" }),
           // v75 — GitHub Pages CDN(1~3분 지연) vs raw.githubusercontent.com 중 updated_at 이 더 새로운 쪽.
           (MC.fetchNewestJSON ? MC.fetchNewestJSON("kiwoom_live.json") : fetch("./kiwoom_live.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null)).catch(() => null),
           (MC.fetchNewestJSON ? MC.fetchNewestJSON("genport_live.json") : fetch("./genport_live.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null)).catch(() => null),
           fetch("./target_portfolio.json?t=" + Date.now(), { cache: "no-store" }).catch(() => null),
+          // v76 — v70 데이터 분리로 data.json 에서 빠진 snapshots·kw_*_series·trades 를 data-series.json 에서 합친다.
+          (MC.fetchDataSeries ? MC.fetchDataSeries() : Promise.resolve(null)).catch(() => null),
         ]);
         payload = await res.json();
+        if (seriesRes) MC.mergeDataSeries(payload, seriesRes);
         tossTarget = null;
         if (tpRes && tpRes.ok) {
           try { tossTarget = await tpRes.json(); } catch (e) { tossTarget = null; }
@@ -8880,15 +8939,17 @@
     }
 
     // 차트는 기간 시작점(입출금 제외 누적)을 0으로 놓고 그린다 — 축 숫자가 기간 손익과 맞도록.
+    // v76 — 미래에셋(mirae_inv_krw) 몫도 뺌(전에는 빠져 순수 투자수익 곡선이 배지와 2천원 안팎 어긍렸다).
     function rebasePoints(points, baseRow) {
       if (!baseRow) return points;
-      const bk = baseRow.kw_inv_krw || 0, bo = baseRow.okx_inv_krw || 0, bi = baseRow.kw_isa_inv_krw || 0, bt = baseRow.toss_inv_krw || 0;
+      const bk = baseRow.kw_inv_krw || 0, bo = baseRow.okx_inv_krw || 0, bi = baseRow.kw_isa_inv_krw || 0, bt = baseRow.toss_inv_krw || 0, bm = baseRow.mirae_inv_krw || 0;
       return points.map(p => {
         const kw = (p.kw_inv_krw || 0) - bk;
         const isa = (p.kw_isa_inv_krw || 0) - bi;
         const ok = (p.okx_inv_krw || 0) - bo;
         const ts = (p.toss_inv_krw || 0) - bt;
-        const out = Object.assign({}, p, { kw_inv_krw: kw, kw_isa_inv_krw: isa, okx_inv_krw: ok, toss_inv_krw: ts, inv_krw: kw + isa + ok + ts });
+        const mr = (p.mirae_inv_krw || 0) - bm;
+        const out = Object.assign({}, p, { kw_inv_krw: kw, kw_isa_inv_krw: isa, okx_inv_krw: ok, toss_inv_krw: ts, mirae_inv_krw: mr, inv_krw: kw + isa + ok + ts + mr });
         if (p.okx_inv_usd != null) out.okx_inv_usd = +(p.okx_inv_usd - (baseRow.okx_inv_usd || 0)).toFixed(2);
         return out;
       });
@@ -8899,7 +8960,6 @@
 
     function applyPeriod(period) {
       if (!payload) return;
-      paintIntraSummary(null);   // 오늘 탭이 아니면 장중 요약을 비운다(아래 차트가 오늘일 때만 다시 채운다)
       const labels = { today: "오늘", "1w": "1주", "1m": "1달", "2m": "2달", "3m": "3달", "6m": "6개월", "1y": "1년", all: "전체" };
       const label = labels[period];
       const hist = payload.history || [];
@@ -8955,6 +9015,7 @@
         const _svg = document.getElementById("chartSvg");
         _svg.innerHTML = "";
         _svg.style.display = "none";
+        paintIntraSummary(null);
         setAxisLabels(["", "", ""]);
         document.getElementById("hoverDate").textContent = `${label} (${latestDateStr}) 자산 추이`;
         document.getElementById("hoverVal").textContent = "-";
@@ -8966,6 +9027,7 @@
         const _svg = document.getElementById("chartSvg");
         _svg.innerHTML = "";
         _svg.style.display = "none";
+        paintIntraSummary(null);
         setAxisLabels(["", "", ""]);
         document.getElementById("hoverDate").textContent = `${label} (${latestDateStr}) 자산 추이`;
         document.getElementById("hoverVal").textContent = "-";
@@ -8975,24 +9037,44 @@
         return;
       }
 
-      // 차트는 언제나 순수 투자수익(입출금 제외) 누적 곡선으로 그린다.
-      const pBase = periodRows(period)[0] || null;
-      if (period === "today") {
-        const okxNowKrw = payload.latest.okx.total_krw || 0;
-        const okxInvNow = invOfAcct(hist[hist.length - 1], "okx");
-        const tossNowKrw = Number((payload.latest.toss || {}).total_est_krw || 0);
-        const tossInvNow = Number(hist[hist.length - 1].toss_inv_krw || 0);
-        const pts = currentAcct === "okx" ? [] : todayIntradayPoints(latestDateStr, okxNowKrw, okxInvNow, tossNowKrw, tossInvNow);
-        if (pts.length >= 2) {
-          renderAssetChart(rebasePoints(pts, pBase), `오늘 (${latestDateStr}) 자산 추이${basisSuffix(period)}`, true, false, stat);
-          return;
+      // v76 — 차트 모델(점·라벨·기간 요약)은 한 곳에서 만든다: applyPeriod 와 5초 실시간 끝점 갱신이 같은 식을 쓴다.
+      const model = assetChartModel(period);
+      renderAssetChart(model.points, model.label, model.isIntraday, false, model.stat);
+      if (period !== "today") {
+        // 기록이 6개월·1년보다 짧으면 그 사실을 발문에 남긴다 — 탭 이름만 보고 오래된 기록으로 오해하지 않게.
+        const spanDays = { "6m": 180, "1y": 365 }[period];
+        if (spanDays && hist.length && new Date(latestDateStr + "T00:00:00").getTime() - new Date(hist[0].date + "T00:00:00").getTime() < spanDays * 86400000) {
+          const note = document.getElementById("chartNote");
+          if (note) note.innerHTML += ` <span style="white-space:nowrap">· 기록 ${hist.length}일(전체 구간과 같은 곡선)</span>`;
         }
-        let snaps = (payload.snapshots || []).filter(s => s.date === latestDateStr);
-        if (snaps.length < 2) snaps = hist.slice(-1);
-        renderAssetChart(rebasePoints(snaps, pBase), `오늘 (${latestDateStr}) 자산 추이${basisSuffix(period)}`, true, false, stat);
-        return;
       }
+    }
 
+    // v76 — 자산 추이 차트의 점·라벨·기간 요약을 한 곳에서 만든다(applyPeriod · 5초 실시간 갱신 공용).
+    function assetChartModel(period) {
+      const labels = { today: "오늘", "1w": "1주", "1m": "1달", "2m": "2달", "3m": "3달", "6m": "6개월", "1y": "1년", all: "전체" };
+      const label = labels[period];
+      const hist = payload.history || [];
+      const latestDateStr = hist.length ? hist[hist.length - 1].date : localYmdStr(Date.now());
+      const a = periodStat(period);
+      const avgAsset = a ? avgAssetOf(period) : 0;
+      const periodPct = a ? (avgAsset ? pctOf(a.inv_return_krw, avgAsset) : a.inv_pct || 0) : 0;
+      const stat = a ? Object.assign({}, a, { inv_pct: periodPct, avg_asset: avgAsset }) : null;
+      const pBase = periodRows(period)[0] || null;
+      const lastHist = hist[hist.length - 1] || {};
+      if (period === "today") {
+        const okxNowKrw = (payload.latest.okx || {}).total_krw || 0;
+        const okxInvNow = invOfAcct(lastHist, "okx");
+        const tossNowKrw = Number((payload.latest.toss || {}).total_est_krw || 0);
+        const tossInvNow = Number(lastHist.toss_inv_krw || 0);
+        let pts = currentAcct === "okx" ? [] : todayIntradayPoints(latestDateStr, okxNowKrw, okxInvNow, tossNowKrw, tossInvNow);
+        if (pts.length < 2) {
+          let snaps = (payload.snapshots || []).filter(s => s.date === latestDateStr);
+          if (snaps.length < 2) snaps = hist.slice(-1);
+          pts = appendLivePoint(snaps, latestDateStr);
+        }
+        return { points: rebasePoints(pts, pBase), label: `오늘 (${latestDateStr}) 자산 추이${basisSuffix(period)}`, isIntraday: true, stat };
+      }
       let rows = hist.slice();
       if (period !== "all") {
         const daysMap = { "1w": 7, "1m": 30, "2m": 60, "3m": 90, "6m": 180, "1y": 365 };
@@ -9000,22 +9082,36 @@
         rows = rows.filter(r => r.date >= cutoff);
       }
       if (rows.length < 2) rows = hist.slice(-2);
-      // 마지막 점(오늘)은 지금 화면의 총자산과 1원까지 맞춘다 — 30초 동기화 파일과 5초 시세의
-      // 시차가 차트 끝과 히어로 숫자로 갈라지지 않게(1분 곡선의 마지막 점을 그대로 쓴다).
+      // 마지막 점(오늘)은 지금 화면의 총자산과 1원까지 맞춘다 — 1분 곡선의 마지막 점(없으면 실시간 점)을 그대로 쓴다.
       if (rows.length && String(rows[rows.length - 1].date) === latestDateStr) {
         const curve = qtMinuteCurve(latestDateStr);
         if (curve.length) {
           const now = curve[curve.length - 1];
           rows = rows.slice(0, -1).concat([Object.assign({}, rows[rows.length - 1], now, { date: latestDateStr, ts: now.ts })]);
+        } else {
+          const live = liveTodayRow(latestDateStr, localIsoNow(Date.now()));
+          rows = rows.slice(0, -1).concat([Object.assign({}, rows[rows.length - 1], live, { date: latestDateStr })]);
         }
       }
-      renderAssetChart(rebasePoints(rows, pBase), `${label} 자산 추이${basisSuffix(period)}`, false, false, stat);
-      // 기록이 6개월·1년보다 짧으면 그 사실을 발문에 남긴다 — 탭 이름만 보고 오래된 기록으로 오해하지 않게.
-      const spanDays = { "6m": 180, "1y": 365 }[period];
-      if (spanDays && hist.length && new Date(latestDateStr + "T00:00:00").getTime() - new Date(hist[0].date + "T00:00:00").getTime() < spanDays * 86400000) {
-        const note = document.getElementById("chartNote");
-        if (note) note.innerHTML += ` <span style="white-space:nowrap">· 기록 ${hist.length}일(전체 구간과 같은 곡선)</span>`;
-      }
+      return { points: rebasePoints(rows, pBase), label: `${label} 자산 추이${basisSuffix(period)}`, isIntraday: false, stat };
+    }
+
+    // v76 — 5초 실시간 시세 틱마다 '지금 보이는' 자산 추이 차트의 끝점·곡선만 다시 그린다.
+    //   차트 발문·장중 요약 박스는 건드리지 않는다(텍스트 줄바꿈이 바뀌면 카드 높이가 들썩 — CLS 0 유지).
+    let lastLiveChartSig = "";
+    function refreshAssetChartLive() {
+      if (!payload || currentMode !== "portfolio" || customRange || sheetKey) return;
+      if (document.hidden) return;
+      const svg = document.getElementById("chartSvg");
+      if (!svg || !svg.getClientRects().length) return;   // 다른 탭·숨김 화면에서는 그리지 않는다
+      const m = assetChartModel(currentPeriod);
+      if (!m || !m.points || !m.points.length) return;
+      const lp = m.points[m.points.length - 1] || {}, fp0 = m.points[0] || {};
+      const sig = [currentPeriod, currentAcct, chartMode, m.points.length, Math.round(fp0.total_krw || 0),
+        Math.round(lp.total_krw || 0), Math.round(lp.inv_krw || 0), String(lp.ts || lp.date || "").slice(0, 19)].join("|");
+      if (sig === lastLiveChartSig) return;
+      lastLiveChartSig = sig;
+      renderAssetChart(m.points, m.label, m.isIntraday, false, m.stat, true);
     }
 
     function pickSingleDate(val) {
@@ -9192,12 +9288,13 @@
       const ks = Number((QT.indices || {}).KOSPI && (QT.indices || {}).KOSPI.pct);
       const hasKs = Number.isFinite(ks), hasKq = Number.isFinite(kq);
       const pctTxt = v => (v > 0 ? "+" : "") + v.toFixed(2) + "%";
-      if (pct == null) { benchEl.innerHTML = ""; return; }
+      if (pct == null) { benchEl.className = "intra-bench"; benchEl.innerHTML = ""; return; }
       const alpha = hasKs ? pct - ks : null;
       const aCls = alpha == null ? "flat" : alpha > 0.05 ? "up" : alpha < -0.05 ? "down" : "flat";
       const aTxt = alpha == null ? "" : (alpha > 0 ? "+" : "") + alpha.toFixed(2) + "%p" +
         (alpha > 0.05 ? " 앞섬" : alpha < -0.05 ? " 뒤처짐" : " 비슷");
       // 알파는 오늘 탭에서만 뜻이 있다(기간 수익률과 오늘 지수는 비교 대상이 아니다).
+      benchEl.className = "intra-bench is-intra";   // v76 — 모바일 고정 그리드(줄바꿈 변동 0)
       benchEl.innerHTML =
         `<span class="ib-item mine">${intraday ? "오늘 내 계좌" : "기간 수익률"} <b class="${pct > 0 ? "c-up" : pct < 0 ? "c-down" : "c-flat"}">${pctTxt(pct)}</b></span>` +
         (intraday && hasKs ? `<span class="ib-item">코스피 <b class="${ks > 0 ? "c-up" : ks < 0 ? "c-down" : "c-flat"}">${pctTxt(ks)}</b></span>` : "") +
@@ -9237,6 +9334,7 @@
         `<div class="intra-stat"><div class="k">상승일 / 하락일</div><div class="v"><b class="c-up">${up}</b> / <b class="c-down">${down}</b><i class="is-unit">일</i></div><div class="s">${win == null ? "기록 부족" : "승률 " + Math.round(win) + "%"}${flatN ? ` · 보합 ${flatN}일` : ""}</div></div>`;
       const avg = stat && stat.avg_asset ? Number(stat.avg_asset) : 0;
       const flow = stat && stat.net_flow_krw != null ? Number(stat.net_flow_krw) : null;
+      benchEl.className = "intra-bench is-period";
       benchEl.innerHTML =
         `<span class="ib-item mine">기간 수익률 <b class="${cls(pct)}">${fmtPct(pct)}</b></span>` +
         (avg ? `<span class="ib-item">기간 평균자산 <b>${wonOf(avg)}</b></span>` : "") +
@@ -9244,7 +9342,7 @@
         `<span class="ib-item muted">일간 변동은 총자산 차이입니다</span>`;
     }
 
-    function renderAssetChart(points, label, isIntraday, multiDayAxis, statSummary) {
+    function renderAssetChart(points, label, isIntraday, multiDayAxis, statSummary, liveMode) {
       const svg = document.getElementById("chartSvg");
       svg.style.display = "block";
       // 좌표계를 상자의 실제 CSS 폭에 맞춘다 — viewBox를 고정하면 넓은 화면에서 글자·선이 함께 확대돼
@@ -9255,8 +9353,8 @@
       chartW = w;
       const padL = 6, padR = 52, padTop = 16, padBot = 18;
       svg.innerHTML = "";
-      if (!points.length) return;
-      paintIntraSummary(null);   // 그리는 도중 비워 둔다 — 오늘 탭이면 아래에서 다시 채운다
+      if (!points.length) { if (!liveMode) paintIntraSummary(null); return; }
+      // 오늘 탭이면 아래에서 다시 채운다(5초 실시간 갱신 때는 요약 박스를 건드리지 않는다 — 숨김→레이아웃 측정으로 CLS 유발)
       // 총자산 ↔ 순수 투자수익(입출금 제외) 전환 — 같은 점에서 다른 값만 꺼내 그린다.
       const mode = chartMode === "inv" ? "inv" : "asset";
       const getAcctVal = p => mode === "inv" ? invOf(p) : getVal(p);
@@ -9322,11 +9420,13 @@
       const fmtAssetUnsigned = v => currentAcct === "okx"
         ? "$" + Number(v).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
         : `${Math.round(v).toLocaleString()}원`;
+      const arrOf = (v, c) => (c === "c-up" ? '<i class="v50-arr" aria-hidden="true">▲</i>' : c === "c-down" ? '<i class="v50-arr" aria-hidden="true">▼</i>' : "");
       const setHoverNumbers = (asset, inv, dc) => {
+        const ci = clsOf(inv), cd = clsOf(dc);
         document.getElementById("hoverVal").innerHTML =
           `<span class="hv-w"><i>총자산</i><b>${fmtAssetUnsigned(asset)}</b></span>` +
-          `<span class="hv-w"><i>순수수익</i><b class="${clsOf(inv)}">${fmtKrw(inv)}</b></span>` +
-          (dc == null ? "" : `<span class="hv-w"><i>${isIntraday ? "장중" : "일간"}</i><b class="${clsOf(dc)}">${fmtKrw(dc)}</b></span>`);
+          `<span class="hv-w"><i>순수수익</i><b class="${ci}">${fmtKrw(inv)}${arrOf(inv, ci)}</b></span>` +
+          (dc == null ? "" : `<span class="hv-w"><i>${isIntraday ? "장중" : "일간"}</i><b class="${cd}">${fmtKrw(dc)}${arrOf(dc, cd)}</b></span>`);
       };
       const setHoverHtml = (p) => setHoverNumbers(getVal(p), invShown(p), dayChangeOf(p));
       document.getElementById("hoverDate").textContent = label;
@@ -9335,7 +9435,7 @@
       if (cleanPts.length === 1) {
         setAxisLabels([isIntraday ? (last.ts ? last.ts.slice(11, 16) : last.date) : last.date.slice(5).replace("-", "."), "", ""]);
         document.getElementById("chartNote").textContent = `${label} · ${fmtVal(lastVal)} (1건)`;
-        paintIntraSummary(null);
+        if (!liveMode) paintIntraSummary(null);
         const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
         c.setAttribute("cx", (w - padR) / 2); c.setAttribute("cy", h / 2); c.setAttribute("r", 4); c.setAttribute("fill", strokeCol);
         svg.appendChild(c);
@@ -9416,7 +9516,7 @@
       line.setAttribute("stroke-width", "1.7"); line.setAttribute("stroke-linejoin", "round"); line.setAttribute("stroke-linecap", "round");
       line.setAttribute("d", smoothPath(coords));
       svg.appendChild(line);
-      chartDrawIn(line);
+      if (!liveMode) chartDrawIn(line);   // 5초 실시간 갱신 때는 그리기 애니메이션을 다시 돌리지 않는다
 
       if (cleanPts.length <= 12) {
         coords.forEach(c => {
@@ -9571,18 +9671,25 @@
       // 오늘 탭은 장중 최고·최저를 아래 요약 줄이 시각과 함께 보여 준다 — 여기서 또 쓰지 않는다.
       const isTodayView = isIntraday && !multiDayAxis && currentPeriod === "today";
       const modeTxt = mode === "inv" ? "순수 투자수익(입출금 제외)" : "총자산";
-      // 발문구도 지금 보는 값에 맞춘다 — '순수 투자수익 기준'이라고 써 놓고 총자산을 그리면 안 된다.
-      const footLeft = document.getElementById("chartFootLeft");
-      if (footLeft) footLeft.textContent = isIntraday
-        ? `오늘 분 단위 기록 · ${modeTxt} 기준`
-        : `${cleanPts.length}일 기록 · ${modeTxt} 기준`;
-      document.getElementById("chartNote").innerHTML = isTodayView
-        ? `<span style="white-space:nowrap">${modeTxt} · 수익률 ÷ 기간 평균자산 ${avgAssetLabel(avgAsset)}</span>` +
-          `<span style="white-space:nowrap">· 시간을 짚으면 그 분의 자산</span>`
-        : `<span style="white-space:nowrap">${modeTxt} · 수익률 ÷ 기간 평균자산 ${avgAssetLabel(avgAsset)}</span>` +
-          `<span style="white-space:nowrap">· 선을 짚으면 그 날 자산</span>`;
-      paintIntraSummary(cleanPts, Object.assign({}, statSummary || {}, { inv_return_krw: totalInv, inv_pct: totalPct }), { intraday: isTodayView });
-      window.__lastChart = { points, label, isIntraday, multiDayAxis, stat: statSummary };
+      if (!liveMode) {
+        // 발문구도 지금 보는 값에 맞춘다 — '순수 투자수익 기준'이라고 써 놓고 총자산을 그리면 안 된다.
+        const footLeft = document.getElementById("chartFootLeft");
+        if (footLeft) footLeft.textContent = isIntraday
+          ? `오늘 분 단위 기록 · ${modeTxt} 기준`
+          : `${cleanPts.length}일 기록 · ${modeTxt} 기준`;
+        document.getElementById("chartNote").innerHTML = isTodayView
+          ? `<span style="white-space:nowrap">${modeTxt} · 수익률 ÷ 기간 평균자산 ${avgAssetLabel(avgAsset)}</span>` +
+            `<span style="white-space:nowrap">· 시간을 짚으면 그 분의 자산</span>`
+          : `<span style="white-space:nowrap">${modeTxt} · 수익률 ÷ 기간 평균자산 ${avgAssetLabel(avgAsset)}</span>` +
+            `<span style="white-space:nowrap">· 선을 짚으면 그 날 자산</span>`;
+        paintIntraSummary(cleanPts, Object.assign({}, statSummary || {}, { inv_return_krw: totalInv, inv_pct: totalPct }), { intraday: isTodayView });
+      } else {
+        const footLeft = document.getElementById("chartFootLeft");
+        if (footLeft) footLeft.textContent = isIntraday
+          ? `오늘 분 단위 기록 · ${modeTxt} 기준`
+          : `${cleanPts.length}일 기록 · ${modeTxt} 기준`;
+      }
+      window.__lastChart = { points, label, isIntraday, multiDayAxis, stat: statSummary, liveMode: !!liveMode };
 
       const onP = (cx) => {
         const rect = svg.getBoundingClientRect();
@@ -19371,6 +19478,8 @@
       }
     }
     try { paintPartial(); } catch (e) {}
+    // v76 — 5초 시세 틱마다 자산 추이 차트의 끝점·곡선을 실시간 자산으로 이어 그린다(지금 보이는 차트일 때만).
+    try { if (typeof refreshAssetChartLive === "function") refreshAssetChartLive(); } catch (e) { MC.warn("refreshAssetChartLive", e); }
     V50.lastPatchMs = ((window.performance && performance.now) ? performance.now() : Date.now()) - t0;
     V50.patchCount = (V50.patchCount || 0) + 1;
     return true;

@@ -694,6 +694,9 @@
     .tip .tr{display:inline-flex;gap:3px;font-size:11.5px;white-space:nowrap}
     .tip .tr span{color:var(--tx3)}
     .tip .tr i{font-weight:700}
+    /* v76 — 자산추이 크로스헤어 HUD: 날짜·자산·특수수익·변동이 좁은 폭에서도 두 줄까지 흘러넘치지 않게 */
+    .tip.atip{flex-wrap:wrap;gap:0 10px;padding:4px 8px}
+    .tip.atip .tr{font-size:11px}
   }
 
   /* ── B1 · 전체 모드 (문서 스크롤 · 12~13px · 44px 터치) ───────────── */

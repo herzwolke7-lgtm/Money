@@ -126,6 +126,40 @@
     });
   };
 
+  /* ── v76 — data-series.json(최근 시계열)을 data.json payload 에 병합 ──────────
+     v70 데이터 분리 이후 data.json 에서 비워진 snapshots·kw_*_series·trades 는
+     data-series.json 에 따로 있다. 두 화면(index.html · dashboard.html)이 같은 규칙으로 합친다.
+     기존에 이미 있는 ts/id 는 건드리지 않고, 빠진 것만 ts 오름차순으로 채운다. */
+  MC.mergeDataSeries = function (payload, series) {
+    if (!payload || !series) return payload;
+    ["snapshots", "kw_cash_series", "kw_live_series", "kw_isa_live_series"].forEach(function (k) {
+      var add = Array.isArray(series[k]) ? series[k] : [];
+      if (!add.length) return;
+      var cur = Array.isArray(payload[k]) ? payload[k] : [], seen = {}, out = [];
+      cur.forEach(function (x) { if (x && x.ts) { seen[x.ts] = 1; out.push(x); } });
+      add.forEach(function (x) { if (x && x.ts && !seen[x.ts]) { seen[x.ts] = 1; out.push(x); } });
+      out.sort(function (a, b) { return String(a.ts || "").localeCompare(String(b.ts || "")); });
+      payload[k] = out;
+    });
+    var addT = Array.isArray(series.trades) ? series.trades : [];
+    if (addT.length) {
+      var curT = Array.isArray(payload.trades) ? payload.trades.slice() : [], seenT = {};
+      curT.forEach(function (x) { if (x && x.id) seenT[x.id] = 1; });
+      addT.forEach(function (x) { if (x && x.id && !seenT[x.id]) { seenT[x.id] = 1; curT.push(x); } });
+      curT.sort(function (a, b) {
+        return (String(b.date || "") + String(b.time || "")).localeCompare(String(a.date || "") + String(a.time || ""));
+      });
+      payload.trades = curT;
+    }
+    return payload;
+  };
+  /* data-series.json — Pages CDN 지연을 피해 raw 와 updated_at 을 비교해 최신본을 고른다(v76). */
+  MC.fetchDataSeries = function () {
+    if (MC.fetchNewestJSON) return MC.fetchNewestJSON("data-series.json");
+    return fetch("./data-series.json?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+  };
+
   /* ── 테마 상태 — 한 키로 통일 (기존 money.theme → money-theme 이전) ──── */
   MC.THEME_KEY = "money-theme";
   MC.THEME_LEGACY = ["money.theme"];

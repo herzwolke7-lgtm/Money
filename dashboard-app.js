@@ -62,6 +62,7 @@
     okx: { px: 0, bars: null }, mode: "asset", rng: "today", sel: null, filter: "all", mkt: "all",
     candleCache: {}, tot: 0, totBase: 0, totLive: 0, holdSum: 0, stockPl: 0,
     prevPx: {}, chartSig: "", feedTimer: null, rz: null, ro: null,
+    charts: {}, chartsAt: {},   // v76 — 자산추이 '오늘' 1분봉(QT charts) · 갱신 시각
     pv: false, sort: "base", query: "", insp: false, bars: "day",
     intra: {}, intraAt: {}, intraTried: {}, candleAt: {}, tapeSig: "",
     /* v42 · 하이브리드 — 보기 모드·중앙 세그먼트·메모·가격알림·연결 상태 */
@@ -86,6 +87,7 @@
      키움 API 는 평가손익에 매도비용을 이미 넣어 준다(내재 ~0.23%) — 기준가에서는 원본 pl 을 그대로. */
   /* 매도비용률·순손익·수익률·포맷 산식은 money-core.js 한 벌만 쓴다(index.html 과 공유). */
   var MC = window.MoneyCore;
+  if (MC) MC.__VER = "76";   // v76 — dashboard 도 버전을 들고 있다(sw.js·HTML ?v=76 과 함께 올린다)
   var FEE = MC.FEE;
   var ETF_NAME = MC.ETF_NAME;
   function feeRateOf(acct, name) { return MC.feeRateOf(acct, name); }
@@ -292,6 +294,24 @@
       holdings: S.hold.map(function (h) { return [h.name, h.code, h.qty, h.avg, h.px, h.evlt]; })
     };
   }
+
+  /* 검증용(v76) — 자산추이 차트가 실제로 그린 점(시각·값·순수수익)과 입출금 마커(하네스가 읽는다). */
+  window.__assetProbe = function () {
+    if (!S.payload) return null;
+    var pts = assetPoints();
+    var last = pts[pts.length - 1] || null;
+    var bad = pts.filter(function (q) { return !isFinite(q.t) || !isFinite(q.v); });
+    return {
+      rng: S.rng, filter: S.filter, n: pts.length,
+      first: pts[0] ? { t: pts[0].t, v: Math.round(pts[0].v), inv: Math.round(pts[0].inv), ts: pts[0].ts || "", date: pts[0].date || "" } : null,
+      last: last ? { t: last.t, v: Math.round(last.v), inv: Math.round(last.inv), raw: Math.round(last.raw), ts: last.ts || "", date: last.date || "", label: last.label || "" } : null,
+      hasNaN: bad.length > 0, badN: bad.length,
+      badPts: bad.slice(0, 5).map(function (q) { return { t: q.t, v: q.v, inv: q.inv, ts: q.ts || "", date: q.date || "", label: q.label || "" }; }),
+      accTot: Math.round(accTot()),
+      markers: (window.__trMarkers || []).map(function (m) { return { date: m.date, net: m.net }; }),
+      charts: Object.keys(S.charts).length
+    };
+  };
 
   /* 검증용 — 5초 틱 뒤 화면에 실제로 쓰이는 값을 index.html 과 1원 단위로 대조한다(하네스가 읽는다). */
   window.__feeProbe = function () {
@@ -848,31 +868,303 @@
     var w = $id("chartWrap");
     return { W: Math.max(200, w.clientWidth), H: Math.max(96, w.clientHeight) };
   }
-  function assetPoints() {
-    // v34 — 기간 탭: 오늘은 분 단위, 나머지는 날짜로 잘라 그린다(period_summary 와 같은 구간).
-    // v49 — 계좌를 고르면 그 계좌 필드로 그린다. 0원(개설 전)인 날은 거르므로 없는 날짜를 0으로 늘리지 않는다.
-    var fld = accFld();
-    if (S.rng === "today") {
-      var tp = todayPoints();
-      if (tp.length >= 2) return tp;
-      // 오늘 기록이 한 점뿐이면(장 시작 전) 어제·오늘 두 점으로 — 빈 차트보다 하루 변화가 낫다.
-      return ((S.payload || {}).history || []).slice(-2).map(function (h) {
-        return { t: new Date(h.ts).getTime(), v: n0(h[fld]) };
-      }).filter(function (p) { return p.v > 0 && isFinite(p.t); });
-    }
+  /* ══ v76 — 자산추이: 상세페이지(money-app.js renderAssetChart)와 같은 기준·기능 ══
+     · 기준일 총자산 + 순수 투자수익(입출금 제외) 곡선 — 입금·출금은 마커로만 알린다(수직 점프 없음)
+     · 오늘은 Worker 1분봉 × 보유수량 + 현금 + OKX/미래에셋으로 09:00~지금을 빈틈없이 잇는다
+     · 입출금 마커(날짜 합산 · 1만원 미만 제외 · 겹침 회피 · +54만/−20만) · 십자선/툴팁 */
+  function localYmd(ms) { var d = new Date(ms); return d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()); }
+  function localIso(ms) {
+    var d = new Date(ms);
+    return localYmd(ms) + "T" + p2(d.getHours()) + ":" + p2(d.getMinutes()) + ":" + p2(d.getSeconds());
+  }
+  function invFldOf(filter) {
+    var f = filter || S.filter;
+    if (f === "all") return "inv_krw";
+    return { kiwoom: "kw_inv_krw", isa: "kw_isa_inv_krw", toss: "toss_inv_krw", mirae: "mirae_inv_krw", okx: "okx_inv_krw" }[f] || "inv_krw";
+  }
+  function accValOf(r, filter) {
+    if (!r) return 0;
+    var f = filter || S.filter;
+    var k = f === "all" ? "total_krw" : (ACCT[f] || {}).key;
+    return n0(r[k]);
+  }
+  function periodBaseRow(rng) {
     var hist = ((S.payload || {}).history || []);
-    var pts = hist.map(function (h) {
-      return { t: new Date(h.ts).getTime(), v: n0(h[fld]), d: String(h.date || "") };
-    }).filter(function (p) { return p.v > 0 && isFinite(p.t); });
-    var days = RNG[S.rng] || 0;
+    if (!hist.length) return null;
+    var e = ((S.payload || {}).period_summary || {})[rng];
+    if (!e || !e.from_value_ts) return hist[0];
+    for (var k = 0; k < hist.length; k++) if (String(hist[k].value_ts || hist[k].ts) >= e.from_value_ts) return hist[k];
+    return hist[0];
+  }
+  function historyRowsFor(rng) {
+    var hist = ((S.payload || {}).history || []);
+    var rows = hist.slice();
+    var days = RNG[rng] || 0;
     if (days && hist.length) {
       var lastD = String(hist[hist.length - 1].date || "");
-      var c = new Date(new Date(lastD + "T00:00:00").getTime() - days * 86400000);
-      var cut = c.getFullYear() + "-" + p2(c.getMonth() + 1) + "-" + p2(c.getDate());
-      pts = pts.filter(function (p) { return p.d >= cut; });
+      var cut = localYmd(new Date(lastD + "T00:00:00").getTime() - days * 86400000);
+      rows = rows.filter(function (r) { return String(r.date || "") >= cut; });
     }
-    if (pts.length) pts[pts.length - 1] = { t: Date.now(), v: accTot() };
-    return pts;
+    return rows;
+  }
+  /* Worker 1분봉(/?charts=) — 보유 종목 분봉을 30초 TTL 로 받아 둔다(상세페이지 qtPollCharts 와 같은 응답). */
+  function assetChartCodes() {
+    var codes = [];
+    S.hold.forEach(function (h) { if (h.code && !h.us && codes.indexOf(h.code) < 0) codes.push(h.code); });
+    return codes;
+  }
+  function pollAssetCharts(force) {
+    if (document.hidden) return Promise.resolve();
+    var codes = assetChartCodes();
+    if (!codes.length) return Promise.resolve();
+    var now = Date.now();
+    var want = codes.filter(function (c) { return force || !S.charts[c] || now - (S.chartsAt[c] || 0) > 30000; });
+    if (!want.length) return Promise.resolve();
+    var jobs = [];
+    for (var i = 0; i < want.length; i += 8) {
+      (function (batch) {
+        jobs.push(fetch(W + "/?charts=" + batch.join(","), { cache: "no-store" })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (j) {
+            if (!j || !j.charts) return;
+            var got = 0;
+            Object.keys(j.charts).forEach(function (c) {
+              var ch = j.charts[c];
+              if (!ch || ch.error) return;
+              S.charts[c] = ch; S.chartsAt[c] = now; got++;
+            });
+            if (got && S.mode === "asset" && S.rng === "today") { S.chartSig = ""; drawChart(false); }
+          }).catch(function () {}));
+      })(want.slice(i, i + 8));
+    }
+    return Promise.all(jobs);
+  }
+  /* 장중 1분 자산 곡선 — 상세페이지 qtMinuteCurve 와 같은 원리:
+     종목 1분봉 가격 × 보유수량 + 현금(계좌 총액 − 평가금) + OKX · 미래에셋 현재 평가액.
+     마지막 점은 지금 계좌 총액(S.byAcct)에 1원까지 맞춘다. */
+  function assetMinuteCurve(day) {
+    if (!S.payload || !day) return [];
+    if (day !== localYmd(Date.now())) return [];
+    var codes = assetChartCodes();
+    if (!codes.length) return [];
+    var haveChart = codes.some(function (c) { return S.charts[c] && Array.isArray(S.charts[c].points) && S.charts[c].points.length; });
+    if (!haveChart) return [];
+    var nowK = kst();
+    var endMin = Math.min(1530, nowK.getHours() * 100 + nowK.getMinutes());
+    if (endMin <= 901) return [];
+    var accts = [
+      { key: "kiwoom", totalKey: "kiwoom_krw", invKey: "kw_inv_krw", acct: "kiwoom" },
+      { key: "kiwoom_isa", totalKey: "kiwoom_isa_krw", invKey: "kw_isa_inv_krw", acct: "isa" },
+      { key: "toss", totalKey: "toss_krw", invKey: "toss_inv_krw", acct: "toss" }
+    ];
+    var lastChartMin = 0;
+    var accs = accts.map(function (a) {
+      var stocks = S.hold.filter(function (h) { return h.acct === a.acct && !h.us && h.qty > 0; }).map(function (h) {
+        var ch = S.charts[h.code];
+        var px = {}, keys = [];
+        if (ch && Array.isArray(ch.points)) {
+          ch.points.forEach(function (pt) {
+            var mm = String((pt && pt[0]) || "").replace(/\D/g, "").padStart(4, "0");
+            var v = n0(pt && pt[1]);
+            if (v > 0 && mm >= "0900" && mm <= "1530") {
+              px[mm] = v;
+              var num = Number(mm);
+              if (num > lastChartMin) lastChartMin = num;
+            }
+          });
+        }
+        keys = Object.keys(px).sort();
+        return { qty: n0(h.qty), cur: n0(h.px || h.cur), px: px, keys: keys };
+      });
+      var evNow = 0;
+      S.hold.forEach(function (h) { if (h.acct === a.acct) evNow += n0(h.evlt); });
+      var totalNow = n0(S.byAcct[a.acct]);
+      return { key: a.key, totalKey: a.totalKey, invKey: a.invKey, acct: a.acct, stocks: stocks, cashNet: totalNow - evNow, now: totalNow };
+    });
+    if (!lastChartMin) return [];
+    var end = Math.min(endMin, lastChartMin);
+    var mins = [];
+    for (var hm = 900; hm <= end; hm = (hm % 100 === 59 ? hm + 41 : hm + 1)) mins.push(String(hm).padStart(4, "0"));
+    if (mins.length < 2) return [];
+    accs.forEach(function (a) {
+      var arr = new Array(mins.length).fill(0);
+      a.stocks.forEach(function (st) {
+        if (!st.qty) return;
+        var k = 0, last = st.keys.length ? st.px[st.keys[0]] : st.cur;
+        for (var i = 0; i < mins.length; i++) {
+          while (k < st.keys.length && st.keys[k] <= mins[i]) { last = st.px[st.keys[k]]; k += 1; }
+          arr[i] += last * st.qty;
+        }
+      });
+      a.arr = arr.map(function (v) { return v + a.cashNet; });
+      // 마지막 점을 지금 계좌 총액에 정확히 붙인다 — 잔차 보정
+      var resid = a.now - a.arr[a.arr.length - 1];
+      if (resid) a.arr = a.arr.map(function (v) { return v + resid; });
+    });
+    var ps = ((S.payload || {}).period_summary || {}).today || {};
+    var baseRow = periodBaseRow("today");
+    accs.forEach(function (a) {
+      var st = ps[a.key] || null;
+      var invBase = baseRow ? n0(baseRow[a.invKey]) : 0;
+      var invLast = (st && Number.isFinite(Number(st.inv_return_krw)))
+        ? invBase + Number(st.inv_return_krw)
+        : invBase + (a.arr[a.arr.length - 1] - (baseRow ? accValOf(baseRow, a.acct) : 0));
+      a.invLast = invLast;
+      a.inv = a.arr.map(function (v) { return invLast - (a.arr[a.arr.length - 1] - v); });
+    });
+    var miraeNow = n0(S.byAcct.mirae), okxNow = n0(S.byAcct.okx);
+    var stM = ps.mirae || null, stO = ps.okx || null;
+    var miraeInvBase = baseRow ? n0(baseRow.mirae_inv_krw) : 0;
+    var okxInvBase = baseRow ? n0(baseRow.okx_inv_krw) : 0;
+    var miraeInv = (stM && Number.isFinite(Number(stM.inv_return_krw))) ? miraeInvBase + Number(stM.inv_return_krw) : miraeInvBase;
+    var okxInv = (stO && Number.isFinite(Number(stO.inv_return_krw))) ? okxInvBase + Number(stO.inv_return_krw) : okxInvBase;
+    return mins.map(function (mm, i) {
+      var hh = mm.slice(0, 2), mi = mm.slice(2);
+      var o = { ts: day + "T" + hh + ":" + mi + ":00", date: day, label: hh + ":" + mi,
+        okx_krw: okxNow, okx_inv_krw: okxInv, mirae_krw: miraeNow, mirae_inv_krw: miraeInv };
+      var total = okxNow + miraeNow, inv = okxInv + miraeInv;
+      accs.forEach(function (a) {
+        o[a.totalKey] = Math.round(a.arr[i]);
+        o[a.invKey] = Math.round(a.inv[i]);
+        total += a.arr[i]; inv += a.inv[i];
+      });
+      o.total_krw = Math.round(total);
+      o.inv_krw = Math.round(inv);
+      return o;
+    });
+  }
+  /* 1분봉이 없을 때 — data-series.json 의 snapshots · kw_live_series · kw_isa_live_series 를
+     분 단위로 합친다(상세페이지 todayIntradayPoints 와 같은 규칙: 빠진 계좌는 직전 값 이어 쓰기). */
+  function dashTodaySeriesPoints(day) {
+    var p = S.payload || {};
+    var map = {};
+    var slotOf = function (ts) {
+      var k = String(ts || "").slice(0, 16);
+      if (!k) return null;
+      if (!map[k]) map[k] = { ts: ts };
+      return map[k];
+    };
+    (p.kw_live_series || []).forEach(function (r) {
+      if (String(r.date) !== day) return;
+      var s = slotOf(r.ts); if (!s) return;
+      s.kiwoom_krw = n0(r.kiwoom_krw); s.kw_inv_krw = n0(r.kw_inv_krw);
+    });
+    (p.kw_isa_live_series || []).forEach(function (r) {
+      if (String(r.date) !== day) return;
+      var s = slotOf(r.ts); if (!s) return;
+      s.kiwoom_isa_krw = n0(r.kiwoom_isa_krw); s.kw_isa_inv_krw = n0(r.kw_isa_inv_krw);
+    });
+    (p.snapshots || []).forEach(function (r) {
+      if (String(r.date) !== day) return;
+      var s = slotOf(r.ts); if (!s) return;
+      s.kiwoom_krw = n0(r.kiwoom_krw); s.kw_inv_krw = n0(r.kw_inv_krw);
+      s.kiwoom_isa_krw = n0(r.kiwoom_isa_krw); s.kw_isa_inv_krw = n0(r.kw_isa_inv_krw);
+      s.toss_krw = n0(r.toss_krw); s.toss_inv_krw = n0(r.toss_inv_krw);
+      s.mirae_krw = n0(r.mirae_krw); s.mirae_inv_krw = n0(r.mirae_inv_krw);
+      s.okx_krw = n0(r.okx_krw); s.okx_inv_krw = n0(r.okx_inv_krw);
+    });
+    var keys = Object.keys(map).sort();
+    if (!keys.length) return [];
+    var baseRow = periodBaseRow("today");
+    var carry = {
+      kiwoom_krw: null, kw_inv_krw: 0, kiwoom_isa_krw: null, kw_isa_inv_krw: 0,
+      toss_krw: baseRow ? accValOf(baseRow, "toss") : 0, toss_inv_krw: baseRow ? n0(baseRow.toss_inv_krw) : 0,
+      mirae_krw: baseRow ? accValOf(baseRow, "mirae") : 0, mirae_inv_krw: baseRow ? n0(baseRow.mirae_inv_krw) : 0,
+      okx_krw: baseRow ? accValOf(baseRow, "okx") : 0, okx_inv_krw: baseRow ? n0(baseRow.okx_inv_krw) : 0
+    };
+    var pairs = [["kiwoom_krw", "kw_inv_krw"], ["kiwoom_isa_krw", "kw_isa_inv_krw"], ["toss_krw", "toss_inv_krw"], ["mirae_krw", "mirae_inv_krw"], ["okx_krw", "okx_inv_krw"]];
+    var out = [];
+    keys.forEach(function (k) {
+      var r = map[k];
+      var o = { ts: r.ts, date: day, label: String(r.ts).slice(11, 16) };
+      pairs.forEach(function (pr) {
+        if (r[pr[0]] != null) { carry[pr[0]] = n0(r[pr[0]]); carry[pr[1]] = n0(r[pr[1]]); }
+        if (carry[pr[0]] == null) return;
+        o[pr[0]] = carry[pr[0]]; o[pr[1]] = carry[pr[1]];
+      });
+      o.total_krw = n0(o.kiwoom_krw) + n0(o.kiwoom_isa_krw) + n0(o.toss_krw) + n0(o.mirae_krw) + n0(o.okx_krw);
+      o.inv_krw = n0(o.kw_inv_krw) + n0(o.kw_isa_inv_krw) + n0(o.toss_inv_krw) + n0(o.mirae_inv_krw) + n0(o.okx_inv_krw);
+      out.push(o);
+    });
+    return out;
+  }
+  function invNowOfDash(acct) {
+    var baseRow = periodBaseRow("today");
+    var ps = (((S.payload || {}).period_summary || {}).today) || {};
+    var key = acct === "all" ? "all" : (PSKEY[acct] || acct);
+    var st = ps[key] || null;
+    var invBase = baseRow ? n0(baseRow[invFldOf(acct)]) : 0;
+    if (st && Number.isFinite(Number(st.inv_return_krw))) return invBase + Number(st.inv_return_krw);
+    return invBase;
+  }
+  /* 지금 이 순간의 한 행 — 현재 시각 · 현재 계좌 자산 · 현재 순수수익(5초 시세 반영분) */
+  function liveDashRow(day, iso) {
+    var kw = n0(S.byAcct.kiwoom), isa = n0(S.byAcct.isa), toss = n0(S.byAcct.toss), mirae = n0(S.byAcct.mirae), okx = n0(S.byAcct.okx);
+    var kwI = invNowOfDash("kiwoom"), isaI = invNowOfDash("isa"), tossI = invNowOfDash("toss"), miraeI = invNowOfDash("mirae"), okxI = invNowOfDash("okx");
+    return { ts: iso, date: day, label: String(iso).slice(11, 16),
+      kiwoom_krw: kw, kiwoom_isa_krw: isa, toss_krw: toss, mirae_krw: mirae, okx_krw: okx,
+      kw_inv_krw: kwI, kw_isa_inv_krw: isaI, toss_inv_krw: tossI, mirae_inv_krw: miraeI, okx_inv_krw: okxI,
+      total_krw: kw + isa + toss + mirae + okx, inv_krw: kwI + isaI + tossI + miraeI + okxI };
+  }
+  function appendLiveDash(pts, day) {
+    if (!pts || !pts.length) return pts || [];
+    var out = pts.slice();
+    var iso = localIso(Date.now());
+    if (String(day) !== iso.slice(0, 10)) return out;
+    var live = liveDashRow(day, iso);
+    var last = out[out.length - 1];
+    var lastTs = String(last.ts || "");
+    if (iso < lastTs) return out;
+    if (lastTs.slice(0, 16) === iso.slice(0, 16)) {
+      out[out.length - 1] = Object.assign({}, last, live, { ts: iso, label: iso.slice(11, 16) });
+    } else {
+      out.push(live);
+    }
+    return out;
+  }
+
+  function assetPoints() {
+    // v76 — '기준일 총자산 + 순수 투자수익(입출금 제외)' 곡선. 입금·출금은 마커로만 알린다.
+    var hist = ((S.payload || {}).history || []);
+    var body = [], baseRow = null;
+    if (S.rng === "today") {
+      baseRow = periodBaseRow("today");
+      var invF0 = invFldOf();
+      // 분봉·시계열 점은 ts(ISO) 만 들고 있으니 ms 좌표 t 와 계좌 기준값(total · inv)을 채운다
+      body = todayPoints().map(function (q) {
+        return Object.assign({}, q, {
+          t: q.t != null ? q.t : new Date(q.ts).getTime(),
+          total: q.total != null ? q.total : accValOf(q),
+          inv: q.inv != null ? q.inv : n0(q[invF0])
+        });
+      }).filter(function (q) { return isFinite(q.t) && q.t > 0; });
+    } else {
+      baseRow = periodBaseRow(S.rng);
+      var rows = historyRowsFor(S.rng);
+      if (rows.length < 2) rows = hist.slice(-2);
+      var invF = invFldOf();
+      body = rows.map(function (h) {
+        var d = String(h.date || "");
+        return { t: new Date(d + "T00:00:00").getTime(), total: accValOf(h), inv: n0(h[invF]), ts: h.ts, date: d, label: d.slice(5).replace("-", "/") };
+      }).filter(function (q) { return q.total > 0 && isFinite(q.t); });
+      // 오늘(마지막 점)은 현재 시각·실시간 자산으로 이어 그린다 — 1분 곡선의 끝점(없으면 실시간 점).
+      var lastD = hist.length ? String(hist[hist.length - 1].date || "") : "";
+      if (body.length && lastD && String(body[body.length - 1].date) === lastD) {
+        var curve = assetMinuteCurve(lastD);
+        var tail = curve.length ? curve[curve.length - 1] : liveDashRow(lastD, localIso(Date.now()));
+        body[body.length - 1] = { t: body[body.length - 1].t, total: accValOf(tail), inv: n0(tail[invF]), ts: tail.ts, date: lastD, label: lastD.slice(5).replace("-", "/") };
+      }
+    }
+    var baseAsset = baseRow ? accValOf(baseRow) : (body[0] ? body[0].total : 0);
+    var baseInv = baseRow ? n0(baseRow[invFldOf()]) : (body[0] ? body[0].inv : 0);
+    var out = body.map(function (q) {
+      return { t: q.t, v: baseAsset + (q.inv - baseInv), inv: q.inv - baseInv, raw: q.total, ts: q.ts || "", date: q.date || "", label: q.label || "", chg: 0 };
+    });
+    for (var i = 0; i < out.length; i++) {
+      // 장중(오늘)은 첫 점(09:00) 대비, 기간은 직전 날 대비 — 상세페이지 크로스헤어와 같은 뜻
+      out[i].chg = S.rng === "today" ? (out[i].v - out[0].v) : (i > 0 ? out[i].v - out[i - 1].v : 0);
+    }
+    return out;
   }
   function tagText(v, compact) {
     if (S.pv) return "\u2022\u2022\u2022";   // 차트 Y축은 금액 — 프라이버시에서는 가린다(곱선 모양은 그대로)
@@ -897,19 +1189,26 @@
   var RNG = { today: 0, "1w": 7, "1m": 30, "3m": 90, "6m": 180, "1y": 365, all: 0 };
   var RNG_LABEL = { today: "오늘", "1w": "1주", "1m": "1달", "3m": "3달", "6m": "6개월", "1y": "1년", all: "전체" };
   function todayPoints() {
-    var hist = ((S.payload || {}).history || []);
+    var p = S.payload || {};
+    var hist = p.history || [];
     var last = hist[hist.length - 1];
     if (!last) return [];
-    var day = String(last.date || ""), map = {}, pts = [], fld = accFld();
-    ((S.payload || {}).snapshots || []).forEach(function (s) {
-      if (String(s.date) !== day) return;
-      var v = n0(s[fld]), t = new Date(s.ts).getTime();
-      if (!(v > 0) || !isFinite(t)) return;
-      map[String(s.ts).slice(0, 16)] = { t: t, v: v };
-    });
-    Object.keys(map).sort().forEach(function (k) { pts.push(map[k]); });
-    if (accTot() > 0) pts.push({ t: Date.now(), v: accTot() });
-    return pts;
+    var day = String(last.date || "");
+    var out = [];
+    // ① 1분봉 곡선(09:00 ~ 지금/15:30) — OKX 계좌는 1분봉이 없어 스냅샷 경로로 간다
+    if (S.filter !== "okx") {
+      var curve = assetMinuteCurve(day);
+      if (curve && curve.length >= 2) out = curve;
+    }
+    // ② 1분봉이 없으면 data-series.json 의 snapshots + kw_live_series + kw_isa_live_series
+    if (out.length < 2) {
+      var merged = dashTodaySeriesPoints(day);
+      if (merged.length >= 1) out = merged;
+    }
+    // ③ 기록이 거의 없을 때(장 시작 전·시계열 누락) — 오늘 마지막 history 점에서 이어 간다
+    if (!out.length && last) out = [Object.assign({}, last)];
+    // ④ 실시간 끝점(현재 시각 · 현재 계좌 자산) — 12:01에 멈추지 않게
+    return appendLiveDash(out, day);
   }
   function axisY(svg, W0, H0, pad, vmin, vmax, fmt) {
     for (var i = 0; i <= 3; i++) {
@@ -922,12 +1221,42 @@
     }
   }
 
+  /* Fritsch-Carlson 단조 큐빅 보간 — 상세페이지 smoothPath 와 같은 식(뒤로 꺾임·오버슈트 0). */
+  function smoothPathD(coords) {
+    if (!coords.length) return "";
+    var n = coords.length;
+    if (n < 3) return coords.map(function (c, i) { return (i ? "L" : "M") + c.x.toFixed(1) + "," + c.y.toFixed(1); }).join(" ");
+    var dx = [], dy = [], m = [];
+    for (var i = 0; i < n - 1; i++) {
+      dx[i] = Math.max(0.001, coords[i + 1].x - coords[i].x);
+      dy[i] = coords[i + 1].y - coords[i].y;
+      m[i] = dy[i] / dx[i];
+    }
+    var c1 = new Array(n).fill(0);
+    c1[0] = m[0]; c1[n - 1] = m[n - 2];
+    for (var j = 1; j < n - 1; j++) {
+      if (m[j - 1] * m[j] <= 0) c1[j] = 0;
+      else {
+        var w1 = dx[j - 1] + 2 * dx[j], w2 = 2 * dx[j - 1] + dx[j];
+        c1[j] = (w1 + w2) / (w1 / m[j - 1] + w2 / m[j]);
+      }
+    }
+    var d = "M" + coords[0].x.toFixed(1) + "," + coords[0].y.toFixed(1);
+    for (var k = 0; k < n - 1; k++) {
+      var h = dx[k] / 3;
+      var c1x = coords[k].x + h, c1y = coords[k].y + c1[k] * h;
+      var c2x = coords[k + 1].x - h, c2y = coords[k + 1].y - c1[k + 1] * h;
+      d += " C" + c1x.toFixed(1) + "," + c1y.toFixed(1) + " " + c2x.toFixed(1) + "," + c2y.toFixed(1) + " " + coords[k + 1].x.toFixed(1) + "," + coords[k + 1].y.toFixed(1);
+    }
+    return d;
+  }
+
   function drawAsset() {
     var svg = $id("chart"), b = box();
     var W0 = b.W, H0 = b.H, small = W0 < 520;
     svg.innerHTML = "";
     svg.setAttribute("viewBox", "0 0 " + W0 + " " + H0);
-    var pad = { l: 10, r: small ? 62 : 76, t: 16, b: 22 };
+    var pad = { l: 10, r: small ? 56 : 66, t: 16, b: 22 };
     var pts = zoomSlice(assetPoints());
     if (pts.length < 2) {
       var d0 = "", mid = H0 / 2;
@@ -943,44 +1272,53 @@
       S.chartGeo = null;
       return;
     }
-    var vmin = Math.min.apply(null, pts.map(function (p) { return p.v; }));
-    var vmax = Math.max.apply(null, pts.map(function (p) { return p.v; }));
-    var padV = (vmax - vmin) * 0.08 || vmax * 0.005;
-    vmin -= padV; vmax += padV;
+    var isIntraday = S.rng === "today";
+    var vals = pts.map(function (p) { return p.v; });
+    var rawMin = Math.min.apply(null, vals), rawMax = Math.max.apply(null, vals);
+    var rawSpan = (rawMax - rawMin) || Math.abs(rawMax) * 0.01 || 1000;
+    var vmin = rawMin - rawSpan * 0.14, vmax = rawMax + rawSpan * 0.14;
     var t0 = pts[0].t, t1 = pts[pts.length - 1].t || t0 + 1;
-    var X = function (t) { return pad.l + (t - t0) / (t1 - t0 || 1) * (W0 - pad.l - pad.r); };
+    if (t1 <= t0) t1 = t0 + 60000;
+    var X = function (t) { return pad.l + Math.max(0, Math.min(1, (t - t0) / (t1 - t0 || 1))) * (W0 - pad.l - pad.r); };
     var Y = function (v) { return pad.t + (1 - (v - vmin) / (vmax - vmin || 1)) * (H0 - pad.t - pad.b); };
 
     axisY(svg, W0, H0, pad, vmin, vmax, function (v) { return tagText(v, small); });
 
-    var d = "";
-    pts.forEach(function (p, i) { d += (i ? "L" : "M") + X(p.t).toFixed(1) + " " + Y(p.v).toFixed(1); });
-    var ad = d + "L" + X(pts[pts.length - 1].t).toFixed(1) + " " + (H0 - pad.b)
-      + "L" + X(pts[0].t).toFixed(1) + " " + (H0 - pad.b) + "Z";
+    var coords = pts.map(function (p) { return { x: X(p.t), y: Y(p.v), t: p.t, point: p, val: p.v }; });
+    var linePts = coords.map(function (c) { return c.x.toFixed(1) + "," + c.y.toFixed(1); }).join(" ");
+    var areaPts = coords[0].x.toFixed(1) + "," + (H0 - pad.b) + " " + linePts + " " + coords[coords.length - 1].x.toFixed(1) + "," + (H0 - pad.b);
     var defs = el("defs", {}), g = el("linearGradient", { id: "ag", x1: 0, y1: 0, x2: 0, y2: 1 });
     g.appendChild(el("stop", { offset: "0%", "stop-color": "#3182F6", "stop-opacity": .26 }));
     g.appendChild(el("stop", { offset: "100%", "stop-color": "#3182F6", "stop-opacity": 0 }));
     defs.appendChild(g); svg.appendChild(defs);
-    svg.appendChild(el("path", { d: ad, fill: "url(#ag)" }));
-    svg.appendChild(el("path", { d: d, fill: "none", stroke: "#3C8CFF", "stroke-width": 1.6, "stroke-linejoin": "round" }));
+    svg.appendChild(el("polygon", { points: areaPts, fill: "url(#ag)" }));
+    svg.appendChild(el("path", { d: smoothPathD(coords), fill: "none", stroke: "#3C8CFF", "stroke-width": 1.7, "stroke-linejoin": "round", "stroke-linecap": "round" }));
 
+    if (pts.length <= 12) {
+      coords.forEach(function (c) { svg.appendChild(el("circle", { cx: c.x.toFixed(1), cy: c.y.toFixed(1), r: 2.4, fill: "#3C8CFF" })); });
+    }
+
+    // x축 라벨 3개 — 오늘은 시각, 기간은 날짜
     [0, 0.5, 1].forEach(function (f) {
       var tt = t0 + (t1 - t0) * f, dt = new Date(tt);
       var tx = el("text", { x: f === 0 ? pad.l : f === 1 ? W0 - pad.r : X(tt), y: H0 - 5, fill: "#7E8590",
         "font-size": 11, "text-anchor": f === 0 ? "start" : f === 1 ? "end" : "middle" });
-      tx.textContent = (t1 - t0) < 36 * 3600000
+      tx.textContent = isIntraday
         ? p2(dt.getHours()) + ":" + p2(dt.getMinutes())
         : (dt.getMonth() + 1) + "/" + dt.getDate();
       svg.appendChild(tx);
     });
-    drawTransferPins(svg, pts, X, pad, H0, W0, t0, t1);
+
+    // 입출금 마커 — 상세페이지 v69 와 같은 규칙(날짜 합산 · 1만원 미만 제외 · 겹침 회피)
+    try { drawTransferPins(svg, coords, X, pad, H0, W0, t0, t1, isIntraday); } catch (e) { MC.warn("drawTransferPins", e); }
+
     var lp = pts[pts.length - 1], lx = X(lp.t), ly = Y(lp.v);
-    var pr = el("circle", { cx: lx, cy: ly, r: 3, fill: "#3C8CFF", "class": "pulse-ring" });
-    svg.appendChild(pr);
+    svg.appendChild(el("circle", { cx: lx, cy: ly, r: 3, fill: "#3C8CFF", "class": "pulse-ring" }));
     svg.appendChild(el("circle", { cx: lx, cy: ly, r: 2.4, fill: "#C3DAFF" }));
     priceTag(svg, W0 - 2, ly, tagText(lp.v, small), cls(lp.v - pts[0].v), W0, H0, pad.r);
-    S.chartGeo = { kind: "asset", X: X, Y: Y, pts: pts, pad: pad, W: W0, H: H0, t0: t0 };
+    S.chartGeo = { kind: "asset", X: X, Y: Y, pts: pts, pad: pad, W: W0, H: H0, t0: t0, t1: t1, isIntraday: isIntraday };
   }
+
   function posLevel(code) {
     var qs = 0, vs = 0, gen = false, us = false, px = 0, n = 0;
     S.hold.forEach(function (x) {
@@ -1080,45 +1418,110 @@
     var b = Math.max(a + 2, Math.min(arr.length, Math.round(S.zoom[1] * arr.length)));
     return arr.slice(a, b);
   }
-  function transferEvents() {
-    var arr = ((S.payload || {}).transfers) || [], map = {}, src = S.filter === "all" ? null : (ACCT[S.filter] || {}).src;
-    // index.html(money-app.js) 과 같은 규칙 — 전체 보기에서는 짝 없는 '→' 계좌 간 이체만 빼고
-    // '이체출금'·'이체입금(지급결제)'·'이체오픈뱅킹출금' 같은 외부 입출금은 핀으로 그린다.
-    var trList = arr.filter(function (t) { return t && !t.baseline && /^\d{4}-\d{2}-\d{2}$/.test(String(t.date || "")); });
-    function isArrow(t) { return /(→|->|⇒)/.test(String(t.name || "")); }
-    function amt(t) { return Math.abs(n0(t.krw != null ? t.krw : t.qty)); }
-    function sgn(t) { return String(t.kind || "") === "출금" ? -1 : 1; }
-    var paired = [];
+  /* ── v76 · 입출금 마커 — 상세페이지 renderAssetChart(v69)와 같은 규칙 ────────────
+     날짜별 순액 1건 · 1만원 미만 제외 · '→' 계좌 간 이체는 짝이 있을 때만 ·
+     글자(+54만/−20만)는 getBBox 로 경계·겹침을 피해 금액이 큰 순서로만 남긴다. */
+  function drawTransferPins(svg, coords, X, pad, H0, W0, t0, t1, isIntraday) {
+    window.__trMarkers = [];
+    if (!S.payload || !coords.length) return;
+    var srcWant = S.filter === "all" ? null : (ACCT[S.filter] || {}).src;
+    var trList = ((S.payload.transfers) || []).filter(function (t) { return t && !t.baseline && t.date; });
+    var isArrowTr = function (t) { return /(→|->|⇒)/.test(String(t.name || "")); };
+    var trAmt = function (t) { return Math.abs(Number(t.krw != null ? t.krw : t.qty) || 0); };
+    var trSign = function (t) { return t.kind === "출금" ? -1 : 1; };
+    var pairedArrow = [];
     trList.forEach(function (t) {
-      if (!isArrow(t) || !amt(t)) return;
-      var has = trList.some(function (u) { return u !== t && !isArrow(u) && String(u.date) === String(t.date) && sgn(u) === -sgn(t) && amt(u) === amt(t); });
-      if (has) paired.push(t);
+      if (!isArrowTr(t)) return;
+      var amt = trAmt(t), sg = trSign(t);
+      if (!amt) return;
+      var hasPair = trList.some(function (u) { return u !== t && !isArrowTr(u) && String(u.date) === String(t.date) && trSign(u) === -sg && trAmt(u) === amt; });
+      if (hasPair) pairedArrow.push(t);
     });
+    var dayAgg = {};
     trList.forEach(function (t) {
-      var d = String(t.date || "");
-      if (src && String(t.source || "") !== src) return;   // 다른 계좌의 입출금 핀은 그리지 않는다
-      if (!src && isArrow(t) && paired.indexOf(t) < 0) return;   // 전체: 짝 없는 계좌 간 이체만 제외
-      var krw = n0(t.krw != null ? t.krw : t.qty);
-      if (!krw) return;
-      var k = String(t.kind || "") === "출금" ? -1 : 1;
-      map[d] = (map[d] || 0) + k * Math.abs(krw);
+      if (srcWant && t.source !== srcWant) return;
+      if (!srcWant && isArrowTr(t) && pairedArrow.indexOf(t) < 0) return;   // 짝 없는 명시적 계좌 간 이체만 제외
+      var amt = Number(t.krw != null ? t.krw : t.qty) || 0;
+      if (!amt) return;
+      var sign = t.kind === "출금" ? -1 : 1;
+      var day = String(t.date);
+      if (!dayAgg[day]) dayAgg[day] = { date: day, net: 0, n: 0, time: "", items: [] };
+      var a = dayAgg[day];
+      a.net += sign * amt; a.n += 1;
+      var hhmmss = t.time && t.time.length >= 8 ? t.time : "00:00:00";
+      if (hhmmss > a.time) a.time = hhmmss;
+      a.items.push((sign < 0 ? "출금 −" : "입금 +") + Math.round(amt).toLocaleString() + "원" + (t.name ? "(" + t.name + ")" : ""));
     });
-    return map;
-  }
-  function drawTransferPins(svg, pts, X, pad, H0, W0, t0, t1) {
-    if (S.rng === "today") return;
-    var ev = transferEvents(), ds = Object.keys(ev).sort();
-    ds.forEach(function (d) {
-      var v = ev[d]; if (!v) return;
-      var t = new Date(d + "T00:00:00").getTime();
-      if (t < t0 || t > t1) return;
-      var x = X(t), y = pad.t + 3;
-      var col = v > 0 ? "#2EC4B6" : "#E8B34B";
-      var p = el("path", { d: "M" + x.toFixed(1) + " " + (y - 3) + "l4 5h-8z", fill: col, "class": "pin tpin" });
-      var tt = el("title", {}); tt.textContent = d + " " + (v > 0 ? "순입금 +" : "순출금 −") + f0(Math.abs(v)) + "원"; p.appendChild(tt);
-      svg.appendChild(p);
+    var markers = [];
+    Object.keys(dayAgg).sort().forEach(function (d) {
+      var a = dayAgg[d];
+      if (Math.abs(a.net) < 10000) return;    // 1만 원 미만 소액은 마커에서 제외
+      var ms = isIntraday ? new Date(d + "T" + a.time).getTime() : new Date(d + "T00:00:00").getTime();
+      if (!(ms >= t0 && ms <= t1)) return;
+      var x = X(ms);
+      var y = coords[coords.length - 1].y;
+      if (ms <= coords[0].t) y = coords[0].y;
+      else if (ms >= coords[coords.length - 1].t) y = coords[coords.length - 1].y;
+      else {
+        for (var i = 0; i < coords.length - 1; i++) {
+          var c1 = coords[i], c2 = coords[i + 1];
+          if (ms >= c1.t && ms <= c2.t) { var k = c2.t > c1.t ? (ms - c1.t) / (c2.t - c1.t) : 0; y = c1.y + (c2.y - c1.y) * k; break; }
+        }
+      }
+      markers.push({ date: d, net: a.net, x: x, y: y, n: a.n, items: a.items, time: a.time });
     });
+    if (!markers.length) return;
+    var fmtMk = function (n) {
+      var abs = Math.abs(n);
+      var txt = abs >= 10000 ? Math.max(1, Math.round(abs / 10000)).toLocaleString() + "만" : Math.round(abs).toLocaleString();
+      return (n > 0 ? "+" : "−") + txt;
+    };
+    var placed = [];
+    markers.forEach(function (mk) {
+      var isW = mk.net < 0;
+      var col = isW ? "#3182F6" : "#F04452";
+      var gM = el("g", { "class": "tr-mk", "data-kind": isW ? "출금" : "입금", "data-date": mk.date });
+      gM.appendChild(el("line", { x1: mk.x.toFixed(1), x2: mk.x.toFixed(1), y1: mk.y.toFixed(1), y2: (H0 - pad.b).toFixed(1),
+        stroke: col, "stroke-width": 1, "stroke-dasharray": "3 3" }));
+      gM.appendChild(el("circle", { cx: mk.x.toFixed(1), cy: mk.y.toFixed(1), r: 3.2, fill: "#fff", stroke: col, "stroke-width": 1.8 }));
+      var tt = el("title", {});
+      tt.textContent = mk.date + " 순입금 " + fmtMk(mk.net) + " (" + (mk.net > 0 ? "+" : "−") + Math.abs(Math.round(mk.net)).toLocaleString() + "원) · " + mk.items.join(" / ");
+      gM.appendChild(tt);
+      svg.appendChild(gM);
+      mk._g = gM; mk._col = col;
+    });
+    var rectHit = function (a, b) { return a.x < b.x + b.w + 3 && a.x + a.w + 3 > b.x && a.y < b.y + b.h + 3 && a.y + a.h + 3 > b.y; };
+    markers.slice().sort(function (p, q) { return Math.abs(q.net) - Math.abs(p.net); }).forEach(function (mk) {
+      var tm = el("text", { "text-anchor": "middle", "font-size": 10, "font-weight": 700, fill: mk._col });
+      var txt = fmtMk(mk.net);
+      tm.textContent = txt;
+      tm.setAttribute("x", mk.x.toFixed(1));
+      tm.setAttribute("y", Math.max(pad.t + 10, mk.y - 8).toFixed(1));
+      mk._g.appendChild(tm);
+      var estW = Math.max(18, txt.length * 6.2), estH = 11;
+      var measure = function () {
+        try { var b = tm.getBBox(); if (b && b.width > 0.5 && b.height > 0.5) return { x: b.x, y: b.y, w: b.width, h: b.height }; } catch (e) {}
+        var cxm = parseFloat(tm.getAttribute("x")) || 0, cym = parseFloat(tm.getAttribute("y")) || 0;
+        return { x: cxm - estW / 2, y: cym - 9, w: estW, h: estH };
+      };
+      var bw = measure().w;
+      var minCx = pad.l + 2 + bw / 2, maxCx = W0 - pad.r - 2 - bw / 2;
+      var cx = maxCx < minCx ? (pad.l + W0 - pad.r) / 2 : Math.max(minCx, Math.min(maxCx, mk.x));
+      tm.setAttribute("x", cx.toFixed(1));
+      var yCands = [Math.max(pad.t + 10, mk.y - 8), Math.min(H0 - pad.b - 4, mk.y + 17), Math.max(pad.t + 10, mk.y - 22)];
+      var keep = false;
+      for (var yi = 0; yi < yCands.length; yi++) {
+        tm.setAttribute("y", yCands[yi].toFixed(1));
+        var r = measure();
+        if (r.x < pad.l - 0.5 || r.x + r.w > W0 - pad.r + 0.5 || r.y < 0 || r.y + r.h > H0 - pad.b + 2) continue;
+        if (placed.some(function (p) { return rectHit(p, r); })) continue;
+        placed.push(r); keep = true; break;
+      }
+      if (!keep) { if (tm.parentNode) tm.parentNode.removeChild(tm); }
+    });
+    window.__trMarkers = markers.map(function (mk) { return { date: mk.date, net: mk.net, x: Number(mk.x.toFixed(1)), y: Number(mk.y.toFixed(1)) }; });
   }
+
   function weeklyAgg(rows) {
     var out = [], cur = null, curKey = "";
     rows.forEach(function (r) {
@@ -1525,9 +1928,12 @@
     // 타점 종목(미보유)도 5초 시세로 마지막 봉·헤더가 갱신되게 현재가를 서명에 넣는다
     var hpx = h ? Math.round(h.px) : (S.mode === "stock" && S.sel ? Math.round(n0((S.quotes[S.sel] || {}).price)) : 0);
     // 5초 틱마다 오늘 마지막 봉·분봉 꼬리가 움직이도록 현재가도 서명에 넣는다
+    // v76 — 자산추이는 실시간 자산(accTot)이 바뀌거나 분이 바뀔 때마다 끝점·시각을 다시 그린다.
     var sig = [S.mode, S.bars, S.rng, S.filter, S.sel, Math.round(accTot()), hpx,
       S.sel && S.candleCache[S.sel] ? S.candleCache[S.sel].day.length : 0,
-      S.sel && S.intra[S.sel] && S.intra[S.sel].points ? S.intra[S.sel].points.length : 0].join("|");
+      S.sel && S.intra[S.sel] && S.intra[S.sel].points ? S.intra[S.sel].points.length : 0,
+      S.mode === "asset" ? Math.floor(Date.now() / 60000) : 0,
+      S.mode === "asset" && S.rng === "today" ? assetChartCodes().map(function (c) { return S.charts[c] ? 1 : 0; }).join("") : ""].join("|");
     if (!force && sig === S.chartSig) { paintChartHead(); return; }
     S.chartSig = sig;
     if (S.mode === "stock" && S.sel) {
@@ -1543,11 +1949,11 @@
     var avail = Math.max(1, Math.round((d1 - d0) / 86400000) + 1);
     for (var i = 0; i < bs.length; i++) {
       var b = bs[i], days = RNG[b.dataset.rng] || 0;
-      var dis = S.mode === "asset" && days > 0 && days > avail;
-      // 진짜 disabled 로 막으면 탭이 아예 안 먹어 '기록 범위 밖' 안내도 못 한다 → aria-disabled
-      b.setAttribute("aria-disabled", dis ? "true" : "false");
-      b.classList.toggle("na", dis);
-      b.title = dis ? ("기록은 " + hist[0].date.slice(5).replace("-", "/") + " 이후 · " + avail + "일분") : "";
+      // v76 — 상세페이지처럼 기록보다 긴 기간(1달·3달·6개월…)도 누를 수 있게 둔다. 가진 기록 전체를 그려 준다.
+      var short = S.mode === "asset" && days > 0 && days > avail;
+      b.setAttribute("aria-disabled", "false");
+      b.classList.toggle("na", short);
+      b.title = short ? ("기록은 " + hist[0].date.slice(5).replace("-", "/") + " 이후 · " + avail + "일분 — 가진 기록 전체를 보여 줍니다") : "";
     }
   }
   function paintChartHead() {
@@ -1587,8 +1993,17 @@
       var a = psRow(S.rng);
       if (nameEl) nameEl.textContent = assetTitle();
       if (codeEl) codeEl.textContent = "";
-      setTxt(sub, (S.rng === "today" ? "오늘 장중 분 단위" : lab + " · " + (ps.from_label ? ps.from_label + "부터" : "기록 없음"))
-        + " · 입출금 제외 · 5초 갱신");
+      var subTxt = (S.rng === "today" ? "오늘 장중 분 단위" : lab + " · " + (ps.from_label ? ps.from_label + "부터" : "기록 없음"));
+      if (S.rng !== "today") {
+        var histL = ((S.payload || {}).history || []);
+        var rngDays = RNG[S.rng] || 0;
+        if (rngDays > 0 && histL.length > 1) {
+          var a0 = new Date(String(histL[0].date) + "T00:00:00").getTime(), a1 = new Date(String(histL[histL.length - 1].date) + "T00:00:00").getTime();
+          var availD = Math.max(1, Math.round((a1 - a0) / 86400000) + 1);
+          if (rngDays > availD) subTxt += " · 기록 " + availD + "일(가진 기록 전체)";
+        }
+      }
+      setTxt(sub, subTxt + " · 입출금 제외(기준일 자산 + 순수수익) · 5초 갱신");
       setTxt($id("chVal"), mAmt(accTot()) + "원");
       var p2el = $id("chPct");
       var inv = n0(a.inv_return_krw);
@@ -1734,6 +2149,7 @@
     var wrap = $id("chartWrap"), svg = $id("chart"), tip = $id("tip");
     function clear() {
       tip.hidden = true;
+      tip.className = "tip";
       var old = svg.querySelectorAll(".xh");
       for (var k = 0; k < old.length; k++) old[k].remove();
     }
@@ -1761,16 +2177,22 @@
         svg.appendChild(el("line", { x1: px, x2: px, y1: g.pad.t, y2: g.H - g.pad.b, stroke: "#454B56",
           "stroke-width": 1, "class": "xh" }));
         svg.appendChild(el("circle", { cx: px, cy: py, r: 3, fill: "#C3DAFF", "class": "xh" }));
-        var d2 = new Date(p.t);
-        var first = pts[0].v, dv = p.v - first;
+        // v76 — 상세페이지 크로스헤어처럼 시각·날짜 + 자산(입출금 제외) + 순수수익 + 장중/일간 변동
+        var dtxt = g.isIntraday
+          ? (p.label || (p.ts ? String(p.ts).slice(11, 16) : ""))
+          : (p.date ? String(p.date).slice(5).replace("-", "/") : "");
+        var dv = n0(p.chg);
+        tip.className = "tip atip";
         tip.hidden = false;
-        tip.innerHTML = "<b>" + (d2.getMonth() + 1) + "/" + d2.getDate() + " " + p2(d2.getHours()) + ":" + p2(d2.getMinutes()) + "</b>"
-          + '<div class="tr"><span>총자산</span><i>' + mAmt(p.v) + "</i></div>"
-          + '<div class="tr"><span>구간 대비</span><i class="' + cls(dv) + '">' + mSgn(dv) + "</i></div>";
+        tip.innerHTML = "<b>" + dtxt + "</b>"
+          + '<div class="tr"><span>자산</span><i>' + mAmt(p.v) + "</i></div>"
+          + '<div class="tr"><span>순수수익</span><i class="' + cls(p.inv) + '">' + mSgn(p.inv) + "</i></div>"
+          + '<div class="tr"><span>' + (g.isIntraday ? "장중" : "일간") + '</span><i class="' + cls(dv) + '">' + mSgn(dv) + "</i></div>";
         tip.style.left = Math.max(2, Math.min(g.W - 150, px + 12)) + "px";
         tip.style.top = Math.max(2, Math.min(g.H - 62, py - 46)) + "px";
         placeTip();
       } else if (g.kind === "intra") {
+        tip.className = "tip";
         var is = g.s;
         var ii = Math.max(0, Math.min(g.n - 1, Math.round((x - g.pad.l) / (g.step || 1))));
         var ix = g.X(ii);
@@ -1795,6 +2217,7 @@
         tip.style.top = Math.max(2, Math.min(g.H - 96, y - 40)) + "px";
         placeTip();
       } else {
+        tip.className = "tip";
         var idx = Math.floor((x - g.pad.l) / g.bw);
         // 오른쪽 가격 태그 여백까지는 마지막 봉으로 붙잡아 준다(차트 끝에서 HUD 가 사라지지 않게)
         idx = Math.max(0, Math.min(g.rows.length - 1, idx));
@@ -2727,6 +3150,7 @@
   /* ── 시세 폴링 · 틱 반영 ────────────────────────────── */
   function poll() {
     if (document.hidden) return;
+    pollAssetCharts();   // v76 — 오늘 1분봉 곡선용 분봉(30초 TTL · 바뀌면 drawChart)
     // 국내 코드만 codes 로, 미국 티커는 us 로 따로 보낸다(섞으면 워커가 400).
     // 같은 코드가 두 행(나노신소재 / *나노신소재)이어도 한 번만 싣는다.
     var codes = [], us = [];
@@ -2812,7 +3236,6 @@
       }
       if (b.dataset.bars) { setBars(b.dataset.bars); return; }
       if (b.dataset.rng) {
-        if (b.getAttribute("aria-disabled") === "true") { ntToast("warn", "기록 범위 밖", b.title ? b.title + " 있습니다" : "총자산 기록이 아직 없습니다"); return; }
         setRng(b.dataset.rng);
       }
     });
@@ -3425,9 +3848,12 @@
     }
     // B14 — 큰 파일은 HTTP 재검증(ETag)으로 받는다. v75 — kiwoom_live.json 은
     //   GitHub Pages CDN 지연(1~3분)을 피해 raw.githubusercontent.com 과 updated_at 을 비교해 최신본을 쓴다.
-    Promise.all([getJSONReval("data.json"), MC.fetchNewestJSON ? MC.fetchNewestJSON("kiwoom_live.json") : getJSONReval("kiwoom_live.json"), getJSON("genport_live.json")])
+    Promise.all([getJSONReval("data.json"), MC.fetchNewestJSON ? MC.fetchNewestJSON("kiwoom_live.json") : getJSONReval("kiwoom_live.json"), getJSON("genport_live.json"),
+      getJSONReval("data-series.json")])
       .then(function (r) {
         if (r[0]) S.payload = r[0];
+        if (r[3]) S.series = r[3];
+        if (S.payload && S.series) { try { MC.mergeDataSeries(S.payload, S.series); } catch (e) { MC.warn("mergeDataSeries", e); } }
         if (r[1] && !partialKw(r[1])) S.KW = r[1];
         if (r[2]) S.GP = r[2];
         if (NT.on && r[1]) ntApplyKw(r[1]);   // 새로고침이 이미 읽은 잔고로 체결 감지(추가 다운로드 없음)
@@ -3444,7 +3870,7 @@
       });
   }
   function fileSig() {
-    return [S.payload && S.payload.updated_at, S.KW && S.KW.updated_at, S.GP && S.GP.updated_at].join("|");
+    return [S.payload && S.payload.updated_at, S.KW && S.KW.updated_at, S.GP && S.GP.updated_at, S.series && S.series.updated_at].join("|");
   }
   function setPv(on) {
     S.pv = !!on;
@@ -4271,8 +4697,9 @@
     if (W0 < 40 || H0 < 16) return;
     svg.setAttribute("viewBox", "0 0 " + W0 + " " + H0);
     svg.innerHTML = "";
-    var pts = todayPoints();
-    if (pts.length < 2) pts = assetPoints();
+    // v76 — todayPoints 는 원본 계좌 필드 행을 돌려준다(차트용 v 를 안 가진다)
+    var tpts = todayPoints().map(function (q) { return { v: accValOf(q) }; }).filter(function (q) { return isFinite(q.v); });
+    var pts = tpts.length >= 2 ? tpts : assetPoints();
     if (pts.length < 2) { svg.appendChild(el("line", { x1: 2, x2: W0 - 2, y1: H0 - 6, y2: H0 - 6, stroke: "var(--line2)", "stroke-width": 1 })); return; }
     var vs = pts.map(function (p) { return p.v; });
     var hi = Math.max.apply(null, vs), lo = Math.min.apply(null, vs), span = (hi - lo) || hi * 0.01;
@@ -4489,8 +4916,6 @@
   }
   function setRng(v) {
     if (!v || RNG[v] == null) return;
-    var btn = document.querySelector('#chTabs button[data-rng="' + v + '"]');
-    if (btn && btn.getAttribute("aria-disabled") === "true") { ntToast("warn", "기록 범위 밖", btn.title ? btn.title + " 있습니다" : "총자산 기록이 아직 없습니다"); return; }
     S.rng = v; S.zoom = null; S.chartSig = "";
     drawChart(true);
     if (S.mode === "stock" && S.sel) loadCandles(S.sel);
@@ -4763,15 +5188,19 @@
     bindPull();
     bindInspSwipe();
     // B17 — 첫 페인트엔 핵심 3파일만(약 1.75MB). seo/notes/lottery(1.5MB)는 렌더 뒤 지연 로드.
-    Promise.all([getJSONReval("data.json"), MC.fetchNewestJSON ? MC.fetchNewestJSON("kiwoom_live.json") : getJSONReval("kiwoom_live.json"), getJSON("genport_live.json")])
+    Promise.all([getJSONReval("data.json"), MC.fetchNewestJSON ? MC.fetchNewestJSON("kiwoom_live.json") : getJSONReval("kiwoom_live.json"), getJSON("genport_live.json"),
+      (MC.fetchDataSeries ? MC.fetchDataSeries() : getJSON("data-series.json")).catch(function () { return null; })])
       .then(function (r) {
         S.payload = r[0]; S.KW = r[1]; S.GP = r[2];
+        // v76 — v70 분리된 장중 시계열(data-series.json)을 payload 에 합친다(snapshots·kw_*_series·trades).
+        if (r[3]) { S.series = r[3]; try { MC.mergeDataSeries(S.payload, r[3]); } catch (e) { MC.warn("mergeDataSeries", e); } }
         if (r[1] && partialKw(r[1])) S.KW = null;
         S.fileSig = fileSig();
         renderAll();
         bind();
         bindV43();
         poll();
+        pollAssetCharts(true);   // v76 — 오늘 1분봉 곡선용 보유 종목 1분봉
         setInterval(poll, 5000);
         setInterval(function () { refreshNow(true); }, 60000);
         loadOkx();
