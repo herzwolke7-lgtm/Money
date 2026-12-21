@@ -63,7 +63,7 @@
  *    인스펙터에 기준 매수가/목표가 대비 위치 표시. 전체 계좌 자산추이 입출금 마커에서 단순 /이체/ 필터를 없애
  *    키움 외부 입출금('이체출금'·'이체입금(지급결제)'·'이체오픈뱅킹출금') 복원(짝 없는 '→' 계좌 간 이체만 제외).
  */
-const VERSION = "money-v74-nocache";
+const VERSION = "money-v75-nocache";
 
 self.addEventListener("install", (e) => {
   self.skipWaiting();
