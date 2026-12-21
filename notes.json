@@ -1,6 +1,13 @@
 {
- "updated_at": "2026-12-21 10:03",
+ "updated_at": "2026-12-21 10:12",
  "notes": [
+  {
+   "id": "note_20261221_1012_muse",
+   "category": "stock",
+   "title": "[뮤즈 AI] 작업일지 상단 요약 카드 0건 진짜 원인 수정 (2026-12-21 월요일 8번째)",
+   "summary": "상단 카드 0건 진짜 원인 수정 완료(10:12, 오늘 작업 8건 중 8번). 성장표가 같은 날짜 표시를 달고 상세 목록보다 앞에 있어 카드가 기록 없는 성장표를 세고 있었습니다. 상세 구역만 세게 고치고 데이터 도착·탭 재표시 때 즉시 갱신, 캐시 버전 상향. 기존 계산·항목 무변경. 애드센스 $0, 재신청 12-24부터.",
+   "full_text": "원인: 성장표(div.wl-growth, 기록 0건)가 상세 목록(section.panel)보다 앞에 있고 같은 data-wl-date를 달아, dayStats가 성장표를 세어 0건\n수정: section.panel만 세도록 선택자 변경 + 데이터 도착 시 V20.refresh 직접 호출 + visibilitychange 갱신 + towerTick 순서 이동\n캐시: sw money-v72, sw.js?v=8, money-app.js?v=20261221-1012\n기존 계산·항목 무변경. 애드센스 $0, 재신청 12-24부터."
+  },
   {
    "id": "note_20261221_1003_muse",
    "category": "stock",
@@ -412,7 +419,7 @@
    "priority": "normal"
   }
  ],
- "total": 493,
+ "total": 494,
  "archive": {
   "file": "notes-archive.json",
   "count": 442

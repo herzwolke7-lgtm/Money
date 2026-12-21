@@ -25,6 +25,9 @@
       if (typeof wlBuildBars === "function") wlBuildBars();
       if (typeof wlApplyFilters === "function") wlApplyFilters();
       if (typeof wlOpsSync === "function") wlOpsSync();
+      // 상단 요약 카드(컨트롤 타워)는 데이터 없이 먼저 그려져 0건으로 남을 수 있다.
+      // MutationObserver에만 기대지 않고, 데이터가 들어온 이 순간 직접 다시 맞춘다.
+      try { if (window.V20 && window.V20.refresh) window.V20.refresh(); } catch (e) { MC.warn("작업일지 상단 카드 갱신", e); }
     }
     var WL_DATA = null;
     MC.waitBoot(fetch("./worklog.json?t=" + Date.now(), { cache: "no-store" })
@@ -10258,7 +10261,7 @@
         navigator.serviceWorker.addEventListener("controllerchange", () => {
           if (hadCtrl && !reloaded) { reloaded = true; location.reload(); }
         });
-        navigator.serviceWorker.register("sw.js?v=7", { scope: "./", updateViaCache: "none" })
+        navigator.serviceWorker.register("sw.js?v=8", { scope: "./", updateViaCache: "none" })
           .then(r => r.update().catch(() => {}))
           .catch(() => {});
       }
@@ -17356,7 +17359,9 @@
 
   function dayStats() {
     var t = todayStr();
-    var sec = doc.querySelector('#worklogView [data-wl-date="' + t + '"]');
+    // 성장표(div.wl-growth)도 같은 data-wl-date 를 달고 상세 목록보다 앞에 있다.
+    // 날짜만으로 찾으면 빈 성장표를 세어 상단 카드가 0건이 된다 — 상세 구역(section.panel)만 센다.
+    var sec = doc.querySelector('#worklogView section.panel[data-wl-date="' + t + '"]');
     if (!sec) return { total: 0, done: 0, last: "" };
     var ens = all(".wl-entry", sec);
     var done = ens.filter(function (en) {
@@ -17738,10 +17743,10 @@
   function refreshAll() {
     towerBuild();
     kpiPaint();   // 작업일지 데이터가 늦게 들어오면 상단 카드가 0건으로 남는다 — 갱신 때마다 다시 맞춘다.
+    towerTick();  // 상단 요약(오늘 N건·완료 N)도 장식 단계보다 먼저 맞춘다 — 뒤 단계 오류가 숫자를 막지 않게.
     zonesBuild();
     threadify();
     rhythm();
-    towerTick();
     // seo.json(570KB)은 작업일지 탭을 실제로 열었을 때만 읽는다 — 첫 화면 로딩을 무겁게 하지 않는다.
     if (towerVisible()) loadSeo20();
   }
@@ -17782,6 +17787,8 @@
     }
     // 리본의 점·예약 링은 60초마다 다시 그려지므로 존이 지워지지 않았는지 확인한다.
     setInterval(function () { if (!$("wlRail") || !doc.querySelector("#wlRail .tw-zones")) zonesBuild(); }, 30000);
+    // 숨은 탭에서는 1초 틱이 멈춘다 — 다시 보일 때 상단 숫자를 바로 맞춘다.
+    doc.addEventListener("visibilitychange", function () { if (!doc.hidden) refreshAll(); });
   }
 
   V20.refresh = refreshAll;
