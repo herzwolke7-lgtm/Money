@@ -1,5 +1,5 @@
 {
-    "updated_at":  "2026-12-21 13:44",
+    "updated_at":  "2026-12-21 13:46",
     "kw_transfers_isa":  [
                              {
                                  "source":  "키움ISA",
@@ -1044,11 +1044,11 @@
                              "krw":  10000
                          }
                      ],
-    "history_at":  "2026-12-21 13:31",
+    "history_at":  "2026-12-21 13:46",
     "kiwoom_isa":  {
-                       "tot_prft_rt":  1.63,
+                       "tot_prft_rt":  1.62,
                        "ord_alow_krw":  0,
-                       "total_est_krw":  102085,
+                       "total_est_krw":  102070,
                        "stocks":  [
                                       {
                                           "pl":  855,
@@ -1060,13 +1060,13 @@
                                           "rt":  4.99
                                       },
                                       {
-                                          "pl":  595,
+                                          "pl":  590,
                                           "name":  "TIGER 미국S\u0026P500",
                                           "qty":  1,
                                           "avg":  23600,
-                                          "evlt":  24195,
-                                          "cur":  24195,
-                                          "rt":  2.52
+                                          "evlt":  24190,
+                                          "cur":  24190,
+                                          "rt":  2.5
                                       },
                                       {
                                           "pl":  1155,
@@ -1099,10 +1099,10 @@
                        "cash_krw":  140,
                        "d2_deposit_krw":  140,
                        "tot_pur_krw":  100310,
-                       "tot_evlt_krw":  101945,
+                       "tot_evlt_krw":  101940,
                        "account":  "6689-0572",
                        "deposit_krw":  140,
-                       "tot_pl_krw":  1635
+                       "tot_pl_krw":  1630
                    },
     "kw_isa_total_realized_pl":  -141737,
     "kiwoom_isa_error":  null,
@@ -5718,36 +5718,36 @@
                    ],
     "kw_total_realized_pl":  -706106,
     "kiwoom":  {
-                   "tot_prft_rt":  2.28,
+                   "tot_prft_rt":  3.6,
                    "ord_alow_krw":  0,
-                   "total_est_krw":  6323174,
+                   "total_est_krw":  6483657,
                    "stocks":  [
                                   {
-                                      "pl":  -17582,
+                                      "pl":  -22762,
                                       "name":  "넥스아이",
                                       "qty":  260,
                                       "avg":  5445,
-                                      "evlt":  1401400,
-                                      "cur":  5390,
-                                      "rt":  -1.24
+                                      "evlt":  1396200,
+                                      "cur":  5370,
+                                      "rt":  -1.61
                                   },
                                   {
-                                      "pl":  263328,
+                                      "pl":  410054,
                                       "name":  "*삼미금속",
                                       "qty":  919,
                                       "avg":  10169,
-                                      "evlt":  9631120,
-                                      "cur":  10480,
-                                      "rt":  2.82
+                                      "evlt":  9778160,
+                                      "cur":  10640,
+                                      "rt":  4.39
                                   }
                               ],
                    "cash_krw":  7332,
                    "d2_deposit_krw":  1564,
                    "tot_pur_krw":  10761450,
-                   "tot_evlt_krw":  11032520,
+                   "tot_evlt_krw":  11174360,
                    "account":  "5280-4774",
                    "deposit_krw":  7332,
-                   "tot_pl_krw":  245746
+                   "tot_pl_krw":  387292
                },
     "trades":  [
                    {
@@ -12355,8 +12355,8 @@
                           "sell_amt":  5783060
                       },
                       {
-                          "buy_amt":  29683320,
-                          "fee":  7760,
+                          "buy_amt":  32489390,
+                          "fee":  8180,
                           "realized_pl":  313800,
                           "tax":  44180,
                           "date":  "2026-12-21",
