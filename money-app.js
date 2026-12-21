@@ -17737,6 +17737,7 @@
   var pending = null;
   function refreshAll() {
     towerBuild();
+    kpiPaint();   // 작업일지 데이터가 늦게 들어오면 상단 카드가 0건으로 남는다 — 갱신 때마다 다시 맞춘다.
     zonesBuild();
     threadify();
     rhythm();
