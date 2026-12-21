@@ -71,7 +71,7 @@
     ind: { bb: false, rsi: false, macd: false, week: false },
     hmMode: "acct", wcPeriod: "today", homeSeg: "acct", homeSig: "",
     rowsSig: "", gpSig: "", sheet: null, sheetPushed: false, restoring: false,
-    gPending: false, keySel: null, deadAccts: [], _totSeen: false, sparkTried: {}, jFilter: "all"
+    gPending: false, keySel: null, deadAccts: [], _totSeen: false, sparkTried: {}, jFilter: "all", tq: {}
   };
 
   function n0(v) { var n = Number(v); return isFinite(n) ? n : 0; }
@@ -306,6 +306,17 @@
     var td = ((S.payload.period_summary || {}).today || {}).all || {};
     out.today = { from: n0(td.from_total_krw), flow: n0(td.net_flow_krw), chg: n0(td.asset_change_krw), inv: n0(td.inv_return_krw), pct: n0(td.inv_pct) };
     return out;
+  };
+  /* 검증용 — 선택 종목(보유·타점)의 해석값과 시세 표본(하네스가 DOM과 대조한다). */
+  window.__selProbe = function () {
+    if (!S.payload) return null;
+    var sj = S.sel ? selSubject(S.sel) : null;
+    return {
+      sel: S.sel, mode: S.mode, insp: S.insp, ticks: D.ticks,
+      targetCodes: gpTargetCodes(), quotes: S.quotes,
+      subject: sj ? { code: sj.code, name: sj.name, px: sj.px, diff: sj.diff, pct: sj.pct,
+        held: !!sj.g, target: sj.t, quote: sj.quote } : null
+    };
   };
 
   /* 기간 요약의 '현재자산'도 파일에 적힌 값이 아니라 지금 계좌 합으로 다시 계산한다 —
@@ -988,10 +999,10 @@
      축을 넓혀 캔들 고저폭이 플롯의 55% 아래로 눌리면 선을 그리지 않고 배지로 돌린다.
      목표가는 현재가 ±15% 안일 때만 축을 넓힌다(멀면 캔들만 찌그러진다). */
   function levelPlan(code, hi0, lo0, curPx) {
-    var p = posLevel(code);
-    if (!p) return null;
+    var p = posLevel(code), tg = p ? null : gpTargetInfo(code);
+    if (!p && !tg) return null;
     var scl = 1;
-    if (p.us) {   // 미국 종목 차트가 달러 기준이면 평단도 달러로 — 원화 평단과 섞지 않는다
+    if (p && p.us) {   // 미국 종목 차트가 달러 기준이면 평단도 달러로 — 원화 평단과 섞지 않는다
       var fx = fxRate();
       if (fx > 0 && curPx > 0 && p.px / curPx > 50) scl = 1 / fx;
     }
@@ -1010,8 +1021,14 @@
       } else plan.out++;
       plan.lines.push(it);
     }
-    add(p.avg, "평단 " + mAmt(p.avg), "#E8B34B", "4 3", 1.2, 0);
-    if (p.tgt) add(p.tgt, "목표(+7%) " + mAmt(p.tgt), "#2EC4B6", "3 3", 1.1, 0.15);
+    if (p) {
+      add(p.avg, "평단 " + mAmt(p.avg), "#E8B34B", "4 3", 1.2, 0);
+      if (p.tgt) add(p.tgt, "목표(+7%) " + mAmt(p.tgt), "#2EC4B6", "3 3", 1.1, 0.15);
+    } else {
+      // 미보유 타점 종목은 젠포트 기준 매수가와 목표가를 수준선으로 보여 준다
+      if (tg.base > 0) add(tg.base, "매수타점 " + mAmt(tg.base), "#E8B34B", "4 3", 1.2, 0);
+      if (tg.goal > 0) add(tg.goal, "목표 " + mAmt(tg.goal), "#2EC4B6", "3 3", 1.1, 0.15);
+    }
     return plan;
   }
   /* 글자 폭 어림 — SVG 에는 글자 폭을 재는 API 가 없어 한글·영숫자를 나눠 센다 */
@@ -1065,9 +1082,22 @@
   }
   function transferEvents() {
     var arr = ((S.payload || {}).transfers) || [], map = {}, src = S.filter === "all" ? null : (ACCT[S.filter] || {}).src;
-    arr.forEach(function (t) {
-      var d = String(t.date || ""); if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
+    // index.html(money-app.js) 과 같은 규칙 — 전체 보기에서는 짝 없는 '→' 계좌 간 이체만 빼고
+    // '이체출금'·'이체입금(지급결제)'·'이체오픈뱅킹출금' 같은 외부 입출금은 핀으로 그린다.
+    var trList = arr.filter(function (t) { return t && !t.baseline && /^\d{4}-\d{2}-\d{2}$/.test(String(t.date || "")); });
+    function isArrow(t) { return /(→|->|⇒)/.test(String(t.name || "")); }
+    function amt(t) { return Math.abs(n0(t.krw != null ? t.krw : t.qty)); }
+    function sgn(t) { return String(t.kind || "") === "출금" ? -1 : 1; }
+    var paired = [];
+    trList.forEach(function (t) {
+      if (!isArrow(t) || !amt(t)) return;
+      var has = trList.some(function (u) { return u !== t && !isArrow(u) && String(u.date) === String(t.date) && sgn(u) === -sgn(t) && amt(u) === amt(t); });
+      if (has) paired.push(t);
+    });
+    trList.forEach(function (t) {
+      var d = String(t.date || "");
       if (src && String(t.source || "") !== src) return;   // 다른 계좌의 입출금 핀은 그리지 않는다
+      if (!src && isArrow(t) && paired.indexOf(t) < 0) return;   // 전체: 짝 없는 계좌 간 이체만 제외
       var krw = n0(t.krw != null ? t.krw : t.qty);
       if (!krw) return;
       var k = String(t.kind || "") === "출금" ? -1 : 1;
@@ -1187,12 +1217,15 @@
     var rows = zoomSlice(base.slice());
     var lv = null;
     S.hold.forEach(function (x) { if (x.code === code && !lv) lv = x; });
-    if (lv && lv.px > 0 && !lv.us && !S.ind.week && rows.length) {
+    // 미보유 타점 종목도 5초 시세로 오늘 마지막 봉을 움직인다(보유 종목은 h.px 그대로).
+    var livePx = lv && lv.px > 0 ? lv.px : n0((S.quotes[code] || {}).price);
+    var liveUs = lv ? !!lv.us : false;
+    if (livePx > 0 && !liveUs && !S.ind.week && rows.length) {
       var kd = kst(), ymd = kd.getFullYear() + p2(kd.getMonth() + 1) + p2(kd.getDate());
       var lr = rows[rows.length - 1];
       if (String(lr[0]) === ymd) {
         lr = lr.slice();
-        lr[4] = lv.px; lr[2] = Math.max(n0(lr[2]), lv.px); lr[3] = Math.min(n0(lr[3]) || lv.px, lv.px);
+        lr[4] = livePx; lr[2] = Math.max(n0(lr[2]), livePx); lr[3] = Math.min(n0(lr[3]) || livePx, livePx);
         rows[rows.length - 1] = lr;
       }
     }
@@ -1489,8 +1522,10 @@
     // 숨겨진 탭(보유·홈)에서는 그리지 않는다 — 0 높이로 분봉·지표를 그리면 음수 사각형이 나온다
     if (cw && (cw.clientWidth < 40 || cw.clientHeight < 40)) { paintChartHead(); return; }
     var h = S.mode === "stock" ? selHold() : null;
+    // 타점 종목(미보유)도 5초 시세로 마지막 봉·헤더가 갱신되게 현재가를 서명에 넣는다
+    var hpx = h ? Math.round(h.px) : (S.mode === "stock" && S.sel ? Math.round(n0((S.quotes[S.sel] || {}).price)) : 0);
     // 5초 틱마다 오늘 마지막 봉·분봉 꼬리가 움직이도록 현재가도 서명에 넣는다
-    var sig = [S.mode, S.bars, S.rng, S.filter, S.sel, Math.round(accTot()), h ? Math.round(h.px) : 0,
+    var sig = [S.mode, S.bars, S.rng, S.filter, S.sel, Math.round(accTot()), hpx,
       S.sel && S.candleCache[S.sel] ? S.candleCache[S.sel].day.length : 0,
       S.sel && S.intra[S.sel] && S.intra[S.sel].points ? S.intra[S.sel].points.length : 0].join("|");
     if (!force && sig === S.chartSig) { paintChartHead(); return; }
@@ -1518,8 +1553,9 @@
   function paintChartHead() {
     var sub = $id("chSub"), codeEl = $id("chCode"), nameEl = $id("chName");
     if (S.mode === "stock" && S.sel) {
-      var g = selGroup(S.sel);
-      var nm = g ? g.name : S.sel;
+      var subj = selSubject(S.sel);
+      var g = subj ? subj.g : null, tg = subj ? subj.t : null;
+      var nm = subj ? subj.name : String(S.sel);
       if (nameEl) nameEl.textContent = nm;
       if (codeEl) codeEl.textContent = S.sel;
       var intr = S.intra[S.sel] || {};
@@ -1530,11 +1566,21 @@
           + (S.ind.bb ? " · BB" : "") + (S.ind.rsi ? " · RSI" : "") + (S.ind.macd ? " · MACD" : "")
         : (S.bars === "5m" ? "5분봉" : "1분봉") + (intr.points ? " " + intr.points.length + "개" : "")
           + " · 5초 실시간" + (String(intr.currency || "") === "USD" ? " · USD" : "");
+      if (!g && tg) subTxt += " · 젠포트 " + (tg.kind === "buy" ? "매수 타점" : "매도 타점");
       setTxt(sub, (mob() && S.sel ? S.sel + " · " : "") + subTxt);
-      setTxt($id("chVal"), g ? mAmt(g.px) + "원" : "\u2014");
+      setTxt($id("chVal"), subj && subj.px > 0 ? mAmt(subj.px) + "원" : "\u2014");
       var pct = $id("chPct");
-      pct.textContent = g ? (g.pct == null ? "" : fp(g.pct, 2) + "  ") + fp(g.rt, 2) + " (평단)" : "";
-      pct.className = g ? cls(g.pct == null ? g.rt : g.pct) : "";
+      if (g) {
+        pct.textContent = (g.pct == null ? "" : fp(g.pct, 2) + "  ") + fp(g.rt, 2) + " (평단)";
+        pct.className = cls(g.pct == null ? g.rt : g.pct);
+      } else if (subj && subj.pct != null) {
+        // 미보유 타점 종목: 전일 종가 대비 오늘 등락금액·등락률을 보유 종목과 같은 헤더에 표시
+        pct.textContent = (subj.diff != null ? mSgn(subj.diff) + "원 · " : "") + fp(subj.pct, 2);
+        pct.className = cls(subj.diff != null ? subj.diff : subj.pct);
+      } else {
+        pct.textContent = subj && subj.px > 0 ? "오늘 \u2014" : "";
+        pct.className = "";
+      }
     } else {
       var lab = RNG_LABEL[S.rng] || "";
       var ps = ((S.payload || {}).period_summary || {})[S.rng] || {};
@@ -1588,6 +1634,7 @@
     S.chartSig = "";
     drawChart(true);
     if (S.bars === "day") loadCandles(code); else loadIntraday(code);
+    ensureQuote(code);   // 타점 종목: 5초 폴링을 기다리지 않고 즉시 시세를 채운다
     openInspector(code);
     paintBar();
   }
@@ -1602,7 +1649,7 @@
     if (!pk) return;
     var list = chartList(), nm = assetTitle();
     var onStock = S.mode === "stock" && !!S.sel;
-    if (onStock) { var g = selGroup(S.sel); nm = g ? g.name : String(S.sel); }
+    if (onStock) { var sj = selSubject(S.sel); nm = sj ? sj.name : String(S.sel); }
     setTxt(pk, nm);
     if (pb) pb.setAttribute("aria-label", nm + " — 차트 종목 선택");
     if (pv) pv.disabled = !onStock || list.length < 2;
@@ -1610,7 +1657,7 @@
   }
   function chartPick(code) {
     if (code) {
-      if (!selGroup(code)) return;
+      if (!selSubject(code)) return;
       S.sel = code;
       S.mode = "stock";
     } else {
@@ -1835,14 +1882,15 @@
       var row = rows[i], t = buys[i].t, code = codeOf(t);
       var base = n0(String(t["매수가격(원)"] || t["매수목표가(원)"] || t["기준가(원)"] || "0").replace(/,/g, ""));
       var goal = n0(String(t["목표가(원)"] || "0").replace(/,/g, ""));
-      var q = S.quotes[code] || {}, px = n0(q.price) || base, pct = n0(q.pct);
+      var q = S.quotes[code] || {}, qpx = n0(q.price), hasQ = qpx > 0;
+      var px = hasQ ? qpx : base, pct = hasQ && q.pct != null ? n0(q.pct) : null;
       var lo = Math.min(base, px) * 0.998, hi = Math.max(goal || base * 1.07, px) * 1.002;
       var at = function (v) { return Math.max(0, Math.min(100, (v - lo) / ((hi - lo) || 1) * 100)); };
       var pPx = at(px), pBase = at(base), pGoal = at(goal || base * 1.07);
       var u = row.querySelector(".t u");
-      if (u) { setTxt(u, mAmt(px)); u.title = "현재가"; }
+      if (u) { setTxt(u, hasQ ? mAmt(qpx) : "\u2014"); u.title = "현재가"; }
       var pc = row.querySelector(".t b");
-      if (pc) { setTxt(pc, fp(pct, 2)); pc.className = cls(pct); }
+      if (pc) { setTxt(pc, pct == null ? "\u2014" : fp(pct, 2)); pc.className = pct == null ? "" : cls(pct); }
       var tw = row.querySelector(".trk").clientWidth || 280;
       var px2 = function (p) { return (p / 100 * tw).toFixed(1) + "px"; };
       var fill = row.querySelector(".fill");
@@ -1851,17 +1899,18 @@
       row.querySelector(".cur").style.transform = "translateX(" + px2(pPx) + ")";
       row.querySelector(".base").style.transform = "translateX(" + px2(pBase) + ")";
       row.querySelector(".goal").style.transform = "translateX(" + px2(pGoal) + ")";
-      setTxt(row.querySelectorAll(".meta span")[1], "목표까지 " + fp(px ? ((goal || base * 1.07) / px - 1) * 100 : 0, 1));
+      setTxt(row.querySelectorAll(".meta span")[1], hasQ ? "목표까지 " + fp(((goal || base * 1.07) / qpx - 1) * 100, 1) : "목표까지 \u2014");
     }
     var srows = box.querySelectorAll(".rps");
     for (var j = 0; j < srows.length && j < sells.length; j++) {
       var sr = srows[j], code2 = codeOf(sells[j].t);
       var hh = null; S.hold.forEach(function (x) { if (x.code === code2 && !hh) hh = x; });
-      var q2 = S.quotes[code2] || {}, px3 = n0(q2.price) || (hh ? hh.px : 0);
+      var q2 = S.quotes[code2] || {}, qpx2 = n0(q2.price), px3 = qpx2 || (hh ? n0(hh.px) : 0);
+      var pct2 = hh ? hh.rt : (qpx2 > 0 && q2.pct != null ? n0(q2.pct) : null);
       var snow = sr.querySelector(".snow"), srt = sr.querySelector(".srt"), sx = sr.querySelector(".sx");
-      if (snow) setTxt(snow, px3 ? mAmt(px3) : "—");
-      if (srt) { setTxt(srt, hh ? fp(hh.rt, 2) : "—"); srt.className = hh ? cls(hh.rt) : ""; }
-      if (sx && hh) setTxt(sx, fp(hh.rt, 0) + "%");
+      if (snow) setTxt(snow, px3 > 0 ? mAmt(px3) : "—");
+      if (srt) { setTxt(srt, pct2 == null ? "—" : fp(pct2, 2)); srt.className = "srt" + (pct2 == null ? "" : " " + cls(pct2)); }
+      if (sx) setTxt(sx, pct2 == null ? "—" : fp(pct2, 0));
     }
   }
   function loadOkx() {
@@ -2686,6 +2735,8 @@
       var arr = h.us ? us : codes;
       if (arr.indexOf(h.code) < 0) arr.push(h.code);
     });
+    // 젠포트 매수·매도 타점(일반+ISA) 종목도 같은 5초 시세를 구독한다(보유 코드와 중복 제거)
+    gpTargetCodes().forEach(function (c) { if (codes.indexOf(c) < 0) codes.push(c); });
     if (!codes.length && !us.length) return;
     fetch(W + "/?" + (codes.length ? "codes=" + codes.join(",") + "&" : "") + "indices=1"
       + (us.length ? "&us=" + us.join(",") : ""), { cache: "no-store" })
@@ -2741,7 +2792,7 @@
       selectStock(row.dataset.code);
     });
     $id("gpList").addEventListener("click", function (e) {
-      var row = e.target.closest ? e.target.closest(".rp") : null;
+      var row = e.target.closest ? e.target.closest(".rp,.rps") : null;
       if (!row || !row.dataset.code) return;
       if (row.dataset.code === S.sel) { resetAll(); return; }
       selectStock(row.dataset.code);
@@ -2984,7 +3035,7 @@
     paintBar();
   }
   function openInspector(code) {
-    if (!selGroup(code)) { closeInspector(); return; }
+    if (!selSubject(code)) { closeInspector(); return; }
     var was = S.insp;
     S.insp = true;
     var el2 = $id("insp"), sc = $id("scrim");
@@ -3030,8 +3081,170 @@
     g.rt = g.avg ? (g.px / g.avg - 1) * 100 : 0;
     return g;
   }
+  /* ── 젠포트 타점(미보유) 종목 해석 ───────────────────────────────
+     매수·매도 타점은 보유 행이 없어 selGroup 이 null 이다. 코드로 타점을 찾아
+     종목명·기준 매수가·목표가를 제공하고, 5초 시세·캔들 종가로 현재가·오늘 등락을 채운다. */
+  function gpNum(v) { return n0(String(v == null ? "" : v).replace(/,/g, "")); }
+  function gpTargetInfo(code) {
+    var out = null;
+    [["genport", "키움"], ["genport_isa", "ISA"]].forEach(function (pk) {
+      var p = (S.GP || {})[pk[0]] || {};
+      ["buy_targets", "sell_targets"].forEach(function (k) {
+        (p[k] || []).forEach(function (r) {
+          if (out || !r) return;
+          var c = String(r["종목코드"] || r.code || "").replace(/^A(?=\d)/, "");
+          if (c !== code) return;
+          out = {
+            code: code, name: String(r["종목명"] || r.name || "").replace(/^\*/, ""),
+            kind: k === "buy_targets" ? "buy" : "sell", acct: pk[1],
+            base: gpNum(r["매수가격(원)"] || r["매수목표가(원)"] || r["기준가(원)"] || r["매도가격(원)"] || r["기준가격(원)"]),
+            goal: gpNum(r["목표가(원)"]), stop: gpNum(r["손절가(원)"]),
+            qty: gpNum(r["수량(주)"] || r["수량"])
+          };
+        });
+      });
+    });
+    return out;
+  }
+  function gpTargetCodes() {
+    var out = [];
+    ["genport", "genport_isa"].forEach(function (pk) {
+      var p = (S.GP || {})[pk] || {};
+      ["buy_targets", "sell_targets"].forEach(function (k) {
+        (p[k] || []).forEach(function (r) {
+          var c = String((r || {})["종목코드"] || (r || {}).code || "").replace(/^A(?=\d)/, "");
+          if (c && out.indexOf(c) < 0) out.push(c);
+        });
+      });
+    });
+    return out;
+  }
+  /* 5초 시세가 아직 없을 때의 임시값 — 일봉 마지막 봉 종가와 전일 종가(prevClose)로 현재가·등락을 만든다. */
+  function candleFallback(code) {
+    var c = S.candleCache[code];
+    if (!c || !c.day || !c.day.length) return null;
+    var last = c.day[c.day.length - 1], px = n0(last[4]);
+    if (!(px > 0)) return null;
+    var prev = n0(c.prevClose) || (c.day.length > 1 ? n0(c.day[c.day.length - 2][4]) : 0);
+    return { price: px, diff: prev > 0 ? px - prev : null, pct: prev > 0 ? (px / prev - 1) * 100 : null };
+  }
+  /* 차트·헤더·인스펙터가 함께 보는 선택 종목 정보 — 보유 종목(g) 또는 미보유 타점(t). */
+  function selSubject(code) {
+    if (!code) return null;
+    var g = selGroup(code), t = gpTargetInfo(code);
+    if (!g && !t) return null;
+    var q = S.quotes[code] || null, hasQ = !!(q && n0(q.price) > 0);
+    var name = (g && g.name) || (t && t.name) || (q && q.name) || String(code);
+    var px = 0, diff = null, pct = null;
+    if (g) {
+      px = n0(g.px);
+      if (hasQ) {
+        px = n0(q.price) || px;
+        if (q.diff != null) diff = n0(q.diff);
+        if (q.pct != null) pct = n0(q.pct);
+      } else pct = g.pct;
+    } else {
+      var e = hasQ ? q : candleFallback(code);
+      if (e) {
+        px = n0(e.price);
+        if (e.diff != null) diff = n0(e.diff);
+        if (e.pct != null) pct = n0(e.pct);
+        if (diff == null && pct != null && px > 0) diff = px - px / (1 + pct / 100);
+        if (pct == null && diff != null && px - diff > 0) pct = diff / (px - diff) * 100;
+      }
+      if (!name && e && e.name) name = e.name;
+    }
+    if (!name) name = String(code);
+    return { code: String(code), name: name, g: g, t: t, px: px, diff: diff, pct: pct, quote: hasQ ? q : null };
+  }
+  /* 타점 종목을 처음 눌렀을 때 5초 폴링을 기다리지 않고 그 코드만 즉시 시세를 받아 온다 */
+  function ensureQuote(code) {
+    if (!code) return;
+    var q = S.quotes[code];
+    if (q && n0(q.price) > 0) return;
+    if (S.tq[code]) return;
+    S.tq[code] = 1;
+    fetch(W + "/?codes=" + encodeURIComponent(code), { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        delete S.tq[code];
+        if (j && j.quotes && j.quotes[code]) {
+          Object.assign(S.quotes, j.quotes);
+          applyTicks();
+        }
+      })
+      .catch(function (e) { delete S.tq[code]; D.errors.push("tquote " + code + ": " + e.message); });
+  }
+  /* 미보유 타점 종목 인스펙터 — 현재가·오늘 등락·젠포트 기준/목표 대비 위치 */
+  function paintTargetInspector(subj) {
+    var t = subj.t, px = subj.px;
+    setTxt($id("inspName"), subj.name);
+    setTxt($id("inspCode"), (t.code ? t.code + " · " : "") + (t.kind === "buy" ? "젠포트 매수 타점" : "젠포트 매도 타점") + (t.acct ? " · " + t.acct : ""));
+    setTxt($id("inspPx"), px > 0 ? mAmt(px) + "원" : "\u2014");
+    var pc = $id("inspPct");
+    if (subj.pct != null) {
+      pc.textContent = "오늘 " + (subj.diff != null ? mSgn(subj.diff) + "원 " : "") + "(" + fp(subj.pct, 2) + ")";
+      pc.className = cls(subj.diff != null ? subj.diff : subj.pct);
+    } else { pc.textContent = "오늘 \u2014"; pc.className = ""; }
+    var vsBase = (t.base > 0 && px > 0) ? (px / t.base - 1) * 100 : null;
+    var vsGoal = (t.goal > 0 && px > 0) ? (px / t.goal - 1) * 100 : null;
+    var tiles = [
+      ["기준 매수가", t.base > 0 ? mAmt(t.base) + "원" : "\u2014", ""],
+      ["목표가", t.goal > 0 ? mAmt(t.goal) + "원" : "\u2014", ""],
+      ["기준가 대비", vsBase == null ? "\u2014" : fp(vsBase, 2), cls(vsBase)]
+    ];
+    var it = $id("inspTiles");
+    if (it) it.innerHTML = tiles.map(function (x) {
+      return '<div class="insp-tile"><div class="k">' + x[0] + '</div><div class="v ' + x[2] + '">' + x[1] + "</div></div>";
+    }).join("");
+    var ip = $id("inspProg");
+    if (ip) {
+      if (t.base > 0 && px > 0) {
+        var goalP = t.goal > 0 ? t.goal : t.base * 1.07;
+        var lo = Math.min(t.base, px, goalP) * 0.995, hi = Math.max(t.base, px, goalP) * 1.005;
+        var at = function (v) { return Math.max(0, Math.min(100, (v - lo) / ((hi - lo) || 1) * 100)); };
+        var tail = "기준 대비 " + fp(vsBase, 2);
+        if (t.goal > 0) tail += px >= t.goal ? " · 목표 돌파 " + fp((px / t.goal - 1) * 100, 1) : " · 목표까지 " + fp((t.goal / px - 1) * 100, 1);
+        ip.innerHTML = '<div class="ip-bar"><i style="left:' + at(Math.min(t.base, px)).toFixed(1) + "%;width:" + Math.abs(at(px) - at(t.base)).toFixed(1) + '%"></i>'
+          + '<s style="left:' + at(t.base).toFixed(1) + '%"></s><u style="left:' + at(goalP).toFixed(1) + '%"></u></div>'
+          + "<span>" + esc(tail) + "</span>";
+      } else ip.innerHTML = "<span>매수가·현재가 대기</span>";
+    }
+    var rows = [
+      ["젠포트 타점", (t.kind === "buy" ? "매수 타점" : "매도 타점") + (t.acct ? " · " + t.acct : ""), ""],
+      ["기준 매수가", t.base > 0 ? mAmt(t.base) + "원" : "\u2014", ""],
+      ["목표가", t.goal > 0 ? mAmt(t.goal) + "원" : "\u2014", ""],
+      ["손절가", t.stop > 0 ? mAmt(t.stop) + "원" : "\u2014", ""],
+      ["목표 수량", t.qty > 0 ? f0(t.qty) + "주" : "\u2014", ""],
+      ["현재가", px > 0 ? mAmt(px) + "원" : "\u2014", ""],
+      ["오늘 등락", subj.pct == null ? "\u2014" : (subj.diff != null ? mSgn(subj.diff) + "원 " : "") + "(" + fp(subj.pct, 2) + ")", cls(subj.pct)],
+      ["기준가 대비", vsBase == null ? "\u2014" : fp(vsBase, 2), cls(vsBase)],
+      ["목표가 대비", vsGoal == null ? "\u2014" : fp(vsGoal, 2), cls(vsGoal)],
+      ["비중", "미보유 (타점 대기)", ""]
+    ];
+    $id("inspRows").innerHTML = rows.map(function (r) {
+      return '<div class="r"><span>' + r[0] + '</span><b class="' + r[2] + '">' + r[1] + "</b></div>";
+    }).join("");
+    setInspPos();
+    var mb = $id("inspMemoBtn"), ab = $id("inspAlertBtn");
+    if (mb) { mb.classList.toggle("on", !!S.memo[t.code]); mb.title = S.memo[t.code] ? "메모 있음" : "빠른 메모"; }
+    if (ab) {
+      var ca = S.calert[t.code];
+      ab.classList.toggle("on", !!ca && !ca.done);
+      ab.title = ca ? (mAmt(Math.abs(n0(ca.px))) + "원 " + (n0(ca.px) >= 0 ? "이상" : "이하")) : "이 가격 알림";
+    }
+    var mbox = $id("inspMemo");
+    if (mbox && !mbox.hidden) {
+      var ta = $id("inspMemoTa");
+      if (ta && document.activeElement !== ta) ta.value = S.memo[t.code] || "";
+    }
+    drawInspChart();
+    var ch = $id("inspChart");
+    if (ch && ch.clientWidth < 40) setTimeout(drawInspChart, 40);
+  }
   function paintInspector(force) {
-    var g = S.sel ? selGroup(S.sel) : null;
+    var subj = S.sel ? selSubject(S.sel) : null;
+    var g = subj ? subj.g : null;
     if (!S.insp) {
       if (!force) return;
       setTxt($id("inspPx"), "\u2014");
@@ -3041,6 +3254,8 @@
       var ip0 = $id("inspProg"); if (ip0) ip0.innerHTML = "";
       return;
     }
+    if (!subj) { closeInspector(); return; }
+    if (!g && subj.t) { paintTargetInspector(subj); return; }
     if (!g) { closeInspector(); return; }
     var wt = weightBase(), w = wt ? g.evlt / wt * 100 : 0;
     setTxt($id("inspName"), g.name);
@@ -3471,25 +3686,34 @@
   function saveMemo() { try { localStorage.setItem(MOK, JSON.stringify(S.memo)); } catch (e) {} }
   function saveCalert() { try { localStorage.setItem(CAK, JSON.stringify(S.calert)); } catch (e) {} }
   function setCalert(code, pct) {
-    var g = selGroup(code);
-    if (!g || !(g.px > 0)) return;
-    var px = Math.round(g.px * (1 + pct / 100));
+    var sj = selSubject(code);
+    if (!sj || !(sj.px > 0)) return;
+    var px = Math.round(sj.px * (1 + pct / 100));
     S.calert[code] = { px: pct >= 0 ? px : -px, at: Date.now(), done: false };
     saveCalert();
-    ntToast("tgt", "가격 알림 설정", g.name + " " + mAmt(px) + "원 " + (pct >= 0 ? "이상" : "이하") + " · 켜져 있는 동안 알려 드립니다");
+    ntToast("tgt", "가격 알림 설정", sj.name + " " + mAmt(px) + "원 " + (pct >= 0 ? "이상" : "이하") + " · 켜져 있는 동안 알려 드립니다");
     paintInspector();
   }
   function checkCalert() {
     var fired = 0;
-    S.hold.forEach(function (h) {
-      var a = S.calert[h.code];
-      if (!a || a.done || !(h.px > 0)) return;
+    function hit(code, nm, px) {
+      var a = S.calert[code];
+      if (!a || a.done || !(px > 0)) return;
       var tgt = Math.abs(n0(a.px)), up = n0(a.px) >= 0;
-      if (up ? h.px >= tgt : h.px <= tgt) {
+      if (up ? px >= tgt : px <= tgt) {
         a.done = true; fired++;
-        ntFire(up ? "tgt" : "sell", "[가격 알림] " + String(h.name).replace(/^\*/, ""),
-          mAmt(h.px) + "원 · 목표 " + mAmt(tgt) + "원 " + (up ? "이상" : "이하"), "ca-" + h.code);
+        ntFire(up ? "tgt" : "sell", "[가격 알림] " + nm,
+          mAmt(px) + "원 · 목표 " + mAmt(tgt) + "원 " + (up ? "이상" : "이하"), "ca-" + code);
       }
+    }
+    S.hold.forEach(function (h) { hit(h.code, String(h.name).replace(/^\*/, ""), h.px); });
+    // 미보유 타점 종목의 가격 알림도 5초 시세로 확인한다.
+    gpTargetCodes().forEach(function (code) {
+      if (S.hold.some(function (h) { return h.code === code; })) return;
+      var q = S.quotes[code], px = q && n0(q.price);
+      if (!(px > 0)) return;
+      var t = gpTargetInfo(code), nm = (t && t.name) || q.name || code;
+      hit(code, nm, px);
     });
     if (fired) saveCalert();
   }
@@ -3527,7 +3751,7 @@
       svg.appendChild(t0);
       return;
     }
-    var g = selGroup(S.sel), px = g ? g.px : 0;
+    var sj = selSubject(S.sel), px = sj ? sj.px : 0;
     var closes = rows.map(function (r) { return n0(r[4]); });
     if (px > 0) closes[closes.length - 1] = px;   // 마지막 점은 5초 시세로
     var hi = Math.max.apply(null, closes), lo = Math.min.apply(null, closes);
@@ -4230,7 +4454,7 @@
     syncFilterUI(); paintRows(); paintFoot(); paintBar(); paintCash(); paintToday(); paintPl();
     S.zoom = null; S.chartSig = ""; drawChart(true);
     var code = qs.get("code");
-    if (code && selGroup(code) && !S.insp) { selectStock(code); }
+    if (code && selSubject(code) && !S.insp) { selectStock(code); }
     else if (!code && S.insp) { closeInspector(); }
     S.restoring = false;
   }
@@ -4552,7 +4776,7 @@
         setTimeout(measureFit, 600);
         setTimeout(measureFit, 2600);
         var dl = qs.get("code");
-        if (dl && selGroup(dl)) setTimeout(function () { selectStock(dl); }, 60);
+        if (dl && selSubject(dl)) setTimeout(function () { selectStock(dl); }, 60);
         setTimeout(function () { moveSegInk(); drawHomeSpark(); if (S.seg === "home") paintHome(true); }, 140);
       })
       .catch(function (e) { D.errors.push("boot: " + e.message); });

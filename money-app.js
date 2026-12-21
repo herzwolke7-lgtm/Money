@@ -9376,10 +9376,27 @@
         if (mode === "asset") {
           const srcWant = currentAcct === "all" ? null : (ACCT_SOURCE[currentAcct] || null);
           const dayAgg = {};
-          (payload.transfers || []).forEach(t => {
-            if (!t || t.baseline || !t.date) return;
+          const trList = (payload.transfers || []).filter(t => t && !t.baseline && t.date);
+          // 전체 보기에서는 '진짜 계좌 간 내부 이동'만 뺀다 — 단순 /이체/ 필터를 쓰면 키움 외부 입출금
+          // ('이체출금'·'이체입금(지급결제)'·'이체오픈뱅킹출금')까지 지워진다.
+          //   · '→' 가 들어간 명시적 계좌 간 이체는 상대 계좌 입출금이 함께 있으면 순액 0으로 상쇄시키고,
+          //     짝이 없는 '→' 이체만 건너뛴다.
+          //   · '대체입금'/'대체출금' 쌍은 같은 날 순액 합산에서 저절로 0이 된다.
+          const isArrowTr = t => /(→|->|⇒)/.test(String(t.name || ""));
+          const trAmt = t => Math.abs(Number(t.krw != null ? t.krw : t.qty) || 0);
+          const trSign = t => t.kind === "출금" ? -1 : 1;
+          const pairedArrow = new Set();
+          trList.forEach(t => {
+            if (!isArrowTr(t)) return;
+            const amt = trAmt(t), sg = trSign(t);
+            if (!amt) return;
+            const hasPair = trList.some(u => u !== t && !isArrowTr(u) && String(u.date) === String(t.date) &&
+              trSign(u) === -sg && trAmt(u) === amt);
+            if (hasPair) pairedArrow.add(t);
+          });
+          trList.forEach(t => {
             if (srcWant && t.source !== srcWant) return;
-            if (!srcWant && /이체/.test(String(t.name || ""))) return;   // 전체 보기에서는 계좌 간 내부 이체는 뺀다
+            if (!srcWant && isArrowTr(t) && !pairedArrow.has(t)) return;   // 짝 없는 명시적 계좌 간 이체만 제외
             const amt = Number(t.krw != null ? t.krw : t.qty) || 0;
             if (!amt) return;
             const sign = t.kind === "출금" ? -1 : 1;
