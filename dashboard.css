@@ -1927,3 +1927,47 @@
   .mc1 .mnm .cred-b { font-size:10.5px; margin-left:4px; }
   .bkcred { font-size:11px; color:var(--am); font-family:var(--mono); padding-top:4px; line-height:1.45;
     word-break:keep-all; overflow-wrap:anywhere; }
+
+  /* ══ v82 — 계좌북 기간 연동: 선택 기간(오늘·1주·1달…)마다 계좌별 순수 투자손익(원·%) ══════
+     행 구조: 이름(1fr) · 평가금(av) · 기간 손익(ap: 금액 위 / 수익률 아래) · 비중(aw)
+     각 칸은 nowrap 한 줄 · 기간 기준일이 없는 계좌는 '—' + 추적 시작일(12/08~) */
+  .arow{grid-template-columns:minmax(0,1fr) 68px 68px 34px;gap:2px 3px}
+  .arow .an{font-size:12px}
+  .arow .av{font-size:12px}
+  .arow .ap{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:0;min-width:0;line-height:1.05}
+  .arow .ap .apv{font-size:11px;font-weight:700;font-family:var(--mono);line-height:1.12;white-space:nowrap}
+  .arow .ap .apr{font-size:10px;font-weight:600;font-family:var(--mono);line-height:1.12;white-space:nowrap;opacity:.9}
+  .arow .ap .apr.since{font-family:var(--sans);font-weight:500;color:var(--tx3);letter-spacing:0;opacity:1}
+  .arow .ap.none .apv{color:var(--tx3)}
+  .arow .aw{font-size:10.5px;white-space:nowrap}
+  /* 좁은 3단(901~1320px): 레일 244~252px — 글자 크기를 한 단계 줄여 이름·금액이 잘리지 않게 */
+  @media (min-width:901px) and (max-width:1320px){
+    .rail-l .blk{padding-left:10px;padding-right:10px}
+    .arow{grid-template-columns:minmax(0,1fr) 63px 64px 32px;gap:2px}
+    .arow .an{font-size:11.5px}
+    .arow .av{font-size:11.5px}
+    .arow .ap .apv{font-size:11px}
+    .arow .ap .apr{font-size:9.5px}
+    .arow .aw{font-size:10.5px}
+  }
+  /* 낮은 창(높이 ≤860px): 범례(행 비중과 중복)를 접고 행 여백을 조여 5계좌가 잘리지 않고 들어오게
+     — 901~1320px 에서는 넓이 규칙으로 이미 숨긴다 */
+  @media (min-width:1321px) and (max-height:860px){
+    .lg{display:none}
+  }
+  @media (min-width:901px) and (max-height:860px){
+    .arow{padding:4px 0 5px}
+  }
+  @media (min-width:901px) and (max-height:740px){
+    .total .src{display:none}
+    .arow{padding:2px 0 3px}
+  }
+  /* 모바일(≤900px) '전체' 모드 계좌북: 폭이 넓으니 글자를 키운다 */
+  @media (max-width:900px){
+    .arow{grid-template-columns:minmax(0,1fr) 92px 96px 44px;gap:4px}
+    .arow .an{font-size:13px}
+    .arow .av{font-size:13px}
+    .arow .ap .apv{font-size:12.5px}
+    .arow .ap .apr{font-size:11.5px}
+    .arow .aw{font-size:12px}
+  }

@@ -378,6 +378,63 @@ ALIGN_JS = r"""
 """
 
 
+# v82 — 계좌북 기간 연동 검사기(하네스가 DOM·__bookProbe·__feeProbe 대조):
+#   · 기간 버튼을 누르면 #bkHint('평가금 · 오늘 · 비중' …)와 계좌별 금액·수익률이 바뀐다
+#   · 기준일 기록이 없는 계좌(from_total_krw <= 0)는 '—' + 추적 시작일(12/08~)
+#   · 칸 잘림(scrollWidth > clientWidth) 0 · 칸끼리 겹침 0 · #accts/.book 넘침 0 · 캐시바 잘림 0
+BOOK_JS = r"""
+() => {
+  const t = (e) => e ? (e.textContent || '').replace(/\s+/g, ' ').trim() : '';
+  const box = (e) => { if (!e) return null; const b = e.getBoundingClientRect(); return { l: +b.left.toFixed(1), r: +b.right.toFixed(1), t: +b.top.toFixed(1), b: +b.bottom.toFixed(1), w: +b.width.toFixed(1), h: +b.height.toFixed(1) }; };
+  const cut = (e) => e ? (e.scrollWidth > e.clientWidth + 1) : false;
+  const rows = [...document.querySelectorAll('#accts .arow')].map(r => {
+    const q = (s) => r.querySelector(s);
+    const e = { an: q('.an'), av: q('.av'), ap: q('.ap'), apv: q('.apv'), apr: q('.apr'), aw: q('.aw') };
+    return {
+      acc: r.dataset.acc || '', an: t(e.an), av: t(e.av), apv: t(e.apv), apr: t(e.apr), aw: t(e.aw),
+      apCls: e.ap ? e.ap.className : '', aprCls: e.apr ? e.apr.className : '', title: r.title || '',
+      bAn: box(e.an), bAv: box(e.av), bAp: box(e.ap), bApv: box(e.apv), bApr: box(e.apr), bAw: box(e.aw),
+      cut: { an: cut(e.an), av: cut(e.av), apv: cut(e.apv), apr: cut(e.apr), aw: cut(e.aw) }
+    };
+  }).filter(r => r.acc);
+  const accts = document.getElementById('accts'), book = document.querySelector('.book');
+  const cb = document.getElementById('cashBar'), hint = document.getElementById('bkHint');
+  const on = document.querySelector('#chTabs button[data-rng].on');
+  const cbr = cb ? cb.getBoundingClientRect() : null;
+  return {
+    rng: on ? on.dataset.rng : null, hint: t(hint), hintHidden: hint ? !!hint.hidden : null,
+    cards: document.querySelectorAll('.book .arow').length, rows, n: rows.length,
+    acctsOver: accts ? (accts.scrollHeight - accts.clientHeight) : null,
+    bookOver: book ? (book.scrollHeight - book.clientHeight) : null,
+    cashCut: cb ? (cb.scrollWidth > cb.clientWidth + 1) : null,
+    cashSw: cb ? cb.scrollWidth : null, cashCw: cb ? cb.clientWidth : null,
+    cashOut: cb ? [...cb.children].filter(s => { if (!s.offsetWidth) return false; const b = s.getBoundingClientRect(); return b.right > cbr.right + 1.5 || b.bottom > cbr.bottom + 1.5; }).map(s => t(s).slice(0, 40)) : [],
+    probe: (typeof window.__bookProbe === 'function') ? window.__bookProbe() : null
+  };
+}
+"""
+
+
+def _v82_signed(n):
+    n = int(round(float(n or 0)))
+    return ("+" if n > 0 else "\u2212" if n < 0 else "") + f"{abs(n):,}"
+
+
+def _v82_money(n):
+    return _v82_signed(n) + "원"
+
+
+def _v82_pct(p):
+    p = float(p or 0)
+    s = "\u2212" if p < 0 else ("+" if p > 0 else "")
+    return s + f"{abs(p):.2f}%"
+
+
+def _v82_num(s):
+    m = re.search(r"-?\d+(?:\.\d+)?", str(s or "").replace("\u2212", "-").replace("\u2013", "-").replace(",", ""))
+    return None if not m else float(m.group(0))
+
+
 def kst_now():
     import datetime as _dt
     return _dt.datetime.now(_dt.timezone(_dt.timedelta(hours=9)))
@@ -569,6 +626,7 @@ def check_static(base, failures, checks):
         idx = fetch(base, "index.html")
         dash = fetch(base, "dashboard.html")
         app = fetch(base, "money-app.js")
+        dapp = fetch(base, "dashboard-app.js")
         mcss = fetch(base, "money.css")
         dcss = fetch(base, "dashboard.css")
     except Exception as e:
@@ -578,17 +636,30 @@ def check_static(base, failures, checks):
     sw_ver = ver_m.group(1) if ver_m else None
     app_ver_m = re.search(r'MC\.__VER\s*=\s*"(\d+)"', app)
     app_ver = app_ver_m.group(1) if app_ver_m else None
+    dapp_ver_m = re.search(r'MC\.__VER\s*=\s*"(\d+)"', dapp)
+    dapp_ver = dapp_ver_m.group(1) if dapp_ver_m else None
     idx_vs = sorted(set(re.findall(r"\?v=(\d+)", idx)))
     dash_vs = sorted(set(re.findall(r"\?v=(\d+)", dash)))
     if not sw_ver: failures.append("[static] sw.js VERSION 패턴 없음")
     if sw_ver and app_ver != sw_ver:
         failures.append(f"[static] 버전 불일치: sw.js v{sw_ver} vs money-app MC.__VER={app_ver}")
+    if sw_ver and dapp_ver != sw_ver:
+        failures.append(f"[static] 버전 불일치: sw.js v{sw_ver} vs dashboard-app MC.__VER={dapp_ver}")
     if sw_ver and idx_vs != [sw_ver]:
         failures.append(f"[static] index.html 자산 ?v={idx_vs} ≠ sw.js v{sw_ver}")
     if sw_ver and dash_vs and dash_vs != [sw_ver]:
         failures.append(f"[static] dashboard.html 자산 ?v={dash_vs} ≠ sw.js v{sw_ver}")
     if "self.skipWaiting()" not in sw:
         failures.append("[static] sw.js: install skipWaiting() 누락")
+    # v82 — 계좌북 기간 연동 영구 가드(마크업·CSS·probe·헤더 라벨 코드 누락 방지)
+    if dash.count('class="apv"') < 5 or dash.count('class="apr"') < 5:
+        failures.append("[static] v82 계좌북 행 .apv/.apr 마크업 누락")
+    if ".arow .ap .apv" not in dcss or ".arow .ap .apr" not in dcss:
+        failures.append("[static] v82 계좌북 .apv/.apr CSS 누락")
+    if "__bookProbe" not in dapp or "function bookState" not in dapp:
+        failures.append("[static] v82 __bookProbe/bookState 누락")
+    if '"평가금 · " + rngLab + " · 비중"' not in dapp:
+        failures.append("[static] v82 계좌북 헤더 기간 라벨 코드 누락")
     # v81 — 줄맞춤 구조(.h-sup-p·.h-tags) 영구 가드: 수급 라벨/수치 분리 · 종목명 줄에 배지가 섞이는 회귀 금지
     if ".h-sup-p" not in mcss or "h-sup-p" not in app:
         failures.append("[static] v81 수급 덩어리(.h-sup-p) 마크업/CSS 누락")
@@ -784,6 +855,140 @@ class Runner:
         ok = page.evaluate("(id)=>{const b=document.getElementById(id); if(!b) return false; b.click(); return true;}", id_)
         page.wait_for_timeout(wait)
         return ok
+
+    # ══════════════════════════════════════════════════════════════
+    #  v82 — 계좌북 × 자산추이 기간 연동 검사
+    # ══════════════════════════════════════════════════════════════
+    V82_LABELS = {"today": "오늘", "1w": "1주", "1m": "1달", "3m": "3달", "6m": "6개월", "1y": "1년", "all": "전체"}
+
+    def book_check(self, page, label, rngs=("today", "1w", "1m", "3m", "6m", "1y", "all"),
+                   snap_states=("today", "1w", "1m", "all"), toggle_view=False):
+        """v82 — 계좌북 헤더 라벨 · 계좌별 순수 투자손익(원·%) · 기준일 없음 '—' · 5계좌 합 1원 일치 · 겹침/잘림 0."""
+        if toggle_view:
+            page.evaluate("()=>{const b=document.querySelector('#modeSw button[data-view=\"all\"]'); if(b) b.click();}")
+            page.wait_for_timeout(450)
+            page.evaluate("()=>{const e=document.querySelector('.book'); if(e) e.scrollIntoView({block:'center'});}")
+            page.wait_for_timeout(300)
+        try:
+            fp = page.evaluate("()=>{const p=(typeof window.__feeProbe==='function')?window.__feeProbe():null; return p ? {tot:p.tot, accts:p.accts} : null;}")
+            prev = None
+            for rng in rngs:
+                page.evaluate("(r)=>{const b=document.querySelector('#chTabs button[data-rng=\"'+r+'\"]'); if(b) b.click();}", rng)
+                page.wait_for_timeout(220)
+                d = page.evaluate(BOOK_JS)
+                pr = d.get("probe")
+                exp_label = self.V82_LABELS.get(rng, rng)
+                exp_hint = f"평가금 · {exp_label} · 비중"
+                if d.get("rng") != rng:
+                    self.fail(f"[{label}] v82 기간 {rng} 버튼 활성 아님: active={d.get('rng')}")
+                if d.get("hint") != exp_hint:
+                    self.fail(f"[{label}] v82 계좌북 헤더 라벨 불일치 ({rng}): '{d.get('hint')}' ≠ '{exp_hint}'")
+                if d.get("hintHidden"):
+                    self.fail(f"[{label}] v82 계좌북 헤더 라벨이 숨겨짐 ({rng})")
+                if d.get("n") != 5:
+                    self.fail(f"[{label}] v82 계좌북 행 수 {d.get('n')} ≠ 5 ({rng})")
+                if not pr:
+                    self.fail(f"[{label}] v82 __bookProbe 없음 ({rng})")
+                    continue
+                if pr.get("rng") != rng or pr.get("label") != exp_label:
+                    self.fail(f"[{label}] v82 probe 기간 불일치: {pr.get('rng')}/{pr.get('label')} ≠ {rng}/{exp_label}")
+                prow = {r["acc"]: r for r in (pr.get("rows") or [])}
+                ok_sum, implied_sum, pv = 0, 0, bool(pr.get("pv"))
+                sig = []
+                for r in d["rows"]:
+                    acc = r["acc"]
+                    e = prow.get(acc)
+                    if not e:
+                        self.fail(f"[{label}] v82 probe 에 계좌 {acc} 없음 ({rng})")
+                        continue
+                    if r["an"] != e["label"]:
+                        self.fail(f"[{label}] v82 계좌명 불일치 ({rng}/{acc}): '{r['an']}' ≠ '{e['label']}'")
+                    if not r["av"]:
+                        self.fail(f"[{label}] v82 평가금 빈칸 ({rng}/{acc})")
+                    if e["ok"]:
+                        ok_sum += e["inv"]
+                        if pv:
+                            if "•" not in r["apv"]:
+                                self.fail(f"[{label}] v82 금액 감추기 중 apv 마스킹 누락 ({rng}/{acc}): '{r['apv']}'")
+                        else:
+                            em, ep = _v82_money(e["inv"]), _v82_pct(e["pct"])
+                            if r["apv"] != em or r["apr"] != ep:
+                                self.fail(f"[{label}] v82 계좌 손익 표기 불일치 ({rng}/{acc}): '{r['apv']} {r['apr']}' ≠ '{em} {ep}'")
+                            want_cls = "up" if e["inv"] > 0 else ("dn" if e["inv"] < 0 else "flat")
+                            if want_cls not in r["apCls"].split():
+                                self.fail(f"[{label}] v82 손익 색상 클래스 불일치 ({rng}/{acc}): '{r['apCls']}' inv={e['inv']}")
+                        # 산식 검증: inv = cur − from − flow · pct = inv ÷ avg × 100 (입출금 제외)
+                        if e["from"] is None or e["from"] <= 0:
+                            self.fail(f"[{label}] v82 ok 행인데 from_total_krw={e['from']} ({rng}/{acc})")
+                        f_tot = ((fp or {}).get("accts") or {}).get(acc, {}).get("total")
+                        if f_tot is not None and e["cur"] is not None and abs(f_tot - e["cur"]) > 1:
+                            self.fail(f"[{label}] v82 cur_total_krw({e['cur']}) ≠ 5초 반영 계좌총액({f_tot}) ({rng}/{acc})")
+                        exp_inv = round((e["cur"] or 0) - (e["from"] or 0) - (e["flow"] or 0))
+                        if abs(exp_inv - e["inv"]) > 1:
+                            self.fail(f"[{label}] v82 산식 불일치 ({rng}/{acc}): inv {e['inv']} ≠ cur {e['cur']} − from {e['from']} − flow {e['flow']} = {exp_inv}")
+                        if e["avg"] and abs(e["pct"] - round(e["inv"] / e["avg"] * 100, 2)) > 0.011:
+                            self.fail(f"[{label}] v82 수익률 산식 불일치 ({rng}/{acc}): pct {e['pct']} ≠ inv {e['inv']} ÷ avg {e['avg']} × 100")
+                        sig.append(r["apv"] + "|" + r["apr"])
+                    else:
+                        if r["apv"] != "—":
+                            self.fail(f"[{label}] v82 기준일 없는 계좌({rng}/{acc}) 금액이 '—'가 아님: '{r['apv']}' (from={e['from']})")
+                        if e["why"] == "new":
+                            if e["since"]:
+                                if r["apr"] != e["since"] + "~":
+                                    self.fail(f"[{label}] v82 추적 시작일 표기 불일치 ({rng}/{acc}): '{r['apr']}' ≠ '{e['since']}~'")
+                            elif r["apr"] not in ("—", ""):
+                                self.fail(f"[{label}] v82 추적 시작일 표기 이상 ({rng}/{acc}): '{r['apr']}'")
+                        elif r["apr"] not in ("", "—"):
+                            self.fail(f"[{label}] v82 기록 없음 계좌 apr '{r['apr']}' ({rng}/{acc})")
+                        if e["from"] is not None and e["from"] > 0:
+                            self.fail(f"[{label}] v82 '—' 행인데 from_total_krw={e['from']} > 0 ({rng}/{acc})")
+                        implied_sum += round((e["cur"] or 0) - (e["from"] or 0) - (e["flow"] or 0))
+                        sig.append("—|" + r["apr"])
+                    # 레이아웃: 칸 잘림 0 · 가로 분리 · ap 두 줄 세로 분리
+                    cr = [k for k, v in (r["cut"] or {}).items() if v]
+                    if cr:
+                        self.fail(f"[{label}] v82 계좌북 칸 잘림 ({rng}/{acc}): {cr}")
+                    bAn, bAv, bAp, bAw = r["bAn"], r["bAv"], r["bAp"], r["bAw"]
+                    if bAn and bAv and bAn["r"] > bAv["l"] + 0.5:
+                        self.fail(f"[{label}] v82 이름·평가금 겹침 ({rng}/{acc}): {bAn['r']} > {bAv['l']}")
+                    if bAv and bAp and bAv["r"] > bAp["l"] + 0.5:
+                        self.fail(f"[{label}] v82 평가금·손익 겹침 ({rng}/{acc}): {bAv['r']} > {bAp['l']}")
+                    if bAp and bAw and bAp["r"] > bAw["l"] + 0.5:
+                        self.fail(f"[{label}] v82 손익·비중 겹침 ({rng}/{acc}): {bAp['r']} > {bAw['l']}")
+                    if r["bApv"] and r["bApr"] and r["bApr"]["h"] > 0.5 and r["bApv"]["b"] > r["bApr"]["t"] + 0.5:
+                        self.fail(f"[{label}] v82 금액·수익률 두 줄 겹침 ({rng}/{acc}): apv.b {r['bApv']['b']} > apr.t {r['bApr']['t']}")
+                if d.get("acctsOver") and d["acctsOver"] > 1:
+                    self.fail(f"[{label}] v82 계좌북 행 넘침 ({rng}): #accts scrollHeight−clientHeight={d['acctsOver']}px")
+                if d.get("bookOver") and d["bookOver"] > 1:
+                    self.fail(f"[{label}] v82 계좌북 블록 넘침 ({rng}): .book {d['bookOver']}px")
+                if d.get("cashCut"):
+                    self.fail(f"[{label}] v82 캐시바 잘림 ({rng}): scrollWidth {d.get('cashSw')} > clientWidth {d.get('cashCw')}")
+                if d.get("cashOut"):
+                    self.fail(f"[{label}] v82 캐시바 자식 잘림 ({rng}): {d['cashOut'][:3]}")
+                # 5계좌 합 = 기간 성과(오늘은 1원 일치 · 기준일 없는 계좌는 그 몫을 더해 1원 일치 확인)
+                if abs((ok_sum + implied_sum) - pr["perfInv"]) > 1:
+                    self.fail(f"[{label}] v82 5계좌 합({ok_sum}+{implied_sum}) ≠ 기간 성과 순수 투자수익({pr['perfInv']}) ({rng})")
+                if rng == "today" and pr.get("nNew", 0) == 0:
+                    pf_txt = page.evaluate("()=>{const e=document.getElementById('pfInv'); return e ? (e.textContent||'').trim() : '';}")
+                    pf_n = _v82_num(pf_txt)
+                    if pf_n is None or abs(pf_n - ok_sum) > 1:
+                        self.fail(f"[{label}] v82 오늘 계좌북 합계({ok_sum}) ≠ 기간 성과 순수 투자수익({pf_txt})")
+                # 기간 전환(오늘→1주→1달) 때 계좌북 값이 실제로 바뀌는지
+                if prev is not None and rng in ("1w", "1m") and sig == prev[1]:
+                    self.fail(f"[{label}] v82 기간 {prev[0]}→{rng} 전환 시 계좌북 값이 바뀌지 않음: {sig}")
+                prev = (rng, sig)
+                self.checks.append(
+                    f"[{label}] v82 계좌북 {rng}({exp_label}): 헤더='{d['hint']}' · "
+                    + " · ".join((f"{r['acc']} {r['apv']} {r['apr']}".strip()) for r in d["rows"])
+                    + f" · 합계 {ok_sum}(+기준일없음 {implied_sum}) = 성과 {pr['perfInv']} · 겹침/잘림 0")
+                if rng in snap_states:
+                    self.snap(page, label, "book_" + rng, expect_no_loading=False)
+            page.evaluate("()=>{const b=document.querySelector('#chTabs button[data-rng=\"today\"]'); if(b) b.click();}")
+            page.wait_for_timeout(200)
+        finally:
+            if toggle_view:
+                page.evaluate("()=>{const b=document.querySelector('#modeSw button[data-view=\"glance\"]'); if(b) b.click();}")
+                page.wait_for_timeout(350)
 
     # ───────────────────────── Index ─────────────────────────
     def run_index(self, browser, label, vp, theme):
@@ -1433,6 +1638,8 @@ class Runner:
             rp = page.evaluate("()=>window.__assetProbe?window.__assetProbe():null")
             if not rp or rp.get("n", 0) < 2 or rp.get("hasNaN"):
                 self.fail(f"[{label}] dashboard 기간 {rg} 자산추이 이상: n={(rp or {}).get('n')} hasNaN={(rp or {}).get('hasNaN')} bad={((rp or {}).get('badPts') or [])[:1]}")
+        # v82 — 계좌북 기간 연동: 헤더 라벨·계좌별 순수 손익·기준일 없음 '—'·겹침/잘림 0(모바일은 전체 모드에서 검사)
+        self.book_check(page, f"{label}/dash", toggle_view=mobile)
         for md in ("asset", "inv"):
             page.evaluate("(m)=>{const b=document.querySelector('#chTabs button[data-mode=\"'+m+'\"]'); if(b) b.click();}", md); page.wait_for_timeout(200)
         page.evaluate("(m)=>{const b=document.querySelector('#chTabs button[data-mode=\"asset\"]'); if(b) b.click();}", md); page.wait_for_timeout(200)
@@ -2167,6 +2374,37 @@ class Runner:
             ctx.close()
 
 
+    # ══════════════════════════════════════════════════════════════
+    #  v82 — 좁은 PC 창(1024×768 · 1280×800 · 1366×768) 계좌북·캐시바 검사
+    # ══════════════════════════════════════════════════════════════
+    def run_narrow_checks(self, browser):
+        """v82 — 사용자 PC 창 폭(약 1024~1366px)에서 계좌북 헤더·계좌별 손익·겹침/잘림 0 + 캐시바 잘림 0."""
+        for tag, w, h in (("PC1024", 1024, 768), ("PC1280", 1280, 800), ("PC1366", 1366, 768)):
+            ctx = browser.new_context(viewport={"width": w, "height": h}, color_scheme="dark", timezone_id="Asia/Seoul", locale="ko-KR")
+            ctx.add_init_script("try{localStorage.setItem('money-theme','dark')}catch(e){}")
+            page = ctx.new_page()
+            errs, cons, own_http = [], [], []
+            page.on("pageerror", lambda e: errs.append(str(e)[:200]))
+            page.on("console", lambda m: cons.append(m.text[:200]) if m.type == "error" else None)
+            page.on("response", lambda r: own_http.append(f"{r.status} {r.url[:120]}") if r.status >= 400 and r.url.startswith(self.base) else None)
+            try:
+                page.goto(self.base + "dashboard.html", wait_until="load", timeout=45000)
+                ok = self.wait_fn(page, "()=>{const t=document.getElementById('tot'); return !!(t && /원/.test(t.textContent||'') && typeof window.__bookProbe==='function');}", 15000)
+                page.wait_for_timeout(700)
+                if not ok:
+                    self.fail(f"[{tag}] v82 좁은 PC 대시보드 부팅/bookProbe 실패")
+                else:
+                    self.book_check(page, f"{tag}/dash", rngs=("today", "1w", "1m"), snap_states=("today",))
+                    self.shot(page, f"v82_narrow_{tag}_dashboard")
+                if errs: self.fail(f"[{tag}] v82 좁은 PC pageerror: {errs[:2]}")
+                own = [c for c in cons if "okx" not in c.lower() and "websocket" not in c.lower() and "failed to load resource" not in c.lower()]
+                if own: self.fail(f"[{tag}] v82 좁은 PC console.error: {own[:2]}")
+                if own_http: self.fail(f"[{tag}] v82 좁은 PC 자사 HTTP>=400: {own_http[:2]}")
+            except Exception as e:
+                self.fail(f"[{tag}] v82 좁은 PC 검사 예외: {str(e)[:200]}")
+            ctx.close()
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--url", default=BASE_URL)
@@ -2205,6 +2443,10 @@ def main():
                 runner.run_credit_checks(browser)
             except Exception as e:
                 runner.fail(f"[credit] 신용·종목코드 모킹 실행 예외: {str(e)[:200]}")
+            try:
+                runner.run_narrow_checks(browser)
+            except Exception as e:
+                runner.fail(f"[narrow] v82 좁은 PC 실행 예외: {str(e)[:200]}")
         browser.close()
 
     for c in runner.checks:
@@ -2217,7 +2459,7 @@ def main():
             print("FAIL:", f)
         print(f"VERDICT: DO-NOT-SHIP ({len(runner.failures)} failures)")
         return 1
-    print("VERDICT: SHIP (0 failures · static/SW · 6 viewports × index+dashboard · tabs/계좌/기간/차트/모달/팔레트/수치/1원산식 · v77 오늘 자산추이 09:00 실측·끝값 1원·data-series 병합·입출금 마커 0겹침 · v75 CLS=0/들썩 0px/롱태스크 0 · v79 DOM 겹침 전수 0·겹침 스트레스 6뷰·엣지케이스 17종 · v80 *삼미금속 012210 코드·신용매매(추정/실제) 모킹 검증 · v81 줄맞춤·칸맞춤(수급 라벨·수치 분리 0·배지 줄·현재가-원·거래량 표기·카드 기준선·캐시바) 검증)")
+    print("VERDICT: SHIP (0 failures · static/SW · 6 viewports × index+dashboard · tabs/계좌/기간/차트/모달/팔레트/수치/1원산식 · v77 오늘 자산추이 09:00 실측·끝값 1원·data-series 병합·입출금 마커 0겹침 · v75 CLS=0/들썩 0px/롱태스크 0 · v79 DOM 겹침 전수 0·겹침 스트레스 6뷰·엣지케이스 17종 · v80 *삼미금속 012210 코드·신용매매(추정/실제) 모킹 검증 · v81 줄맞춤·칸맞춤(수급 라벨·수치 분리 0·배지 줄·현재가-원·거래량 표기·카드 기준선·캐시바) 검증 · v82 계좌북 기간 연동(헤더 라벨·계좌별 순수 손익 원/%·기준일 없음 '—'+추적 시작일·오늘 5계좌 합 1원·겹침/잘림 0·좁은 PC 1024/1280/1366 캐시바 포함) 검증)")
     return 0
 
 

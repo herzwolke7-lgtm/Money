@@ -110,7 +110,7 @@
      키움 API 는 평가손익에 매도비용을 이미 넣어 준다(내재 ~0.23%) — 기준가에서는 원본 pl 을 그대로. */
   /* 매도비용률·순손익·수익률·포맷 산식은 money-core.js 한 벌만 쓴다(index.html 과 공유). */
   var MC = window.MoneyCore;
-  if (MC) MC.__VER = "81";   // v81 — dashboard 도 버전을 들고 있다(sw.js·HTML ?v=81 과 함께 올린다)
+  if (MC) MC.__VER = "82";   // v82 — dashboard 도 버전을 들고 있다(sw.js·HTML ?v=82 과 함께 올린다)
   var FEE = MC.FEE;
   var ETF_NAME = MC.ETF_NAME;
   function feeRateOf(acct, name) { return MC.feeRateOf(acct, name); }
@@ -332,6 +332,8 @@
     ORD.forEach(function (k) { tot += byAcct[k] || 0; });
     S.tot = tot;
     S.totLive = tot - S.totBase;
+    S.since = {};
+    ORD.forEach(function (k) { S.since[k] = acctFirstSeen(k); });   // v82 — 계좌별 추적 시작일(기준일 없는 계좌 표시용)
     syncPeriod();
     D.snap = {
       total: tot, base: S.totBase, baseAccts: S.base, live: S.totLive, accounts: byAcct, holdSum: holdSum,
@@ -379,6 +381,29 @@
     var td = ((S.payload.period_summary || {}).today || {}).all || {};
     out.today = { from: n0(td.from_total_krw), flow: n0(td.net_flow_krw), chg: n0(td.asset_change_krw), inv: n0(td.inv_return_krw), pct: n0(td.inv_pct) };
     return out;
+  };
+  /* 검증용(v82) — 계좌북이 지금 기간(S.rng)에 보여 주는 계좌별 순수 투자손익과 그 근거 값(하네스가 DOM·data.json 과 대조). */
+  window.__bookProbe = function () {
+    if (!S.payload) return null;
+    var ps = ((S.payload || {}).period_summary || {})[S.rng] || {};
+    var rows = ORD.map(function (k) {
+      var row = ps[PSKEY[k]] || null, bs = bookState(k);
+      return {
+        acc: k, psKey: PSKEY[k], label: ACCT[k].label, ok: !!bs.ok, why: bs.ok ? "ok" : (bs.why || "none"), since: bs.since || "",
+        inv: bs.ok ? n0(bs.inv) : null, pct: bs.ok ? n0(bs.pct) : null,
+        from: row ? n0(row.from_total_krw) : null, flow: row ? n0(row.net_flow_krw) : null,
+        cur: row ? n0(row.cur_total_krw) : null, avg: row ? n0(row.avg_total_krw) : null, has: !!row
+      };
+    });
+    var pf = psRow(S.rng);
+    return {
+      rng: S.rng, label: RNG_LABEL[S.rng] || "", filter: S.filter, at: String(S.payload.updated_at || ""), pv: !!S.pv,
+      hint: (($id("bkHint") || {}).textContent || "").trim(),
+      rows: rows,
+      sumOk: Math.round(rows.reduce(function (s, r) { return s + (r.ok ? r.inv : 0); }, 0)),
+      nOk: rows.filter(function (r) { return r.ok; }).length, nNew: rows.filter(function (r) { return !r.ok && r.why === "new"; }).length,
+      perfInv: n0(pf.inv_return_krw), perfPct: n0(pf.inv_pct), perfFrom: pf.from_label || ""
+    };
   };
   /* 검증용 — 선택 종목(보유·타점)의 해석값과 시세 표본(하네스가 DOM과 대조한다). */
   window.__selProbe = function () {
@@ -432,6 +457,33 @@
     return ps[S.filter === "all" ? "all" : PSKEY[S.filter]] || {};
   }
   function assetTitle() { return S.filter === "all" ? "총자산 추이" : (ACCT[S.filter] || {}).label + " 자산 추이"; }
+
+  /* ── v82 — 계좌북: 선택 기간(S.rng) 동안 계좌마다 얼마를 벌었는지(입출금 제외 순수 투자손익) ──
+     period_summary[rng][계좌] 의 inv_return_krw·inv_pct 를 그대로 쓴다(5초 시세 반영분도 syncPeriod 가
+     cur_total_krw·inv_return_krw·inv_pct 를 다시 계산해 넣는다).
+     기간 기준일 자산(from_total_krw)이 없는 계좌(기간 중에 새로 추적을 시작: ISA 12/08 · 토스 12/10 ·
+     미래에셋 12/16)는 기준일이 0이라 입출금을 수익으로 부풀리게 된다 — 그래서 금액·수익률을 지어내지 않고
+     '—' 와 추적 시작일(12/08~)만 보여 준다. */
+  function acctFirstSeen(k) {
+    var fld = (ACCT[k] || {}).key;
+    var hist = ((S.payload || {}).history) || [];
+    for (var i = 0; i < hist.length; i++) {
+      if (n0(hist[i][fld]) > 0) {
+        var d = String(hist[i].date || hist[i].ts || "");
+        return d.length >= 10 ? d.slice(5, 10).replace("-", "/") : "";
+      }
+    }
+    return "";
+  }
+  function bookState(k) {
+    var ps = ((S.payload || {}).period_summary || {})[S.rng] || {};
+    var row = ps[PSKEY[k]] || null;
+    if (!row || row.inv_return_krw == null || !isFinite(Number(row.inv_return_krw)))
+      return { ok: false, why: "none", since: "" };
+    if (n0(row.from_total_krw) <= 0)
+      return { ok: false, why: "new", since: (S.since && S.since[k]) || acctFirstSeen(k) };
+    return { ok: true, inv: n0(row.inv_return_krw), pct: n0(row.inv_pct) };
+  }
 
   /* ── 티커 테이프 (값만 갱신 — DOM 재생성 없음) ───────── */
   var TAPE = [
@@ -519,15 +571,42 @@
   }
   function paintAccts() {
     var tot = S.tot || 1;
+    var rngLab = RNG_LABEL[S.rng] || "오늘";
+    var hint = $id("bkHint");
+    if (hint) {
+      var hintTxt = "평가금 · " + rngLab + " · 비중";
+      if (hint.textContent !== hintTxt) hint.textContent = hintTxt;
+      hint.title = "선택한 기간(" + rngLab + ") 동안 계좌별 입출금 제외 순수 투자손익(원·%) · — 는 기간 기준일에 기록이 없어 추적 시작일만 표시"
+        + (S.rng === "today" ? " · 5계좌 합계 = 기간 성과 오늘 순수 투자수익" : "");
+    }
     var rows = $id("accts").querySelectorAll(".arow");
     for (var i = 0; i < rows.length; i++) {
       var k = rows[i].dataset.acc, a = ACCT[k];
-      var v = S.byAcct[k] || 0, t = todayOf(k);
+      var v = S.byAcct[k] || 0, bs = bookState(k);
       var w = v > 0 ? Math.max(0.4, Math.min(100, v / tot * 100)) : 0;
       setTxt(rows[i].querySelector(".av"), S.payload ? mAmt(v) : "\u2014");
-      var ap = rows[i].querySelector(".ap");
-      setTxt(ap, S.payload ? fp(t.pct, 2) : "\u2014");
-      ap.className = "ap " + cls(t.pct);
+      var ap = rows[i].querySelector(".ap"), apv = rows[i].querySelector(".apv"), apr = rows[i].querySelector(".apr");
+      var plTxt = "";
+      if (!S.payload) {
+        ap.className = "ap flat none";
+        if (apv) setTxt(apv, "\u2014");
+        if (apr) { setTxt(apr, ""); apr.className = "apr"; }
+      } else if (bs.ok) {
+        ap.className = "ap " + cls(bs.inv);
+        if (apv) setTxt(apv, mSgn(bs.inv) + "\uc6d0");
+        if (apr) { setTxt(apr, fp(bs.pct, 2)); apr.className = "apr"; }
+        plTxt = rngLab + " 순수 투자손익 " + mSgn(bs.inv) + "\uc6d0 (" + fp(bs.pct, 2) + ")";
+      } else if (bs.why === "new") {
+        ap.className = "ap flat none";
+        if (apv) setTxt(apv, "\u2014");
+        if (apr) { setTxt(apr, bs.since ? bs.since + "~" : "\u2014"); apr.className = "apr since"; }
+        plTxt = rngLab + " 기준일 이전 기록 없음" + (bs.since ? " · " + bs.since + " 추적 시작" : "") + " — 기간 손익 —";
+      } else {
+        ap.className = "ap flat none";
+        if (apv) setTxt(apv, "\u2014");
+        if (apr) { setTxt(apr, ""); apr.className = "apr"; }
+        plTxt = rngLab + " 기간 기록 없음";
+      }
       setTxt(rows[i].querySelector(".aw"), S.payload ? w.toFixed(1) + "%" : "\u2014");
       rows[i].querySelector(".bar i").style.width = w.toFixed(1) + "%";
       var costTip = "";
@@ -539,7 +618,7 @@
           costTip = " · 매도비용·세금 " + mAmt(S.costLive[k]) + "\uc6d0 반영(정산 예상)";
         }
       }
-      rows[i].title = a.label + " " + mAmt(v) + "\uc6d0" + costTip;
+      rows[i].title = a.label + " " + mAmt(v) + "\uc6d0 · " + plTxt + " · 입출금 제외" + costTip;
     }
     var spec = "";
     ORD.forEach(function (k) {
@@ -3535,6 +3614,7 @@
     if (back) { try { history.back(); } catch (e) {} }
     paintSelRows();
     drawChart(true);
+    paintAccts();   // v82 — 기간을 오늘로 되돌린 계좌북
     paintBar();
   }
   function openInspector(code) {
@@ -4992,7 +5072,7 @@
     S.filter = ACCT[ac] ? ac : "all";
     S.rng = RNG[rg] == null ? "today" : rg;
     setView(v, true); setSeg(sg, true);
-    syncFilterUI(); paintRows(); paintFoot(); paintBar(); paintCash(); paintToday(); paintPl();
+    syncFilterUI(); paintRows(); paintFoot(); paintBar(); paintCash(); paintToday(); paintPl(); paintAccts();
     S.zoom = null; S.chartSig = ""; drawChart(true);
     var code = qs.get("code");
     if (code && selSubject(code) && !S.insp) { selectStock(code); }
@@ -5023,6 +5103,7 @@
   function setRng(v) {
     if (!v || RNG[v] == null) return;
     S.rng = v; S.zoom = null; S.chartSig = "";
+    paintAccts();   // v82 — 기간 버튼을 누르면 계좌북 헤더(평가금 · {기간} · 비중)와 계좌별 손익이 곧바로 바뀐다
     drawChart(true);
     if (S.mode === "stock" && S.sel) loadCandles(S.sel);
     pushNav();

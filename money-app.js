@@ -1,5 +1,5 @@
     const MC = window.MoneyCore;   // 공통 코어(money-core.js)
-    MC.__VER = "81";               // v81 — sw.js VERSION(money-v81-nocache)·HTML ?v=81 과 함께 올린다(live_harness 정적 검사)
+    MC.__VER = "82";               // v82 — sw.js VERSION(money-v82-nocache)·HTML ?v=82 과 함께 올린다(live_harness 정적 검사)
 
     /* v75 — 1초·5초·OKX WS 틱이 숫자만 바꿀 때는 v50 후처리(postRender)를 부르지 않는다.
        (기존에는 textContent 변경이 portfolioView MutationObserver 를 깨워 초당 6회나
