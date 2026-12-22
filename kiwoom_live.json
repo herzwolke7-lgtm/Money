@@ -1,5 +1,5 @@
 {
-    "updated_at":  "2026-12-22 13:45",
+    "updated_at":  "2026-12-22 13:47",
     "kw_transfers_isa":  [
                              {
                                  "source":  "키움ISA",
@@ -1044,14 +1044,14 @@
                              "krw":  10000
                          }
                      ],
-    "history_at":  "2026-12-22 13:32",
+    "history_at":  "2026-12-22 13:47",
     "kiwoom_isa":  {
                        "account":  "6689-0572",
-                       "total_est_krw":  101995,
+                       "total_est_krw":  101980,
                        "tot_pur_krw":  100310,
-                       "tot_evlt_krw":  101855,
-                       "tot_pl_krw":  1545,
-                       "tot_prft_rt":  1.54,
+                       "tot_evlt_krw":  101840,
+                       "tot_pl_krw":  1530,
+                       "tot_prft_rt":  1.53,
                        "deposit_krw":  140,
                        "d2_deposit_krw":  140,
                        "ord_alow_krw":  0,
@@ -1130,10 +1130,10 @@
                                           "code":  "411060",
                                           "qty":  1,
                                           "avg":  22550,
-                                          "cur":  21625,
-                                          "evlt":  21625,
-                                          "pl":  -925,
-                                          "rt":  -4.1,
+                                          "cur":  21620,
+                                          "evlt":  21620,
+                                          "pl":  -930,
+                                          "rt":  -4.12,
                                           "credit":  {
                                                          "crd_tp":  "00"
                                                      }
@@ -1143,10 +1143,10 @@
                                           "code":  "446720",
                                           "qty":  1,
                                           "avg":  13530,
-                                          "cur":  13370,
-                                          "evlt":  13370,
-                                          "pl":  -160,
-                                          "rt":  -1.18,
+                                          "cur":  13360,
+                                          "evlt":  13360,
+                                          "pl":  -170,
+                                          "rt":  -1.26,
                                           "credit":  {
                                                          "crd_tp":  "00"
                                                      }
@@ -5765,7 +5765,7 @@
                            "pnl":  0
                        }
                    ],
-    "kw_total_realized_pl":  -239317,
+    "kw_total_realized_pl":  -272253,
     "kiwoom":  {
                    "account":  "5280-4774",
                    "total_est_krw":  6525662,
@@ -11602,6 +11602,22 @@
                        "instType":  "주식",
                        "date":  "2026-12-22",
                        "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0362031",
+                       "time":  "13:31:53",
+                       "amount":  3208350,
+                       "price":  43950,
+                       "currency":  "KRW",
+                       "side":  "매도",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "비에이치아이",
+                       "qty":  73,
+                       "instType":  "주식",
+                       "date":  "2026-12-22",
+                       "pnl":  0
                    }
                ],
     "daily_pnl_isa":  [
@@ -12185,11 +12201,11 @@
                       },
                       {
                           "buy_amt":  9229800,
-                          "fee":  4000,
-                          "realized_pl":  286003,
-                          "tax":  34870,
+                          "fee":  4480,
+                          "realized_pl":  253067,
+                          "tax":  41286,
                           "date":  "2026-12-22",
-                          "sell_amt":  17438450
+                          "sell_amt":  20646800
                       },
                       {
                           "buy_amt":  0,
