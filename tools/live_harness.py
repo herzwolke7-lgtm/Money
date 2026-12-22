@@ -369,6 +369,10 @@ ALIGN_JS = r"""
       if (ow > 1 && oh > 1) bad.push('배당 월별 차트 월 최고 라벨-선택 띠 겹침 ' + Math.round(ow) + 'x' + Math.round(oh) + 'px');
     }
   }
+  // 9) 현재가·평가금에는 방향 화살표가 붙지 않는다(시세 틱 플래시 뒤 '24,585 ▼원' 깨짐 방지)
+  document.querySelectorAll('#portfolioView .hold-grid .h-cur, #portfolioView .hold-grid .h-val').forEach(el => {
+    if (el.querySelector('.v50-arr') || /[▲▼]/.test(el.textContent || '')) bad.push('가격·평가금에 화살표 붙음: ' + txt(el).slice(0, 20));
+  });
   return { bad: [...new Set(bad)].slice(0, 12), nSup: document.querySelectorAll('#portfolioView .hold-grid .h-sup').length, nRows: document.querySelectorAll('#portfolioView .hold-grid .holding-row.is-stock[data-k]').length };
 }
 """

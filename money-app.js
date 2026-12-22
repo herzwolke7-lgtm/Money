@@ -19453,7 +19453,10 @@
     ].join(",");
     qsa(sel, root || document).forEach(markArrow);
     // 색만으로 상승/하락을 나타내는 잎 노드(자식 없음)도 포함
-    qsa("main .c-up, main .c-down, main .up, main .down, main .is-up, main .is-down, main .tick-up, main .tick-down", root || document).forEach(function (el) {
+    // v81 — .tick-up/.tick-down 은 시세 변동 순간의 배경 플래시 클래스(tickFlash)일 뿐
+    //   방향 배지가 아니다. 이걸 화살표 대상에 넣어 두면 가격이 바뀐 직후 재렌더 뒤처리에서
+    //   현재가·평가금 뒤에 '▼'가 영구히 붙어 '24,585 ▼원' 처럼 깨진다 — 대상에서 뺀다.
+    qsa("main .c-up, main .c-down, main .up, main .down, main .is-up, main .is-down", root || document).forEach(function (el) {
       markArrow(el);
     });
   }
