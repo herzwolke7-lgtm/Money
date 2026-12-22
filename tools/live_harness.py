@@ -1996,7 +1996,7 @@ class Runner:
                     if "만기일" in sheet:
                         self.fail(f"[credit:{tag}] index 시트에 응답에 없는 만기일을 생성함")
                 else:
-                    for needle in ["신용/미수 차감(추정)", "9,207,999원", "내 돈 vs 신용", "대출일·만기는 확인되지 않았습니다"]:
+                    for needle in ["신용/미수 차감(추정)", "4,885,603원", "내 돈 vs 신용", "대출일·만기는 확인되지 않았습니다"]:
                         if needle not in sheet:
                             self.fail(f"[credit:{tag}] index 시트 '{needle}' 누락: {sheet[:160]}")
                     if "대출일 20" in sheet or "만기일 20" in sheet:
@@ -2024,7 +2024,7 @@ class Runner:
                     if "신용융자 9,000,000원" not in bkc:
                         self.fail(f"[credit:{tag}] dashboard bkCred 실제 신용융자 누락: {bkc[:120]}")
                 else:
-                    if "신용/미수 차감(추정) 약 9,207,999원" not in bkc:
+                    if "신용/미수 차감(추정) 약 4,885,603원" not in bkc:
                         self.fail(f"[credit:{tag}] dashboard bkCred 추정 금액 불일치: {bkc[:120]}")
                 pg.evaluate("()=>{const e=document.querySelector('#rows .row[data-code=\"012210\"]'); if(e) e.click();}")
                 pg.wait_for_timeout(700)
@@ -2036,7 +2036,7 @@ class Runner:
                     if "만기일" in insp:
                         self.fail(f"[credit:{tag}] dashboard 인스펙터에 없는 만기일 생성")
                 else:
-                    for needle in ["신용/미수 차감(추정)", "약 9,207,999원", "내 돈 vs 신용"]:
+                    for needle in ["신용/미수 차감(추정)", "약 4,885,603원", "내 돈 vs 신용"]:
                         if needle not in insp:
                             self.fail(f"[credit:{tag}] dashboard 인스펙터 '{needle}' 누락: {insp[:160]}")
                     if "대출일 20" in insp or "만기일 20" in insp:

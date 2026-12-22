@@ -7097,9 +7097,9 @@
         setHeroAcct("키움 일반 · ISA · 토스 연금 · 미래에셋 · OKX");
         setHeroVal(valEl, total);
         // 현금은 계좌별 D+2 추정예수금을 더한다. OKX는 USDT 현금성 자산이 전부.
-        // v80 — 키움 일반 줄은 신용 차감(추정)을 보여 줘야 해서 예수금(cash_krw) 기준으로 계산한다.
+        // v80 — 키움 일반 줄은 신용 차감(추정)을 보여 줘야 해서 D+2 추정예수금 기준으로 계산한다.
         const kwCash = kw.d2_deposit_krw || 0;
-        const kwBookCash = kw.cash_krw != null ? kw.cash_krw : (kw.deposit_krw != null ? kw.deposit_krw : kwCash);
+        const kwBookCash = kw.d2_deposit_krw != null ? kw.d2_deposit_krw : (kw.cash_krw != null ? kw.cash_krw : kw.deposit_krw);
         const kwCashLine = feeLine(kw.tot_evlt_krw, kwBookCash, kw.total_est_krw, kw, "kiwoom");
         const okxCash = okx.total_krw || 0;
         // ISA 조회가 실패해 숫자를 못 믿을 때는 합산에서 빼 둔다(0원으로 단정하지도, 남은 값으로 더하지도 않는다).
@@ -7155,7 +7155,7 @@
         setText("acctCardMeta", "5280-4774 · 원화");
         // v80 — 주식평가 + 예수금 − 추정예탁자산: 명시 신용 필드가 있으면 실제 신용융자,
         //   없으면 이 차이(> 1만원)를 '신용/미수 차감(추정)'으로 정직하게 보여 준다.
-        const kwBookCash = kw.cash_krw != null ? kw.cash_krw : (kw.deposit_krw != null ? kw.deposit_krw : Number(kw.d2_deposit_krw || 0));
+        const kwBookCash = kw.d2_deposit_krw != null ? kw.d2_deposit_krw : (kw.cash_krw != null ? kw.cash_krw : Number(kw.deposit_krw || 0));
         const kwGap = Math.max(0, Math.round(Number(kw.tot_evlt_krw || 0) + Number(kwBookCash || 0) - Number(kw.total_est_krw || 0)));
         const kwCr = MC.acctCredit(kw);
         const kwGapNote = kwCr.kind === "none"
@@ -19546,7 +19546,7 @@
       var krows = qsa("#kpiGrid .acct:not(.is-compact)");
       // 이름으로 맞춘다 — 0원 계좌가 한 줄 요약(is-compact)으로 빠져도 값이 한 칸씩 밀리지 않게.
       var accs = [
-        ["키움 일반", kw.total_est_krw, kw.tot_evlt_krw, (kw.cash_krw != null ? kw.cash_krw : kw.deposit_krw), kw, "kiwoom"],
+        ["키움 일반", kw.total_est_krw, kw.tot_evlt_krw, kw.d2_deposit_krw, kw, "kiwoom"],
         ["키움 ISA", isa.total_est_krw, isa.tot_evlt_krw, isa.d2_deposit_krw, isa, "isa"],
         ["토스", toss.total_est_krw, toss.tot_evlt_krw, toss.cash_krw, toss, "toss"],
         ["미래에셋", mirae.total_est_krw, mirae.tot_evlt_krw, mirae.cash_krw, mirae, "mirae"],

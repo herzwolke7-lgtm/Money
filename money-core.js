@@ -370,7 +370,10 @@
     var empty = { kind: "none", amount: 0, gap: 0, loan: 0, unpaid: 0, interestUnpaid: 0, collateralPct: 0, gross: 0, ownPct: 100, creditPct: 0, label: "", raw: null };
     if (!acct || typeof acct !== "object") return empty;
     var evlt = MC.numVal(acct.tot_evlt_krw);
-    var cash = MC.numVal(acct.cash_krw != null ? acct.cash_krw : acct.deposit_krw);
+    // 현금은 D+2 추정예수금을 우선 쓴다 — 예수금(entr)에는 미결제 매수·매도 대금이 섞여 있어
+    //   신용융자 = 주식평가 + D+2 추정예수금 − 추정예탁자산 이 실제 차감액과 맞는다
+    //   (거래 중에도 일정하던 융자금이 매도 대금 정산 뒤 0으로 떨어지는 것으로 확인).
+    var cash = MC.numVal(acct.d2_deposit_krw != null ? acct.d2_deposit_krw : (acct.cash_krw != null ? acct.cash_krw : acct.deposit_krw));
     var est = MC.numVal(acct.total_est_krw);
     var gap = (est > 0) ? Math.max(0, Math.round(evlt + cash - est)) : 0;
     var cs = (acct.credit_summary && typeof acct.credit_summary === "object") ? acct.credit_summary : null;
