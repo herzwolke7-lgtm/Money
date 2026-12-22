@@ -11491,6 +11491,7 @@
       const mk = csMarkGroups(trows, all, tf);
       const tradeByBar = {};    // 전체 인덱스 → 그 봉의 체결(툴팁용)
       let pinHtml = "";
+      const rawPins = [];
       mk.groups.forEach(g => {
         if (g.i < i0 || g.i >= i1) return;
         const vi = g.i - i0;
@@ -11501,7 +11502,27 @@
         const buy = g.side === "B";
         if (!tradeByBar[g.i]) tradeByBar[g.i] = [];
         tradeByBar[g.i].push(g);
-        pinHtml += `<span class="cs-pin ${buy ? "is-buy" : "is-sell"}" style="left:${left.toFixed(2)}%;top:${top.toFixed(2)}%" title="${escHtml(csMarkTip(g))}">${buy ? "B" : "S"}${g.n > 1 ? `<span class="n">${g.n}</span>` : ""}</span>`;
+        rawPins.push({ left: left, top: top, buy: buy, g: g, n: g.n || 1 });
+      });
+      // v80 — 좁은 차트에서 내 체결 타점(B/S)이 서로 겹치지 않게 배치한다.
+      //   약 13px(폭 4.4% · 높이 7.5%) 안에 들어오면: 같은 방향은 개수(n)로 합치고,
+      //   반대 방향은 위/아래로 비켜 놓는다(자리가 없으면 합친다).
+      const PIN_W_PCT = 4.4, PIN_H_PCT = 7.5;
+      const placedPins = [];
+      const pinHit = (l, t) => placedPins.some(p => Math.abs(p.left - l) < PIN_W_PCT && Math.abs(p.top - t) < PIN_H_PCT);
+      rawPins.forEach(rp => {
+        const near = placedPins.find(p => Math.abs(p.left - rp.left) < PIN_W_PCT && Math.abs(p.top - rp.top) < PIN_H_PCT);
+        if (near) {
+          if (near.buy === rp.buy) { near.n += rp.n; return; }
+          const shift = [rp.top - 9, rp.top + 9, rp.top - 18, rp.top + 18].filter(t => t > 4 && t < 96).find(t => !pinHit(rp.left, t));
+          if (shift == null) { near.n += rp.n; return; }
+          rp.top = shift;
+        }
+        placedPins.push(rp);
+      });
+      placedPins.forEach(p => {
+        const g2 = Object.assign({}, p.g, { n: p.n });
+        pinHtml += `<span class="cs-pin ${p.buy ? "is-buy" : "is-sell"}" style="left:${p.left.toFixed(2)}%;top:${p.top.toFixed(2)}%" title="${escHtml(csMarkTip(g2))}">${p.buy ? "B" : "S"}${p.n > 1 ? `<span class="n">${p.n}</span>` : ""}</span>`;
       });
       const yPct = v => ((Y(v) / CS_H) * 100).toFixed(2);
       const lastBar = bars[n - 1];
