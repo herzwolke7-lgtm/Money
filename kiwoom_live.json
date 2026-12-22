@@ -1048,7 +1048,7 @@
     "kiwoom_isa":  {
                        "tot_prft_rt":  1.84,
                        "ord_alow_krw":  0,
-                       "total_est_krw":  102300,
+                       "total_est_krw":  102295,
                        "stocks":  [
                                       {
                                           "pl":  800,
@@ -1060,13 +1060,13 @@
                                           "rt":  4.66
                                       },
                                       {
-                                          "pl":  835,
+                                          "pl":  840,
                                           "name":  "TIGER 미국S\u0026P500",
                                           "qty":  1,
                                           "avg":  23600,
-                                          "evlt":  24435,
-                                          "cur":  24435,
-                                          "rt":  3.54
+                                          "evlt":  24440,
+                                          "cur":  24440,
+                                          "rt":  3.56
                                       },
                                       {
                                           "pl":  1235,
@@ -1078,13 +1078,13 @@
                                           "rt":  5.26
                                       },
                                       {
-                                          "pl":  -870,
+                                          "pl":  -875,
                                           "name":  "ACE KRX금현물",
                                           "qty":  1,
                                           "avg":  22550,
-                                          "evlt":  21680,
-                                          "cur":  21680,
-                                          "rt":  -3.86
+                                          "evlt":  21675,
+                                          "cur":  21675,
+                                          "rt":  -3.88
                                       },
                                       {
                                           "pl":  -155,
@@ -5718,27 +5718,27 @@
                    ],
     "kw_total_realized_pl":  -485817,
     "kiwoom":  {
-                   "tot_prft_rt":  -1.07,
+                   "tot_prft_rt":  -1.42,
                    "ord_alow_krw":  0,
-                   "total_est_krw":  6559067,
+                   "total_est_krw":  6559037,
                    "stocks":  [
                                   {
-                                      "pl":  10356,
+                                      "pl":  -152,
                                       "name":  "*삼미금속",
-                                      "qty":  96,
-                                      "avg":  10467,
-                                      "evlt":  1017600,
-                                      "cur":  10600,
-                                      "rt":  1.03
+                                      "qty":  1,
+                                      "avg":  10691,
+                                      "evlt":  10560,
+                                      "cur":  10560,
+                                      "rt":  -1.42
                                   }
                               ],
                    "cash_krw":  5777979,
                    "d2_deposit_krw":  6553953,
-                   "tot_pur_krw":  1026290,
-                   "tot_evlt_krw":  1017600,
+                   "tot_pur_krw":  10691,
+                   "tot_evlt_krw":  10560,
                    "account":  "5280-4774",
                    "deposit_krw":  5777979,
-                   "tot_pl_krw":  -11025
+                   "tot_pl_krw":  -152
                },
     "trades":  [
                    {
