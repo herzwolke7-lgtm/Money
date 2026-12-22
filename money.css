@@ -7257,3 +7257,32 @@ html.v50-lock, html.v50-lock body { overflow: hidden !important; overscroll-beha
 @media (max-width: 639px) {
   .hold-grid .h-day { flex: 0 0 100%; width: max-content; max-width: 100%; }
 }
+
+/* ══ v80 — 신용매매 뱃지 · 종목 상세 시트 신용 블록 · 계좌 신용 안내 ═════════ */
+.h-cred {
+  display: inline-block; margin-left: 5px; padding: 0 5px; border-radius: 4px;
+  font-style: normal; font-size: 10px; font-weight: 600; line-height: 15px; vertical-align: 1px;
+  background: color-mix(in srgb, #E8A317 15%, transparent); color: #946100; white-space: nowrap;
+}
+.h-cred.is-est { background: var(--sunken); color: var(--ink-3); }
+[data-theme="dark"] .h-cred { background: rgba(232, 163, 23, 0.16); color: #F0BE5C; }
+[data-theme="dark"] .h-cred.is-est { background: rgba(255, 255, 255, 0.07); color: var(--ink-3); }
+.hero-cred { word-break: keep-all; line-height: 1.55; }
+.hero-cred b { color: var(--ink-2); font-weight: 600; }
+.hero-cred-note { color: var(--ink-4); }
+.sh-credit {
+  margin-top: 12px; padding: 12px 14px; border: 1px solid var(--line-2);
+  border-radius: var(--r-inner); background: var(--sunken);
+}
+.sh-credit .sh-block-head { margin-bottom: 8px; }
+.sh-cred-rows { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.sh-cred-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 12.5px; }
+.sh-cred-row .k { color: var(--ink-3); flex: 0 0 auto; }
+.sh-cred-row b { font-weight: 600; color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; word-break: keep-all; }
+.sh-cred-row .s { font-weight: 500; color: var(--ink-4); font-size: 11px; }
+.sh-cred-bar {
+  height: 6px; border-radius: 999px; overflow: hidden; margin-top: 10px;
+  background: color-mix(in srgb, #E8A317 22%, transparent);
+}
+.sh-cred-bar i { display: block; height: 100%; background: #E8A317; border-radius: 999px; }
+.sh-cred-note { margin-top: 8px; font-size: 11.5px; line-height: 1.55; color: var(--ink-3); word-break: keep-all; }

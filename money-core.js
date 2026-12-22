@@ -303,6 +303,101 @@
     return out;
   };
 
+  /* ── v80 — 종목명·종목코드·신용매매 공통 규칙 ─────────────────────────
+     키움 잔고의 종목명(stk_nm)은 신용·미수 종목에 '*' 접두사가 붙는다(*삼미금속).
+     화면·시세·집계는 '*'를 뗀 이름으로 맞추고, PC 동기화(kiwoom_sync.ps1 v80)가
+     종목별 code·credit(crd_tp·crd_loan_dt 등)과 계좌 credit_summary를 올려 주면 그대로 보여 준다.
+     신용 필드가 아직 없을 때는 주식 + 현금 − 추정자산 차이로 계좌 단위
+     '신용/미수 차감(추정)'만 정직하게 표시한다 — 대출일·만기는 지어내지 않는다. */
+  MC.normStockName = function (name) { return String(name == null ? "" : name).replace(/\*/g, "").trim(); };
+  MC.numVal = function (v) {
+    if (v == null) return 0;
+    var n = Number(String(v).replace(/[,\s원%]/g, ""));
+    return isFinite(n) ? n : 0;
+  };
+  MC.normStockCode = function (c) {
+    return String(c == null ? "" : c).trim().toUpperCase().replace(/^A(?=[0-9A-Z]{6}$)/, "");
+  };
+  function mcYmd(v) {
+    var s = String(v == null ? "" : v).replace(/[^0-9]/g, "");
+    if (s.length === 8) return s.slice(0, 4) + "." + s.slice(4, 6) + "." + s.slice(6, 8);
+    return "";
+  }
+  var MC_CREDIT_LABELS = { "00": "현금잔고", "01": "유통융자", "02": "자기대주", "03": "자기융자", "04": "유통대주" };
+
+  /* 종목별 credit 객체(또는 펼쳐진 crd_* 필드) → 표준 형태. 값이 없으면 isCredit=false. */
+  MC.creditOf = function (stock) {
+    var raw = (stock && (stock.credit || stock.credit_info)) || null;
+    if (!raw && stock && typeof stock === "object") {
+      var loose = {};
+      Object.keys(stock).forEach(function (k) {
+        if (/^(crd_|loan_|grnt_|exp_dt|expr_dt|mat_dt|maturity|due_dt)/i.test(k)) loose[k] = stock[k];
+      });
+      if (Object.keys(loose).length) raw = loose;
+    }
+    if (!raw || typeof raw !== "object") {
+      return { isCredit: false, label: "", crdTp: "", loanDate: "", expiryDate: "", loanAmt: 0, collateralPct: 0, raw: null };
+    }
+    var get = function (re) {
+      var hit = null;
+      Object.keys(raw).forEach(function (k) { if (hit == null && re.test(k)) hit = raw[k]; });
+      return hit;
+    };
+    var crdTp = String(get(/^crd_tp$/i) || "").trim();
+    var crdNm = String(get(/^crd_tp_nm$/i) || "").trim();
+    var loanDate = mcYmd(get(/loan.*dt|loan.*date|대출일/i));
+    var expiryDate = mcYmd(get(/exp.*dt|expr_dt|mat.*dt|maturity|due.*dt|만기/i));
+    var collateralPct = MC.numVal(get(/grnt.*rt|grnt.*ratio|담보.*율|담보.*비율/i));
+    var loanAmt = 0;
+    ["crd_amt", "loan_amt", "loan_bal", "crd_bal", "crd_loan_amt", "grnt_loan_amt", "dpst_grnt_use_amt_amt", "crd_grnt_amt"].forEach(function (k) {
+      if (!loanAmt && raw[k] != null) loanAmt = MC.numVal(raw[k]);
+    });
+    if (!loanAmt) {
+      Object.keys(raw).forEach(function (k) {
+        if (loanAmt) return;
+        if (/(crd|loan|grnt).*(amt|bal|sum)/i.test(k) && !/(rt|pct|rate|ratio|qty)/i.test(k)) loanAmt = MC.numVal(raw[k]);
+      });
+    }
+    var isCash = crdTp === "00" || /현금/.test(crdNm);
+    var isCredit = !isCash && (!!crdTp || !!crdNm || !!loanDate || !!expiryDate || loanAmt > 0 || collateralPct > 0);
+    var label = crdNm || MC_CREDIT_LABELS[crdTp] || (crdTp ? "신용(" + crdTp + ")" : (isCredit ? "신용" : ""));
+    return { isCredit: isCredit, label: label, crdTp: crdTp, loanDate: loanDate || "", expiryDate: expiryDate || "", loanAmt: loanAmt || 0, collateralPct: collateralPct || 0, raw: raw };
+  };
+
+  /* 계좌 단위 신용 해석 — 명시 필드(credit_summary)가 있으면 실제 값, 없으면
+     주식평가 + 현금 − 추정예탁자산 > 10,000원일 때만 '추정'으로. */
+  MC.acctCredit = function (acct) {
+    var empty = { kind: "none", amount: 0, gap: 0, loan: 0, unpaid: 0, interestUnpaid: 0, collateralPct: 0, gross: 0, ownPct: 100, creditPct: 0, label: "", raw: null };
+    if (!acct || typeof acct !== "object") return empty;
+    var evlt = MC.numVal(acct.tot_evlt_krw);
+    var cash = MC.numVal(acct.cash_krw != null ? acct.cash_krw : acct.deposit_krw);
+    var est = MC.numVal(acct.total_est_krw);
+    var gap = (est > 0) ? Math.max(0, Math.round(evlt + cash - est)) : 0;
+    var cs = (acct.credit_summary && typeof acct.credit_summary === "object") ? acct.credit_summary : null;
+    var pick = function (keys) {
+      if (!cs) return 0;
+      for (var i = 0; i < keys.length; i++) {
+        if (cs[keys[i]] != null) {
+          var v = MC.numVal(cs[keys[i]]);
+          if (v > 0) return v;
+        }
+      }
+      return 0;
+    };
+    var loan = pick(["tot_crd_loan_amt", "tot_loan_amt", "loan_sum", "nrpy_loan", "crd_loan_tot", "crd_loan_ls_tot", "loan_amt", "crd_amt", "loan_bal", "grnt_loan_amt", "dpst_grnt_use_amt_amt"]);
+    var unpaid = pick(["ch_uncla_tot", "ch_uncla", "uncl_stk_amt"]);
+    var interest = pick(["crd_int_npay", "int_npay_amt_tot", "ch_uncla_dlfe"]);
+    var coll = cs ? MC.numVal(cs.crd_grnt_rt != null ? cs.crd_grnt_rt : (cs.grnt_rt != null ? cs.grnt_rt : 0)) : 0;
+    var explicit = loan > 0 ? loan : (unpaid > 0 ? unpaid : 0);
+    var kind = explicit > 0 ? "explicit" : (gap > 10000 ? "estimated" : "none");
+    var amount = explicit > 0 ? explicit : (kind === "estimated" ? gap : 0);
+    var gross = evlt + cash;
+    var creditPct = (amount > 0 && gross > 0) ? Math.min(100, (amount / gross) * 100) : 0;
+    var ownPct = 100 - creditPct;
+    var label = kind === "explicit" ? (loan > 0 ? "신용융자" : "미수금") : (kind === "estimated" ? "신용/미수 차감(추정)" : "");
+    return { kind: kind, amount: Math.round(amount), gap: gap, loan: Math.round(loan), unpaid: Math.round(unpaid), interestUnpaid: Math.round(interest), collateralPct: coll, gross: Math.round(gross), ownPct: ownPct, creditPct: creditPct, label: label, raw: cs };
+  };
+
   /* ── 테마 상태 — 한 키로 통일 (기존 money.theme → money-theme 이전) ──── */
   MC.THEME_KEY = "money-theme";
   MC.THEME_LEGACY = ["money.theme"];

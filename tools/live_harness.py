@@ -1880,6 +1880,177 @@ class Runner:
             self.fail(f"[edge:notification_dedupe] 예외: {str(e)[:160]}")
 
 
+    # ══════════════════════════════════════════════════════════════
+    #  v80 — *삼미금속 종목코드 매핑·신용매매 UI (모킹 2케이스: 추정 / 실제 credit)
+    # ══════════════════════════════════════════════════════════════
+    def run_credit_checks(self, browser):
+        try:
+            data = json.loads(fetch(self.base, "data.json?t=%d" % int(time.time() * 1000)))
+        except Exception as e:
+            self.fail(f"[credit] data.json 조회 실패: {str(e)[:120]}")
+            return
+        stale = json.dumps({"updated_at": "2020-01-01 00:00", "kiwoom": {"stocks": []}, "kiwoom_isa": {"stocks": []}})
+        empty_series = json.dumps({"updated_at": "2020-01-01 00:00", "snapshots": [], "trades": [],
+                                   "kw_cash_series": [], "kw_live_series": [], "kw_isa_live_series": []})
+        quote = {"ok": True, "ts": int(time.time() * 1000),
+                 "quotes": {"012210": {"price": 10700, "diff": 200, "pct": 1.9, "open": 10500, "high": 10800,
+                                       "low": 10300, "volume": 1234567, "name": "삼미금속", "marketStatus": "OPEN",
+                                       "tradedAt": "2026-12-22T10:50:00+09:00"}},
+                 "indices": {"USDKRW": {"price": 1332.56, "diff": 5.2, "pct": 0.39, "high": 1400, "low": 1300}},
+                 "fx": {"price": 1332.56, "diff": 5.2, "pct": 0.39}, "us": {}, "us_session": None, "charts": {}}
+        quote_s = json.dumps(quote, ensure_ascii=False)
+        empty_ok = json.dumps({"ok": True, "quotes": {}, "indices": {}, "charts": {}, "us": {}})
+
+        def build_payload(explicit=False):
+            d = json.loads(json.dumps(data))
+            L = d.setdefault("latest", {})
+            kw = L.setdefault("kiwoom", {})
+            st = {"name": "*삼미금속", "qty": 927, "avg": 10474, "cur": 10700, "evlt": 9918900, "pl": 186063, "rt": 1.92}
+            kw.update({"total_est_krw": 6488880, "tot_pur_krw": 9710070, "tot_evlt_krw": 9918900, "tot_pl_krw": 186063,
+                       "tot_prft_rt": 1.92, "deposit_krw": 5777979, "d2_deposit_krw": 1455583, "ord_alow_krw": 0,
+                       "cash_krw": 5777979})
+            kw.pop("credit_summary", None)
+            if explicit:
+                st["code"] = "012210"
+                st["credit"] = {"crd_tp": "03", "crd_tp_nm": "자기융자", "crd_loan_dt": "20261218",
+                                "loan_amt": "00000005000000"}
+                kw["credit_summary"] = {"tot_crd_loan_amt": "00000009000000", "tot_loan_amt": "00000009000000",
+                                        "crd_grnt_rt": "45.00", "crd_int_npay": "00000000012340"}
+            kw["stocks"] = [st]
+            return d
+
+        for tag, explicit in (("estimated", False), ("explicit", True)):
+            payload_s = json.dumps(build_payload(explicit), ensure_ascii=False)
+            ctx = browser.new_context(viewport={"width": 1440, "height": 900}, timezone_id="Asia/Seoul", locale="ko-KR")
+
+            def handler(route):
+                u = route.request.url
+                try:
+                    if "kr-stock-quote.money-quotes.workers.dev" in u:
+                        if any(k in u for k in ("charts=", "candles=", "chart=", "supply=", "leaders=", "heatmap=",
+                                                "news=", "search=", "orderbook=", "info=")):
+                            route.fulfill(status=200, body=empty_ok, content_type="application/json")
+                            return
+                        route.fulfill(status=200, body=quote_s, content_type="application/json")
+                        return
+                    if "okx.com" in u or "yahoo" in u or "deribit" in u:
+                        route.abort("failed")
+                        return
+                    if u.startswith(self.base):
+                        p = u.split("?", 1)[0]
+                        if p.endswith("/data.json"):
+                            route.fulfill(status=200, body=payload_s, content_type="application/json"); return
+                        if p.endswith("/kiwoom_live.json"):
+                            route.fulfill(status=200, body=stale, content_type="application/json"); return
+                        if p.endswith("/data-series.json"):
+                            route.fulfill(status=200, body=empty_series, content_type="application/json"); return
+                        if p.endswith("/data-archive.json"):
+                            route.fulfill(status=200, body="{}", content_type="application/json"); return
+                        route.continue_()
+                        return
+                    if u.startswith("https://raw.githubusercontent.com/"):
+                        fn = u.split("/Money/main/")[-1].split("?")[0]
+                        if fn == "data.json":
+                            route.fulfill(status=200, body=payload_s, content_type="application/json"); return
+                        if fn == "kiwoom_live.json":
+                            route.fulfill(status=200, body=stale, content_type="application/json"); return
+                        if fn == "data-series.json":
+                            route.fulfill(status=200, body=empty_series, content_type="application/json"); return
+                        if fn == "data-archive.json":
+                            route.fulfill(status=200, body="{}", content_type="application/json"); return
+                        route.continue_()
+                        return
+                    route.abort("failed")
+                except Exception:
+                    try: route.abort("failed")
+                    except Exception: pass
+
+            ctx.route("**/*", handler)
+            try:
+                # ── index ──
+                pg = ctx.new_page(); errs = []
+                pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
+                pg.goto(self.base, wait_until="load", timeout=45000)
+                self.wait_fn(pg, "()=>!!(document.querySelector('#kiwoomCard .holding-row') && document.querySelector('#kiwoomCard .h-day'))", 18000)
+                pg.wait_for_timeout(500)
+                rowtxt = pg.evaluate("()=>{const e=document.querySelector('#kiwoomCard .holding-row'); return e?e.innerText.replace(/\\s+/g,' '):'';}")
+                if "삼미금속" not in rowtxt:
+                    self.fail(f"[credit:{tag}] index 삼미금속 행 없음: {rowtxt[:80]}")
+                if explicit and ("신용" not in rowtxt or "신용 추정" in rowtxt):
+                    self.fail(f"[credit:{tag}] index 신용 뱃지 이상: {rowtxt[:120]}")
+                if not explicit and "신용 추정" not in rowtxt:
+                    self.fail(f"[credit:{tag}] index 신용 추정 뱃지 없음: {rowtxt[:120]}")
+                has_day = pg.evaluate("()=>!!document.querySelector('#kiwoomCard .holding-row .h-day')")
+                if not has_day:
+                    self.fail(f"[credit:{tag}] index 삼미금속 시세 등락 칩 없음(코드 012210 매핑 실패)")
+                pg.evaluate("()=>{const e=document.querySelector('#kiwoomCard .holding-row'); if(e) e.click();}")
+                pg.wait_for_timeout(1600)
+                sheet = pg.evaluate("()=>{const s=document.getElementById('stockSheet'); return s?s.innerText.replace(/\\s+/g,' '):'';}")
+                code_in_sheet = ("012210" in sheet)
+                if not code_in_sheet:
+                    self.fail(f"[credit:{tag}] index 시트에 종목코드 012210 없음: {sheet[:100]}")
+                if explicit:
+                    for needle in ["자기융자", "2026.12.18", "5,000,000원", "신용융자", "9,000,000원", "내 돈 vs 신용", "45.00%"]:
+                        if needle not in sheet:
+                            self.fail(f"[credit:{tag}] index 시트 '{needle}' 누락: {sheet[:160]}")
+                    if "만기일" in sheet:
+                        self.fail(f"[credit:{tag}] index 시트에 응답에 없는 만기일을 생성함")
+                else:
+                    for needle in ["신용/미수 차감(추정)", "9,207,999원", "내 돈 vs 신용", "대출일·만기는 확인되지 않았습니다"]:
+                        if needle not in sheet:
+                            self.fail(f"[credit:{tag}] index 시트 '{needle}' 누락: {sheet[:160]}")
+                    if "대출일 20" in sheet or "만기일 20" in sheet:
+                        self.fail(f"[credit:{tag}] index 시트에 없는 대출일/만기를 생성함")
+                if errs:
+                    self.fail(f"[credit:{tag}] index pageerror: {errs[:2]}")
+                self.shot(pg, f"v80_credit_{tag}_index")
+                pg.close()
+
+                # ── dashboard ──
+                pg = ctx.new_page(); errs2 = []
+                pg.on("pageerror", lambda e: errs2.append(str(e)[:200]))
+                pg.goto(self.base + "dashboard.html", wait_until="load", timeout=45000)
+                self.wait_fn(pg, "()=>document.querySelectorAll('#rows .row[data-code]').length>0", 18000)
+                pg.wait_for_timeout(800)
+                dr = pg.evaluate("()=>{const e=document.querySelector('#rows .row[data-code=\"012210\"]'); return e?e.innerText.replace(/\\s+/g,' '):'';}")
+                if not dr:
+                    self.fail(f"[credit:{tag}] dashboard 012210 행 없음(코드 매핑 실패)")
+                elif explicit and "신용" not in dr:
+                    self.fail(f"[credit:{tag}] dashboard 신용 뱃지 없음: {dr[:120]}")
+                elif (not explicit) and "신용 추정" not in dr:
+                    self.fail(f"[credit:{tag}] dashboard 신용 추정 뱃지 없음: {dr[:120]}")
+                bkc = pg.evaluate("()=>{const e=document.getElementById('bkCred'); return e && !e.hidden ? e.innerText.replace(/\\s+/g,' ') : '';}")
+                if explicit:
+                    if "신용융자 9,000,000원" not in bkc:
+                        self.fail(f"[credit:{tag}] dashboard bkCred 실제 신용융자 누락: {bkc[:120]}")
+                else:
+                    if "신용/미수 차감(추정) 약 9,207,999원" not in bkc:
+                        self.fail(f"[credit:{tag}] dashboard bkCred 추정 금액 불일치: {bkc[:120]}")
+                pg.evaluate("()=>{const e=document.querySelector('#rows .row[data-code=\"012210\"]'); if(e) e.click();}")
+                pg.wait_for_timeout(700)
+                insp = pg.evaluate("()=>{const e=document.getElementById('insp'); return e?e.innerText.replace(/\\s+/g,' '):'';}")
+                if explicit:
+                    for needle in ["자기융자 (03)", "대출일", "2026.12.18", "종목 융자금", "신용융자 (실제)", "9,000,000원", "내 돈 vs 신용"]:
+                        if needle not in insp:
+                            self.fail(f"[credit:{tag}] dashboard 인스펙터 '{needle}' 누락: {insp[:160]}")
+                    if "만기일" in insp:
+                        self.fail(f"[credit:{tag}] dashboard 인스펙터에 없는 만기일 생성")
+                else:
+                    for needle in ["신용/미수 차감(추정)", "약 9,207,999원", "내 돈 vs 신용"]:
+                        if needle not in insp:
+                            self.fail(f"[credit:{tag}] dashboard 인스펙터 '{needle}' 누락: {insp[:160]}")
+                    if "대출일 20" in insp or "만기일 20" in insp:
+                        self.fail(f"[credit:{tag}] dashboard 인스펙터에 없는 대출일/만기 생성")
+                if errs2:
+                    self.fail(f"[credit:{tag}] dashboard pageerror: {errs2[:2]}")
+                self.shot(pg, f"v80_credit_{tag}_dashboard")
+                self.checks.append(f"[credit:{tag}] index/dashboard: 012210 매핑·{'실제 credit' if explicit else '신용/미수 차감(추정)'} 표시 OK")
+                pg.close()
+            except Exception as e:
+                self.fail(f"[credit:{tag}] 예외: {str(e)[:160]}")
+            ctx.close()
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--url", default=BASE_URL)
@@ -1914,6 +2085,10 @@ def main():
                 runner.run_edge_mocks(browser)
             except Exception as e:
                 runner.fail(f"[edge] 엣지케이스 모킹 실행 예외: {str(e)[:200]}")
+            try:
+                runner.run_credit_checks(browser)
+            except Exception as e:
+                runner.fail(f"[credit] 신용·종목코드 모킹 실행 예외: {str(e)[:200]}")
         browser.close()
 
     for c in runner.checks:
@@ -1926,7 +2101,7 @@ def main():
             print("FAIL:", f)
         print(f"VERDICT: DO-NOT-SHIP ({len(runner.failures)} failures)")
         return 1
-    print("VERDICT: SHIP (0 failures · static/SW · 6 viewports × index+dashboard · tabs/계좌/기간/차트/모달/팔레트/수치/1원산식 · v77 오늘 자산추이 09:00 실측·끝값 1원·data-series 병합·입출금 마커 0겹침 · v75 CLS=0/들썩 0px/롱태스크 0 · v79 DOM 겹침 전수 0·겹침 스트레스 6뷰·엣지케이스 17종)")
+    print("VERDICT: SHIP (0 failures · static/SW · 6 viewports × index+dashboard · tabs/계좌/기간/차트/모달/팔레트/수치/1원산식 · v77 오늘 자산추이 09:00 실측·끝값 1원·data-series 병합·입출금 마커 0겹침 · v75 CLS=0/들썩 0px/롱태스크 0 · v79 DOM 겹침 전수 0·겹침 스트레스 6뷰·엣지케이스 17종 · v80 *삼미금속 012210 코드·신용매매(추정/실제) 모킹 검증)")
     return 0
 
 

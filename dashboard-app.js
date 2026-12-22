@@ -11,6 +11,7 @@
 
   var W = "https://kr-stock-quote.money-quotes.workers.dev";
   var CODES = {
+    "삼미금속": "012210",
     "나노신소재": "121600", "에이비엘바이오": "298380", "샌즈랩": "411080",
     "TIGER 미국S&P500": "360750", "KODEX 미국나스닥100": "379810",
     "ACE KRX금현물": "411060", "SOL 미국배당다우존스": "446720",
@@ -52,13 +53,22 @@
         });
       });
     }
+    // v80 — PC 신용 동기화(kiwoom_live.json)의 종목별 code 도 본다(실시간 파일이 data.json 보다 새로울 때).
+    if (!out) {
+      var KWl = S.KW || {};
+      ["kiwoom", "kiwoom_isa"].forEach(function (k) {
+        ((KWl[k] || {}).stocks || []).forEach(function (st) {
+          if (!out && normName(st.name) === nn && st.code) out = String(MC.normStockCode(st.code));
+        });
+      });
+    }
     if (out) CODES[name] = out;
     return out;
   }
 
   var S = {
     payload: null, KW: null, GP: null, SEO: null, NOTES: null, LOT: null,
-    hold: [], rows: [], byAcct: {}, base: {}, quotes: {}, us: {}, idx: {}, fx: null,
+    hold: [], rows: [], byAcct: {}, base: {}, quotes: {}, us: {}, idx: {}, fx: null, creditAcct: {},
     okx: { px: 0, bars: null }, mode: "asset", rng: "today", sel: null, filter: "all", mkt: "all",
     candleCache: {}, tot: 0, totBase: 0, totLive: 0, holdSum: 0, stockPl: 0,
     prevPx: {}, chartSig: "", feedTimer: null, rz: null, ro: null,
@@ -77,6 +87,19 @@
 
   function n0(v) { var n = Number(v); return isFinite(n) ? n : 0; }
 
+  /* v80 — 보유 행 신용 뱃지: 실제 credit 필드 → '신용', 없어도 키움 '*' 종목이 계좌 신용 추정 대상이면 '신용 추정' */
+  function credBadgeHtml(h) {
+    var c = MC.creditOf(h);
+    var ac = (S.creditAcct || {})[h.acct] || { kind: "none" };
+    var est = !c.isCredit && h.acct === "kiwoom" && ac.kind !== "none" && /^\*/.test(String(h.name || ""));
+    if (!c.isCredit && !est) return "";
+    if (c.isCredit) {
+      var tip = "신용매매" + (c.label ? " · " + c.label : "") + (c.crdTp ? " (" + c.crdTp + ")" : "") + (c.loanDate ? " · 대출일 " + c.loanDate : "") + (c.expiryDate ? " · 만기 " + c.expiryDate : "") + (c.loanAmt > 0 ? " · 융자금 " + f0(c.loanAmt) + "원" : "");
+      return '<b class="cred-b" title="' + esc(tip) + '">신용</b>';
+    }
+    return '<b class="cred-b is-est" title="' + esc("키움 '*' 표시 종목 · 계좌 " + ac.label + " 약 " + f0(ac.amount) + "원 (신용 상세 필드 수신 전 추정)") + '">신용 추정</b>';
+  }
+
   /* ── 매도비용(수수료+거래세) 모델 — index.html 과 같은 식 — 2026-12-17 ─────
      평가손익 = '지금 팔면 실현되는 손익' — 매도 수수료·거래세를 뺀 순액.
        키움 일반 국내주식 : 증권거래세 0.05% + 농특세 0.15% + 매도수수료 0.015% = 0.215%
@@ -87,7 +110,7 @@
      키움 API 는 평가손익에 매도비용을 이미 넣어 준다(내재 ~0.23%) — 기준가에서는 원본 pl 을 그대로. */
   /* 매도비용률·순손익·수익률·포맷 산식은 money-core.js 한 벌만 쓴다(index.html 과 공유). */
   var MC = window.MoneyCore;
-  if (MC) MC.__VER = "79";   // v79 — dashboard 도 버전을 들고 있다(sw.js·HTML ?v=79 과 함께 올린다)
+  if (MC) MC.__VER = "80";   // v80 — dashboard 도 버전을 들고 있다(sw.js·HTML ?v=80 과 함께 올린다)
   var FEE = MC.FEE;
   var ETF_NAME = MC.ETF_NAME;
   function feeRateOf(acct, name) { return MC.feeRateOf(acct, name); }
@@ -193,7 +216,8 @@
       var acct = k === "kiwoom" ? "kiwoom" : "isa";
       holdStocks(k).forEach(function (s) {
         var nm = String(s.name || ""), cleanNm = nm.replace(/^\*/, "");
-        hold.push({ acct: acct, name: nm, code: CODES[nm] || CODES[cleanNm] || "",
+        hold.push({ acct: acct, name: nm, code: CODES[nm] || CODES[cleanNm] || (s.code ? String(MC.normStockCode(s.code)) : ""),
+          credit: s.credit || null,
           qty: n0(s.qty), avg: n0(s.avg), cur: n0(s.cur), pl0: n0(s.pl),
           evlt0: n0(s.evlt) || Math.round(n0(s.cur) * n0(s.qty)) });
       });
@@ -239,10 +263,14 @@
     });
     S.totBase = 0;
     ORD.forEach(function (k) { S.totBase += S.base[k]; });
-    // B15 — CODES 하드코딩에 없는 종목은 젠포트 표·data.json 코드로 폴백
+    // B15 — CODES 하드코딩에 없는 종목은 젠포트 표·data.json·kiwoom_live 코드로 폴백(v80)
     hold.forEach(function (h) {
       if (!h.code && !h.us) { var cc = gpCode(h.name); if (cc) h.code = cc; else h.nocode = true; }
     });
+    // v80 — 계좌 단위 신용(명시 credit_summary → 실제, 없으면 주식+현금−추정자산 > 1만원 → 추정)
+    var _kwLiveAcct = (S.liveOn && S.liveOn.kiwoom) ? ((S.KW || {}).kiwoom || {}) : (((S.payload || {}).latest || {}).kiwoom || {});
+    var _isaLiveAcct = (S.liveOn && S.liveOn.isa) ? ((S.KW || {}).kiwoom_isa || {}) : (((S.payload || {}).latest || {}).kiwoom_isa || {});
+    S.creditAcct = { kiwoom: MC.acctCredit(_kwLiveAcct), isa: MC.acctCredit(_isaLiveAcct) };
     hold.forEach(function (h, i) { h.ord = i; });   // '기본' 정렬 = 계좌 순서(키움→ISA→토스→미래)
     hold.sort(function (a, b) { return (b.cur * b.qty) - (a.cur * a.qty); });
     S.hold = hold;
@@ -502,8 +530,16 @@
       ap.className = "ap " + cls(t.pct);
       setTxt(rows[i].querySelector(".aw"), S.payload ? w.toFixed(1) + "%" : "\u2014");
       rows[i].querySelector(".bar i").style.width = w.toFixed(1) + "%";
-      rows[i].title = a.label + " " + mAmt(v) + "\uc6d0"
-        + (S.costLive && S.costLive[k] ? " · 매도비용·세금 " + mAmt(S.costLive[k]) + "\uc6d0 반영(정산 예상)" : "");
+      var costTip = "";
+      if (S.costLive && S.costLive[k]) {
+        var cac = (S.creditAcct || {})[k];
+        if (k === "kiwoom" && cac && cac.kind !== "none") {
+          costTip = " · " + cac.label + (cac.kind === "estimated" ? " 약 " : " ") + mAmt(cac.amount) + "\uc6d0 반영" + (cac.kind === "estimated" ? "(추정)" : "");
+        } else {
+          costTip = " · 매도비용·세금 " + mAmt(S.costLive[k]) + "\uc6d0 반영(정산 예상)";
+        }
+      }
+      rows[i].title = a.label + " " + mAmt(v) + "\uc6d0" + costTip;
     }
     var spec = "";
     ORD.forEach(function (k) {
@@ -529,6 +565,21 @@
     foot.textContent = (netCash < 0 ? "미수/차입 " + mSgn(netCash) : "순현금 " + mAmt(netCash))
       + " · 주식 " + mAmt(stock) + " · 코인 " + mAmt(coin) + (f ? " · " + ACCT[f].short + " 기준" : "");
     foot.title = "순현금(또는 미수/차입) + 주식 평가금 + 코인 = " + (f ? ACCT[f].label + " " : "") + "총자산 " + mAmt(tot) + "\uc6d0";
+    // v80 — 신용매매 계좌(키움 일반)는 별도 줄에 신용/미수 차감(실제 또는 추정)을 정직하게 적는다.
+    var bkCred = $id("bkCred");
+    if (bkCred) {
+      var cnote = "";
+      if (!f || f === "kiwoom") {
+        var ac = (S.creditAcct || {}).kiwoom;
+        if (ac && ac.kind !== "none") {
+          cnote = ac.label + (ac.kind === "estimated" ? " 약 " : " ") + mAmt(ac.amount) + "원"
+            + (ac.amount > 0 && ac.gross > 0 ? " · 내 돈 " + ac.ownPct.toFixed(1) + "% · 신용 " + ac.creditPct.toFixed(1) + "%" : "")
+            + (ac.kind === "estimated" ? " · 대출일·만기 미확인" : "")
+            + (f ? "" : " · 키움 일반");
+        }
+      }
+      if (cnote) { bkCred.hidden = false; bkCred.textContent = cnote; } else { bkCred.hidden = true; bkCred.textContent = ""; }
+    }
   }
   /* ── 우측 레일: 기간 성과 (차트 탭이 고른 기간의 숫자) ─────── */
   function paintPerf() {
@@ -807,16 +858,17 @@
       var tgt = tk.tgt || Math.round(avg * 1.07) || px || 1;
       var lo = Math.min(avg, px, tgt) * 0.995, hi = Math.max(avg, px, tgt) * 1.005;
       var at = function (v) { return Math.max(0, Math.min(100, (v - lo) / ((hi - lo) || 1) * 100)); };
+      var cb = credBadgeHtml(h);
       html += '<div class="row' + (S.sel === h.code ? " on" : "") + '" data-code="' + esc(h.code) + '">'
         + '<div class="dbar" style="width:' + w.toFixed(1) + '%"></div><div class="swp"></div>'
-        + '<div class="c nm"><span>' + esc(h.name) + '</span><s>' + esc(h.code || "코드없음") + "</s><em>" + esc(ACCT[h.acct].short) + "</em></div>"
+        + '<div class="c nm"><span>' + esc(h.name) + '</span><s>' + esc(h.code || "코드없음") + "</s><em>" + esc(ACCT[h.acct].short) + "</em>" + cb + "</div>"
         + '<div class="c av num">' + mAmt(h.avg) + "</div>"
         + '<div class="c px num">' + mAmt(h.px) + "</div>"
         + '<div class="c td num">' + (h.pct == null ? "—" : fp(h.pct, 2)) + "</div>"
         + '<div class="c rt num"><b class="' + cls(h.rt) + '">' + fp(h.rt, 2) + "</b><s>" + mSgn(h.pl) + "</s></div>"
         + '<div class="c ev num">' + mAmt(h.evlt) + "</div>"
         + '<div class="c wt num">' + wpct(w) + "%</div>"
-        + '<div class="mc1"><span class="mnm"><span>' + esc(h.name) + "</span><em>" + esc(ACCT[h.acct].short) + "</em><s>" + esc(h.code || "") + "</s></span>"
+        + '<div class="mc1"><span class="mnm"><span>' + esc(h.name) + "</span><em>" + esc(ACCT[h.acct].short) + "</em><s>" + esc(h.code || "") + "</s>" + cb + "</span>"
         +   '<b class="mpx num">' + mAmt(h.px) + '</b><span class="mtd ' + cls(h.pct == null ? h.rt : h.pct) + '">' + (h.pct == null ? fp(h.rt, 2) : fp(h.pct, 2)) + "</span></div>"
         + '<div class="mc2"><svg class="mspark" data-code="' + esc(h.code) + '" preserveAspectRatio="none"></svg>'
         +   '<div class="mprog"><i style="width:' + Math.abs(at(px) - at(avg)).toFixed(1) + "%;left:" + at(Math.min(avg, px)).toFixed(1) + '%"></i>'
@@ -3516,7 +3568,9 @@
     S.hold.forEach(function (h) {
       if (h.code !== code) return;
       if (!g) g = { code: code, name: String(h.name).replace(/^\*/, ""), acct: h.acct,
-        label: ACCT[h.acct].label, n: 0, qty: 0, w: 0, evlt: 0, px: 0, pct: null, chg: 0, us: !!h.us };
+        label: ACCT[h.acct].label, n: 0, qty: 0, w: 0, evlt: 0, px: 0, pct: null, chg: 0, us: !!h.us, accts: [], credits: [] };
+      if (g.accts.indexOf(h.acct) < 0) g.accts.push(h.acct);
+      if (h.credit) g.credits.push({ acct: h.acct, credit: MC.creditOf(h) });
       g.n++;
       g.qty += h.qty;
       g.w += n0(h.avg) * h.qty;
@@ -3759,6 +3813,22 @@
       if (!ptxt && normName(r["종목명"]) === normName(g.name)) ptxt = "젠포트 1번" + (r["최대보유일"] ? " · 최대보유 " + String(r["최대보유일"]).replace(/\./g, ".") : "");
     });
     if (ptxt) rows.push(["소속 포트", ptxt, ""]);
+    // v80 — 신용매매: 종목 credit 필드(실제) + 계좌 단위 신용(명시/추정). 없는 대출일·만기는 지어내지 않는다.
+    (g.credits || []).forEach(function (x) {
+      var c = x.credit; if (!c || !c.isCredit) return;
+      if (c.label) rows.push(["종목 신용구분", c.label + (c.crdTp ? " (" + c.crdTp + ")" : ""), ""]);
+      if (c.loanDate) rows.push(["대출일", c.loanDate, ""]);
+      if (c.expiryDate) rows.push(["만기일", c.expiryDate, ""]);
+      if (c.loanAmt > 0) rows.push(["종목 융자금", mAmt(c.loanAmt) + "원", ""]);
+      if (c.collateralPct > 0) rows.push(["담보비율", c.collateralPct.toFixed(2) + "%", ""]);
+    });
+    (g.accts || []).forEach(function (ak) {
+      var ac = (S.creditAcct || {})[ak]; if (!ac || ac.kind === "none") return;
+      rows.push([ac.label + (ac.kind === "explicit" ? " (실제)" : ""), (ac.kind === "estimated" ? "약 " : "") + mAmt(ac.amount) + "원", ""]);
+      if (ac.kind === "explicit" && ac.interestUnpaid > 0) rows.push(["신용이자 미납", mAmt(ac.interestUnpaid) + "원", ""]);
+      if (ac.collateralPct > 0) rows.push(["신용담보비율", ac.collateralPct.toFixed(2) + "%", ""]);
+      if (ac.amount > 0 && ac.gross > 0) rows.push(["내 돈 vs 신용", "내 돈 " + ac.ownPct.toFixed(1) + "% · 신용 " + ac.creditPct.toFixed(1) + "%", ""]);
+    });
     $id("inspRows").innerHTML = rows.map(function (r) {
       return '<div class="r"><span>' + r[0] + '</span><b class="' + r[2] + '">' + r[1] + "</b></div>";
     }).join("");
@@ -4081,7 +4151,8 @@
     var warnSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 9.5v5M12 17.5h.01"/></svg>';
     var warn = dead.length ? '<span class="warn">' + warnSvg + dead.join("·") + " 잔고 미수신</span>" : "";
     var dot = dead.length ? "" : '<span class="okdot"></span>';
-    bar.innerHTML = "<span>" + dot + "예수금(D+2) <b>" + mAmt(netCash) + '</b>원</span><span class="sepv"></span>'
+    var cashHead = netCash < 0 ? "미수/차입" : "예수금(D+2)";
+    bar.innerHTML = "<span>" + dot + cashHead + " <b>" + mAmt(netCash) + '</b>원</span><span class="sepv"></span>'
       + "<span>주식 <b>" + mAmt(stock) + '</b>원</span><span class="sepv"></span>'
       + "<span>코인 <b>" + mAmt(coin) + '</b>원</span><span class="sepv"></span>'
       + "<span>오늘 순수 수익 <b id=\"cbPl\" class=\"pl num\">—</b></span>" + warn;

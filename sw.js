@@ -78,8 +78,14 @@
  *    live_harness 에 DOM 겹침 전수 검사·겹침 스트레스·엣지케이스 16종 영구 추가.
  *    (overflow:hidden) 잘림이 v70 복원에서 빠져 차트 탭에서 '오늘 순수 수익'이 중간에 잘리던 버그 수리 +
  *    종목 차트 이평선 clipPath 중복 id(pclip 둘→pclipA/pclipB) v66 수정분 복원.
+ *  - v80: *삼미금속 '코드없음·정보없음' 수리 — 키움 동기화가 종목코드(stk_cd → 6자리)·신용 필드를 버리고
+ *    있어서(젠포트 점검일에는 코드 출처가 없어 시세·차트·수급·등락이 전부 빈칸이었다) PC 스크립트
+ *    kiwoom_sync.ps1 v80 이 code·credit(crd_tp·crd_loan_dt…)·credit_summary(총융자·현금미수·담보비율…)를
+ *    올리고, 두 화면의 코드맵에 삼미금속(012210)과 kiwoom_live 코드 폴백을 넣었다. 실제 credit 필드가
+ *    있으면 신용 뱃지·융자금·대출일/만기·내 돈 vs 신용 비중을, 아직 없으면 주식+현금−추정자산 차이(>1만원)로
+ *    '신용/미수 차감(추정)'만 정직하게 표시(대출일·만기 생성 안 함). 키움 일반의 '매도비용·세금' 오표기 수리.
  */
-const VERSION = "money-v79-nocache";
+const VERSION = "money-v80-nocache";
 
 self.addEventListener("install", (e) => {
   self.skipWaiting();

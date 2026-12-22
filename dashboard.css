@@ -1919,3 +1919,11 @@
   .cashbar>span,.app.view-all .cashbar>span{flex:0 1 auto}
   .cashbar .sepv,.app.view-all .cashbar .sepv{display:none}
 }
+
+  /* ══ v80 — 신용매매 뱃지 · 계좌북 신용 줄 ═══════════════════════════════ */
+  .row .cred-b { font-size:10px; font-weight:700; line-height:14px; padding:0 4px; border-radius:3px;
+    flex:0 0 auto; background:rgba(232,179,75,.16); color:var(--am); white-space:nowrap; font-family:var(--sans); }
+  .row .cred-b.is-est { background:var(--panel3); color:var(--tx3); }
+  .mc1 .mnm .cred-b { font-size:10.5px; margin-left:4px; }
+  .bkcred { font-size:11px; color:var(--am); font-family:var(--mono); padding-top:4px; line-height:1.45;
+    word-break:keep-all; overflow-wrap:anywhere; }

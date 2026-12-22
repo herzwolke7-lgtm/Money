@@ -1,5 +1,5 @@
     const MC = window.MoneyCore;   // 공통 코어(money-core.js)
-    MC.__VER = "79";               // v79 — sw.js VERSION(money-v79-nocache)·HTML ?v=79 과 함께 올린다(live_harness 정적 검사)
+    MC.__VER = "80";               // v80 — sw.js VERSION(money-v80-nocache)·HTML ?v=80 과 함께 올린다(live_harness 정적 검사)
 
     /* v75 — 1초·5초·OKX WS 틱이 숫자만 바꿀 때는 v50 후처리(postRender)를 부르지 않는다.
        (기존에는 textContent 변경이 portfolioView MutationObserver 를 깨워 초당 6회나
@@ -3049,8 +3049,8 @@
       return out;
     };
 
-    // 종목명 앞 '*'는 키움 표시(미수 등) — 시세를 붙일 때는 떼고 본다(*나노신소재도 같은 종목·같은 코드)
-    function qtNorm(s) { return String(s || "").replace(/^\*/, "").replace(/[\s()]/g, "").toUpperCase(); }
+    // 종목명 앞 '*'는 키움 표시(신용·미수 등) — 시세를 붙일 때는 떼고 본다(*삼미금속 → 삼미금속)
+    function qtNorm(s) { return String(s || "").replace(/\*/g, "").replace(/[\s()]/g, "").toUpperCase(); }
     function qtNum(v) { const n = Number(String(v == null ? "" : v).replace(/[,\s원]/g, "")); return Number.isFinite(n) ? n : 0; }
     function qtClock(ms) {
       const d = new Date(ms || Date.now());
@@ -3063,7 +3063,7 @@
     }
     // 종목코드를 어디서도 못 찾았을 때만 쓰는 최소 사전 — 젠포트 동기화·토스 코드가 늘 우선한다.
     const QT_STATIC_CODES = {
-      "현대약품": "004310", "이랜시스": "264850", "삼현": "437730",
+      "삼미금속": "012210", "현대약품": "004310", "이랜시스": "264850", "삼현": "437730",
       "PLUS글로벌휴머노이드로봇액티브": "0035T0", "TIGER미국S&P500": "360750",
       "KODEX미국나스닥100": "379810", "SOL미국배당다우존스": "446720",
       "ACEKRX금현물": "411060", "TIGER미국배당다우존스트겟데일리커버드콜": "0008S0",
@@ -3113,6 +3113,13 @@
       ((tossTarget && Array.isArray(tossTarget.items)) ? tossTarget.items : []).forEach(it => {
         if (!it) return;
         want(add(it.name, it.code) || qtCodeClean(it.code));
+      });
+      // v80 — 키움 잔고(kiwoom_live·data.json)에 종목코드가 올라오면(PC 스크립트 v80+) 그 코드를 쓴다.
+      ["kiwoom", "kiwoom_isa"].forEach(k => {
+        const a = payload && payload.latest && payload.latest[k];
+        ((a && a.stocks) || []).forEach(s => { if (s && s.code) want(add(s.name, s.code) || qtCodeClean(s.code)); });
+        const kv = (typeof kwLiveRaw !== "undefined" && kwLiveRaw) ? kwLiveRaw[k] : null;
+        ((kv && kv.stocks) || []).forEach(s => { if (s && s.code) want(add(s.name, s.code) || qtCodeClean(s.code)); });
       });
       const toss = payload && payload.latest && payload.latest.toss;
       ((toss && toss.stocks) || []).forEach(s => add(s.name, s.code));
@@ -4260,6 +4267,41 @@
         `<span class="sh-fbar" title="${lab} ${n > 0 ? "+" : ""}${n.toLocaleString()}주">` +
         `<i class="${n < 0 ? "neg" : ""}" style="left:${left.toFixed(1)}%;width:${w.toFixed(1)}%"></i></span></div>`;
     }
+    // v80 — 종목 상세 시트의 신용매매 블록. 응답에 있는 값만 표시하고(대출일·만기·융자금),
+    //   신용 상세 필드가 없을 때는 계좌 단위 '신용/미수 차감(추정)'만 정직하게 보여 준다.
+    function shCreditHtml(s, acctKey, acctLive) {
+      if (!s || (acctKey !== "kiwoom" && acctKey !== "kiwoom_isa")) return "";
+      const cr = MC.creditOf(s);
+      const ac = MC.acctCredit(acctLive);
+      if (!cr.isCredit && ac.kind === "none") return "";
+      const row = (k, v) => `<div class="sh-cred-row"><span class="k">${escHtml(k)}</span><b>${v}</b></div>`;
+      let rows = "";
+      if (cr.isCredit) {
+        if (cr.label) rows += row("종목 신용구분", escHtml(cr.label) + (cr.crdTp ? ` <span class="s">(${escHtml(cr.crdTp)})</span>` : ""));
+        if (cr.loanDate) rows += row("대출일", escHtml(cr.loanDate));
+        if (cr.expiryDate) rows += row("만기일", escHtml(cr.expiryDate));
+        if (cr.loanAmt > 0) rows += row("종목 융자금", cr.loanAmt.toLocaleString() + "원");
+        if (cr.collateralPct > 0) rows += row("담보비율", cr.collateralPct.toFixed(2) + "%");
+      }
+      if (ac.kind !== "none") {
+        rows += row(`계좌 ${ac.label}`, (ac.kind === "estimated" ? "약 " : "") + ac.amount.toLocaleString() + "원");
+        if (ac.kind === "explicit" && ac.unpaid > 0 && ac.loan > 0) rows += row("현금미수금", ac.unpaid.toLocaleString() + "원");
+        if (ac.kind === "explicit" && ac.interestUnpaid > 0) rows += row("신용이자 미납", ac.interestUnpaid.toLocaleString() + "원");
+        if (ac.collateralPct > 0 && !(cr.collateralPct > 0)) rows += row("신용담보비율", ac.collateralPct.toFixed(2) + "%");
+        if (ac.amount > 0 && ac.gross > 0) rows += row("내 돈 vs 신용", `내 돈 ${ac.ownPct.toFixed(1)}% · 신용 ${ac.creditPct.toFixed(1)}%`);
+      }
+      const bar = (ac.amount > 0 && ac.gross > 0)
+        ? `<div class="sh-cred-bar" title="주식+현금 대비 신용 비중 ${ac.creditPct.toFixed(1)}%"><i style="width:${ac.creditPct.toFixed(1)}%"></i></div>` : "";
+      const note = ac.kind === "estimated"
+        ? "키움 응답에 아직 신용 상세 필드가 없어 주식평가 + 현금 − 추정예탁자산 차이로 계산한 추정값입니다. 대출일·만기는 확인되지 않았습니다. PC 신용 동기화(.bat) 후 실제 값으로 바뀝니다."
+        : (ac.kind === "explicit" ? "PC가 키움 응답에서 받은 신용 필드 그대로입니다. 대출일·만기·종목별 융자금은 응답에 있는 값만 표시합니다."
+          : "키움 응답의 종목 신용구분 필드입니다. 대출일·만기는 응답에 있는 값만 표시합니다.");
+      return `<div class="sh-credit">
+        <div class="sh-block-head">신용매매<span class="k">${cr.isCredit ? escHtml(cr.label || "신용") : "키움 응답"}</span></div>
+        <div class="sh-cred-rows">${rows}</div>${bar}
+        <div class="sh-cred-note">${escHtml(note)}</div>
+      </div>`;
+    }
     function shSupHtml(code, isUS) {
       if (isUS) return `<div class="sh-flow"><div class="sh-block-head">외인 · 기관 · 개인 수급<span class="k">국내 종목만</span></div>` +
         `<div class="sh-empty">미국 종목의 투자자별 수급은 제공하지 않습니다.</div></div>`;
@@ -4629,6 +4671,7 @@
           ${diffTxt ? `<span class="d ${pct > 0 ? "c-up" : pct < 0 ? "c-down" : "c-flat"}">${diffTxt}${diffAmtTxt ? `<span style="font-weight:500;color:var(--ink-3);margin-left:4px;">${diffAmtTxt}</span>` : ""}</span>` : ""}
         </div>
         ${shPosHtml(name, Number(s.avg) || 0, Number(curPx) || 0, false, code)}
+        ${shCreditHtml(s, acct, acctLive)}
         ${shInfoHtml(code, curPx)}
         ${csHtml(s, ch, q, acct, name)}
         ${shSupHtml(code)}
@@ -5008,8 +5051,16 @@
     }
     // 계좌 줄의 '주식 + 현금'이 계좌 금액(매도비용을 뺀 정산 예상)과 1원까지 맞도록 차감액을 함께 적는다.
     //  5초 틱 패치도 같은 식을 쓰도록 바깥에 둔다(값만 갱신되는 순간 sub 줄이 낡지 않게).
-    function feeLine(stk, cash, val) {
+    function feeLine(stk, cash, val, acct, acctKey) {
       const gap = Math.max(0, Math.round(Number(stk || 0) + Number(cash || 0) - Number(val || 0)));
+      // v80 — 키움 일반의 주식+현금−추정자산 차이는 매도비용이 아니라 신용/미수 차감이다.
+      //   (신용매매로 산 종목은 평가금이 추정자산보다 커서 차이가 수백만 원이 된다)
+      if (acctKey === "kiwoom" && acct && typeof acct === "object") {
+        const cr = MC.acctCredit(acct);
+        if (cr.kind !== "none" && cr.amount > 0) {
+          return nwJoin([`주식 ${Number(stk || 0).toLocaleString()}`, `현금 ${Number(cash || 0).toLocaleString()}`, `${escHtml(cr.label)}${cr.kind === "estimated" ? " 약" : ""} ${cr.amount.toLocaleString()}`]);
+        }
+      }
       return gap > 0
         ? nwJoin([`주식 ${Number(stk || 0).toLocaleString()}`, `현금 ${Number(cash || 0).toLocaleString()}`, `매도비용·세금 ${gap.toLocaleString()}`])
         : nwJoin([`주식 ${Number(stk || 0).toLocaleString()}`, `현금 ${Number(cash || 0).toLocaleString()}`]);
@@ -7046,8 +7097,10 @@
         setHeroAcct("키움 일반 · ISA · 토스 연금 · 미래에셋 · OKX");
         setHeroVal(valEl, total);
         // 현금은 계좌별 D+2 추정예수금을 더한다. OKX는 USDT 현금성 자산이 전부.
+        // v80 — 키움 일반 줄은 신용 차감(추정)을 보여 줘야 해서 예수금(cash_krw) 기준으로 계산한다.
         const kwCash = kw.d2_deposit_krw || 0;
-        const kwCashLine = feeLine(kw.tot_evlt_krw, kwCash, kw.total_est_krw);
+        const kwBookCash = kw.cash_krw != null ? kw.cash_krw : (kw.deposit_krw != null ? kw.deposit_krw : kwCash);
+        const kwCashLine = feeLine(kw.tot_evlt_krw, kwBookCash, kw.total_est_krw, kw, "kiwoom");
         const okxCash = okx.total_krw || 0;
         // ISA 조회가 실패해 숫자를 못 믿을 때는 합산에서 빼 둔다(0원으로 단정하지도, 남은 값으로 더하지도 않는다).
         const isaEvltX = isaSt.kind === "error" ? 0 : isaEvlt;
@@ -7100,13 +7153,28 @@
         setHeroVal(valEl, kw.total_est_krw);
         setText("allocSum", "");
         setText("acctCardMeta", "5280-4774 · 원화");
-        // 총 평가금액 + 예수금 − 추정자산 = 매도비용·거래세(키움 원본에 이미 반영된 값)
-        const kwGap = Math.max(0, Math.round(Number(kw.tot_evlt_krw || 0) + Number(kw.d2_deposit_krw || 0) - Number(kw.total_est_krw || 0)));
+        // v80 — 주식평가 + 예수금 − 추정예탁자산: 명시 신용 필드가 있으면 실제 신용융자,
+        //   없으면 이 차이(> 1만원)를 '신용/미수 차감(추정)'으로 정직하게 보여 준다.
+        const kwBookCash = kw.cash_krw != null ? kw.cash_krw : (kw.deposit_krw != null ? kw.deposit_krw : Number(kw.d2_deposit_krw || 0));
+        const kwGap = Math.max(0, Math.round(Number(kw.tot_evlt_krw || 0) + Number(kwBookCash || 0) - Number(kw.total_est_krw || 0)));
+        const kwCr = MC.acctCredit(kw);
+        const kwGapNote = kwCr.kind === "none"
+          ? (kwGap ? ` · 매도비용·세금 ${kwGap.toLocaleString()}` : "")
+          : ` · ${escHtml(kwCr.label)}${kwCr.kind === "estimated" ? " 약" : ""} ${kwCr.amount.toLocaleString()}`;
         kpiGrid.innerHTML =
           acctRowHtml("총 매입금액", "", "전량 현금이면 0원", neVal(kw.tot_pur_krw)) +
-          acctRowHtml("총 평가금액", "", `보유 ${(kw.stocks || []).length}종목` + (kwGap ? ` · 매도비용·세금 ${kwGap.toLocaleString()}` : ""), neVal(kw.tot_evlt_krw)) +
+          acctRowHtml("총 평가금액", "", `보유 ${(kw.stocks || []).length}종목` + kwGapNote, neVal(kw.tot_evlt_krw)) +
           acctRowHtml("예수금", "", "결제(T+2) 반영 기준", neVal(kw.deposit_krw)) +
           acctRowHtml("D+2 추정예수금", "", "결제예정 반영 · 실제 주문가능 현금", neVal(kw.d2_deposit_krw));
+        if (kwCr.kind !== "none") {
+          heroSub.style.display = "block";
+          heroSub.innerHTML = `<span class="hero-cred"><b>${escHtml(kwCr.label)}${kwCr.kind === "estimated" ? " 약" : ""} ${kwCr.amount.toLocaleString()}원</b>`
+            + (kwCr.amount > 0 && kwCr.gross > 0 ? ` · 내 돈 ${kwCr.ownPct.toFixed(1)}% · 신용 ${kwCr.creditPct.toFixed(1)}%` : "")
+            + (kwCr.kind === "explicit" && kwCr.collateralPct > 0 ? ` · 담보비율 ${kwCr.collateralPct.toFixed(2)}%` : "")
+            + (kwCr.kind === "explicit" && kwCr.interestUnpaid > 0 ? ` · 신용이자 미납 ${kwCr.interestUnpaid.toLocaleString()}원` : "")
+            + (kwCr.kind === "estimated" ? ` <span class="hero-cred-note">— 주식+현금−추정예탁자산 차이로 계산한 추정값(대출일·만기 미확인). PC 신용 동기화(.bat) 후 실제 값으로 바뀝니다.</span>` : "")
+            + "</span>";
+        }
         kwCard.style.display = "block";
       } else if (currentAcct === "isa") {
         labelEl.textContent = "키움 ISA 추정 자산";
@@ -7234,6 +7302,16 @@
         const q = isUS ? qtUsOf(code) : (code ? QT.quotes[code] : null);
         const ch = code ? QT.charts[code] : null;
         const tgt = QT.targets[qtNorm(s.name)] || 0;
+        // v80 — 신용매매 뱃지: 실제 credit 필드가 있으면 '신용', 없어도 키움 '*' 종목이
+        //   계좌 신용/미수 추정 대상이면 작은 '신용 추정' 뱃지로 안내한다.
+        const cred = MC.creditOf(s);
+        const acctObjRow = (acct === "kiwoom" || acct === "isa")
+          ? ((payload.latest || {})[acct === "isa" ? "kiwoom_isa" : acct] || {}) : null;
+        const acctCrRow = acctObjRow ? MC.acctCredit(acctObjRow) : { kind: "none", label: "", amount: 0 };
+        const estCred = !cred.isCredit && acct === "kiwoom" && acctCrRow.kind !== "none" && /^\*/.test(String(s.name || ""));
+        const credBadge = cred.isCredit
+          ? `<em class="h-cred" title="신용매매${cred.label ? " · " + escHtml(cred.label) : ""}${cred.crdTp ? " (" + escHtml(cred.crdTp) + ")" : ""}${cred.loanDate ? " · 대출일 " + escHtml(cred.loanDate) : ""}${cred.expiryDate ? " · 만기 " + escHtml(cred.expiryDate) : ""}${cred.loanAmt > 0 ? " · 융자금 " + cred.loanAmt.toLocaleString() + "원" : ""}">신용</em>`
+          : (estCred ? `<em class="h-cred is-est" title="키움 '*' 표시 종목 · 계좌 ${escHtml(acctCrRow.label)} 약 ${acctCrRow.amount.toLocaleString()}원 (신용 상세 필드 수신 전 추정)">신용 추정</em>` : "");
         // 해외 종목은 달러 현재가를 병기하고 합계는 원화 축 그대로 쓴다(5초 환율 환산).
         const fx = isUS ? (Number(s.fx) || qtFxRate()) : 0;
         const usdPx = isUS
@@ -7250,7 +7328,7 @@
           <div class="holding-row is-stock" data-k="${escHtml(acct + ":" + s.name)}" role="button" tabindex="0" aria-label="${escHtml(s.name)} 상세">
             <div class="h-top">
               <div class="h-left">
-                <div class="h-name">${s.name}${sellMap[qtNorm(s.name)] ? `<em class="h-sell" title="오늘 젠포트 매도 신호">매도</em>` : ""}${isUS ? `<em class="h-mkt">${escHtml(String(s.code || code || "US").toUpperCase())}</em>` : ""}${newsBadgeHtml(code)}</div>
+                <div class="h-name">${s.name}${sellMap[qtNorm(s.name)] ? `<em class="h-sell" title="오늘 젠포트 매도 신호">매도</em>` : ""}${isUS ? `<em class="h-mkt">${escHtml(String(s.code || code || "US").toUpperCase())}</em>` : ""}${credBadge}${newsBadgeHtml(code)}</div>
                 <div class="h-px${isUS ? " is-us" : ""}">${pxLine}</div>
                 <div class="h-sub">${subLine}</div>${isUS ? "" : hSupHtml(s.name)}${dvLine}
               </div>
@@ -19468,11 +19546,11 @@
       var krows = qsa("#kpiGrid .acct:not(.is-compact)");
       // 이름으로 맞춘다 — 0원 계좌가 한 줄 요약(is-compact)으로 빠져도 값이 한 칸씩 밀리지 않게.
       var accs = [
-        ["키움 일반", kw.total_est_krw, kw.tot_evlt_krw, kw.d2_deposit_krw],
-        ["키움 ISA", isa.total_est_krw, isa.tot_evlt_krw, isa.d2_deposit_krw],
-        ["토스", toss.total_est_krw, toss.tot_evlt_krw, toss.cash_krw],
-        ["미래에셋", mirae.total_est_krw, mirae.tot_evlt_krw, mirae.cash_krw],
-        ["OKX", okx.total_krw, 0, 0]
+        ["키움 일반", kw.total_est_krw, kw.tot_evlt_krw, (kw.cash_krw != null ? kw.cash_krw : kw.deposit_krw), kw, "kiwoom"],
+        ["키움 ISA", isa.total_est_krw, isa.tot_evlt_krw, isa.d2_deposit_krw, isa, "isa"],
+        ["토스", toss.total_est_krw, toss.tot_evlt_krw, toss.cash_krw, toss, "toss"],
+        ["미래에셋", mirae.total_est_krw, mirae.tot_evlt_krw, mirae.cash_krw, mirae, "mirae"],
+        ["OKX", okx.total_krw, 0, 0, okx, "okx"]
       ];
       for (var i = 0; i < krows.length; i++) {
         var nmTxt = ((krows[i].querySelector(".nm") || {}).textContent || "");
@@ -19491,7 +19569,7 @@
         // sub 줄(주식·현금·매도비용·세금)도 같은 틱에서 다시 쓴다 — 위 금액과 산식이 어긋나 보이지 않게.
         var sb = krows[i].querySelector(".sub");
         if (sb && hit[0] !== "OKX") {
-          var hSub = feeLine(hit[2], hit[3] || 0, hit[1]);
+          var hSub = feeLine(hit[2], hit[3] || 0, hit[1], hit[4], hit[5]);
           if (sb.innerHTML !== hSub) sb.innerHTML = hSub;
         }
       }
