@@ -1,5 +1,5 @@
 {
-    "updated_at":  "2026-12-22 11:15",
+    "updated_at":  "2026-12-22 11:17",
     "kw_transfers_isa":  [
                              {
                                  "source":  "키움ISA",
@@ -1044,29 +1044,29 @@
                              "krw":  10000
                          }
                      ],
-    "history_at":  "2026-12-22 11:02",
+    "history_at":  "2026-12-22 11:17",
     "kiwoom_isa":  {
-                       "tot_prft_rt":  1.8,
+                       "tot_prft_rt":  1.81,
                        "ord_alow_krw":  0,
-                       "total_est_krw":  102260,
+                       "total_est_krw":  102265,
                        "stocks":  [
                                       {
-                                          "pl":  790,
+                                          "pl":  775,
                                           "name":  "PLUS 글로벌휴머노이드로봇액티브",
                                           "qty":  1,
                                           "avg":  17150,
-                                          "evlt":  17940,
-                                          "cur":  17940,
-                                          "rt":  4.61
+                                          "evlt":  17925,
+                                          "cur":  17925,
+                                          "rt":  4.52
                                       },
                                       {
-                                          "pl":  830,
+                                          "pl":  835,
                                           "name":  "TIGER 미국S\u0026P500",
                                           "qty":  1,
                                           "avg":  23600,
-                                          "evlt":  24430,
-                                          "cur":  24430,
-                                          "rt":  3.52
+                                          "evlt":  24435,
+                                          "cur":  24435,
+                                          "rt":  3.54
                                       },
                                       {
                                           "pl":  1225,
@@ -1078,13 +1078,13 @@
                                           "rt":  5.22
                                       },
                                       {
-                                          "pl":  -875,
+                                          "pl":  -860,
                                           "name":  "ACE KRX금현물",
                                           "qty":  1,
                                           "avg":  22550,
-                                          "evlt":  21675,
-                                          "cur":  21675,
-                                          "rt":  -3.88
+                                          "evlt":  21690,
+                                          "cur":  21690,
+                                          "rt":  -3.81
                                       },
                                       {
                                           "pl":  -160,
@@ -1099,10 +1099,10 @@
                        "cash_krw":  140,
                        "d2_deposit_krw":  140,
                        "tot_pur_krw":  100310,
-                       "tot_evlt_krw":  102120,
+                       "tot_evlt_krw":  102125,
                        "account":  "6689-0572",
                        "deposit_krw":  140,
-                       "tot_pl_krw":  1810
+                       "tot_pl_krw":  1815
                    },
     "kw_isa_total_realized_pl":  -141737,
     "kiwoom_isa_error":  null,
@@ -5716,29 +5716,29 @@
                            "pnl":  0
                        }
                    ],
-    "kw_total_realized_pl":  -485817,
+    "kw_total_realized_pl":  -238706,
     "kiwoom":  {
-                   "tot_prft_rt":  -1.42,
+                   "tot_prft_rt":  -1.52,
                    "ord_alow_krw":  0,
-                   "total_est_krw":  6559047,
+                   "total_est_krw":  6559037,
                    "stocks":  [
                                   {
-                                      "pl":  -152,
+                                      "pl":  -162,
                                       "name":  "*삼미금속",
                                       "qty":  1,
                                       "avg":  10691,
-                                      "evlt":  10560,
-                                      "cur":  10560,
-                                      "rt":  -1.42
+                                      "evlt":  10550,
+                                      "cur":  10550,
+                                      "rt":  -1.52
                                   }
                               ],
                    "cash_krw":  5777979,
                    "d2_deposit_krw":  6553953,
                    "tot_pur_krw":  10691,
-                   "tot_evlt_krw":  10560,
+                   "tot_evlt_krw":  10550,
                    "account":  "5280-4774",
                    "deposit_krw":  5777979,
-                   "tot_pl_krw":  -152
+                   "tot_pl_krw":  -162
                },
     "trades":  [
                    {
@@ -11388,6 +11388,118 @@
                        "instType":  "주식",
                        "date":  "2026-12-22",
                        "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0262310",
+                       "time":  "11:04:11",
+                       "amount":  4954100,
+                       "price":  10700,
+                       "currency":  "KRW",
+                       "side":  "매도",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "삼미금속",
+                       "qty":  463,
+                       "instType":  "주식",
+                       "date":  "2026-12-22",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0262873",
+                       "time":  "11:04:50",
+                       "amount":  2059362,
+                       "price":  10782,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "삼미금속",
+                       "qty":  191,
+                       "instType":  "주식",
+                       "date":  "2026-12-22",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0263878",
+                       "time":  "11:05:58",
+                       "amount":  5009660,
+                       "price":  10820,
+                       "currency":  "KRW",
+                       "side":  "매도",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "삼미금속",
+                       "qty":  463,
+                       "instType":  "주식",
+                       "date":  "2026-12-22",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0264093",
+                       "time":  "11:06:11",
+                       "amount":  5000400,
+                       "price":  10800,
+                       "currency":  "KRW",
+                       "side":  "매도",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "삼미금속",
+                       "qty":  463,
+                       "instType":  "주식",
+                       "date":  "2026-12-22",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0265518",
+                       "time":  "11:07:41",
+                       "amount":  524790,
+                       "price":  10710,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "삼미금속",
+                       "qty":  49,
+                       "instType":  "주식",
+                       "date":  "2026-12-22",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0267727",
+                       "time":  "11:10:27",
+                       "amount":  501490,
+                       "price":  10670,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "삼미금속",
+                       "qty":  47,
+                       "instType":  "주식",
+                       "date":  "2026-12-22",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0269320",
+                       "time":  "11:12:11",
+                       "amount":  1005575,
+                       "price":  10585,
+                       "currency":  "KRW",
+                       "side":  "매도",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "삼미금속",
+                       "qty":  95,
+                       "instType":  "주식",
+                       "date":  "2026-12-22",
+                       "pnl":  0
                    }
                ],
     "daily_pnl_isa":  [
@@ -11970,12 +12082,12 @@
                           "sell_amt":  31640890
                       },
                       {
-                          "buy_amt":  2910230,
-                          "fee":  650,
-                          "realized_pl":  39503,
-                          "tax":  2917,
+                          "buy_amt":  5995900,
+                          "fee":  3510,
+                          "realized_pl":  286614,
+                          "tax":  34850,
                           "date":  "2026-12-22",
-                          "sell_amt":  1458600
+                          "sell_amt":  17428350
                       },
                       {
                           "buy_amt":  0,
