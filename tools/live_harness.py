@@ -290,6 +290,90 @@ OVERLAP_JS = r"""
 """
 
 
+# v81 — 줄맞춤·칸맞춤·단위 표기 검사기 (보유 카드 + dashboard 캐시바).
+#   재발 방지 영구 검사:
+#   1) 수급(외인·기관): 라벨과 수치가 한 덩어리(.h-sup-p)로 같은 줄에 (라벨만 남는 고아 줄바꿈 금지)
+#   2) 종목명(.h-name > .h-nm)과 배지(.h-tags) 2줄 구조 통일 — 배지가 종목명 안에 섞이지 않음
+#   3) 현재가(.h-cur) + '원'(.h-won) 간격 0 — 평가금 '24,630원' 표기와 통일
+#   4) 거래량: 천 단위 콤마 + '만 주'/'억 주' 띄어쓰기 ('1040.5만주' 금지)
+#   5) 배당 줄 항목(.h-div-item) 한 줄 고정
+#   6) 카드 안 왼쪽 기준선·오른쪽 정렬선 일치, 같은 줄 카드 폭 일치
+#   7) dashboard 캐시바: 숫자와 '원' 사이 공백 없음
+ALIGN_JS = r"""
+() => {
+  const bad = [];
+  const vis = (el) => { if(!el) return false; const c=getComputedStyle(el); if(c.display==='none'||c.visibility==='hidden'||parseFloat(c.opacity)<=0.05) return false; const r=el.getBoundingClientRect(); return r.width>0.5&&r.height>0.5; };
+  const txt = (el) => ((el && el.innerText) || '').replace(/\s+/g, ' ').trim();
+  document.querySelectorAll('#portfolioView .hold-grid .h-sup').forEach(sup => {
+    const ps = [...sup.querySelectorAll('.h-sup-p')];
+    if (ps.length !== 2) { bad.push('수급 덩어리 수 ' + ps.length + ': ' + txt(sup).slice(0, 24)); return; }
+    ps.forEach(p => {
+      const k = p.querySelector('.k'), b = p.querySelector('b');
+      if (!k || !b) { bad.push('수급 라벨/수치 누락: ' + txt(p).slice(0, 20)); return; }
+      const rk = k.getBoundingClientRect(), rb = b.getBoundingClientRect();
+      if (Math.abs(rk.top - rb.top) > 2.5) bad.push('수급 라벨·수치 분리: ' + txt(p).slice(0, 20));
+      if (b.getClientRects().length > 1) bad.push('수급 수치 줄바꿈: ' + txt(p).slice(0, 20));
+    });
+  });
+  document.querySelectorAll('#portfolioView .hold-grid .holding-row.is-stock[data-k]').forEach(row => {
+    const nm = row.querySelector('.h-name'), tg = row.querySelector('.h-tags');
+    if (!nm) { bad.push('종목명(.h-name) 없음'); return; }
+    if (nm.querySelector('.v17-news-badge, .h-cred, .h-sell, .h-mkt')) bad.push('배지가 종목명 안에 있음: ' + txt(nm).slice(0, 24));
+    if (!nm.querySelector('.h-nm')) bad.push('.h-nm 없음: ' + txt(nm).slice(0, 24));
+    if (!tg) { bad.push('.h-tags 없음: ' + txt(nm).slice(0, 24)); return; }
+    const rn = nm.getBoundingClientRect(), rt = tg.getBoundingClientRect();
+    if (rt.top < rn.bottom - 1.5) bad.push('배지 줄이 종목명과 겹침: ' + txt(nm).slice(0, 24));
+    if (Math.abs(rt.left - rn.left) > 1.5) bad.push('종목명·배지 줄 왼쪽 기준선 어긋남: ' + txt(nm).slice(0, 24));
+    if (vis(tg) && (rt.height < 14 || rt.height > 44)) bad.push('배지 줄 높이 ' + rt.height.toFixed(1) + 'px: ' + txt(nm).slice(0, 24));
+  });
+  document.querySelectorAll('#portfolioView .hold-grid .h-px').forEach(px => {
+    const cur = px.querySelector('.h-cur'), won = px.querySelector('.h-won');
+    if (!cur || !won) return;
+    const gap = won.getBoundingClientRect().left - cur.getBoundingClientRect().right;
+    if (gap > 1.2 || gap < -1.5) bad.push('현재가-원 간격 ' + gap.toFixed(1) + 'px: ' + txt(px).slice(0, 24));
+  });
+  document.querySelectorAll('#portfolioView .hold-grid .h-vol').forEach(v => {
+    const t = txt(v); if (!t) return;
+    if (!/^거래량 (?:\d{1,3}(?:,\d{3})+(?:\.\d+)?(?:만|억) 주|[\d,]+주|\d{1,3}(?:\.\d+)?(?:만|억) 주)$/.test(t)) bad.push('거래량 표기: ' + t);
+  });
+  document.querySelectorAll('#portfolioView .hold-grid .h-div-item').forEach(el => {
+    if (el.getBoundingClientRect().height > 24) bad.push('배당 항목 줄바꿈: ' + txt(el).slice(0, 20));
+  });
+  document.querySelectorAll('#portfolioView .hold-grid > .panel').forEach(panel => {
+    if (!vis(panel)) return;
+    const Ls = [...panel.querySelectorAll('.h-left')].filter(vis).map(e => Math.round(e.getBoundingClientRect().left));
+    const Rs = [...panel.querySelectorAll('.h-right')].filter(vis).map(e => Math.round(e.getBoundingClientRect().right));
+    if (Ls.length > 1 && Math.max(...Ls) - Math.min(...Ls) > 1) bad.push('카드 좌측 기준선 ±' + (Math.max(...Ls) - Math.min(...Ls)) + 'px: ' + (panel.id || ''));
+    if (Rs.length > 1 && Math.max(...Rs) - Math.min(...Rs) > 1) bad.push('카드 우측 정렬선 ±' + (Math.max(...Rs) - Math.min(...Rs)) + 'px: ' + (panel.id || ''));
+  });
+  const panels = [...document.querySelectorAll('#portfolioView .hold-grid > .panel')].filter(vis).map(p => ({ id: p.id, r: p.getBoundingClientRect() }));
+  for (let i = 0; i < panels.length; i++) for (let j = i + 1; j < panels.length; j++) {
+    const A = panels[i], B = panels[j];
+    if (Math.abs(A.r.top - B.r.top) <= 2 && Math.abs(A.r.width - B.r.width) > 1.5)
+      bad.push('같은 줄 카드 폭 다름: ' + A.id + ' ' + Math.round(A.r.width) + ' vs ' + B.id + ' ' + Math.round(B.r.width));
+  }
+  document.querySelectorAll('.cashbar > span').forEach(sp => {
+    const t = txt(sp);
+    if (/\d\s+원/.test(t)) bad.push('캐시바 단위 공백: ' + t.slice(0, 30));
+  });
+  // 8) 배당 월별 차트: '월 최고' 라벨이 선택 달 띠와 겹치지 않음
+  const dmc = document.getElementById('divMonthChart');
+  if (dmc && vis(dmc)) {
+    const kids = [...dmc.children];
+    const band = kids.find(k => k.tagName === 'rect' && k.getAttribute('rx') === '6');
+    const label = kids.find(k => k.tagName === 'text' && /월 최고/.test(k.textContent || ''));
+    if (band && label) {
+      const rb = band.getBoundingClientRect(), rl = label.getBoundingClientRect();
+      const ow = Math.min(rb.right, rl.right) - Math.max(rb.left, rl.left);
+      const oh = Math.min(rb.bottom, rl.bottom) - Math.max(rb.top, rl.top);
+      if (ow > 1 && oh > 1) bad.push('배당 월별 차트 월 최고 라벨-선택 띠 겹침 ' + Math.round(ow) + 'x' + Math.round(oh) + 'px');
+    }
+  }
+  return { bad: [...new Set(bad)].slice(0, 12), nSup: document.querySelectorAll('#portfolioView .hold-grid .h-sup').length, nRows: document.querySelectorAll('#portfolioView .hold-grid .holding-row.is-stock[data-k]').length };
+}
+"""
+
+
 def kst_now():
     import datetime as _dt
     return _dt.datetime.now(_dt.timezone(_dt.timedelta(hours=9)))
@@ -501,6 +585,15 @@ def check_static(base, failures, checks):
         failures.append(f"[static] dashboard.html 자산 ?v={dash_vs} ≠ sw.js v{sw_ver}")
     if "self.skipWaiting()" not in sw:
         failures.append("[static] sw.js: install skipWaiting() 누락")
+    # v81 — 줄맞춤 구조(.h-sup-p·.h-tags) 영구 가드: 수급 라벨/수치 분리 · 종목명 줄에 배지가 섞이는 회귀 금지
+    if ".h-sup-p" not in mcss or "h-sup-p" not in app:
+        failures.append("[static] v81 수급 덩어리(.h-sup-p) 마크업/CSS 누락")
+    if ".h-tags" not in mcss or "h-tags" not in app:
+        failures.append("[static] v81 배지 줄(.h-tags) 마크업/CSS 누락")
+    if re.search(r'기준 \(단위 주\)">`\s*\+\s*`<span class="k">', app):
+        failures.append("[static] v81 옛 수급 마크업(라벨·수치 따로) 잔존")
+    if "만 주" not in app:
+        failures.append("[static] v81 거래량 '만 주' 표기 누락")
     for name, css in (("money.css", mcss), ("dashboard.css", dcss)):
         cb = calc_bad(css)
         if cb:
@@ -579,6 +672,19 @@ class Runner:
         if col:
             self.fail(f"[{label}] v79 보유 카드 좌/우 칸 겹침 @{state}: {col[:3]}")
         self.checks.append(f"[{label}] v79 {tag} @{state}: leaves={r.get('nLeaves')} overlaps={len(bad)} colBad={len(col)}")
+        return r
+
+    def align_check(self, page, label, state):
+        """v81 — 줄맞춤·칸맞춤·단위 표기 검사(수급 라벨·수치 분리 · 배지 줄 · 현재가-원 · 거래량 · 카드 기준선 · 캐시바)."""
+        try:
+            r = page.evaluate(ALIGN_JS)
+        except Exception as e:
+            self.fail(f"[{label}] v81 정렬 검사 실패 @{state}: {str(e)[:120]}")
+            return None
+        bad = r.get("bad") or []
+        if bad:
+            self.fail(f"[{label}] v81 줄맞춤·칸맞춤 @{state}: {len(bad)}건 — {bad[:4]}")
+        self.checks.append(f"[{label}] v81 줄맞춤·칸맞춤 @{state}: 수급 {r.get('nSup')} · 보유행 {r.get('nRows')} · 위반 {len(bad)}건")
         return r
 
     def snap(self, page, label, state, expect_no_loading=True, expect_no_op0=True):
@@ -854,6 +960,9 @@ class Runner:
         for acc, name in (("kiwoom", "키움 일반"), ("isa", "키움 ISA"), ("toss", "토스 연금"), ("mirae", "미래에셋"), ("okx", "OKX"), ("all", "전체")):
             self.click_text(page, "#acctTabs .pill-btn", name, 350)
             self.snap(page, f"{label}/index", "acct_" + acc, expect_no_loading=(acc == "all"))
+        # v81 — 전체 계좌 보유 카드 줄맞춤·칸맞춤·단위 표기 검사
+        page.wait_for_timeout(350)
+        self.align_check(page, f"{label}/index", "acct_all")
         # 기간 버튼 · 차트 모드
         for pl in ("오늘", "1주", "1달", "3달", "6개월", "1년", "전체"):
             self.click_text(page, ".p-btn", pl, 140)
@@ -1189,6 +1298,9 @@ class Runner:
         page.wait_for_timeout(600)
         if page.evaluate("()=>!!document.getElementById('swReloadBar')"):
             self.fail(f"[{label}] dashboard 재방문 후 #swReloadBar 노출")
+
+        # v81 — dashboard 캐시바 단위 표기('6,527,372원') 검사
+        self.align_check(page, f"{label}/dash", "boot")
 
         # ── v69 — 보유 요약 손익 = 오늘 순수 투자수익(히어로) 통일 검증 ──
         uni = page.evaluate("""()=>{
@@ -2101,7 +2213,7 @@ def main():
             print("FAIL:", f)
         print(f"VERDICT: DO-NOT-SHIP ({len(runner.failures)} failures)")
         return 1
-    print("VERDICT: SHIP (0 failures · static/SW · 6 viewports × index+dashboard · tabs/계좌/기간/차트/모달/팔레트/수치/1원산식 · v77 오늘 자산추이 09:00 실측·끝값 1원·data-series 병합·입출금 마커 0겹침 · v75 CLS=0/들썩 0px/롱태스크 0 · v79 DOM 겹침 전수 0·겹침 스트레스 6뷰·엣지케이스 17종 · v80 *삼미금속 012210 코드·신용매매(추정/실제) 모킹 검증)")
+    print("VERDICT: SHIP (0 failures · static/SW · 6 viewports × index+dashboard · tabs/계좌/기간/차트/모달/팔레트/수치/1원산식 · v77 오늘 자산추이 09:00 실측·끝값 1원·data-series 병합·입출금 마커 0겹침 · v75 CLS=0/들썩 0px/롱태스크 0 · v79 DOM 겹침 전수 0·겹침 스트레스 6뷰·엣지케이스 17종 · v80 *삼미금속 012210 코드·신용매매(추정/실제) 모킹 검증 · v81 줄맞춤·칸맞춤(수급 라벨·수치 분리 0·배지 줄·현재가-원·거래량 표기·카드 기준선·캐시바) 검증)")
     return 0
 
 

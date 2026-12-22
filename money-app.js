@@ -1,5 +1,5 @@
     const MC = window.MoneyCore;   // 공통 코어(money-core.js)
-    MC.__VER = "80";               // v80 — sw.js VERSION(money-v80-nocache)·HTML ?v=80 과 함께 올린다(live_harness 정적 검사)
+    MC.__VER = "81";               // v81 — sw.js VERSION(money-v81-nocache)·HTML ?v=81 과 함께 올린다(live_harness 정적 검사)
 
     /* v75 — 1초·5초·OKX WS 틱이 숫자만 바꿀 때는 v50 후처리(postRender)를 부르지 않는다.
        (기존에는 textContent 변경이 portfolioView MutationObserver 를 깨워 초당 6회나
@@ -4108,14 +4108,15 @@
     }
 
     // 보유 종목 줄에 붙는 한 줄 — 외인/기관 최근 거래일 순매수
+    // v81 — 라벨(외인·기관)과 수치(+▼)를 한 덩어리(.h-sup-p)로 묶어 라벨과 값이 서로 다른 줄로 갈라지지 않게 한다.
     function hSupHtml(name) {
       const rows = fdSupOf(qtCodeOf(name));
       if (!rows) return "";
       const r = rows[0];
       const day = fdDayLabel(r.date);
       return `<div class="h-sup" title="네이버 금융 투자자별 매매동향 · ${day} 기준 (단위 주)">` +
-        `<span class="k">외인</span><b class="${fdCls(r.foreign)}">${fdShortQty(r.foreign)}</b>` +
-        `<span class="k">기관</span><b class="${fdCls(r.organ)}">${fdShortQty(r.organ)}</b>` + `</div>`;
+        `<span class="h-sup-p"><span class="k">외인</span><b class="${fdCls(r.foreign)}">${fdShortQty(r.foreign)}</b></span>` +
+        `<span class="h-sup-p"><span class="k">기관</span><b class="${fdCls(r.organ)}">${fdShortQty(r.organ)}</b></span>` + `</div>`;
     }
 
     // 주도주 줄 — 클릭하면 이 사이트 안의 상세 시트(1분·일·주 캔들)가 열린다.
@@ -6005,7 +6006,10 @@
         const y = baseY - hMax * t;
         out += `<line x1="0" y1="${y.toFixed(1)}" x2="${W}" y2="${y.toFixed(1)}" stroke="${c}" stroke-width="1"/>`;
       });
-      out += `<text x="2" y="${(baseY - hMax - 10).toFixed(1)}" font-size="11" fill="#A5A095" paint-order="stroke" stroke="#FFFFFF" stroke-width="2.6" stroke-linejoin="round">월 최고 ${wonText(maxV)}</text>`;
+      // v81 — '월 최고' 라벨이 선택한 달의 띠(12월 선택 시 첫 칸)와 겹쳐 글자가 먹히던 문제 수리:
+      //   선택한 달의 반대쪽 끝에 두고, 색은 테마 변수(--ink-4 / --surface)에 맡긴다.
+      const labAtLeft = sel >= n / 2;
+      out += `<text x="${labAtLeft ? 2 : (W - 2).toFixed(1)}" y="${(baseY - hMax - 10).toFixed(1)}" text-anchor="${labAtLeft ? "start" : "end"}" font-size="11" style="fill:var(--ink-4);stroke:var(--surface)" paint-order="stroke" stroke-width="2.6" stroke-linejoin="round">월 최고 ${wonText(maxV)}</text>`;
       months.forEach((k, mi) => {
         const cx = mi * (slot + slotGap) + slot / 2;
         let y = baseY;
@@ -6600,11 +6604,13 @@
 
     // 1분 자산 곡선 — 각 종목의 분봉을 시간축에 맞추고, 관측이 없는 분은 직전가를 이월한다.
 
+    // v81 — 거래량 표기 통일: 천 단위 콤마 + '만 주'·'억 주' 띄어쓰기 (1,040.5만 주 · 2.40억 주 · 8,600주).
     function moVol(v) {
       const n = Number(v) || 0;
       if (n <= 0) return "—";
-      if (n >= 1e8) return (n / 1e8).toFixed(2) + "억주";
-      if (n >= 1e4) return (n / 1e4).toFixed(1) + "만주";
+      const fmt = (x, d) => x.toLocaleString("ko-KR", { minimumFractionDigits: d, maximumFractionDigits: d });
+      if (n >= 1e8) return fmt(n / 1e8, 2) + "억 주";
+      if (n >= 1e4) return fmt(n / 1e4, 1) + "만 주";
       return n.toLocaleString() + "주";
     }
     // 장중 거래량 페이스 — 09:00부터 지난 분으로 나눈 분당 체결량
@@ -7289,9 +7295,10 @@
         const dvAmt = dv && dv.pays === true ? Math.round(Number(dv.dps_ttm || 0) * (Number(s.qty) || 0)) : 0;
         // 배당률은 지금 화면의 현재가로 나눈다 — 서버가 계산한 시점의 주가와 어긋나지 않게.
         const dvYield = dv && dv.pays === true ? (Number(s.cur) ? (Number(dv.dps_ttm || 0) / Number(s.cur) * 100) : Number(dv.yield_pct || 0)) : 0;
+        // v81 — 항목마다(.h-div-item) 한 덩어리로 묶어 '연'과 '290원'이 서로 다른 줄로 갈라지지 않게 한다.
         const dvLine = dv
           ? (dv.pays === true
-            ? `<div class="h-div">배당 <b>${dvYield.toFixed(2)}%</b><span>연 ${dvAmt.toLocaleString()}원</span>${dv.next ? `<span class="h-div-when">${dvDateLabel(dv.next)} 지급</span>` : `<span class="h-div-when">${escHtml(dv.freq_label || "일정 확인 중")}</span>`}</div>`
+            ? `<div class="h-div"><span class="h-div-item">배당 <b>${dvYield.toFixed(2)}%</b></span><span class="h-div-item">연 ${dvAmt.toLocaleString()}원</span>${dv.next ? `<span class="h-div-item h-div-when">${dvDateLabel(dv.next)} 지급</span>` : `<span class="h-div-item h-div-when">${escHtml(dv.freq_label || "일정 확인 중")}</span>`}</div>`
             : (dv.pays === false
               ? `<div class="h-div is-none">무배당</div>`
               : `<div class="h-div is-none">${escHtml(dv.note || "배당 확인 중")}</div>`))
@@ -7324,11 +7331,17 @@
         const subLine = isUS
           ? `<span class="nw">${s.qty}주</span> · <span class="nw">비중 ${weight}%</span><br><span class="nw">평단 $${usdAvg.toFixed(2)}</span>`
           : `<span class="nw">${s.qty}주</span> · <span class="nw">비중 ${weight}%</span><br><span class="nw">평단 ${s.avg.toLocaleString()}원</span>`;
+        // v81 — 종목명과 배지(매도·종목코드·신용·뉴스)를 두 줄로 분리한다.
+        //   배지가 종목명 줄바꿈에 휩쓸려 어떤 카드는 같은 줄 · 어떤 카드는 다음 줄 · 3줄로 쪼개지던 문제를 없앤다.
+        const nameTags = (sellMap[qtNorm(s.name)] ? `<em class="h-sell" title="오늘 젠포트 매도 신호">매도</em>` : "")
+          + (isUS ? `<em class="h-mkt">${escHtml(String(s.code || code || "US").toUpperCase())}</em>` : "")
+          + credBadge + newsBadgeHtml(code);
         return `
           <div class="holding-row is-stock" data-k="${escHtml(acct + ":" + s.name)}" role="button" tabindex="0" aria-label="${escHtml(s.name)} 상세">
             <div class="h-top">
               <div class="h-left">
-                <div class="h-name">${s.name}${sellMap[qtNorm(s.name)] ? `<em class="h-sell" title="오늘 젠포트 매도 신호">매도</em>` : ""}${isUS ? `<em class="h-mkt">${escHtml(String(s.code || code || "US").toUpperCase())}</em>` : ""}${credBadge}${newsBadgeHtml(code)}</div>
+                <div class="h-name"><span class="h-nm">${s.name}</span></div>
+                <div class="h-tags">${nameTags}</div>
                 <div class="h-px${isUS ? " is-us" : ""}">${pxLine}</div>
                 <div class="h-sub">${subLine}</div>${isUS ? "" : hSupHtml(s.name)}${dvLine}
               </div>
@@ -12752,7 +12765,8 @@
         if (!badge) {
           badge = document.createElement("span");
           badge.className = "ua-badge";
-          const nm = row.querySelector(".h-name");
+          // v81 — 배지 줄(.h-tags)에 붙인다(종목명 줄을 밀어내지 않게).
+          const nm = row.querySelector(".h-tags") || row.querySelector(".h-name");
           if (nm) nm.appendChild(badge); else row.appendChild(badge);
         }
         badge.textContent = txt;
@@ -15777,7 +15791,7 @@
       function paintNews(row, code, n) {
         const cnt = (n.news || []).length + (n.disc || []).length + (n.kr || []).length;
         if (!cnt) return;
-        const nm = row.querySelector(".h-name");
+        const nm = row.querySelector(".h-tags") || row.querySelector(".h-name");
         if (!nm) return;
         const old = nm.querySelector(".v17-news-badge");
         if (old) {

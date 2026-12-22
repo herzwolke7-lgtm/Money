@@ -7286,3 +7286,32 @@ html.v50-lock, html.v50-lock body { overflow: hidden !important; overscroll-beha
 }
 .sh-cred-bar i { display: block; height: 100%; background: #E8A317; border-radius: 999px; }
 .sh-cred-note { margin-top: 8px; font-size: 11.5px; line-height: 1.55; color: var(--ink-3); word-break: keep-all; }
+
+/* ══════════════════════════════════════════════════════════════════
+   v81 — 보유 카드 줄맞춤 · 칸맞춤 · 단위 표기 통일
+   · 수급(외인·기관): 라벨+수치를 한 덩어리(.h-sup-p)로 묶어 고아 줄바꿈 0
+   · 종목명(.h-name)과 배지(.h-tags)를 두 줄로 통일 — 배지가 종목명 줄바꿈에 휩쓸리지 않는다
+   · 현재가 + '원' 간격 0 (평가금 '24,630원' 표기와 통일)
+   · 4열 카드: 오른쪽 평가손익 칸 142→124px (왼쪽 글자 칸 +18px → 이름 2줄 이하 · 수급 한 줄)
+   · 배당 줄 항목(.h-div-item) nowrap — '연'과 '290원' 분리 방지
+   ══════════════════════════════════════════════════════════════════ */
+.h-sup { align-items: baseline; gap: 2px 10px; }
+.h-sup-p { display: inline-flex; align-items: baseline; gap: 3px; white-space: nowrap; }
+.h-sup-p .k { color: var(--ink-4); }
+.h-sup-p b { font-weight: 600; }
+.h-tags {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px;
+  min-height: 18px; margin-top: 4px;
+}
+.h-tags > * { margin-left: 0 !important; flex: 0 0 auto; }
+.h-tags .v17-news-badge { vertical-align: middle; }
+.h-tags .h-cred, .h-tags .h-sell { vertical-align: middle; }
+.h-div-item { display: inline-flex; align-items: baseline; gap: 4px; white-space: nowrap; }
+.h-div-item > b { font-weight: 600; color: var(--ink-2); letter-spacing: -0.01em; }
+.h-px .h-won { margin-left: -4px; }
+.hero-figure .won { margin-left: 2px; }
+@media (min-width: 1400px) {
+  .hold-grid:not(.is-single) .holding-row.is-stock .h-top {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 124px) !important;
+  }
+}

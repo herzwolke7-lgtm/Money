@@ -110,7 +110,7 @@
      키움 API 는 평가손익에 매도비용을 이미 넣어 준다(내재 ~0.23%) — 기준가에서는 원본 pl 을 그대로. */
   /* 매도비용률·순손익·수익률·포맷 산식은 money-core.js 한 벌만 쓴다(index.html 과 공유). */
   var MC = window.MoneyCore;
-  if (MC) MC.__VER = "80";   // v80 — dashboard 도 버전을 들고 있다(sw.js·HTML ?v=80 과 함께 올린다)
+  if (MC) MC.__VER = "81";   // v81 — dashboard 도 버전을 들고 있다(sw.js·HTML ?v=81 과 함께 올린다)
   var FEE = MC.FEE;
   var ETF_NAME = MC.ETF_NAME;
   function feeRateOf(acct, name) { return MC.feeRateOf(acct, name); }
@@ -4152,9 +4152,11 @@
     var warn = dead.length ? '<span class="warn">' + warnSvg + dead.join("·") + " 잔고 미수신</span>" : "";
     var dot = dead.length ? "" : '<span class="okdot"></span>';
     var cashHead = netCash < 0 ? "미수/차입" : "예수금(D+2)";
-    bar.innerHTML = "<span>" + dot + cashHead + " <b>" + mAmt(netCash) + '</b>원</span><span class="sepv"></span>'
-      + "<span>주식 <b>" + mAmt(stock) + '</b>원</span><span class="sepv"></span>'
-      + "<span>코인 <b>" + mAmt(coin) + '</b>원</span><span class="sepv"></span>'
+    // v81 — 금액과 '원'을 한 덩어리로(예: '6,527,372원'). flex gap(4px)이 숫자와 '원' 사이에 끼어
+    //   '6,527,372 원'처럼 벌어지던 표기를 '오늘 순수 수익 +668,675원'과 통일한다.
+    bar.innerHTML = "<span>" + dot + cashHead + " <b>" + mAmt(netCash) + '원</b></span><span class="sepv"></span>'
+      + "<span>주식 <b>" + mAmt(stock) + '원</b></span><span class="sepv"></span>'
+      + "<span>코인 <b>" + mAmt(coin) + '원</b></span><span class="sepv"></span>'
       + "<span>오늘 순수 수익 <b id=\"cbPl\" class=\"pl num\">—</b></span>" + warn;
     bar.title = "예수금 = D+2 추정예수금 합계 · 주식 평가금 + 코인 + 예수금 = "
       + (S.filter === "all" ? "총자산 " : (ACCT[S.filter] || {}).label + " 총자산 ") + mAmt(accTot()) + "원 (index.html과 같은 기준)";
