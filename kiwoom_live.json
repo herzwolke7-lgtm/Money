@@ -1046,63 +1046,112 @@
                      ],
     "history_at":  "2026-12-22 13:32",
     "kiwoom_isa":  {
+                       "account":  "6689-0572",
+                       "total_est_krw":  101995,
+                       "tot_pur_krw":  100310,
+                       "tot_evlt_krw":  101855,
+                       "tot_pl_krw":  1545,
                        "tot_prft_rt":  1.54,
+                       "deposit_krw":  140,
+                       "d2_deposit_krw":  140,
                        "ord_alow_krw":  0,
-                       "total_est_krw":  101990,
+                       "cash_krw":  140,
+                       "credit_summary":  {
+                                              "tot_loan_amt":  "000000000000000",
+                                              "tot_crd_loan_amt":  "000000000000000",
+                                              "tot_crd_ls_amt":  "000000000000000",
+                                              "tot_grnt_sella":  "000000000000",
+                                              "crd_grnta_ch":  "000000000000000",
+                                              "crd_grnt_ch":  "000000000000000",
+                                              "add_grnt_ch":  "000000000000000",
+                                              "crd_set_grnta":  "000000000000000",
+                                              "crd_grnt_ruse":  "000000000000000",
+                                              "crd_ls_rght_frcs_amt":  "000000000000000",
+                                              "crd_grnta_repl":  "000000000000000",
+                                              "crd_grnt_repl":  "000000000000000",
+                                              "add_grnt_repl":  "000000000000000",
+                                              "ch_uncla":  "000000000000000",
+                                              "ch_uncla_dlfe":  "000000000000000",
+                                              "ch_uncla_tot":  "000000000000000",
+                                              "crd_int_npay":  "000000000000000",
+                                              "etc_loana":  "000000000000000",
+                                              "etc_loana_dlfe":  "000000000000000",
+                                              "etc_loan_tot":  "000000000000000",
+                                              "nrpy_loan":  "000000000000000",
+                                              "loan_sum":  "000000000000000",
+                                              "ls_sum":  "000000000000000",
+                                              "crd_grnt_rt":  "0.00",
+                                              "loan_remn_evlt_amt":  "000000000000000",
+                                              "dpst_grntl_remn":  "000000000000000",
+                                              "sell_grntl_remn":  "000000000000000"
+                                          },
                        "stocks":  [
                                       {
-                                          "pl":  675,
                                           "name":  "PLUS 글로벌휴머노이드로봇액티브",
+                                          "code":  "0035T0",
                                           "qty":  1,
                                           "avg":  17150,
-                                          "evlt":  17825,
                                           "cur":  17825,
-                                          "rt":  3.94
+                                          "evlt":  17825,
+                                          "pl":  675,
+                                          "rt":  3.94,
+                                          "credit":  {
+                                                         "crd_tp":  "00"
+                                                     }
                                       },
                                       {
-                                          "pl":  810,
                                           "name":  "TIGER 미국S\u0026P500",
+                                          "code":  "360750",
                                           "qty":  1,
                                           "avg":  23600,
-                                          "evlt":  24410,
-                                          "cur":  24410,
-                                          "rt":  3.43
+                                          "cur":  24415,
+                                          "evlt":  24415,
+                                          "pl":  815,
+                                          "rt":  3.45,
+                                          "credit":  {
+                                                         "crd_tp":  "00"
+                                                     }
                                       },
                                       {
-                                          "pl":  1140,
                                           "name":  "KODEX 미국나스닥100",
+                                          "code":  "379810",
                                           "qty":  1,
                                           "avg":  23480,
-                                          "evlt":  24620,
                                           "cur":  24620,
-                                          "rt":  4.86
+                                          "evlt":  24620,
+                                          "pl":  1140,
+                                          "rt":  4.86,
+                                          "credit":  {
+                                                         "crd_tp":  "00"
+                                                     }
                                       },
                                       {
-                                          "pl":  -925,
                                           "name":  "ACE KRX금현물",
+                                          "code":  "411060",
                                           "qty":  1,
                                           "avg":  22550,
-                                          "evlt":  21625,
                                           "cur":  21625,
-                                          "rt":  -4.1
+                                          "evlt":  21625,
+                                          "pl":  -925,
+                                          "rt":  -4.1,
+                                          "credit":  {
+                                                         "crd_tp":  "00"
+                                                     }
                                       },
                                       {
-                                          "pl":  -160,
                                           "name":  "SOL 미국배당다우존스",
+                                          "code":  "446720",
                                           "qty":  1,
                                           "avg":  13530,
-                                          "evlt":  13370,
                                           "cur":  13370,
-                                          "rt":  -1.18
+                                          "evlt":  13370,
+                                          "pl":  -160,
+                                          "rt":  -1.18,
+                                          "credit":  {
+                                                         "crd_tp":  "00"
+                                                     }
                                       }
-                                  ],
-                       "cash_krw":  140,
-                       "d2_deposit_krw":  140,
-                       "tot_pur_krw":  100310,
-                       "tot_evlt_krw":  101850,
-                       "account":  "6689-0572",
-                       "deposit_krw":  140,
-                       "tot_pl_krw":  1540
+                                  ]
                    },
     "kw_isa_total_realized_pl":  -141737,
     "kiwoom_isa_error":  null,
@@ -5718,19 +5767,48 @@
                    ],
     "kw_total_realized_pl":  -239317,
     "kiwoom":  {
-                   "tot_prft_rt":  0,
-                   "ord_alow_krw":  0,
+                   "account":  "5280-4774",
                    "total_est_krw":  6525662,
-                   "stocks":  [
-
-                              ],
-                   "cash_krw":  5777979,
-                   "d2_deposit_krw":  6525662,
                    "tot_pur_krw":  0,
                    "tot_evlt_krw":  0,
-                   "account":  "5280-4774",
+                   "tot_pl_krw":  0,
+                   "tot_prft_rt":  0,
                    "deposit_krw":  5777979,
-                   "tot_pl_krw":  0
+                   "d2_deposit_krw":  6525662,
+                   "ord_alow_krw":  0,
+                   "cash_krw":  5777979,
+                   "credit_summary":  {
+                                          "tot_loan_amt":  "000000000000000",
+                                          "tot_crd_loan_amt":  "000000000000000",
+                                          "tot_crd_ls_amt":  "000000000000000",
+                                          "tot_grnt_sella":  "000000000000",
+                                          "crd_grnta_ch":  "000000002948520",
+                                          "crd_grnt_ch":  "000000000000000",
+                                          "add_grnt_ch":  "000000000000000",
+                                          "crd_set_grnta":  "000000005777979",
+                                          "crd_grnt_ruse":  "000000000000000",
+                                          "crd_ls_rght_frcs_amt":  "000000000000000",
+                                          "crd_grnta_repl":  "000000000000000",
+                                          "crd_grnt_repl":  "000000000000000",
+                                          "add_grnt_repl":  "000000000000000",
+                                          "ch_uncla":  "000000000000000",
+                                          "ch_uncla_dlfe":  "000000000000000",
+                                          "ch_uncla_tot":  "000000000000000",
+                                          "crd_int_npay":  "000000000000000",
+                                          "etc_loana":  "000000000000000",
+                                          "etc_loana_dlfe":  "000000000000000",
+                                          "etc_loan_tot":  "000000000000000",
+                                          "nrpy_loan":  "000000000000000",
+                                          "loan_sum":  "000000000000000",
+                                          "ls_sum":  "000000000000000",
+                                          "crd_grnt_rt":  "0.00",
+                                          "loan_remn_evlt_amt":  "000000000000000",
+                                          "dpst_grntl_remn":  "000000000000000",
+                                          "sell_grntl_remn":  "000000000000000"
+                                      },
+                   "stocks":  [
+
+                              ]
                },
     "trades":  [
                    {
