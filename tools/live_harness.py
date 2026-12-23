@@ -309,6 +309,18 @@ WINDOWED_JS = r"""
     vw: innerWidth, vh: innerHeight, sw: document.documentElement.scrollWidth, sh: document.documentElement.scrollHeight,
     bodyOvY: getComputedStyle(document.body).overflowY, htmlOvY: getComputedStyle(document.documentElement).overflowY,
     credShown: !!(bkCred && !bkCred.hidden), credTxt: tx(bkCred), credCut: !!(bkCred && !bkCred.hidden && bkCred.scrollWidth > bkCred.clientWidth + 1),
+    // v84 — 창모드 가로 잘림: bkFoot · chSub · fcAsOf 은 scrollWidth ≤ clientWidth 여야 한다
+    clipBox: (() => { const g = (id) => { const e = q('#' + id); return e ? [e.scrollWidth, e.clientWidth] : null; }; return { bkFoot: g('bkFoot'), chSub: g('chSub'), fcAsOf: g('fcAsOf') }; })(),
+    clipBad: ['bkFoot', 'chSub', 'fcAsOf'].filter(id => { const e = q('#' + id); return !!(e && e.scrollWidth > e.clientWidth + 1); }),
+    // v84 — 보유 20종목 발견성: 표가 스크롤되면 더보기 버튼이 표 안에 보여야 한다
+    rowsMore: (() => {
+      const r = q('#rows'), b = q('#rowsMoreBtn');
+      if (!r) return null;
+      const scrollable = r.scrollHeight > r.clientHeight + 2;
+      if (!b) return { scrollable, btn: null, n: qa('#rows .row[data-code]').length };
+      const br = b.getBoundingClientRect(), rr = r.getBoundingClientRect();
+      return { scrollable, n: qa('#rows .row[data-code]').length, btn: { hidden: !!b.hidden, txt: tx(b), inView: br.width > 1 && br.top < rr.bottom - 1 && br.bottom > rr.top + 1 && br.right <= rr.right + 1.5 && br.left >= rr.left - 1.5 } };
+    })(),
     credBox: R(bkCred), footBox: R(bkFoot), bookBox: R(book),
     rowsLastBottom: rLast ? Math.round(rLast.bottom) : null, footTop: fbox ? Math.round(fbox.top) : null, credTop: cbox ? Math.round(cbox.top) : null,
     nAccts: rows.length,
@@ -444,6 +456,7 @@ BOOK_JS = r"""
   const cbr = cb ? cb.getBoundingClientRect() : null;
   return {
     rng: on ? on.dataset.rng : null, hint: t(hint), hintHidden: hint ? !!hint.hidden : null,
+    pfInvTxt: t(document.getElementById('pfInv')), pfBasisTxt: t(document.getElementById('pfBasis')), pfNoteTxt: t(document.getElementById('pfNote')), pfNoteHidden: !!(document.getElementById('pfNoteRow')||{}).hidden,
     cards: document.querySelectorAll('.book .arow').length, rows, n: rows.length,
     acctsOver: accts ? (accts.scrollHeight - accts.clientHeight) : null,
     bookOver: book ? (book.scrollHeight - book.clientHeight) : null,
@@ -759,6 +772,39 @@ def check_static(base, failures, checks):
         failures.append("[static] v82 __bookProbe/bookState 누락")
     if '"평가금 · " + rngLab + " · 비중"' not in dapp:
         failures.append("[static] v82 계좌북 헤더 기간 라벨 코드 누락")
+    # v84 — 영구 가드: notes.json 정합(total = notes + archive, recent.total = total) · 차트 모드 토글 · Ctrl+K · 1분→2분 문구 · sticky bar top:0
+    try:
+        nj = json.loads(fetch(base, "notes.json"))
+        aj = json.loads(fetch(base, "notes-archive.json"))
+        rj = json.loads(fetch(base, "notes-recent.json"))
+        n_n = len(nj.get("notes") or []); n_a = len(aj.get("notes") or []); n_t = int(nj.get("total") or -1)
+        if n_t != n_n + n_a:
+            failures.append(f"[static] v84 notes.json total({n_t}) ≠ notes({n_n})+archive({n_a})")
+        if int(aj.get("total") or -1) != n_t:
+            failures.append(f"[static] v84 notes-archive.json total({aj.get('total')}) ≠ notes.json total({n_t})")
+        if int(rj.get("total") or -1) != n_t:
+            failures.append(f"[static] v84 notes-recent.json total({rj.get('total')}) ≠ {n_t}")
+        if int(nj.get("archive", {}).get("count") or -1) != n_a:
+            failures.append(f"[static] v84 notes.json archive.count({nj.get('archive', {}).get('count')}) ≠ archive 노트 수({n_a})")
+        ids_all = {str(x.get("id")) for x in (nj.get("notes") or []) + (aj.get("notes") or [])}
+        if len(ids_all) != n_t:
+            failures.append(f"[static] v84 notes id 중복/누락: 고유 {len(ids_all)} ≠ total {n_t}")
+        checks.append(f"[static] v84 notes 정합: total {n_t} = notes {n_n} + archive {n_a} · recent {len(rj.get('notes') or [])} · 고유 id {len(ids_all)}")
+    except Exception as e:
+        failures.append(f"[static] v84 notes.json 정합 검사 실패: {str(e)[:80]}")
+    if 'data-mode="inv"' not in dash or 'data-mode="asset"' not in dash:
+        failures.append("[static] v84 dashboard 차트 모드 토글(총자산/순수 투자수익) 버튼 누락")
+    if "V21.jumpNotes()" in app and re.search(r'metaKey\s*\|\|\s*e\.ctrlKey\)\s*&&\s*\(e\.key === "k"', app):
+        failures.append("[static] v84 Ctrl+K 가 아직 V21.jumpNotes 로 메모 탭을 강제 이동")
+    if "1분 자동" in app:
+        failures.append("[static] v84 '1분 자동' 옛 문구 잔존(PC 동기화는 2분 주기)")
+    if "#v50AcctBar {" in mcss and "top: 0" not in mcss.split("#v50AcctBar {", 1)[1].split("}", 1)[0]:
+        failures.append("[static] v84 #v50AcctBar CSS 에 top: 0 누락(화면 밖으로 밀림)")
+    for cid in ("pfNoteRow", "rowsMoreBtn", "fcNotice"):
+        if cid not in dash and cid not in dapp:
+            failures.append(f"[static] v84 dashboard {cid} 누락")
+    if "genportMaintNote" not in app or ("gpMaintNote" not in dapp and "genportMaintNote" not in dapp):
+        failures.append("[static] v84 젠포트 점검 안내(genportMaintNote/gpMaintNote) 누락")
     # v81 — 줄맞춤 구조(.h-sup-p·.h-tags) 영구 가드: 수급 라벨/수치 분리 · 종목명 줄에 배지가 섞이는 회귀 금지
     if ".h-sup-p" not in mcss or "h-sup-p" not in app:
         failures.append("[static] v81 수급 덩어리(.h-sup-p) 마크업/CSS 누락")
@@ -1065,14 +1111,26 @@ class Runner:
                     self.fail(f"[{label}] v82 캐시바 잘림 ({rng}): scrollWidth {d.get('cashSw')} > clientWidth {d.get('cashCw')}")
                 if d.get("cashOut"):
                     self.fail(f"[{label}] v82 캐시바 자식 잘림 ({rng}): {d['cashOut'][:3]}")
-                # 5계좌 합 = 기간 성과(오늘은 1원 일치 · 기준일 없는 계좌는 그 몫을 더해 1원 일치 확인)
-                if abs((ok_sum + implied_sum) - pr["perfInv"]) > 1:
-                    self.fail(f"[{label}] v82 5계좌 합({ok_sum}+{implied_sum}) ≠ 기간 성과 순수 투자수익({pr['perfInv']}) ({rng})")
-                if rng == "today" and pr.get("nNew", 0) == 0:
-                    pf_txt = page.evaluate("()=>{const e=document.getElementById('pfInv'); return e ? (e.textContent||'').trim() : '';}")
+                # v84 — 기간 성과 == 계좌북에 보이는(기준일 있는) 행의 합. 기준일 없는 계좌(implied_sum)는 합에서 뺀다.
+                p_ok = bool(pr.get("perfOk"))
+                if p_ok:
+                    if pr.get("perfInv") is None or abs(ok_sum - int(pr["perfInv"])) > 1:
+                        self.fail(f"[{label}] v84 기간 성과({pr.get('perfInv')}) ≠ 계좌북 보이는 행 합({ok_sum}) ({rng})")
+                    if pr.get("nNew", 0) > 0 and abs(int(pr.get("perfExcluded") or 0) - implied_sum) > pr.get("nNew", 0) * 2 + 2:
+                        self.fail(f"[{label}] v84 기간 성과에서 뺀 금액({pr.get('perfExcluded')}) ≠ 숨긴 계좌 합({implied_sum}) ({rng})")
+                else:
+                    self.fail(f"[{label}] v84 기간 성과 perfOk=false (전체 보기에서는 참이어야 함) ({rng})")
+                # v84 — 표시된 기간 성과 텍스트(같은 순간에 읽은 pfInvTxt)가 __bookProbe.perfInv 와 1원 일치
+                if p_ok:
+                    pf_txt = str(d.get("pfInvTxt") or "").strip()
                     pf_n = _v82_num(pf_txt)
-                    if pf_n is None or abs(pf_n - ok_sum) > 1:
-                        self.fail(f"[{label}] v82 오늘 계좌북 합계({ok_sum}) ≠ 기간 성과 순수 투자수익({pf_txt})")
+                    if pf_n is None or abs(pf_n - int(pr["perfInv"])) > 1:
+                        self.fail(f"[{label}] v84 기간 성과 표시('{pf_txt}') ≠ probe({pr.get('perfInv')}) ({rng})")
+                if rng == "today" and pr.get("nNew", 0) == 0:
+                    pf_txt0 = str(d.get("pfInvTxt") or "").strip()
+                    pf_n0 = _v82_num(pf_txt0)
+                    if pf_n0 is None or abs(pf_n0 - ok_sum) > 1:
+                        self.fail(f"[{label}] v82 오늘 계좌북 합계({ok_sum}) ≠ 기간 성과 순수 투자수익({pf_txt0})")
                 # 기간 전환(오늘→1주→1달) 때 계좌북 값이 실제로 바뀌는지
                 if prev is not None and rng in ("1w", "1m") and sig == prev[1]:
                     self.fail(f"[{label}] v82 기간 {prev[0]}→{rng} 전환 시 계좌북 값이 바뀌지 않음: {sig}")
@@ -1089,6 +1147,122 @@ class Runner:
             if toggle_view:
                 page.evaluate("()=>{const b=document.querySelector('#modeSw button[data-view=\"glance\"]'); if(b) b.click();}")
                 page.wait_for_timeout(350)
+
+    # ───────────────────────── v84 가드 ─────────────────────────
+    V84_ACCTS = (("all", "전체"), ("kiwoom", "키움 일반"), ("isa", "키움 ISA"), ("toss", "토스 연금"), ("mirae", "미래에셋"), ("okx", "OKX"))
+    V84_RNGS = ("today", "1w", "1m", "3m", "6m", "1y", "all")
+
+    def dash_parity42(self, page, label):
+        """v84 — 대시보드 42조합(6계좌 × 7기간): 자산추이 끝점 == 히어로 총자산(±1원) · 단일계좌 기간 성과 == 계좌북 행."""
+        bad = 0
+        for acc, acc_lab in self.V84_ACCTS:
+            page.evaluate("(a)=>{const b=document.querySelector('#tabs button[data-acc=\"'+a+'\"]'); if(b) b.click();}", acc)
+            page.wait_for_timeout(260)
+            for rng in self.V84_RNGS:
+                page.evaluate("(r)=>{const b=document.querySelector('#chTabs button[data-rng=\"'+r+'\"]'); if(b) b.click();}", rng)
+                page.wait_for_timeout(220)
+                d = page.evaluate("""()=>{const p=(typeof window.__assetProbe==='function')?window.__assetProbe():null; const bp=(typeof window.__bookProbe==='function')?window.__bookProbe():null;
+                  const e=document.getElementById('pfInv'); const row=(bp&&bp.rows)?(bp.rows.find(r=>r.acc===bp.filter)||null):null;
+                  return p?{v:(p.last&&p.last.v), raw:(p.last&&p.last.raw), accTot:p.accTot, mode:p.mode, n:p.n, filter:p.filter, perfOk:!!(bp&&bp.perfOk), perfInv:(bp?bp.perfInv:null), row: row?{acc:row.acc, ok:!!row.ok, inv:row.inv}:null, pfInv:e?(e.textContent||'').trim():''}:null;}""")
+                if not d:
+                    self.fail(f"[{label}] v84 42조합 {acc}/{rng}: __assetProbe 없음")
+                    continue
+                if d.get("v") is None or d.get("accTot") is None or abs(int(d["v"]) - int(d["accTot"])) > 1:
+                    bad += 1
+                    self.fail(f"[{label}] v84 42조합 자산추이 끝점≠히어로: {acc}/{rng} 끝점={d.get('v')} vs 총자산={d.get('accTot')} (mode={d.get('mode')} n={d.get('n')})")
+                if d.get("raw") is not None and abs(int(d["raw"]) - int(d["accTot"])) > 1:
+                    bad += 1
+                    self.fail(f"[{label}] v84 42조합 실측 끝점≠히어로: {acc}/{rng} raw={d.get('raw')} vs {d.get('accTot')}")
+                if acc != "all":
+                    row = d.get("row") or {}
+                    if d.get("perfOk"):
+                        if row.get("ok") and (d.get("perfInv") is None or abs(int(d["perfInv"]) - int(row["inv"])) > 1):
+                            self.fail(f"[{label}] v84 단일계좌 기간 성과≠계좌북 행: {acc}/{rng} 성과={d.get('perfInv')} 행={row.get('inv')}")
+                    elif str(d.get("pfInv") or "") not in ("—", "-", ""):
+                        self.fail(f"[{label}] v84 기준일 없는 계좌({acc}/{rng}) 기간 성과가 '—'가 아님: '{d.get('pfInv')}'")
+        page.evaluate("()=>{const b=document.querySelector('#tabs button[data-acc=\"all\"]'); if(b) b.click();}")
+        page.wait_for_timeout(200)
+        page.evaluate("()=>{const b=document.querySelector('#chTabs button[data-rng=\"today\"]'); if(b) b.click();}")
+        page.wait_for_timeout(200)
+        self.checks.append(f"[{label}] v84 42조합(6계좌×7기간): 자산추이 끝점 = 히어로 총자산 1원 일치 · 실패 {bad}건")
+
+    def v84_mobile_sticky(self, page, label):
+        """v84 — 모바일 #v50AcctBar: 스크롤 중 뷰포트 안에 떠 있고 6개 버튼이 눌러진다."""
+        page.evaluate("()=>window.scrollTo(0,0)")
+        page.wait_for_timeout(200)
+        page.evaluate("()=>window.scrollTo(0, 1200)")
+        page.wait_for_timeout(650)
+        sb = page.evaluate("""()=>{const b=document.getElementById('v50AcctBar'); if(!b) return null; const cs=getComputedStyle(b); const r=b.getBoundingClientRect();
+          const btns=[...b.querySelectorAll('button')]; const vis=btns.filter(x=>{const rr=x.getBoundingClientRect(); return rr.width>2&&rr.height>2;});
+          return {on:b.classList.contains('is-on'), disp:cs.display, top:Math.round(r.top), bottom:Math.round(r.bottom), vh:innerHeight, vw:innerWidth, sy:window.scrollY, n:btns.length,
+            inView: r.top>=-1 && r.bottom<=innerHeight+1 && r.height>10,
+            inside: vis.length>0 && vis.every(x=>{const rr=x.getBoundingClientRect(); return rr.width>2 && rr.bottom<=innerHeight && rr.top>=0 && (rr.right<=innerWidth+1 || b.scrollWidth>b.clientWidth+2);}),
+            lastReach: (() => { const lb=btns[btns.length-1]; if(!lb) return false; try{ lb.scrollIntoView({inline:'end', block:'nearest'}); }catch(e){} const rr=lb.getBoundingClientRect(); return rr.width>2 && rr.right<=innerWidth+1 && rr.left>=0; })(),
+            labels: btns.map(x=>x.textContent.trim())};}""")
+        if not sb:
+            self.fail(f"[{label}] v84 모바일 계좌바 #v50AcctBar 없음")
+            return
+        if not sb.get("on"):
+            self.fail(f"[{label}] v84 모바일 계좌바가 스크롤 {sb.get('sy')}px에서 켜지지 않음: disp={sb.get('disp')}")
+            return
+        if not sb.get("inView"):
+            self.fail(f"[{label}] v84 모바일 계좌바가 뷰포트 밖: top={sb.get('top')} bottom={sb.get('bottom')} vh={sb.get('vh')}")
+            return
+        if sb.get("n", 0) < 6 or not sb.get("inside"):
+            self.fail(f"[{label}] v84 모바일 계좌바 버튼 {sb.get('n')}개 중 뷰포트 밖 존재: labels={sb.get('labels')}")
+        if not sb.get("lastReach"):
+            self.fail(f"[{label}] v84 모바일 계좌바 마지막 버튼이 가로 스크롤로도 닿지 않음: labels={sb.get('labels')}")
+        page.evaluate("()=>{const bs=document.querySelectorAll('#v50AcctBar button'); if(bs.length>1) bs[1].click(); else if(bs.length) bs[0].click();}")
+        page.wait_for_timeout(550)
+        act = page.evaluate("()=>{const a=document.querySelector('#acctTabs .pill-btn.active'); return a?a.textContent.trim():'';}")
+        page.evaluate("()=>{const bs=document.querySelectorAll('#v50AcctBar button'); if(bs.length) bs[0].click();}")
+        page.wait_for_timeout(550)
+        act2 = page.evaluate("()=>{const a=document.querySelector('#acctTabs .pill-btn.active'); return a?a.textContent.trim():'';}")
+        if not act or act == act2 or act2 != "전체":
+            self.fail(f"[{label}] v84 모바일 계좌바 버튼 클릭이 계좌를 바꾸지 못함: 키움→'{act}' / 전체→'{act2}'")
+        self.checks.append(f"[{label}] v84 모바일 계좌바: 스크롤 {sb.get('sy')}px에서 top {sb.get('top')}~{sb.get('bottom')} (vh {sb.get('vh')}) · 버튼 {sb.get('n')}개 클릭됨 ('{act}' → '{act2}')")
+        page.evaluate("()=>window.scrollTo(0,0)")
+        page.wait_for_timeout(300)
+
+    def v84_index_extra(self, page, label, mobile):
+        """v84 — Ctrl+K(팔레트만 열기 · 탭 유지) · 매도신호 0 필터 0행 · 모바일 계좌바."""
+        if not mobile:
+            before = page.evaluate("()=>{const a=document.querySelector('.seg-nav .seg-btn.active'); return a?a.textContent.trim():'';}")
+            page.keyboard.press("Control+k")
+            page.wait_for_timeout(400)
+            pal = page.evaluate("()=>{const v=document.getElementById('palVeil'); const a=document.querySelector('.seg-nav .seg-btn.active'); return {open:!!(v&&v.classList.contains('on')), active:a?a.textContent.trim():''};}")
+            if not pal.get("open"):
+                self.fail(f"[{label}] v84 Ctrl+K 가 커맨드 팔레트를 열지 않음: {pal}")
+            elif pal.get("active") != before:
+                self.fail(f"[{label}] v84 Ctrl+K 가 상단 탭을 바꿈: '{before}' → '{pal.get('active')}'")
+            else:
+                page.keyboard.press("Escape")
+                page.wait_for_timeout(250)
+                still = page.evaluate("()=>{const v=document.getElementById('palVeil'); return !!(v&&v.classList.contains('on'));}")
+                if still: self.fail(f"[{label}] v84 ESC 로 팔레트가 닫히지 않음")
+                self.checks.append(f"[{label}] v84 Ctrl+K: 팔레트 열림 · 탭 유지('{before}') · ESC 닫힘")
+        # 매도신호 필터
+        page.evaluate("()=>{const b=document.querySelector('[data-hs=\"sell\"]'); if(b) b.click();}")
+        page.wait_for_timeout(500)
+        sf = page.evaluate("""()=>{const vis=(e)=>{const c=getComputedStyle(e); if(c.display==='none'||c.visibility==='hidden') return false; const r=e.getBoundingClientRect(); return r.width>0.5&&r.height>0.5;};
+          const rows=[...document.querySelectorAll('#portfolioView .hold-grid .holding-row')].filter(vis);
+          return {n: rows.length, names: rows.map(r=>((r.querySelector('.h-name')||{}).textContent||'').trim()).slice(0,6), count:(document.getElementById('holdViewCount')||{}).textContent||'', sellN:(document.getElementById('holdSellN')||{}).textContent||''};}""")
+        try:
+            sell_n = int(re.sub(r"[^0-9]", "", str(sf.get("sellN") or "0")) or 0)
+        except Exception:
+            sell_n = 0
+        if sell_n == 0:
+            if sf.get("n") != 0:
+                self.fail(f"[{label}] v84 매도신호 0 필터인데 보유 행 {sf.get('n')}개 남음: {sf.get('names')}")
+            if "매도신호 0종목" not in str(sf.get("count") or ""):
+                self.fail(f"[{label}] v84 매도신호 0 필터 헤더 문구 불일치: '{str(sf.get('count'))[:40]}'")
+        elif sf.get("n") != sell_n:
+            self.fail(f"[{label}] v84 매도신호 필터 행 수({sf.get('n')}) ≠ 신호 종목 수({sell_n})")
+        self.checks.append(f"[{label}] v84 매도신호 필터(sellN={sell_n}): 보유 행 {sf.get('n')}개 · 헤더 '{str(sf.get('count'))[:36]}'")
+        page.evaluate("()=>{const b=document.querySelector('[data-hs=\"value\"]'); if(b) b.click();}")
+        page.wait_for_timeout(400)
+        if mobile:
+            self.v84_mobile_sticky(page, label)
 
     # ───────────────────────── Index ─────────────────────────
     def run_index(self, browser, label, vp, theme):
@@ -1272,6 +1446,8 @@ class Runner:
         # v81 — 전체 계좌 보유 카드 줄맞춤·칸맞춤·단위 표기 검사
         page.wait_for_timeout(350)
         self.align_check(page, f"{label}/index", "acct_all")
+        # v84 — Ctrl+K · 매도신호 0 필터 · 모바일 고정 계좌바
+        self.v84_index_extra(page, f"{label}/index", mobile)
         # 기간 버튼 · 차트 모드
         for pl in ("오늘", "1주", "1달", "3달", "6개월", "1년", "전체"):
             self.click_text(page, ".p-btn", pl, 140)
@@ -1715,14 +1891,14 @@ class Runner:
                 self.fail(f"[{label}] dashboard v77 오늘 자산추이 이상: n={dt.get('n')} < {min_today_points()} hasNaN={dt.get('hasNaN')} bad={dt.get('badPts')[:1]}")
             if not str(f0.get("ts") or "").startswith(kst_now().strftime("%Y-%m-%d") + "T09:0"):
                 self.fail(f"[{label}] dashboard 오늘 자산추이 시작 시각이 09:00대가 아님: {f0.get('ts')}")
-            # v83 — 입출금이 있는 날의 정확한 기준: 대시보드 곡선 v = 기준일 총자산(from_total) + 순수투자손익(inv),
-            #        실측 총자산 raw = data-series 실측.total (입출금 반영). 둘을 따로 1원 대조한다.
-            base_tot = int(exp.get("base_total") or 0) if exp else 0
+            # v84 — 차트 정의 통일: 기본(총자산 모드)은 '실제 총자산' 곡선 — 첫 점 v = 실측 총자산과 1원 일치,
+            #        순수수익(inv)은 기준일 0원 기준 누적값. (예전: v = 기준일 총자산 + inv 라 히어로와 어긍렀다)
+            if dt.get("mode") != "asset":
+                self.fail(f"[{label}] dashboard v84 기본 차트 모드가 asset 이 아님: {dt.get('mode')}")
             if exp and exp.get("has_today") and exp.get("first"):
                 e0 = exp["first"]
-                exp_v0 = (base_tot + int(e0["inv_rebased"])) if base_tot > 0 else int(e0["total"])
-                if f0.get("v") is None or abs(int(f0["v"]) - exp_v0) > 1:
-                    self.fail(f"[{label}] dashboard 오늘 09:00 곡선 시작값 불일치: 화면 v={f0.get('v')}원 vs 기준일총자산+순수손익 {exp_v0}원 (기준일 {base_tot} + inv {e0['inv_rebased']})")
+                if f0.get("v") is None or abs(int(f0["v"]) - int(e0["total"])) > 1:
+                    self.fail(f"[{label}] dashboard v84 오늘 09:00 곡선 시작값(총자산) 불일치: 화면 v={f0.get('v')}원 vs data-series 실측 {e0['total']}원")
                 if f0.get("raw") is not None and abs(int(f0["raw"]) - int(e0["total"])) > 1:
                     self.fail(f"[{label}] dashboard 오늘 09:00 실측 총자산 불일치: 화면 raw={f0.get('raw')}원 vs data-series 실측 {e0['total']}원")
                 if f0.get("inv") is not None and abs(int(f0["inv"]) - int(e0["inv_rebased"])) > 1:
@@ -1736,8 +1912,10 @@ class Runner:
             else:
                 if abs(int(l0["raw"]) - int(dt["accTot"])) > 1:
                     self.fail(f"[{label}] dashboard v77 오늘 자산추이 끝값 raw={l0.get('raw')} ≠ 현재 총자산 accTot({dt['accTot']}) 1원 일치 아님")
-                if l0.get("inv") is not None and base_tot > 0 and abs(int(l0["v"]) - (base_tot + int(l0["inv"]))) > 1:
-                    self.fail(f"[{label}] dashboard 오늘 곡선 끝값 v={l0.get('v')} ≠ 기준일총자산 {base_tot} + inv {l0.get('inv')}")
+                if abs(int(l0["v"]) - int(dt["accTot"])) > 1:
+                    self.fail(f"[{label}] dashboard v84 오늘 자산추이 끝값 v={l0.get('v')} ≠ 현재 총자산 accTot({dt['accTot']})")
+                if abs(int(l0["v"]) - int(l0["raw"])) > 1:
+                    self.fail(f"[{label}] dashboard v84 오늘 곡선 v={l0.get('v')} ≠ 실측 raw={l0.get('raw')}")
             try:
                 import datetime as _dt
                 lts = str(l0.get("ts") or "")
@@ -1755,9 +1933,12 @@ class Runner:
                 self.fail(f"[{label}] dashboard 기간 {rg} 자산추이 이상: n={(rp or {}).get('n')} hasNaN={(rp or {}).get('hasNaN')} bad={((rp or {}).get('badPts') or [])[:1]}")
         # v82 — 계좌북 기간 연동: 헤더 라벨·계좌별 순수 손익·기준일 없음 '—'·겹침/잘림 0(모바일은 전체 모드에서 검사)
         self.book_check(page, f"{label}/dash", toggle_view=mobile)
+        # v84 — 42조합(6계좌 × 7기간) 자산추이 끝점 == 히어로 총자산 · 단일계좌 기간 성과 == 계좌북 행
+        if vp["width"] >= 900:
+            self.dash_parity42(page, f"{label}/dash")
         for md in ("asset", "inv"):
             page.evaluate("(m)=>{const b=document.querySelector('#chTabs button[data-mode=\"'+m+'\"]'); if(b) b.click();}", md); page.wait_for_timeout(200)
-        page.evaluate("(m)=>{const b=document.querySelector('#chTabs button[data-mode=\"asset\"]'); if(b) b.click();}", md); page.wait_for_timeout(200)
+        page.evaluate("()=>{const b=document.querySelector('#chTabs button[data-mode=\"asset\"]'); if(b) b.click();}"); page.wait_for_timeout(200)
         page.evaluate("()=>{const c=document.getElementById('chartWrap')||document.getElementById('chart'); if(c) c.scrollIntoView({block:'center'});}"); page.wait_for_timeout(400)
         box = page.evaluate("()=>{const e=document.getElementById('chartWrap')||document.getElementById('chart'); if(!e) return null; const r=e.getBoundingClientRect(); return {x:r.left,y:r.top,w:r.width,h:r.height};}")
         tip = {}
@@ -2736,6 +2917,14 @@ class Runner:
                         self.fail(f"[win83:{tag}] 신용융자 줄 미표시: credShown={d.get('credShown')} txt='{str(d.get('credTxt'))[:40]}'")
                     if d.get("credCut"):
                         self.fail(f"[win83:{tag}] 신용융자 줄 가로 잘림(scrollWidth > clientWidth)")
+                    # v84 — bkFoot · chSub · fcAsOf 가로 잘림 0
+                    if d.get("clipBad"):
+                        self.fail(f"[win84:{tag}] 창모드 가로 잘림: {d.get('clipBad')} vals={d.get('clipBox')}")
+                    rm = d.get("rowsMore") or {}
+                    if rm.get("scrollable") and (not rm.get("btn") or rm["btn"].get("hidden") or not rm["btn"].get("inView")):
+                        self.fail(f"[win84:{tag}] 보유 표가 잘려 있는데 더보기 버튼이 보이지 않음: {rm}")
+                    if rm.get("btn") and not rm["btn"].get("hidden") and "전체 " not in str(rm["btn"].get("txt") or ""):
+                        self.fail(f"[win84:{tag}] 더보기 버튼에 표시/전체 수 없음: {rm['btn'].get('txt')!r}")
                     if d.get("rowsLastBottom") is not None and d.get("footTop") is not None and d["rowsLastBottom"] > d["footTop"] + 1:
                         self.fail(f"[win83:{tag}] 계좌북 마지막 행({d['rowsLastBottom']}) 이 bkFoot({d['footTop']}) 와 겹침")
                     if d.get("credShown") and d.get("footBox") and d.get("credBox") and d["footBox"]["b"] > d["credBox"]["t"] + 1:

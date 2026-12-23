@@ -32,7 +32,7 @@
 <meta name="description" content="키움 일반·ISA·토스 연금·미래에셋·OKX를 한 화면에서. 실시간 총자산·계좌북·일봉 차트·보유종목·내일 매매 예상·젠포트 타점·BTC 3선·SEO·복권까지 스크롤 없이 봅니다.">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
-<link rel="stylesheet" href="dashboard.css?v=83">
+<link rel="stylesheet" href="dashboard.css?v=84">
 </head>
 <body>
 <div class="app pre">
@@ -59,8 +59,8 @@
       <span class="mkt" id="mkt"><b>KRX</b> —</span>
       <span class="clock num" id="clock">--:--:--</span>
       <span class="pill"><i></i><span>실시간 5초</span></span>
-      <button class="icobtn" id="btnAlertLog" title="알림 센터 (N)" aria-label="알림 센터">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+      <button class="icobtn" id="btnAlertLog" title="알림 센터 (알림·가격 알림 기록)" aria-label="알림 센터">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 8.7a5.9 5.9 0 1 0-11.8 0c0 4.5-1.7 5.9-1.7 5.9h15.2s-1.7-1.4-1.7-5.9z"/><path d="M9.9 18.4a2.4 2.4 0 0 0 4.2 0"/></svg>
         <span class="abadge" id="alertBadge" hidden>0</span>
       </button>
       <button class="icobtn" id="btnHelp" title="단축키 (?)" aria-label="단축키 도움말">?</button>
@@ -188,7 +188,8 @@
       </div>
       <div class="ch-val"><b id="chVal">—</b><span id="chPct">—</span></div>
       <div class="ch-tabs" id="chTabs">
-        <button data-mode="asset" class="on">자산추이</button>
+        <button data-mode="asset" class="on" title="실제 총자산 — 입출금 반영, 끝점 = 히어로 총자산">총자산</button>
+        <button data-mode="inv" title="순수 투자수익 — 입출금 제외, 기준일 0원부터 누적">순수 투자수익</button>
         <div class="bgrp" id="barTabs" hidden>
           <button data-bars="1m">1분</button>
           <button data-bars="5m">5분</button>
@@ -222,6 +223,7 @@
         <div class="r"><span>수익률</span><b id="pfPct">—</b></div>
         <div class="r"><span>총자산 변화</span><b id="pfChg">—</b></div>
         <div class="r"><span>순입금 <s>(수익 제외)</s></span><b id="pfFlow">—</b></div>
+        <div class="r" id="pfNoteRow" hidden><span>추적 개시 계좌 제외</span><b id="pfNote">—</b></div>
         <div class="r"><span>기준</span><b id="pfBasis">—</b></div>
       </div>
     </section>
@@ -381,7 +383,7 @@
   </div>
 </div>
 
-<script src="money-core.js?v=83"></script>
-<script src="dashboard-app.js?v=83"></script>
+<script src="money-core.js?v=84"></script>
+<script src="dashboard-app.js?v=84"></script>
 </body>
 </html>

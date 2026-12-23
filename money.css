@@ -6978,8 +6978,8 @@ html.v50-lock, html.v50-lock body { overflow: hidden !important; overscroll-beha
 
 /* ── M34: 스크롤 시 1행 sticky 계좌 칩 바 ────────────────────────── */
 #v50AcctBar {
-  display: none; position: fixed; left: 0; right: 0; z-index: 45;
-  padding: 6px 10px; background: color-mix(in srgb, var(--surface) 94%, transparent);
+  display: none; position: fixed; top: 0; left: 0; right: 0; z-index: 45;
+  padding: 6px 10px; padding-top: calc(6px + env(safe-area-inset-top, 0px)); background: color-mix(in srgb, var(--surface) 94%, transparent);
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line); box-shadow: 0 6px 16px -14px rgba(0,0,0,.35);
   overflow-x: auto; scrollbar-width: none; gap: 6px; white-space: nowrap;
@@ -7315,3 +7315,10 @@ html.v50-lock, html.v50-lock body { overflow: hidden !important; overscroll-beha
     grid-template-columns: minmax(0, 1fr) minmax(0, 124px) !important;
   }
 }
+
+/* ══ v84 — X-Ray 신용 표기 · 젠포트 점검 안내 ══════════════════════════ */
+.xr-cred{font-style:normal;font-weight:600;font-size:11px;color:var(--ink-3);margin-left:6px;white-space:nowrap}
+.gpf-stale{margin:2px 0 6px;padding:5px 9px;border-radius:6px;font-size:11.5px;line-height:1.4;
+  color:var(--am,#E8B34B);background:color-mix(in srgb,var(--am,#E8B34B) 12%,transparent);
+  border:1px solid color-mix(in srgb,var(--am,#E8B34B) 34%,transparent);word-break:keep-all}
+.gpf-stale[hidden]{display:none}

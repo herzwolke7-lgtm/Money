@@ -102,8 +102,16 @@
  *    raw.githubusercontent.com 1순위(3.5초 타임아웃 + ?t= 캐시 버스트) → 실패 시 기존 상대경로(./) 폴백으로 통일.
  *    GitHub Pages 빌드가 PC 동기화 커밋에 밀려 07:52 구버전에 갇혀도(2026-12-23 사고) 화면은 커밋 즉시 반영분을 읽는다.
  *    live_harness 에 raw 직독·Pages 폴백 모킹 검증(MC.RAW_STATS)과 raw 우선 데이터 대조를 추가.
+ *  - v84: 감사(AUDIT_20261223) 26건 전량 수리 — (A) 대시보드 자산추이를 실제 총자산 곡선으로 통일 + 총자산/순수 투자수익
+ *    모드 토글(42조합 끝점=히어로 1원) · (B) 기간 성과 = 계좌북 보이는 행 합(기준일 없는 계좌 제외·금액 밝힘, index 동일) ·
+ *    (C) index 자산배분·X-Ray 신용융자 반영(순자산 기준) · What-If 총자산 실값 · 오늘 손익 분해(주식 기여·매수 평단 프리미엄·실현손익·기타) ·
+ *    (D) #v50AcctBar top:0 고정 · (E) Ctrl+K 팔레트 전용 · (F) 승자·패자 기간 등락 실계산 · 매도신호 0 필터 0행 ·
+ *    (G) 창모드 잘림 0(bkFoot·chSub·fcAsOf 줄바꿈) · 보유 20종목 더보기·표시 수 · 모바일 재탭 인스펙터 · 데스크톱 인스펙터 이전/다음 ·
+ *    (H) 2분 자동 문구 · notes 정합(597=50+547) · 알림 해제 토스트 · 젠포트 점검/지난 예상 안내 · SEO 기준 라벨 · OKX 원화 표기 ·
+ *    피드 클릭 일치 · 장중 분 누락 보간 · 미수/차입과 신용융자 차이 설명.
+ *    live_harness 에 42조합·기간성과=계좌북·모바일 계좌바·Ctrl+K·매도신호 0행·창모드 잘림·notes 정합 영구 가드 추가.
  */
-const VERSION = "money-v83-nocache";
+const VERSION = "money-v84-nocache";
 
 self.addEventListener("install", (e) => {
   self.skipWaiting();

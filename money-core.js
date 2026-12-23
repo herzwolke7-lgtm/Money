@@ -296,6 +296,38 @@
     var lastReal = points[points.length - 1];
     var lastMin = String(lastReal.ts || "").slice(0, 16);
     var out = points.slice();
+    // v84 — 분이 빠진 구간(예: 09:01→09:16)을 선형 보간으로 메운다.
+    //   띄엄띄엄한 점 사이를 곡선이 수직으로 잇느라 '거짓 낙하'처럼 보이던 문제를 막는다.
+    //   양 끝점 값은 그대로 둔다(마지막 점 = 현재 총자산 1원 일치 유지).
+    (function fillMinuteGaps() {
+      if (out.length < 2) return;
+      var filled = [out[0]], MAXGAP = 20;
+      for (var gi = 1; gi < out.length; gi++) {
+        var prevP = filled[filled.length - 1], curP = out[gi];
+        var pm = String(prevP.ts || "").slice(0, 16), cm2 = String(curP.ts || "").slice(0, 16);
+        var pt = new Date(pm + ":00").getTime(), ct = new Date(cm2 + ":00").getTime();
+        var mins = Math.round((ct - pt) / 60000);
+        if (mins > 1 && mins <= MAXGAP) {
+          for (var k = 1; k < mins; k++) {
+            var frac = k / mins;
+            var ts2 = new Date(pt + k * 60000);
+            var hh = String(ts2.getHours()).padStart(2, "0"), mm = String(ts2.getMinutes()).padStart(2, "0");
+            var op = { ts: pm.slice(0, 11) + hh + ":" + mm + ":00", date: date0, label: hh + ":" + mm, interp: 1 };
+            TOT.forEach(function (kx) { op[kx] = Math.round(num(prevP[kx]) + (num(curP[kx]) - num(prevP[kx])) * frac); });
+            INV.forEach(function (kx) { op[kx] = Math.round(num(prevP[kx]) + (num(curP[kx]) - num(prevP[kx])) * frac); });
+            op.total_krw = TOT.reduce(function (a, kx) { return a + op[kx]; }, 0);
+            op.inv_krw = INV.reduce(function (a, kx) { return a + op[kx]; }, 0);
+            if (hasOkxUsd && prevP.okx_usd != null && curP.okx_usd != null) op.okx_usd = +(num(prevP.okx_usd) + (num(curP.okx_usd) - num(prevP.okx_usd)) * frac).toFixed(4);
+            if (hasOkxInvUsd && prevP.okx_inv_usd != null && curP.okx_inv_usd != null) op.okx_inv_usd = +(num(prevP.okx_inv_usd) + (num(curP.okx_inv_usd) - num(prevP.okx_inv_usd)) * frac).toFixed(4);
+            op.kw_net_flow_krw = Math.round(num(prevP.kw_net_flow_krw));
+            op.kw_isa_net_flow_krw = Math.round(num(prevP.kw_isa_net_flow_krw));
+            filled.push(op);
+          }
+        }
+        filled.push(curP);
+      }
+      out = filled;
+    })();
     if (curve.length) {
       var baseIdx = -1;
       for (var ci = 0; ci < curve.length; ci++) {

@@ -1,5 +1,5 @@
     const MC = window.MoneyCore;   // 공통 코어(money-core.js)
-    MC.__VER = "83";               // v83 — sw.js VERSION(money-v83-nocache)·HTML ?v=83 과 함께 올린다(live_harness 정적 검사)
+    MC.__VER = "84";               // v83 — sw.js VERSION(money-v83-nocache)·HTML ?v=83 과 함께 올린다(live_harness 정적 검사)
 
     /* v75 — 1초·5초·OKX WS 틱이 숫자만 바꿀 때는 v50 후처리(postRender)를 부르지 않는다.
        (기존에는 textContent 변경이 portfolioView MutationObserver 를 깨워 초당 6회나
@@ -76,10 +76,17 @@
     function fmtUsd(n) { return MC.fmtUsd(n); }
     // 달러 금액을 소수 둘째 자리까지 (상세 시트·주도주 시트가 함께 쓴다)
     const d2 = v => Number(v || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    // 계좌 통화에 맞춘 금액 표기 — OKX는 달러, 나머지는 원
-    const wonOf = v => currentAcct === "okx"
-      ? "$" + d2(v)
-      : Math.round(v).toLocaleString() + "원";
+    // 계좌 통화에 맞춘 금액 표기 — 값은 언제나 원화(okx_krw 포함)이므로 OKX 도 원으로 적는다.
+    // v84 — 예전에는 OKX 의 원화 값을 “$943.00”처럼 달러로 적어 통화를 섮었다.
+    const wonOf = v => Math.round(v).toLocaleString() + "원";
+    // OKX 달러 병기: “$0.69 (943원)” — 원화가 기본, 달러는 참고(히어로 보조줄과 같은 환율을 쓴다).
+    const okxDual = v => {
+      const ox = (payload && payload.latest && payload.latest.okx) || {};
+      const fx = (Number(ox.total_usd) > 0 && Number(ox.total_krw) > 0) ? Number(ox.total_krw) / Number(ox.total_usd)
+        : ((typeof qtFxRate === "function" && qtFxRate()) || 0);
+      return "$" + (v / (fx || 1)).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+        + " (" + Math.round(v).toLocaleString() + "원)";
+    };
     function fmtPct(p) { return MC.fmtPct(p); }
     // '2026-12-08 15:31' → '2026. 12. 08 화 15:31' (상단 기준 시각, 시안 B)
     function fmtAsOf(s) { return MC.fmtAsOf(s); }
@@ -117,6 +124,54 @@
       const p = (payload && payload.period_summary) || {};
       const e = p[period] || {};
       return e[acctKeyOf(acct || currentAcct)] || null;
+    }
+    // v84 — 기간 성과를 계좌북과 같은 규칙으로 센다: 기준일(from_total_krw)이 없는 계좌(ISA 12/08~ 등)는
+    //   계좌북에 '—'로 숨기므로 기간 합계에서도 빼고, 뺀 금액을 excList 로 돌려준다(조용히 더하지 않는다).
+    function acctFirstSeen(acct) {
+      const hist = (payload && payload.history) || [];
+      for (let i = 0; i < hist.length; i++) {
+        const v = Number((hist[i] || {})[ACCT_TOTAL_KEY[acct] || "total_krw"] || 0);
+        if (v > 0) {
+          const d = String(hist[i].date || hist[i].ts || "");
+          return d.length >= 10 ? d.slice(5, 10).replace("-", "/") : "";
+        }
+      }
+      return "";
+    }
+    function periodVisibleStat(period, acct) {
+      const acct0 = acct || currentAcct;
+      const p = (payload && payload.period_summary) || {};
+      const e = p[period] || {};
+      const fromLabel = e.from_label || "";
+      if (acct0 !== "all") {
+        const row = e[ACCT_PERIOD_KEY[acct0] || "all"] || null;
+        if (!row) return null;
+        if (Number(row.from_total_krw) <= 0) return { ok: false, why: "new", since: acctFirstSeen(acct0), from_label: fromLabel };
+        return Object.assign({ ok: true }, row);
+      }
+      let inv = 0, chg = 0, flow = 0, avg = 0, nOk = 0, excluded = 0; const excList = [];
+      ["kiwoom", "isa", "toss", "mirae", "okx"].forEach((k) => {
+        const row = e[ACCT_PERIOD_KEY[k]]; if (!row) return;
+        if (Number(row.from_total_krw) > 0) {
+          inv += Number(row.inv_return_krw) || 0;
+          chg += (Number(row.cur_total_krw) || 0) - (Number(row.from_total_krw) || 0);
+          flow += Number(row.net_flow_krw) || 0;
+          avg += Number(row.avg_total_krw) || 0;
+          nOk++;
+        } else {
+          const ev = Math.round(Number(row.inv_return_krw) || 0);
+          excluded += ev;
+          excList.push({ acct: k, label: acctNameOf(k), inv: ev, since: acctFirstSeen(k) });
+        }
+      });
+      if (!nOk) return null;
+      const base = e.all || {};
+      return {
+        ok: true, inv_return_krw: Math.round(inv), asset_change_krw: Math.round(chg), net_flow_krw: Math.round(flow),
+        avg_total_krw: Math.round(avg), inv_pct: avg ? +((inv / avg) * 100).toFixed(2) : 0,
+        cur_total_krw: base.cur_total_krw, from_total_krw: base.from_total_krw, from_label: fromLabel,
+        realized_krw: base.realized_krw, excluded: Math.round(excluded), excList,
+      };
     }
     // 기간 손익의 '기준 시점'(data.json period_summary[period].from_label)과 그때의 기준 총자산.
     // 전체·키움·OKX 탭 모두 같은 시점을 쓰고, 기준자산 금액만 탭에 맞춰 달라진다.
@@ -1184,8 +1239,9 @@
       `;
 
       const gIndexed = Number(g.indexed) || 0, gNotIdx = Number(g.not_indexed) || 0;
+      // v84 — 기준을 분명히: 이 숫자는 GSC 색인 보고서 전체 URL 기준이다(발행 글 210개 전수 기준 186/210=88.6% 와 다름).
       document.getElementById("seoGoogleIndexRate").textContent = gIndexed
-        ? `색인율 ${dash(g.index_rate)}% (${gIndexed}/${gIndexed + gNotIdx})`
+        ? `GSC 전체 페이지 기준 ${dash(g.index_rate)}% · 색인 ${num(gIndexed)} · 미생성 ${num(gNotIdx)} · 전체 ${num(gIndexed + gNotIdx)}`
         : "색인 데이터 없음";
       const reasons = g.reasons || [];
       document.getElementById("seoGoogleReasons").innerHTML = reasons.length ? reasons.map(r => `
@@ -1317,14 +1373,17 @@
       const rows = seoData.portal_index_table || [];
       const digits = s => parseInt(String(s || "").replace(/[^0-9]/g, ""), 10) || 0;
       const num = v => Number(v || 0).toLocaleString();
-      document.getElementById("seoGaugeMeta").textContent = rows.length ? `${rows.length}개 포털 · 발행 ${num(seoData.total_posts)}글 전수` : "-";
+      const gsc = seoData.portals?.google || {};
+      document.getElementById("seoGaugeMeta").textContent = rows.length
+        ? `${rows.length}개 포털 · 발행 ${num(seoData.total_posts)}글 전수 기준` + (gsc.indexed ? ` · GSC 보고서(전체 URL) 색인 ${num(gsc.indexed)} · 미생성 ${num(gsc.not_indexed)}` : "")
+        : "-";
       rowsEl.innerHTML = rows.map(function (r) {
         const rate = parseFloat(String(r.rate).replace(/[^0-9.]/g, "")) || 0;
         const idx = digits(r.indexed), no = digits(r.not_indexed);
         return `<div class="seo-gauge-row">
           <div class="seo-gauge-nm">${escHtml(r.portal)}</div>
           <div class="seo-gauge-track" role="img" aria-label="${escHtml(r.portal)} 색인율 ${rate}%"><span class="seo-gauge-fill" data-t="${Math.max(2, Math.min(100, rate))}%" style="width:${Math.max(2, Math.min(100, rate))}%"></span></div>
-          <div class="seo-gauge-v"><span class="sg-num" data-t="${rate}">${rate}</span>%<em>${num(idx)}/${num(idx + no)} 색인</em></div>
+          <div class="seo-gauge-v"><span class="sg-num" data-t="${rate}">${rate}</span>%<em>${num(idx)}/${num(idx + no)} 색인${r.portal === "Google" ? " · 발행글 기준" : ""}</em></div>
         </div>`;
       }).join("") || emptyState("3포털 색인 비교 데이터가 없습니다.");
 
@@ -2084,6 +2143,12 @@
         gpSetHtml(rowsEl, gpStateHtml("젠포트 동기화 실패", `${port.error ? escHtml(String(port.error)) : "사유 미기록"}${when ? ` · ${escHtml(when)}` : ""}`));
         return { buy: 0, sell: 0 };
       }
+      // v84 — 뉴지스탁 서비스 점검 중이면 빈 표를 '예정 없음'으로 단정하지 않고 점검 중임을 알린다.
+      if (/점검/.test(String(port.summary_text || ""))) {
+        const mnt = genportMaintNote().replace(/^뉴지스탁 서비스 /, "");
+        gpSetHtml(rowsEl, gpStateHtml("뉴지스탁 서비스 점검 중", `${mnt ? escHtml(mnt) + " · " : ""}점검이 끝나면 매수·매도 예정 종목이 다시 표시됩니다`));
+        return { buy: 0, sell: 0 };
+      }
       const buys = gpRows(port, "buy_targets");
       const sells = gpRows(port, "sell_targets");
       const holds = gpRows(port, "holdings");
@@ -2135,6 +2200,8 @@
         // 폰에서는 제목과 시각이 한 줄에 눌리므로 시각을 빼고 계좌 수만 남긴다.
         const narrow = window.innerWidth <= 640;
         meta.textContent = when ? (narrow ? "3계좌" : `3계좌 · ${when} 동기화`) : (narrow ? "3계좌" : "3계좌 · 동기화 전");
+        const mnt0 = genportMaintNote();
+        if (mnt0) meta.textContent += " · 점검 중";
       }
       // 복사 버튼을 같은 렌더 안에서 붙인다. 예전에는 렌더 90ms 뒤에 붙였는데,
       // 그 사이 행이 버튼 없는 상태로 페인트되면서 카드가 230px 줄었다 늘어 5초마다 화면이 들썩였다(CLS).
@@ -2386,6 +2453,19 @@
       if (el.textContent !== txt) el.textContent = txt;
       if (title && el.title !== title) el.title = title;
     }
+    // v84 — 젠포트(뉴지스탁) 서비스 점검 문구·기간을 genport_live.json 요약문에서 뽑는다.
+    function genportMaintNote() {
+      const g = genportLive || {};
+      let hit = "";
+      ["genport", "genport_isa", "coingenport"].forEach((k) => {
+        const p = g[k] || {}, st = String(p.summary_text || "");
+        if (!hit && /점검/.test(st)) {
+          const m = st.match(/(\d{4})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일\s*(\d{1,2})\s*시\s*~\s*([^\n]+)/);
+          hit = "뉴지스탁 서비스 점검 중" + (m ? " (" + (+m[2]) + "/" + (+m[3]) + " " + m[4] + "시~" + String(m[5]).replace(/작업\s*/, "").trim() + ")" : "");
+        }
+      });
+      return hit;
+    }
     function gpfPaint(out) {
       const tEl = document.getElementById("gpfTitle"), aEl = document.getElementById("gpfAsOf");
       if (!out) {
@@ -2393,23 +2473,34 @@
         if (aEl && aEl.textContent !== t && !/종가|장중/.test(aEl.textContent)) aEl.textContent = t;
         return;
       }
+      const todayYmd = localYmdStr(Date.now());
+      const past = String(out.next) < todayYmd;   // 다음 거래일이 이미 지났다 = 지난 예상
+      const maint = genportMaintNote();
       if (tEl) {
-        const t = "🔮 내일(" + gpfMd(out.next) + " " + "일월화수목금토".charAt(gpfDay(out.next).getUTCDay()) + ") 매매 예상";
+        const wd = "일월화수목금토".charAt(gpfDay(out.next).getUTCDay());
+        const t = past
+          ? "🔮 지난 매매 예상 (" + gpfMd(out.next) + " " + wd + ")"
+          : "🔮 내일(" + gpfMd(out.next) + " " + wd + ") 매매 예상";
         if (tEl.textContent !== t) tEl.textContent = t;
       }
       if (aEl) {
         const t = "기준 " + gpfMd(out.sig) + (out.live ? " 장중" : " 종가") + (out.stale ? " · 이력 갱신 필요" : "");
         if (aEl.textContent !== t) aEl.textContent = t;
       }
-      gpfVerdict("gpfStockBuyV", out.stock.buy, "내일 매수할 것이다", "매수 없을 것이다");
-      gpfVerdict("gpfStockSellV", out.stock.sell, "내일 매도할 것이다", "매도가 없을 것이다");
-      gpfWhy("gpfStockWhy", out.stock.why + "\n" + out.stock.sellWhy, out.stock.items.map(x => x.name + ": " + (x.why.length ? (x.held == null ? "" : "보유 " + x.held + "일 ") + x.why.join(" · ") : "매도 조건 없음")).join("\n"));
-      gpfVerdict("gpfIsaBuyV", out.isa.buy, "내일 매수할 것이다", "매수 없을 것이다");
-      gpfVerdict("gpfIsaSellV", out.isa.sell, "내일 매도할 것이다", "매도가 없을 것이다");
-      gpfWhy("gpfIsaWhy", out.isa.why);
-      gpfVerdict("gpfCoinBuyV", out.coin.buy, "내일 매수할 것이다", "매수 없을 것이다");
-      gpfVerdict("gpfCoinSellV", out.coin.sell, "내일 매도할 것이다", "매도가 없을 것이다");
-      gpfWhy("gpfCoinWhy", out.coin.why);
+      // v84 — 점검·지난 예상은 고정 높이인 근거 줄(.gpf-why, 2줄 clamp)의 머리에 적는다(새 줄을 끼우면 높이가 변해 들썩임).
+      const np = maint
+        ? maint + (past ? " · " + gpfMd(out.next) + " 예상이 마지막 발표(지난 예상) · " : " · ")
+        : (past ? "지난 예상(" + gpfMd(out.next) + ") 기준 · " : "");
+      const dTxt = past ? "" : "내일 ";
+      gpfVerdict("gpfStockBuyV", out.stock.buy, dTxt + "매수할 것이다", "매수 없을 것이다");
+      gpfVerdict("gpfStockSellV", out.stock.sell, dTxt + "매도할 것이다", "매도가 없을 것이다");
+      gpfWhy("gpfStockWhy", np + out.stock.why + "\n" + out.stock.sellWhy, out.stock.items.map(x => x.name + ": " + (x.why.length ? (x.held == null ? "" : "보유 " + x.held + "일 ") + x.why.join(" · ") : "매도 조건 없음")).join("\n"));
+      gpfVerdict("gpfIsaBuyV", out.isa.buy, dTxt + "매수할 것이다", "매수 없을 것이다");
+      gpfVerdict("gpfIsaSellV", out.isa.sell, dTxt + "매도할 것이다", "매도가 없을 것이다");
+      gpfWhy("gpfIsaWhy", np + out.isa.why);
+      gpfVerdict("gpfCoinBuyV", out.coin.buy, dTxt + "매수할 것이다", "매수 없을 것이다");
+      gpfVerdict("gpfCoinSellV", out.coin.sell, dTxt + "매도할 것이다", "매도가 없을 것이다");
+      gpfWhy("gpfCoinWhy", np + out.coin.why);
     }
 
     // 카드가 그려질 때·지수/BTC가 움직일 때마다 같은 식을 다시 돌린다. 글자가 같으면 DOM은 건드리지 않는다.
@@ -2792,7 +2883,7 @@
 
     // 키움 PC 동기화 칸 — "몇 초 전"만 적으면 세는 숫자인지 남은 시간인지 알 수 없다.
     //  · 값  : 마지막으로 반영된 파일 시각 그대로 `10:16 완료` (언제 것인지)
-    //  · 설명: `1분 자동 · 42초 전 수신` (1분마다 오고, 이 화면이 42초 전에 받았다)
+    //  · 설명: `2분 자동 · 42초 전 수신` (PC가 2분마다 올리고, 이 화면이 42초 전에 받았다)
     function lsTickSync() {
       const vEl = document.getElementById("lsSyncV");
       const sEl = document.getElementById("lsSyncS");
@@ -2818,7 +2909,8 @@
       if (sEl) {
         const ago = sec < 5 ? "방금" : sec < 60 ? sec + "초 전" : sec < 3600 ? Math.floor(sec / 60) + "분 전" : Math.floor(sec / 3600) + "시간 전";
         // 폰 360px에서도 잘리지 않게 — 1시간을 넘긴 값은 "3시간 전 수신"만 적는다(주기보다 신선도가 중요).
-        const stxt = (sec < 3600 ? "1분 자동 · " : "") + ago + " 수신";
+        // v84 — 실제 PC 동기화 주기는 2분(NoSpam)이다 — 옛 주기 표기를 사실에 맞게 고쳤다.
+        const stxt = (sec < 3600 ? "2분 자동 · " : "") + ago + " 수신";
         if (sEl.textContent !== stxt) sEl.textContent = stxt;
       }
       // 1분 주기라 2분 반쯤 지나도 정상 — 2분 30초를 넘기면 노랑, 5분을 넘기면 회색(PC가 쉬는 중).
@@ -6832,8 +6924,13 @@
       const el = document.getElementById("holdViewCount");
       if (!el || !payload) return;
       const h = moHoldList();
-      const ev = h.reduce((a, x) => a + x.evlt, 0);
-      el.textContent = currentAcct === "okx" ? "—" : `${h.length}종목 · ${ev.toLocaleString()}원`;
+      const sellFilter = HOLD.sort === "sell";
+      const sm = sellFilter ? holdSellMap() : null;
+      // v84 — '매도신호' 필터 중에는 몇 종목·얼마인지도 필터된 결과 기준으로 쓴다.
+      //       (예전에는 행은 0개인데 '20종목 · 11,469,924원' 그대로 남았다)
+      const vis = sellFilter ? h.filter(x => sm[qtNorm(x.name)]) : h;
+      const ev = vis.reduce((a, x) => a + x.evlt, 0);
+      el.textContent = currentAcct === "okx" ? "—" : (sellFilter ? `매도신호 ${vis.length}종목 · ${ev.toLocaleString()}원` : `${h.length}종목 · ${ev.toLocaleString()}원`);
       const sellN = document.getElementById("holdSellN");
       if (sellN) {
         const m = holdSellMap();
@@ -6945,7 +7042,7 @@
       // 막대·라벨은 소수 하나째까지 — 두 조각의 합이 정확히 100.0%가 되게 한쪽을 나머지로 정한다.
       const domPct = tot ? Math.round((dom / tot) * 1000) / 10 : 0;
       const ovsPct = tot ? Math.round((100 - domPct) * 10) / 10 : 0;
-      setText("splitSum", tot ? `주식 ${tot.toLocaleString()}원` : (only === "mirae" ? "미래에셋 주식 0원" : "보유 주식 0원"));
+      setText("splitSum", tot ? `주식 평가금 ${tot.toLocaleString()}원` : (only === "mirae" ? "미래에셋 주식 0원" : "보유 주식 0원"));
       setText("splitDomLabel", domPct.toFixed(1) + "%");
       setText("splitOvLabel", ovsPct.toFixed(1) + "%");
       const domAmt = document.getElementById("splitDomAmt");
@@ -6968,7 +7065,7 @@
           const tail = [];
           if (cash > 0) tail.push(`현금 ${cash.toLocaleString()}원`);
           if (coin > 0) tail.push(`코인 ${coin.toLocaleString()}원`);
-          noteEl.textContent = "상장 시장 기준 — 국내 상장(원화 · 미국지수 ETF 포함) vs 해외 직구(달러)"
+          noteEl.textContent = "상장 시장 기준 — 국내 상장(원화 · 미국지수 ETF 포함) vs 해외 직구(달러) · 주식 평가금만의 비중(신용 차감 전 · 총자산 대비 아님)"
             + (tail.length ? ` · ${tail.join(" · ")}은 제외` : "");
         }
       }
@@ -7111,15 +7208,26 @@
         const miraeSub = miraeV > 0
           ? feeLine(miraeEvlt, miraeCash, mirae.total_est_krw)
           : "캡처 대기 · 12/12 0원으로 시작";
-        // 비중의 분모는 '주식 평가금액 + 실제 현금'이다(추정자산은 매도비용·세금을 빼서 작다).
-        const ratioBase = stkEvlt + cashTotal;
-        const stockRatio = ratioBase ? Math.min(100, (stkEvlt / ratioBase) * 100).toFixed(2) : "0.00";
-        const cashRatio = ratioBase ? (100 - parseFloat(stockRatio)).toFixed(2) : "0.00";
-        setText("allocSum", `현금 ${cashRatio}% · 주식 ${stockRatio}%`);
+        // v84 — 자산 배분의 분모를 '실제 총자산(신용융자 차감 후 순자산)'으로 바꾼다.
+        //   예전에는 주식 평가금 + 현금만 분모라 신용으로 산 주식을 무시해 '주식 99.70%'가 됐다(주식이 총자산의 219%).
+        //   신용융자로 산 주식이 포함되면 주식 비중이 100%를 넘고, 현금·차입 몫이 음(-)으로 나오는 게 정직한 표시다.
+        const crSum = [kw, isa, toss, mirae].reduce((a, x) => {
+          const c = (x && typeof x === "object") ? MC.acctCredit(x) : null;
+          return a + (c && c.kind === "explicit" ? c.amount : 0);
+        }, 0);
+        const stockPctE = total ? (stkEvlt / total) * 100 : 0;
+        const cashPctE = total ? 100 - stockPctE : 0;
+        const allocSumEl = document.getElementById("allocSum");
+        if (allocSumEl) {
+          allocSumEl.textContent = total ? `주식 ${stockPctE.toFixed(1)}% · 현금·코인 ${cashPctE.toFixed(1)}%` : "현금 0.00% · 주식 0.00%";
+          allocSumEl.title = "총자산(신용융자 차감 후 순자산 " + Math.round(total).toLocaleString() + "원) 대비 비중" +
+            (crSum > 0 ? " · 신용융자 " + crSum.toLocaleString() + "원 차감 반영 — 주식 평가금 " + Math.round(stkEvlt).toLocaleString() + "원이 총자산의 " + stockPctE.toFixed(1) + "%" : "");
+        }
         const noteEl = document.getElementById("allocNote");
         if (noteEl) {
           const single = [kwV, isaV, tossV, miraeV, okxV].filter(v => v > 0).length === 1;
           const bits = [];
+          if (crSum > 0) bits.push(`신용융자 ${crSum.toLocaleString()}원 차감한 순자산 ${Math.round(total).toLocaleString()}원 기준 · 주식 평가금 ${Math.round(stkEvlt).toLocaleString()}원`);
           if (stkEvlt === 0) bits.push("보유 주식 0종목 · 전액 현금");
           if (single) bits.push(`한 계좌에 100% (${kwV > 0 ? "키움 일반" : isaV > 0 ? "키움 ISA" : tossV > 0 ? "토스 연금" : miraeV > 0 ? "미래에셋" : "OKX"})`);
           noteEl.style.display = bits.length ? "block" : "none";
@@ -7442,9 +7550,16 @@
       okxSub.textContent = fmtUsd(okx.pnl_usd) + " (" + fmtPct(okx.pnl_pct) + ")";
       okxSub.className = "sec-meta " + (okx.pnl_usd > 0 ? "up" : okx.pnl_usd < 0 ? "down" : "flat");
 
-      setRowsHtml("okxRows", ((currentAcct === "all" || currentAcct === "okx") ? (Array.isArray(okx.holdings) ? okx.holdings : []).map(h0 => {
-        const h = { name: h0 && h0.name, sub: h0 && h0.sub, usd: Number(h0 && h0.usd) || 0, krw: Number(h0 && h0.krw) || 0 };
-        return `
+      const okxHoldArr = (Array.isArray(okx.holdings) ? okx.holdings : []);
+      // v84 — '매도신호' 필터는 젠포트 sell_targets 대상 종목만 남긴다. OKX 코인은 젠포트 매도신호 대상이
+      //       아니므로 이 필터에서는 행을 비우고 안내만 남긴다(예전엔 OKX 행이 그대로 남았다).
+      const okxSellFiltered = HOLD.sort === "sell";
+      const okxRowsHtml = (currentAcct === "all" || currentAcct === "okx")
+        ? (okxSellFiltered
+          ? (okxHoldArr.length ? emptyRows("OKX 코인은 젠포트 매도신호 대상이 아닙니다 · ‘매도신호’를 다시 누르면 보입니다") : "")
+          : okxHoldArr.map(h0 => {
+              const h = { name: h0 && h0.name, sub: h0 && h0.sub, usd: Number(h0 && h0.usd) || 0, krw: Number(h0 && h0.krw) || 0 };
+              return `
         <div class="holding-row" data-k="okx:${escHtml(h.name)}">
           <div class="h-left">
             <div class="h-name">${escHtml(h.name)}</div>
@@ -7455,7 +7570,9 @@
             <div class="h-pnl c-flat">${h.krw.toLocaleString()}원</div>
           </div>
         </div>`;
-      }).join("") : ""));
+            }).join(""))
+        : "";
+      setRowsHtml("okxRows", okxRowsHtml);
 
       applyPeriod(currentPeriod);
       renderTransferPanels();
@@ -8972,15 +9089,15 @@
       // 기준 시점이 같으면 값도 같다 — 같은 기준이 반복되면 한 줄로 합쳐 같은 숫자를 여러 번 쓰지 않는다.
       const seen = new Map(), rows = [];
       want.forEach(w => {
-        const a = periodStat(w.key);
+        const a = periodVisibleStat(w.key);
         const from = ((payload.period_summary || {})[w.key] || {}).from_label || "";
-        if (a && from && seen.has(from)) {
+        if (a && a.ok !== false && from && seen.has(from)) {
           const hit = seen.get(from);
           hit.to = w.label;
           return;
         }
         const r = { key: w.key, label: w.label, to: "", a, from };
-        if (a && from) seen.set(from, r);
+        if (a && a.ok !== false && from) seen.set(from, r);
         rows.push(r);
       });
 
@@ -8997,6 +9114,13 @@
           html += `<div class="pnl-comp-row" data-p="${r.key}"><div class="pnl-comp-k">${label}</div>
             <div class="pnl-comp-v flat">-<span class="pnl-comp-sub">기록 없음</span></div>
             <div class="pnl-comp-v flat">-</div></div>`;
+          return;
+        }
+        if (a.ok === false) {
+          // v84 — 기준일이 없어 계좌북에 '—'로 숨기는 계좌는 여기서도 '—' + 추적 시작일만 적는다.
+          html += `<div class="pnl-comp-row" data-p="${r.key}"><div class="pnl-comp-k">${label}<span class="pnl-comp-sub">${r.from || "-"} 기준</span></div>
+            <div class="pnl-comp-v flat">—<span class="pnl-comp-sub">${a.since ? a.since + "~ 추적 시작" : "기준일 없음"}</span></div>
+            <div class="pnl-comp-v flat">—</div></div>`;
           return;
         }
         const inv = a.inv_return_krw;
@@ -9016,9 +9140,14 @@
       const base = payload.basis || {};
       const baseMap = { kiwoom: "kiwoom_krw", isa: "kiwoom_isa_krw", okx: "okx_krw", mirae: "mirae_krw" };
       const baseKrw = currentAcct === "all" ? (base.total_krw || 0) : (base[baseMap[currentAcct]] || 0);
+      const excNote = (() => {
+        if (!rows.length) return "";
+        const ex = rows[0].a && rows[0].a.excList ? rows[0].a.excList.filter(x => x.inv) : [];
+        return ex.length ? ` · 기준일이 없어 계좌북에 '—'로 표시하는 계좌는 합계에서 제외(${ex.map(x => `${x.label} ${x.inv > 0 ? "+" : "−"}${Math.abs(x.inv).toLocaleString()}원`).join(" · ")})` : "";
+      })();
       const baseNote = currentAcct === "mirae"
         ? "미래에셋은 아직 기간 기록이 없습니다 · 잔고가 하루씩 쌓이면 이 표가 채워집니다"
-        : `수익률 = 순수 투자수익 ÷ 기간 평균자산 · 입출금 제외 · ${acctNameOf(currentAcct)} 기준자산 ${baseKrw.toLocaleString()}원 (${base.label || "-"})부터 누적`;
+        : `수익률 = 순수 투자수익 ÷ 기간 평균자산 · 입출금 제외 · ${acctNameOf(currentAcct)} 기준자산 ${baseKrw.toLocaleString()}원 (${base.label || "-"})부터 누적${excNote}`;
       html += `<div class="meta-time" style="margin-top:8px;">${baseNote}</div>`;
       box.innerHTML = html;
     }
@@ -9060,11 +9189,14 @@
       const label = labels[period];
       const hist = payload.history || [];
       const latestDateStr = hist.length ? hist[hist.length - 1].date : localYmdStr(Date.now());
-      const a = periodStat(period);
+      const av = periodVisibleStat(period);
+      const a = av && av.ok === false ? null : av;
       const avgAsset = a ? avgAssetOf(period) : 0;
       const periodPct = a ? (avgAsset ? pctOf(a.inv_return_krw, avgAsset) : a.inv_pct || 0) : 0;
       // 배지·차트가 같은 %를 쓰도록 이 기간의 요약값 하나를 만들어 넘긴다.
-      const stat = a ? Object.assign({}, a, { inv_pct: periodPct, avg_asset: avgAsset }) : null;
+      // 기준일이 없어 '—'인 계좌는 missing 표시만 넘긴다(차트 요약은 '—' + 추적 시작일).
+      const stat = a ? Object.assign({}, a, { inv_pct: periodPct, avg_asset: avgAsset })
+        : (av && av.ok === false ? { missing: true, since: av.since, from_label: av.from_label } : null);
       const pill = document.getElementById("periodPnl");
       // 시안 B: 히어로 배지는 언제나 '오늘' 손익이다. 기간 탭은 아래 자산 추이 차트만 바꾼다.
       const t = periodStat("today");
@@ -9089,6 +9221,9 @@
         } else {
           setBasisLine(`ISA 계좌는 아직 잔고 기록이 없습니다 · 현재 <b style="white-space:nowrap">${Number(tbasis.cur || 0).toLocaleString()}원</b>`);
         }
+      } else if (av && av.ok === false && a == null) {
+        // v84 — 계좌 한정 기간 탭에서 그 계좌의 기준일 기록이 없으면 '—' + 추적 시작일로 적는다(계좌북과 같은 규칙).
+        setBasisLine(`${label} 기준일 기록 없음 · ${av.since ? av.since + "~ 추적 시작" : "기록 없음"} · 현재 <b style="white-space:nowrap">${Number(tbasis.cur || 0).toLocaleString()}원</b>`);
       } else {
         setBasisLine(basisLineHtml(tbasis.label, tbasis.total, tbasis.cur,
           currentAcct === "all" ? "" : ` <span class="basis-acct">(${acctNameOf(currentAcct)})</span>`));
@@ -9100,7 +9235,8 @@
       const cd0 = pr.length ? pr[0].date : latestDateStr;
       const cd1 = pr.length ? pr[pr.length - 1].date : latestDateStr;
       const cb = periodBasis(period);
-      setText("chartMeta", `${mdLabel(cd0)} – ${mdLabel(cd1)} · 입출금 제외${cb.label ? ` · ${cb.label} 기준` : ""}`);
+      const cmTxt = chartMode === "inv" ? "순수 투자수익(입출금 제외)" : "실제 총자산(입출금 반영)";
+      setText("chartMeta", `${mdLabel(cd0)} – ${mdLabel(cd1)} · ${cmTxt}${cb.label ? ` · ${cb.label} 기준` : ""}`);
       setText("chartFootLeft", period === "today"
         ? "오늘 분 단위 기록 · 입출금 제외한 순수 투자수익 기준"
         : `${pr.length}일 기록 · 입출금 제외한 순수 투자수익 기준`);
@@ -9152,10 +9288,12 @@
       const label = labels[period];
       const hist = payload.history || [];
       const latestDateStr = hist.length ? hist[hist.length - 1].date : localYmdStr(Date.now());
-      const a = periodStat(period);
+      const a0 = periodVisibleStat(period);
+      const a = a0 && a0.ok === false ? null : a0;
       const avgAsset = a ? avgAssetOf(period) : 0;
       const periodPct = a ? (avgAsset ? pctOf(a.inv_return_krw, avgAsset) : a.inv_pct || 0) : 0;
-      const stat = a ? Object.assign({}, a, { inv_pct: periodPct, avg_asset: avgAsset }) : null;
+      const stat = a ? Object.assign({}, a, { inv_pct: periodPct, avg_asset: avgAsset })
+        : (a0 && a0.ok === false ? { missing: true, since: a0.since, from_label: a0.from_label } : null);
       const pBase = periodRows(period)[0] || null;
       const lastHist = hist[hist.length - 1] || {};
       if (period === "today") {
@@ -9410,19 +9548,28 @@
       }
       const decided = up + down;
       const win = decided ? (up / decided) * 100 : null;
-      const inv = stat && stat.inv_return_krw != null
+      const missing = !!(stat && stat.missing);
+      const inv = missing ? null : (stat && stat.inv_return_krw != null
         ? Number(stat.inv_return_krw) || 0
-        : (invOf(points[points.length - 1]) - invOf(points[0]));
-      const pct = stat && stat.inv_pct != null ? Number(stat.inv_pct) : 0;
+        : (invOf(points[points.length - 1]) - invOf(points[0])));
+      const pct = missing ? null : (stat && stat.inv_pct != null ? Number(stat.inv_pct) : 0);
       const cls = v => v > 0 ? "c-up" : v < 0 ? "c-down" : "c-flat";
       const day = d => d ? String(d).slice(5).replace("-", "/") : "";
       const dayAss = d => d ? `총자산 ${fmtKrw(d)}` : "";
       box.hidden = false;
       statsEl.innerHTML =
-        `<div class="intra-stat"><div class="k">기간 순수 투자수익</div><div class="v ${cls(inv)}">${fmtKrw(inv)}</div><div class="s">${fmtPct(pct)} · 입출금 제외</div></div>` +
+        (missing
+          ? `<div class="intra-stat"><div class="k">기간 순수 투자수익</div><div class="v flat">—</div><div class="s">기준일 없음${stat.since ? " · " + stat.since + "~ 추적 시작" : ""}</div></div>`
+          : `<div class="intra-stat"><div class="k">기간 순수 투자수익</div><div class="v ${cls(inv)}">${fmtKrw(inv)}</div><div class="s">${fmtPct(pct)} · 입출금 제외</div></div>`) +
         (best ? `<div class="intra-stat"><div class="k">최고일</div><div class="v ${cls(best.dInv)}">${fmtKrw(best.dInv)}</div><div class="s">${day(best.date)} · ${dayAss(best.dAss)}</div></div>` : "") +
         (worst ? `<div class="intra-stat"><div class="k">최저일</div><div class="v ${cls(worst.dInv)}">${fmtKrw(worst.dInv)}</div><div class="s">${day(worst.date)} · ${dayAss(worst.dAss)}</div></div>` : "") +
         `<div class="intra-stat"><div class="k">상승일 / 하락일</div><div class="v"><b class="c-up">${up}</b> / <b class="c-down">${down}</b><i class="is-unit">일</i></div><div class="s">${win == null ? "기록 부족" : "승률 " + Math.round(win) + "%"}${flatN ? ` · 보합 ${flatN}일` : ""}</div></div>`;
+      if (missing) {
+        benchEl.className = "intra-bench is-period";
+        benchEl.innerHTML = `<span class="ib-item mine">기간 수익률 <b class="flat">—</b></span>`
+          + `<span class="ib-item muted">기준일 기록이 없어 계좌북과 같이 '—'로 표시합니다${stat.since ? " · " + stat.since + "~ 추적 시작" : ""}</span>`;
+        return;
+      }
       const avg = stat && stat.avg_asset ? Number(stat.avg_asset) : 0;
       const flow = stat && stat.net_flow_krw != null ? Number(stat.net_flow_krw) : null;
       benchEl.className = "intra-bench is-period";
@@ -9449,8 +9596,9 @@
       // 총자산 ↔ 순수 투자수익(입출금 제외) 전환 — 같은 점에서 다른 값만 꺼내 그린다.
       const mode = chartMode === "inv" ? "inv" : "asset";
       const getAcctVal = p => mode === "inv" ? invOf(p) : getVal(p);
+      // v84 — OKX 차트도 값은 원화(okx_krw)다. 원으로 적거나 “$0.69 (943원)”로 병기한다(달러로만 적지 않는다).
       const fmtVal = v => currentAcct === "okx"
-        ? (mode === "inv" ? fmtUsd(v) : "$" + Number(v).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }))
+        ? (mode === "inv" ? fmtKrw(v) : okxDual(v))
         : (mode === "inv" ? fmtKrw(v) : `${Math.round(v).toLocaleString()}원`);
       const fmtDelta = d => fmtKrw(d);
       // Deduplicate rapid test snapshots within the same minute when multi-day (1분봉은 그대로 둔다)
@@ -9467,7 +9615,7 @@
       const useMan = rawSpan >= 10000;
       const fmtAxisTick = v => {
         const abs = Math.abs(v);
-        if (currentAcct === "okx") return "$" + Math.round(v).toLocaleString();
+        if (currentAcct === "okx") return Math.round(v).toLocaleString() + "원";
         if (abs >= 100000000) return (v / 100000000).toFixed(2) + "억";
         if (abs >= 100000) { const man = v / 10000; return (Math.abs(man) < 10 ? man.toFixed(1) : Math.round(man).toLocaleString()) + "만"; }
         if (useMan) {
@@ -9482,12 +9630,14 @@
       const last = cleanPts[cleanPts.length - 1];
       const lastVal = getAcctVal(last);
       const firstVal = getAcctVal(first);
-      const totalInv = statSummary ? (statSummary.inv_return_krw || 0) : (invOf(last) - invOf(first));
+      // 기준일 기록이 없는 계좌(statSummary.missing)는 강제로 0 으로 맞추지 않고 곡선 그대로의 누적값을 쓴다.
+      const statMissing = !!(statSummary && statSummary.missing);
+      const totalInv = statSummary && !statMissing ? (statSummary.inv_return_krw || 0) : (invOf(last) - invOf(first));
       // %의 분모는 배지·비교표와 같은 '기간 평균자산'이다 (첫 점 자산이 아니다).
-      const avgAsset = (statSummary && statSummary.avg_asset)
+      const avgAsset = (statSummary && statSummary.avg_asset && !statMissing)
         ? statSummary.avg_asset
         : cleanPts.reduce((s, p) => s + getAcctVal(p), 0) / cleanPts.length;
-      const totalPct = statSummary && statSummary.inv_pct != null
+      const totalPct = statSummary && !statMissing && statSummary.inv_pct != null
         ? statSummary.inv_pct
         : pctOf(totalInv, avgAsset);
       // 선은 항상 인디고 — 오르내림은 위 수치와 색으로 읽는다(선까지 물들이면 화면이 시끄럽다).
@@ -9509,7 +9659,7 @@
       const invShift = totalInv - invOf(last);
       const invShown = p => invOf(p) + invShift;
       const fmtAssetUnsigned = v => currentAcct === "okx"
-        ? "$" + Number(v).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+        ? okxDual(v)
         : `${Math.round(v).toLocaleString()}원`;
       const arrOf = (v, c) => (c === "c-up" ? '<i class="v50-arr" aria-hidden="true">▲</i>' : c === "c-down" ? '<i class="v50-arr" aria-hidden="true">▼</i>' : "");
       const setHoverNumbers = (asset, inv, dc) => {
@@ -12317,7 +12467,7 @@
       { k: "etf", label: "미국·글로벌 ETF", color: "#7C6CC4" },
       { k: "gold", label: "금·원자재", color: "#B08A5C" },
       { k: "coin", label: "코인", color: "#2F7D5B" },
-      { k: "cash", label: "현금", color: "#A9A29A" },
+      { k: "cash", label: "현금·차입", color: "#A9A29A" },
     ];
     const XR_ETF_RE = /^(TIGER|KODEX|ACE|SOL|PLUS|RISE|HANARO|KBSTAR|ARIRANG|TIMEFOLIO|WOORI|마이다스)\b/;
     const XR_GOLD_RE = /금현물|골드|금선물|실버|구리|원유|WTI|천연가스/;
@@ -12332,8 +12482,16 @@
       const holds = (typeof moHoldList === "function" ? moHoldList() : []) || [];
       const cashInfo = typeof holdingsCashNow === "function" ? holdingsCashNow() : { cash: 0, coin: 0 };
       const stockTotal = holds.reduce((a, h) => a + (Number(h.evlt) || 0), 0);
-      const cash = Number(cashInfo.cash) || 0, coin = Number(cashInfo.coin) || 0;
-      const total = stockTotal + cash + coin;
+      const coin = Number(cashInfo.coin) || 0;
+      // v84 — 기준을 '실제 총자산(신용융자 차감 후 순자산)'으로 통일한다(히어로 총자산과 같은 식).
+      //   예전에는 주식평가 + 예수금만 더해 11.5M 을 "총자산"이라 불렀다(신용융자 5.7M 무시 = 총자산의 219%).
+      const L = (payload && payload.latest) || {};
+      const equity = Number((L.kiwoom || {}).total_est_krw || 0) + Number((L.kiwoom_isa || {}).total_est_krw || 0)
+        + Number((L.toss || {}).total_est_krw || 0) + Number((L.mirae || {}).total_est_krw || 0) + Number((L.okx || {}).total_krw || 0);
+      const total = equity > 0 ? equity : (stockTotal + (Number(cashInfo.cash) || 0) + coin);
+      const cash = total - stockTotal - coin;   // 현금·차입(신용 반영 시 음수)
+      const cr = MC.acctCredit(L.kiwoom || {});
+      const credit = cr.kind === "explicit" ? cr.amount : 0;
       const byCls = { kr: 0, etf: 0, gold: 0, coin, cash };
       holds.forEach((h) => { byCls[xrClassOf(h)] += Number(h.evlt) || 0; });
       // 오늘 손익 — 수량 × (현재가 − 전일 종가). 현재가·등락률은 5초 시세에서 온다.
@@ -12346,18 +12504,41 @@
       const stockToday = rows.reduce((a, r) => a + r.v, 0);
       const t = typeof periodStat === "function" ? periodStat("today") : null;
       const todayTotal = t && Number.isFinite(Number(t.inv_return_krw)) ? Number(t.inv_return_krw) : stockToday;
-      return { holds, stockTotal, cash, coin, total, byCls, rows, stockToday, todayTotal };
+      const realized = t && Number.isFinite(Number(t.realized_krw)) ? Number(t.realized_krw) : 0;
+      // 당일 매수 평단 프리미엄 — 오늘 산 주식을 전일 종가보다 비싸게(싸게) 산 차이.
+      //   주식 기여(전일 종가 대비)에는 안 잡히지만 오늘 장부 손익에는 들어가는 몫이다.
+      const todayStr = localYmdStr(Date.now());
+      const prevOf = {};
+      holds.forEach((h) => {
+        const nm = String(h.name || "").replace(/^\*/, "").trim(), p = Number(h.pct);
+        const hp = Number(h.px) || Number(h.cur) || Number(h.q && h.q.price) || 0;
+        if (nm && hp > 0 && Number.isFinite(p) && p > -95) prevOf[nm] = hp / (1 + p / 100);
+      });
+      let buyPrem = 0, buyPremN = 0;
+      let tlist = [];
+      try { tlist = (typeof mergedTradeList === "function") ? mergedTradeList() : (payload.trades || []); } catch (e) { tlist = []; }
+      tlist.forEach((tr) => {
+        if (!tr || String(tr.date) !== todayStr || tr.side !== "매수") return;
+        if (tr.source !== "키움" && tr.source !== "키움ISA") return;
+        const sym = String(tr.symbol || "").replace(/^\*/, "").trim(), pc = prevOf[sym];
+        const q = Number(tr.qty) || 0, px = Number(tr.price) || 0;
+        if (!(pc > 0) || !q || !px) return;
+        buyPrem += q * (px - pc);
+        buyPremN++;
+      });
+      return { holds, stockTotal, cash, coin, total, byCls, rows, stockToday, todayTotal, realized, buyPrem, buyPremN, credit };
     }
     function xrRender() {
       const meta = document.getElementById("xrMeta");
       if (!meta || !payload) return;
       const x = xrNow();
-      const sig = [Math.round(x.total), Math.round(x.stockTotal), Math.round(x.cash), Math.round(x.coin), Math.round(x.todayTotal), XR.wfMode || "all"]
+      const sig = [Math.round(x.total), Math.round(x.stockTotal), Math.round(x.cash), Math.round(x.coin), Math.round(x.todayTotal), Math.round(x.realized), Math.round(x.buyPrem), XR.wfMode || "all"]
         .concat(x.holds.map((h) => Math.round(Number(h.evlt) || 0) + ":" + (Number.isFinite(Number(h.pct)) ? Number(h.pct).toFixed(2) : "-"))).join("|");
       if (sig === XR.sig) { xrWhatIf(XR.whatIf, true); return; }
       XR.sig = sig;
       const nHold = x.holds.length;
-      meta.textContent = nHold ? `${nHold}종목 · ${Math.round(x.total).toLocaleString()}원` : "보유 종목 없음";
+      meta.textContent = nHold ? `${nHold}종목 · 총자산 ${Math.round(x.total).toLocaleString()}원` + (x.credit > 0 ? ` · 신용 ${Math.round(x.credit).toLocaleString()}원 차감` : "") : "보유 종목 없음";
+      meta.title = "총자산 = 주식 평가금 + 현금·코인 − 신용융자(차입). 히어로 총자산과 같은 값입니다.";
       // ── 집중도: 최대 비중 종목 + HHI(종목별 비중 제곱합)
       const sumEv = x.stockTotal || 0;
       const w = x.holds.map((h) => (sumEv ? (Number(h.evlt) || 0) / sumEv : 0)).sort((a, b) => b - a);
@@ -12381,18 +12562,23 @@
             + (hhi >= 0.25 ? " 한 종목이 흔들리면 총자산이 그만큼 흔들립니다." : hhi >= 0.12 ? " 상위 종목 몇 개가 방향을 정합니다." : " 여러 종목에 고르게 퍼져 있습니다.");
         }
       }
-      // ── 자산군 구성
+      // ── 자산군 구성 — 비중의 분모는 실제 총자산(신용융자 차감 후 순자산).
+      //   신용으로 산 주식이 있으면 주식 비중이 100%를 넘고 현금·차입이 음(-)으로 나온다.
       const stack = document.getElementById("xrStack");
       const leg = document.getElementById("xrLeg");
       const mixSum = document.getElementById("xrMixSum");
       const tot = x.total || 0;
-      const cls = XR_CLS.map((c) => ({ k: c.k, label: c.label, color: c.color, v: x.byCls[c.k] || 0 })).filter((c) => c.v > 0);
-      if (mixSum) mixSum.innerHTML = tot ? `총 <b>${Math.round(tot).toLocaleString()}원</b>` : "—";
+      const clsAll = XR_CLS.map((c) => ({ k: c.k, label: c.label, color: c.color, v: x.byCls[c.k] || 0 }));
+      const posSum = clsAll.filter((c) => c.v > 0).reduce((a, c) => a + c.v, 0) || 1;
+      if (mixSum) {
+        mixSum.innerHTML = tot ? `총자산 <b>${Math.round(tot).toLocaleString()}원</b>` + (x.credit > 0 ? ` <em class="xr-cred">신용 ${Math.round(x.credit).toLocaleString()}원 차감</em>` : "") : "—";
+        mixSum.title = "비중 = 각 자산 ÷ 총자산(신용융자 차감 후 순자산). 막대 = 평가자산(주식·코인) 구성." + (x.credit > 0 ? ` · 신용융자 ${x.credit.toLocaleString()}원 차감 반영` : "");
+      }
       if (stack && leg) {
         if (!tot) { stack.innerHTML = ""; leg.innerHTML = `<span style="color:var(--ink-4)">담을 자산이 없습니다</span>`; }
         else {
-          stack.innerHTML = cls.map((c) => `<i style="width:${((c.v / tot) * 100).toFixed(2)}%;background:${c.color}"></i>`).join("");
-          leg.innerHTML = cls.map((c) => {
+          stack.innerHTML = clsAll.filter((c) => c.v > 0).map((c) => `<i style="width:${((c.v / posSum) * 100).toFixed(2)}%;background:${c.color}"></i>`).join("");
+          leg.innerHTML = clsAll.filter((c) => Math.abs(c.v) >= 1).map((c) => {
             const pc = (c.v / tot) * 100;
             const amt = c.k === "coin" ? "$" + (c.v / (qtFxRate() || 1)).toFixed(2) : Math.round(c.v).toLocaleString() + "원";
             return `<span><i style="background:${c.color}"></i>${c.label}<b>${pc.toFixed(1)}%</b><em>${amt}</em></span>`;
@@ -12403,7 +12589,10 @@
       xrWaterfall(x);
       // ── What-If
       const baseEl = document.getElementById("xrWiBase");
-      if (baseEl) baseEl.innerHTML = x.stockTotal ? `주식 <b>${Math.round(x.stockTotal).toLocaleString()}원</b>` : "주식 0원";
+      if (baseEl) {
+        baseEl.innerHTML = x.stockTotal ? `주식 평가금 <b>${Math.round(x.stockTotal).toLocaleString()}원</b>` : "주식 0원";
+        baseEl.title = "주식 평가금에 변동률을 적용해 실제 총자산(신용융자 차감 후)의 변화를 계산합니다";
+      }
       xrWhatIf(XR.whatIf, true);
     }
     function xrWaterfall(x) {
@@ -12414,7 +12603,7 @@
       // 장부의 '오늘 손익'에는 현금·코인·환율이 섞여 있어 그 차이를 막대로 지어내지 않고 각주로만 적는다.
       const boxW = Math.max(260, Math.round(box.getBoundingClientRect().width || 520));
       const narrow = boxW < 480;
-      // v10 — [전체|계좌별]: 같은 오늘 기여를 계좌 단위로 묶어서도 본다(막대 정의는 그대로).
+      // v84 — [전체|계좌별]: 같은 오늘 기여를 계좌 단위로 묶어서도 본다(막대 정의는 그대로).
       const byAcct = XR.wfMode === "acct";
       const srcRows = byAcct
         ? (() => {
@@ -12439,8 +12628,8 @@
       const tipEl = box.parentElement ? box.parentElement.querySelector(".xr-wf-tip") : null;
       if (tipEl) {
         tipEl.textContent = byAcct
-          ? "막대는 오늘 그 계좌의 주식이 총자산을 얼마나 움직였는지(수량 × 전일 종가 대비)입니다. 현금·코인·환율은 넣지 않았습니다."
-          : "막대는 오늘 그 종목이 총자산을 얼마나 움직였는지(수량 × 전일 종가 대비)입니다. 현금·코인·환율은 나머지 한 칸으로 묶었습니다.";
+          ? "막대는 오늘 그 계좌의 주식 기여(수량 × 전일 종가 대비)입니다. 당일 매수 평단 프리미엄·실현손익은 아래 분해에 따로 적습니다."
+          : "막대는 오늘 그 종목의 주식 기여(수량 × 전일 종가 대비)입니다. 당일 매수 평단 프리미엄·실현손익은 아래에 분해합니다.";
       }
       if (!bars.length) { box.innerHTML = `<div class="sh-empty">${byAcct ? "오늘 손익 기여도를 계산할 계좌가 없습니다." : "오늘 손익 기여도를 계산할 종목이 없습니다."}</div>`; return; }
       const W = boxW;
@@ -12489,9 +12678,20 @@
       parts.push(`<text x="${cx(ti).toFixed(1)}" y="${(H - 18).toFixed(1)}" text-anchor="middle" fill="var(--ink-3)" font-size="9.5" font-weight="600">주식 합계</text>`);
       parts.push(`<text x="${cx(ti).toFixed(1)}" y="13" text-anchor="middle" fill="var(--ink)" font-size="${bw < 52 ? 8.6 : 10}" font-weight="700">${label(total)}</text>`);
       const diff = t - total;
+      // v84 — 잔여를 '현금·코인·환율' 탓으로 돌리지 않는다. 오늘 실현손익과 당일 매수 평단 프리미엄을 먼저 떼고
+      //   남은 몫만 기타(현금·코인·환율·비용·정산)로 적는다. 합이 장부 오늘 손익과 1원까지 맞는다.
+      const rz0 = Math.round(x.realized || 0);
+      const prem0 = Math.round(x.buyPrem || 0);
+      const resid = Math.round(diff + prem0 - rz0);
       box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="오늘 손익 기여도 워터폴">${parts.join("")}</svg>`
         + (Math.abs(diff) >= 1
-          ? `<div class="xr-wf-tip">장부의 오늘 전체 손익은 <b style="color:${t >= 0 ? "var(--up)" : "var(--down)"}">${label(t)}원</b> — 주식 말고 현금·코인·환율에서 온 ${Math.abs(Math.round(diff)).toLocaleString()}원이 더해진 값입니다.</div>`
+          ? `<div class="xr-wf-tip">장부의 오늘 전체 손익 <b style="color:${t >= 0 ? "var(--up)" : "var(--down)"}">${label(t)}원</b> =`
+            + ` 주식 기여 <b>${label(total)}원</b>`
+            + (Math.abs(prem0) >= 1 ? ` · 당일 매수 평단 프리미엄 <b>${label(-prem0)}원</b>` : "")
+            + (Math.abs(rz0) >= 1 ? ` · 오늘 실현손익 <b>${label(rz0)}원</b>` : "")
+            + ` · 기타(현금·코인·환율·비용·정산) <b>${label(resid)}원</b>`
+            + (byAcct ? " <span style=\"color:var(--ink-4)\">(위 분해는 전체 기준)</span>" : "")
+            + `</div>`
           : "");
     }
     function xrWhatIf(v, quiet) {
@@ -12507,10 +12707,12 @@
         out.innerHTML = XR.whatIf === 0
           ? `변동 없음<small>총자산 ${Math.round(x.total).toLocaleString()}원</small>`
           : `${delta > 0 ? "+" : ""}${Math.round(delta).toLocaleString()}원<small>총자산 ${Math.round(x.total + delta).toLocaleString()}원</small>`;
+        out.title = "총자산 = 실제 순자산(신용융자 차감 후) " + Math.round(x.total).toLocaleString() + "원 + 주식 평가금 변동분";
       }
       if (sub) {
         sub.textContent = x.stockTotal
-          ? `주식 ${Math.round(x.stockTotal).toLocaleString()}원 × ${XR.whatIf > 0 ? "+" : ""}${XR.whatIf}%`
+          ? `주식 평가금 ${Math.round(x.stockTotal).toLocaleString()}원 × ${XR.whatIf > 0 ? "+" : ""}${XR.whatIf}%`
+            + (x.credit > 0 ? ` · 신용융자 ${Math.round(x.credit).toLocaleString()}원 차감 후 총자산 기준(부채는 그대로)` : "")
           : "보유 주식이 없습니다";
       }
       if (!quiet) { /* 입력 중에는 다시 그리지 않는다 — 슬라이더가 튀지 않게 */ }
@@ -19198,13 +19400,8 @@
   }
   if (typeof noteJump === "function") window.noteJump = function (id) { V21.noteOpen(id); };
 
-  /* ⌘K · ESC · 좌우 이동 */
+  /* ⌘K · ESC · 좌우 이동 (v84 — Ctrl+K 는 커맨드 팔레트 전용. 예전엔 여기서 메모 탭으로 강제 이동했다) */
   document.addEventListener("keydown", function (e) {
-    if ((e.metaKey || e.ctrlKey) && (e.key === "k" || e.key === "K")) {
-      e.preventDefault();
-      V21.jumpNotes();
-      return;
-    }
     if (!DW.open) return;
     if (e.key === "Escape") { e.preventDefault(); V21.noteClose(); return; }
     var tag = ((e.target && e.target.tagName) || "").toLowerCase();
@@ -20340,6 +20537,16 @@
         if (!el) return;
         qsa("button", nav).forEach(function (x) { x.classList.remove("is-on"); });
         b.classList.add("is-on");
+        // v84 — 모바일에서 접혀 있는 섹션(배당·젠포트 등)은 먼저 펼쳐야 그 위치로 이동한다.
+        //       예전에는 둘 다 문서 끝으로 스크롤돼 배당·젠포트가 같은 곳으로 보였다.
+        var foldEl = el.closest ? el.closest(".v50-sec-folded") : null;
+        if (foldEl && foldEl.id && window.V50 && V50.fold) {
+          V50.fold[foldEl.id] = false;
+          foldEl.classList.remove("v50-sec-folded");
+          if (typeof paintFoldBtns === "function") paintFoldBtns();
+          requestAnimationFrame(function () { try { el.scrollIntoView({ behavior: "auto", block: "start" }); } catch (e) {} });
+          return;
+        }
         el.scrollIntoView({ behavior: "auto", block: "start" });
       });
       nav.appendChild(b);
