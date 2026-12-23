@@ -12526,7 +12526,8 @@
         buyPrem += q * (px - pc);
         buyPremN++;
       });
-      return { holds, stockTotal, cash, coin, total, byCls, rows, stockToday, todayTotal, realized, buyPrem, buyPremN, credit };
+      const rzAsOf = String((payload && payload.updated_at) || "").slice(11, 16);
+      return { holds, stockTotal, cash, coin, total, byCls, rows, stockToday, todayTotal, realized, buyPrem, buyPremN, credit, rzAsOf };
     }
     function xrRender() {
       const meta = document.getElementById("xrMeta");
@@ -12688,8 +12689,8 @@
           ? `<div class="xr-wf-tip">장부의 오늘 전체 손익 <b style="color:${t >= 0 ? "var(--up)" : "var(--down)"}">${label(t)}원</b> =`
             + ` 주식 기여 <b>${label(total)}원</b>`
             + (Math.abs(prem0) >= 1 ? ` · 당일 매수 평단 프리미엄 <b>${label(-prem0)}원</b>` : "")
-            + (Math.abs(rz0) >= 1 ? ` · 오늘 실현손익 <b>${label(rz0)}원</b>` : "")
-            + ` · 기타(현금·코인·환율·비용·정산) <b>${label(resid)}원</b>`
+            + (Math.abs(rz0) >= 1 ? ` · 오늘 실현손익 <b>${label(rz0)}원</b>${x.rzAsOf ? ` <span style="color:var(--ink-4);font-weight:400">(장부 ${x.rzAsOf} 기준 — 이후 매도분은 기타에 포함)</span>` : ""}` : "")
+            + ` · 기타(실현 변동·수수료·세금·정산) <b>${label(resid)}원</b>`
             + (byAcct ? " <span style=\"color:var(--ink-4)\">(위 분해는 전체 기준)</span>" : "")
             + `</div>`
           : "");
