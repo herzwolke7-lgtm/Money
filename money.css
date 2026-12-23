@@ -7345,3 +7345,6 @@ body.acct-bar-on #v50SegNav { top: 49px; }
 .wl-site-btn.is-on{background:var(--ink);color:var(--surface);border-color:var(--ink);font-weight:700}
 .wl-site-filter-note{font-size:12px;color:var(--ink-2)}
 @media(max-width:640px){.wl-site-grid{grid-template-columns:1fr}.wl-site-card{padding:14px}.wl-site-metrics>div{grid-template-columns:118px minmax(0,1fr)}}
+.wl-mini-growth{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;margin:10px 0;font-size:12px;color:#6b7684}
+.wl-mini-growth i{display:block;height:8px;border-radius:99px;background:#e5e8eb;position:relative;overflow:hidden}
+.wl-mini-growth i::after{content:"";position:absolute;top:0;bottom:0;left:0;width:var(--w,50%);background:#8a4c2e;border-radius:99px}
