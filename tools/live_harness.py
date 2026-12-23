@@ -1673,7 +1673,8 @@ class Runner:
                     return None if not m else ((int(m.group(1)) * 31 + int(m.group(2))) * 24 + int(m.group(3))) * 60 + int(m.group(4))
                 em, sm = _disp_min(exp_ts), _disp_min(ds["srcTs"])
                 lag = None if (em is None or sm is None) else (em - sm)
-                if sm is None or (lag is not None and lag > 2) or (exp_ts[:5] not in ds["srcTs"]):
+                # v83 — PC 동기화가 2분 주기(NoSpam)라 페이지 로드(10:25)와 이 대조(10:29) 사이 파일이 2번 넘어갈 수 있다 → 5분 허용
+                if sm is None or (lag is not None and lag > 5) or (exp_ts[:5] not in ds["srcTs"]):
                     self.fail(f"[{label}] dashboard 기준 시각(srcTs)에 키움 실시간 {exp_ts} 미반영: '{ds['srcTs']}' (live {live_at} / data {data_at})")
             elif exp_ts and exp_ts not in ds["srcTs"]:
                 self.fail(f"[{label}] dashboard 기준 시각(srcTs)에 키움 실시간 {exp_ts} 미반영: '{ds['srcTs']}' (live {live_at} / data {data_at})")
