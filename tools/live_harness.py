@@ -450,6 +450,8 @@ BOOK_JS = r"""
     cashCut: cb ? (cb.scrollWidth > cb.clientWidth + 1) : null,
     cashSw: cb ? cb.scrollWidth : null, cashCw: cb ? cb.clientWidth : null,
     cashOut: cb ? [...cb.children].filter(s => { if (!s.offsetWidth) return false; const b = s.getBoundingClientRect(); return b.right > cbr.right + 1.5 || b.bottom > cbr.bottom + 1.5; }).map(s => t(s).slice(0, 40)) : [],
+    // v83 — 같은 시점에 읽은 계좌총액(feeProbe)을 함께 돌려 5초 시세 틱과의 시간차 불일치를 없앤다
+    fprobe: (typeof window.__feeProbe === 'function') ? window.__feeProbe() : null,
     probe: (typeof window.__bookProbe === 'function') ? window.__bookProbe() : null
   };
 }
@@ -1017,7 +1019,8 @@ class Runner:
                         # 산식 검증: inv = cur − from − flow · pct = inv ÷ avg × 100 (입출금 제외)
                         if e["from"] is None or e["from"] <= 0:
                             self.fail(f"[{label}] v82 ok 행인데 from_total_krw={e['from']} ({rng}/{acc})")
-                        f_tot = ((fp or {}).get("accts") or {}).get(acc, {}).get("total")
+                        fp_now = (d.get("fprobe") or fp) or {}
+                        f_tot = (fp_now.get("accts") or {}).get(acc, {}).get("total")
                         if f_tot is not None and e["cur"] is not None and abs(f_tot - e["cur"]) > 1:
                             self.fail(f"[{label}] v82 cur_total_krw({e['cur']}) ≠ 5초 반영 계좌총액({f_tot}) ({rng}/{acc})")
                         exp_inv = round((e["cur"] or 0) - (e["from"] or 0) - (e["flow"] or 0))
