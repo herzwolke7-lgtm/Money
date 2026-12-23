@@ -2501,16 +2501,18 @@ class Runner:
                                    "kw_cash_series": [], "kw_live_series": [], "kw_isa_live_series": []})
         empty_ok = json.dumps({"ok": True, "quotes": {}, "indices": {}, "charts": {}, "us": {}})
 
-        def payload_bump(bump):
+        def payload_bump(bump, at):
+            # okx.total_krw 는 qtApply(종목 평가금 재계산)가 건드리지 않는 값 — +bump 가 총자산에 그대로 반영된다.
+            # updated_at 마커(2099/2098/2097)로 화면이 어느 응답(raw vs Pages)을 썼는지 확정한다.
             d = json.loads(json.dumps(data))
             L = d.setdefault("latest", {})
-            toss = L.setdefault("toss", {})
-            toss["total_est_krw"] = float(toss.get("total_est_krw") or 0) + bump
-            d["updated_at"] = "2099-01-01 00:00"   # kiwoom_live(현재 시각)가 덮지 않게 최신 시각
+            okx = L.setdefault("okx", {})
+            okx["total_krw"] = float(okx.get("total_krw") or 0) + bump
+            d["updated_at"] = at
             total = 0.0
             for k in ("kiwoom", "kiwoom_isa", "toss", "mirae"):
                 total += float((L.get(k) or {}).get("total_est_krw") or 0)
-            total += float((L.get("okx") or {}).get("total_krw") or 0)
+            total += float(okx["total_krw"])
             return json.dumps(d, ensure_ascii=False), round(total)
 
         def run(tag, raw_payload, page_payload, raw_mode):
@@ -2567,6 +2569,7 @@ class Runner:
                 ok = self.wait_fn(pg, "()=>!!(window.MoneyCore&&window.MoneyCore.RAW_STATS)&&!!document.getElementById('totalVal')&&document.getElementById('totalVal').dataset.v!==undefined&&document.getElementById('asOf')&&!/불러오는 중/.test(document.getElementById('asOf').textContent||'')", 15000)
                 pg.wait_for_timeout(400)
                 out.update(pg.evaluate("""()=>({hero: Number((document.getElementById('totalVal')||{dataset:{}}).dataset.v||NaN),
+                    payAt: (typeof payload!=='undefined'&&payload)?String(payload.updated_at||''):'',
                     stats: (window.MoneyCore.RAW_STATS||{raw:-1,fallback:-1,miss:-1}),
                     bad: (document.body.innerText.match(/NaN|undefined|Infinity|\\[object Object\\]/g)||[]).slice(0,3)})"""))
                 out["ok"] = ok
@@ -2576,16 +2579,20 @@ class Runner:
             out["raw_hits"] = raw_hits; out["page_hits"] = page_hits
             return out
 
-        # A) raw 성공 — raw 가 Pages 보다 새 데이터(+1,000,000원)를 주면 화면은 raw 값을 보여야 한다
-        raw_a, exp_raw = payload_bump(1000000)
-        page_a, exp_page = payload_bump(500000)
+        # A) raw 성공 — raw 가 Pages 보다 새 데이터(+1,000,000원, updated_at 2099)를 주면 화면은 raw 값을 보여야 한다
+        raw_a, exp_raw = payload_bump(1000000, "2099-01-01 00:00")
+        page_a, exp_page = payload_bump(500000, "2098-01-01 00:00")
         a = run("raw_priority", raw_a, page_a, "ok")
         if a.get("exc") or a.get("errs") or not a.get("ok"):
             self.fail(f"[raw83:raw_priority] 로딩/오류: exc={a.get('exc')} errs={a.get('errs')[:2]} ok={a.get('ok')}")
         else:
             st = a.get("stats") or {}
-            if a.get("hero") != exp_raw:
+            # qtApply 가 계좌 합계를 종목평가+현금−매도비용으로 재계산하며 원 파일과 수백원 차이가 난다 → ±1,000원 허용
+            # (bump 1,000,000 vs Pages 500,000 차이는 그대로 구분된다)
+            if a.get("hero") is None or abs(int(a["hero"]) - exp_raw) > 1000:
                 self.fail(f"[raw83:raw_priority] raw 최신 데이터 미반영: 화면 총자산 {a.get('hero')}원 vs raw 기대 {exp_raw}원 (Pages 기대 {exp_page}원)")
+            if str(a.get("payAt") or "") != "2099-01-01 00:00":
+                self.fail(f"[raw83:raw_priority] data.json 원본이 raw 응답(2099)이 아님: payAt='{a.get('payAt')}'")
             if st.get("raw", 0) <= 0:
                 self.fail(f"[raw83:raw_priority] MC.RAW_STATS.raw=0 — raw 를 읽지 않음: {st}")
             if "data.json" not in a.get("raw_hits", []):
@@ -2595,15 +2602,17 @@ class Runner:
             self.checks.append(f"[raw83:raw_priority] raw 성공: 총자산 {a.get('hero')}원=raw 기대 {exp_raw}원(≠Pages {exp_page}원) · RAW_STATS={st} · raw_hits={len(a.get('raw_hits', []))}")
         self.shot_a = a
 
-        # B) raw 429 실패 — 같은 사이트(./) Pages 값(+2,000,000원)으로 폴백해 화면이 떠야 한다
-        page_b, exp_page_b = payload_bump(2000000)
+        # B) raw 429 실패 — 같은 사이트(./) Pages 값(+2,000,000원, updated_at 2097)으로 폴백해 화면이 떠야 한다
+        page_b, exp_page_b = payload_bump(2000000, "2097-01-01 00:00")
         b = run("raw_fail_pages", raw_a, page_b, "rate_limit")
         if b.get("exc") or b.get("errs") or not b.get("ok"):
             self.fail(f"[raw83:raw_fail_pages] 로딩/오류: exc={b.get('exc')} errs={b.get('errs')[:2]} ok={b.get('ok')}")
         else:
             st = b.get("stats") or {}
-            if b.get("hero") != exp_page_b:
+            if b.get("hero") is None or abs(int(b["hero"]) - exp_page_b) > 1000:
                 self.fail(f"[raw83:raw_fail_pages] raw 실패 시 Pages 폴백 실패: 화면 총자산 {b.get('hero')}원 vs Pages 기대 {exp_page_b}원")
+            if str(b.get("payAt") or "") != "2097-01-01 00:00":
+                self.fail(f"[raw83:raw_fail_pages] data.json 원본이 Pages 폴백 응답(2097)이 아님: payAt='{b.get('payAt')}'")
             if st.get("fallback", 0) <= 0:
                 self.fail(f"[raw83:raw_fail_pages] MC.RAW_STATS.fallback=0 — 폴백이 일어나지 않음: {st}")
             if not any(h.endswith("/data.json") or h == "data.json" for h in b.get("page_hits", [])):
@@ -2624,7 +2633,15 @@ class Runner:
                 const orig = window.fetch.bind(window);
                 let rawN = 0;
                 window.fetch = function (u, o) {
-                    if (String(u).indexOf('raw.githubusercontent.com') >= 0) { rawN++; return new Promise(function () {}); }
+                    if (String(u).indexOf('raw.githubusercontent.com') >= 0) {
+                        rawN++;
+                        // 멈춘(raw 무응답) 요청 흉내 — AbortController 신호가 오면 AbortError 로 거부된다
+                        return new Promise(function (res, rej) {
+                            var sig = o && o.signal;
+                            var ab = function () { try { rej(new DOMException('Aborted', 'AbortError')); } catch (e) { rej(new Error('aborted')); } };
+                            if (sig) { if (sig.aborted) { ab(); return; } sig.addEventListener('abort', ab); }
+                        });
+                    }
                     return orig(u, o);
                 };
                 const st0 = MoneyCore.RAW_STATS.fallback;
