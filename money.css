@@ -6978,7 +6978,7 @@ html.v50-lock, html.v50-lock body { overflow: hidden !important; overscroll-beha
 
 /* ── M34: 스크롤 시 1행 sticky 계좌 칩 바 ────────────────────────── */
 #v50AcctBar {
-  display: none; position: fixed; top: 0; left: 0; right: 0; z-index: 45;
+  display: none; position: fixed; top: 0; left: 0; right: 0; z-index: 47;
   padding: 6px 10px; padding-top: calc(6px + env(safe-area-inset-top, 0px)); background: color-mix(in srgb, var(--surface) 94%, transparent);
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line); box-shadow: 0 6px 16px -14px rgba(0,0,0,.35);
@@ -7021,6 +7021,8 @@ html.v50-lock, html.v50-lock body { overflow: hidden !important; overscroll-beha
   -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
 #v50SegNav::-webkit-scrollbar { display: none; }
 @media (max-width: 860px) { #v50SegNav { display: flex; } }
+/* v84 — 계좌바(#v50AcctBar)가 떠 있는 동안 섹션 바로가기는 그 아래(49px)에 붙는다(겹침 0) */
+body.acct-bar-on #v50SegNav { top: 49px; }
 #v50SegNav button {
   flex: 0 0 auto; height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line);
   background: var(--surface); color: var(--ink-2); font: inherit; font-size: 12.5px; font-weight: 600;

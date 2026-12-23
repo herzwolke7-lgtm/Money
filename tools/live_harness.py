@@ -800,6 +800,8 @@ def check_static(base, failures, checks):
         failures.append("[static] v84 '1분 자동' 옛 문구 잔존(PC 동기화는 2분 주기)")
     if "#v50AcctBar {" in mcss and "top: 0" not in mcss.split("#v50AcctBar {", 1)[1].split("}", 1)[0]:
         failures.append("[static] v84 #v50AcctBar CSS 에 top: 0 누락(화면 밖으로 밀림)")
+    if "acct-bar-on" not in mcss or "acct-bar-on" not in app:
+        failures.append("[static] v84 계좌바 표시 중 섹션 바로가기 내림(acct-bar-on) 누락")
     for cid in ("pfNoteRow", "rowsMoreBtn", "fcNotice"):
         if cid not in dash and cid not in dapp:
             failures.append(f"[static] v84 dashboard {cid} 누락")
@@ -1212,15 +1214,29 @@ class Runner:
             self.fail(f"[{label}] v84 모바일 계좌바 버튼 {sb.get('n')}개 중 뷰포트 밖 존재: labels={sb.get('labels')}")
         if not sb.get("lastReach"):
             self.fail(f"[{label}] v84 모바일 계좌바 마지막 버튼이 가로 스크롤로도 닿지 않음: labels={sb.get('labels')}")
-        page.evaluate("()=>{const bs=document.querySelectorAll('#v50AcctBar button'); if(bs.length>1) bs[1].click(); else if(bs.length) bs[0].click();}")
+        # v84.2 — 실제 포인터 타격: 계좌바 버튼이 다른 고정 바(섹션 바로가기)에 가리지 않고 클릭되는가
+        hit = page.evaluate("""()=>{const b=document.getElementById('v50AcctBar'); const bs=[...b.querySelectorAll('button')]; if(bs.length<2) return null;
+          const r=b.getBoundingClientRect(); const br=bs[1].getBoundingClientRect();
+          const el=document.elementFromPoint(br.left+br.width/2, br.top+br.height/2);
+          const sg=document.getElementById('v50SegNav'); const sgr=sg?sg.getBoundingClientRect():null;
+          const xy=(i)=>{const x=bs[i].getBoundingClientRect(); return {x:x.left+x.width/2, y:x.top+x.height/2};};
+          return {hitInBar: !!(el && b.contains(el)), hitEl: el ? (el.tagName+'.'+(el.className||'')) : null,
+            barTop: Math.round(r.top), barBottom: Math.round(r.bottom), segTop: sgr?Math.round(sgr.top):null,
+            segOverlap: !!(sgr && r.bottom > sgr.top + 1 && r.top < sgr.bottom - 1), xy1: xy(1), xy0: xy(0)};}""")
+        if not hit or not hit.get("hitInBar"):
+            self.fail(f"[{label}] v84 모바일 계좌바 버튼이 다른 요소에 가림: {hit}")
+            return
+        if hit.get("segOverlap"):
+            self.fail(f"[{label}] v84 모바일 계좌바가 섹션 바로가기와 겹침: bar {hit.get('barTop')}~{hit.get('barBottom')} segTop={hit.get('segTop')}")
+        page.mouse.click(hit["xy1"]["x"], hit["xy1"]["y"])
         page.wait_for_timeout(550)
         act = page.evaluate("()=>{const a=document.querySelector('#acctTabs .pill-btn.active'); return a?a.textContent.trim():'';}")
-        page.evaluate("()=>{const bs=document.querySelectorAll('#v50AcctBar button'); if(bs.length) bs[0].click();}")
+        page.mouse.click(hit["xy0"]["x"], hit["xy0"]["y"])
         page.wait_for_timeout(550)
         act2 = page.evaluate("()=>{const a=document.querySelector('#acctTabs .pill-btn.active'); return a?a.textContent.trim():'';}")
         if not act or act == act2 or act2 != "전체":
             self.fail(f"[{label}] v84 모바일 계좌바 버튼 클릭이 계좌를 바꾸지 못함: 키움→'{act}' / 전체→'{act2}'")
-        self.checks.append(f"[{label}] v84 모바일 계좌바: 스크롤 {sb.get('sy')}px에서 top {sb.get('top')}~{sb.get('bottom')} (vh {sb.get('vh')}) · 버튼 {sb.get('n')}개 클릭됨 ('{act}' → '{act2}')")
+        self.checks.append(f"[{label}] v84 모바일 계좌바: 스크롤 {sb.get('sy')}px에서 top {sb.get('top')}~{sb.get('bottom')} (vh {sb.get('vh')}) · 포인터 클릭 OK ('{act}' → '{act2}') · segTop {hit.get('segTop')} 겹침 0")
         page.evaluate("()=>window.scrollTo(0,0)")
         page.wait_for_timeout(300)
 

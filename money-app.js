@@ -20656,6 +20656,7 @@
     var show = window.innerWidth <= 860 && m === "portfolio" && window.scrollY > 420;
     if (bar.classList.contains("is-on") !== show) {
       bar.classList.toggle("is-on", show);
+      if (document.body) document.body.classList.toggle("acct-bar-on", show);
       if (show) syncAcctBar();
     }
   }
