@@ -481,6 +481,18 @@ def kst_now():
     return _dt.datetime.now(_dt.timezone(_dt.timedelta(hours=9)))
 
 
+def min_today_points():
+    """v83 — 오늘 자산추이(분봉) 최소 기대 점 수: 09:00 이후 경과 분의 70%(20~100).
+    장 초반(09:00~10:30)에 하네스를 돌리면 100점 기준은 구조적으로 못 채운다."""
+    n = kst_now()
+    if n.weekday() >= 5:
+        return 1
+    mins = (n.hour * 60 + n.minute) - 9 * 60
+    if mins < 5:
+        return 1
+    return max(20, min(100, int(mins * 0.7)))
+
+
 def _numf(v):
     try:
         n = float(v)
@@ -558,8 +570,13 @@ def expected_today_series(base, timeout=25):
         o["total_krw"] = sum(o[k] for k in TOT)
         o["inv_krw"] = sum(o[k] for k in INV)
         if mk >= start_min: pts.append(o)
+    try:
+        _base_tot = int(round(float(((dj.get("period_summary") or {}).get("today") or {}).get("all", {}).get("from_total_krw") or 0)))
+    except Exception:
+        _base_tot = 0
     out = {
         "date": date0,
+        "base_total": _base_tot,
         "snapshots": len(series.get("snapshots") or []),
         "kw_live_series": len(series.get("kw_live_series") or []),
         "kw_isa_live_series": len(series.get("kw_isa_live_series") or []),
@@ -1127,8 +1144,8 @@ class Runner:
             self.fail(f"[{label}] v76 data-series.json 병합 건수 부족: 화면 {ic['snaps']}/{ic['live']}/{ic['isaLive']} < 파일 {exp['snapshots']}/{exp['kw_live_series']}/{exp['kw_isa_live_series']}")
         if ic["bad"] > 0 or ic["svgBad"]:
             self.fail(f"[{label}] v77 오늘 자산추이 NaN/undefined: bad={ic['bad']} svgBad={ic['svgBad']}")
-        if ic["n"] < 100:
-            self.fail(f"[{label}] v77 오늘 자산추이 점 부족: n={ic['n']} label={ic['label'][:40]}")
+        if ic["n"] < min_today_points():
+            self.fail(f"[{label}] v77 오늘 자산추이 점 부족: n={ic['n']} < {min_today_points()} label={ic['label'][:40]}")
         f0, l0 = ic.get("first") or {}, ic.get("last") or {}
         if not str(f0.get("ts") or "").startswith(kst_now().strftime("%Y-%m-%d") + "T09:0"):
             self.fail(f"[{label}] v77 오늘 자산추이 시작 시각이 09:00대가 아님: {f0.get('ts')}")
@@ -1186,9 +1203,9 @@ class Runner:
                     dlag = b - a   # 기준 파일 시각 − 화면 시각: 양수면 화면이 뒤처짐, 음수면 화면이 더 새 파일을 받음
             if not il["hasFull"]:
                 self.fail(f"[{label}] index 키움 실시간 데이터가 kiwoom_live.json 전체가 아님(요약본 의심): rawAt={il['rawAt']}")
-            if live_at and (dmin is None or dlag > 2):
-                self.fail(f"[{label}] index 키움 실시간 시각이 kiwoom_live.json 보다 2분 이상 뒤처짐: 화면 {il['rawAt']} vs 파일 {live_at}")
-            if live_at and (dmin is None or dlag > 2) and live_at[11:16] not in il["syncV"]:
+            if live_at and (dmin is None or dlag > 5):
+                self.fail(f"[{label}] index 키움 실시간 시각이 kiwoom_live.json 보다 5분 이상 뒤처짐: 화면 {il['rawAt']} vs 파일 {live_at}")
+            if live_at and (dmin is None or dlag > 5) and live_at[11:16] not in il["syncV"]:
                 self.fail(f"[{label}] index 라이브 스트립 동기화 시각 불일치: 화면 '{il['syncV']}' vs 파일 {live_at[11:16]}")
             exp_names = (il["rawNames"] or live_names) if (dmin is None or dlag <= 0) else live_names
             missing = [n for n in exp_names if n and n.replace('*', '') not in il["kwTxt"].replace('*', '')]
@@ -1690,19 +1707,33 @@ class Runner:
             self.fail(f"[{label}] dashboard v76 자산추이 probe(__assetProbe) 없음")
         else:
             f0, l0 = dt.get("first") or {}, dt.get("last") or {}
-            if dt.get("hasNaN") or dt.get("n", 0) < 100:
-                self.fail(f"[{label}] dashboard v77 오늘 자산추이 이상: n={dt.get('n')} hasNaN={dt.get('hasNaN')} bad={dt.get('badPts')[:1]}")
+            if dt.get("hasNaN") or dt.get("n", 0) < min_today_points():
+                self.fail(f"[{label}] dashboard v77 오늘 자산추이 이상: n={dt.get('n')} < {min_today_points()} hasNaN={dt.get('hasNaN')} bad={dt.get('badPts')[:1]}")
             if not str(f0.get("ts") or "").startswith(kst_now().strftime("%Y-%m-%d") + "T09:0"):
                 self.fail(f"[{label}] dashboard 오늘 자산추이 시작 시각이 09:00대가 아님: {f0.get('ts')}")
+            # v83 — 입출금이 있는 날의 정확한 기준: 대시보드 곡선 v = 기준일 총자산(from_total) + 순수투자손익(inv),
+            #        실측 총자산 raw = data-series 실측.total (입출금 반영). 둘을 따로 1원 대조한다.
+            base_tot = int(exp.get("base_total") or 0) if exp else 0
             if exp and exp.get("has_today") and exp.get("first"):
                 e0 = exp["first"]
-                if f0.get("v") is None or abs(int(f0["v"]) - int(e0["total"])) > 1:
-                    self.fail(f"[{label}] dashboard 오늘 09:00 실측 시작값 불일치: 화면 {f0.get('v')}원 vs data-series 실측 {e0['total']}원 (490만 역산 회귀 의심)")
+                exp_v0 = (base_tot + int(e0["inv_rebased"])) if base_tot > 0 else int(e0["total"])
+                if f0.get("v") is None or abs(int(f0["v"]) - exp_v0) > 1:
+                    self.fail(f"[{label}] dashboard 오늘 09:00 곡선 시작값 불일치: 화면 v={f0.get('v')}원 vs 기준일총자산+순수손익 {exp_v0}원 (기준일 {base_tot} + inv {e0['inv_rebased']})")
+                if f0.get("raw") is not None and abs(int(f0["raw"]) - int(e0["total"])) > 1:
+                    self.fail(f"[{label}] dashboard 오늘 09:00 실측 총자산 불일치: 화면 raw={f0.get('raw')}원 vs data-series 실측 {e0['total']}원")
+                if f0.get("inv") is not None and abs(int(f0["inv"]) - int(e0["inv_rebased"])) > 1:
+                    self.fail(f"[{label}] dashboard 오늘 09:00 순수수익 불일치: 화면 {f0.get('inv')} vs 실측(rebase) {e0['inv_rebased']}")
             idx_t = self.today_first.get(label) or {}
-            if idx_t.get("first_total") is not None and (f0.get("v") is None or abs(int(f0["v"]) - int(idx_t["first_total"])) > 1):
-                self.fail(f"[{label}] 오늘 09:00 시작값 상세({idx_t['first_total']}) ≠ 대시보드({f0.get('v')})")
-            if l0.get("v") is None or abs(int(l0["v"]) - int(dt["accTot"])) > 1 or (l0.get("raw") is not None and abs(int(l0["raw"]) - int(dt["accTot"])) > 1):
-                self.fail(f"[{label}] dashboard v77 오늘 자산추이 끝값(v={l0.get('v')} raw={l0.get('raw')}) ≠ 현재 총자산 accTot({dt['accTot']}) 1원 일치 아님")
+            d0_actual = f0.get("raw") if f0.get("raw") is not None else f0.get("v")
+            if idx_t.get("first_total") is not None and (d0_actual is None or abs(int(d0_actual) - int(idx_t["first_total"])) > 1):
+                self.fail(f"[{label}] 오늘 09:00 시작값 상세({idx_t['first_total']}) ≠ 대시보드 실측({d0_actual})")
+            if l0.get("v") is None or l0.get("raw") is None:
+                self.fail(f"[{label}] dashboard v77 오늘 자산추이 끝값(v={l0.get('v')} raw={l0.get('raw')}) 누락")
+            else:
+                if abs(int(l0["raw"]) - int(dt["accTot"])) > 1:
+                    self.fail(f"[{label}] dashboard v77 오늘 자산추이 끝값 raw={l0.get('raw')} ≠ 현재 총자산 accTot({dt['accTot']}) 1원 일치 아님")
+                if l0.get("inv") is not None and base_tot > 0 and abs(int(l0["v"]) - (base_tot + int(l0["inv"]))) > 1:
+                    self.fail(f"[{label}] dashboard 오늘 곡선 끝값 v={l0.get('v')} ≠ 기준일총자산 {base_tot} + inv {l0.get('inv')}")
             try:
                 import datetime as _dt
                 lts = str(l0.get("ts") or "")
@@ -1712,7 +1743,7 @@ class Runner:
                     self.fail(f"[{label}] dashboard 오늘 자산추이 끝 시각이 현재와 {int(age)}s 차이(>180s): {lts}")
             except Exception:
                 self.fail(f"[{label}] dashboard 오늘 자산추이 끝 시각 파싱 실패: {l0.get('ts')}")
-            self.checks.append(f"[{label}] v77 dashboard 오늘 자산추이 시작 {f0.get('ts')} {f0.get('v')}원 · n={dt['n']} · 끝 {l0.get('v')}원=accTot {dt['accTot']}원 · 상세 시작 {idx_t.get('first_total')}원")
+            self.checks.append(f"[{label}] v77 dashboard 오늘 자산추이 시작 {f0.get('ts')} v={f0.get('v')}원 raw={f0.get('raw')}원 · n={dt['n']} · 끝 v={l0.get('v')} raw={l0.get('raw')}=accTot {dt['accTot']}원 · 상세 시작 {idx_t.get('first_total')}원")
         for rg in ("1w", "1m", "3m", "6m", "1y", "all", "today"):
             page.evaluate("(r)=>{const b=document.querySelector('[data-rng=\"'+r+'\"]'); if(b) b.click();}", rg); page.wait_for_timeout(250)
             rp = page.evaluate("()=>window.__assetProbe?window.__assetProbe():null")

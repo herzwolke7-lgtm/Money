@@ -361,7 +361,7 @@
         var q = pts[ix];
         return { t: q.t, v: Math.round(q.v), inv: Math.round(q.inv), raw: Math.round(q.raw), ts: q.ts || "", date: q.date || "", label: q.label || "" };
       }),
-      first: pts[0] ? { t: pts[0].t, v: Math.round(pts[0].v), inv: Math.round(pts[0].inv), ts: pts[0].ts || "", date: pts[0].date || "" } : null,
+      first: pts[0] ? { t: pts[0].t, v: Math.round(pts[0].v), inv: Math.round(pts[0].inv), raw: pts[0].raw != null ? Math.round(pts[0].raw) : null, ts: pts[0].ts || "", date: pts[0].date || "" } : null,
       last: last ? { t: last.t, v: Math.round(last.v), inv: Math.round(last.inv), raw: Math.round(last.raw), ts: last.ts || "", date: last.date || "", label: last.label || "" } : null,
       hasNaN: bad.length > 0, badN: bad.length,
       badPts: bad.slice(0, 5).map(function (q) { return { t: q.t, v: q.v, inv: q.inv, ts: q.ts || "", date: q.date || "", label: q.label || "" }; }),
