@@ -1,5 +1,5 @@
 {
-    "updated_at":  "2026-12-23 09:06",
+    "updated_at":  "2026-12-23 09:07",
     "kw_transfers_isa":  [
                              {
                                  "source":  "키움ISA",
@@ -1060,11 +1060,11 @@
     "history_at":  "2026-12-23 09:02",
     "kiwoom_isa":  {
                        "account":  "6689-0572",
-                       "total_est_krw":  150661,
+                       "total_est_krw":  150716,
                        "tot_pur_krw":  100310,
-                       "tot_evlt_krw":  101640,
-                       "tot_pl_krw":  1330,
-                       "tot_prft_rt":  1.33,
+                       "tot_evlt_krw":  101710,
+                       "tot_pl_krw":  1400,
+                       "tot_prft_rt":  1.4,
                        "deposit_krw":  48996,
                        "d2_deposit_krw":  48996,
                        "ord_alow_krw":  0,
@@ -1104,10 +1104,10 @@
                                           "code":  "0035T0",
                                           "qty":  1,
                                           "avg":  17150,
-                                          "cur":  17880,
-                                          "evlt":  17880,
-                                          "pl":  730,
-                                          "rt":  4.26,
+                                          "cur":  17890,
+                                          "evlt":  17890,
+                                          "pl":  740,
+                                          "rt":  4.31,
                                           "credit":  {
                                                          "crd_tp":  "00"
                                                      }
@@ -1117,10 +1117,10 @@
                                           "code":  "360750",
                                           "qty":  1,
                                           "avg":  23600,
-                                          "cur":  24330,
-                                          "evlt":  24330,
-                                          "pl":  730,
-                                          "rt":  3.09,
+                                          "cur":  24340,
+                                          "evlt":  24340,
+                                          "pl":  740,
+                                          "rt":  3.14,
                                           "credit":  {
                                                          "crd_tp":  "00"
                                                      }
@@ -1130,10 +1130,10 @@
                                           "code":  "379810",
                                           "qty":  1,
                                           "avg":  23480,
-                                          "cur":  24425,
-                                          "evlt":  24425,
-                                          "pl":  945,
-                                          "rt":  4.02,
+                                          "cur":  24455,
+                                          "evlt":  24455,
+                                          "pl":  975,
+                                          "rt":  4.15,
                                           "credit":  {
                                                          "crd_tp":  "00"
                                                      }
@@ -1156,10 +1156,10 @@
                                           "code":  "446720",
                                           "qty":  1,
                                           "avg":  13530,
-                                          "cur":  13385,
-                                          "evlt":  13385,
-                                          "pl":  -145,
-                                          "rt":  -1.07,
+                                          "cur":  13405,
+                                          "evlt":  13405,
+                                          "pl":  -125,
+                                          "rt":  -0.92,
                                           "credit":  {
                                                          "crd_tp":  "00"
                                                      }
@@ -5781,18 +5781,18 @@
     "kw_total_realized_pl":  -272253,
     "kiwoom":  {
                    "account":  "5280-4774",
-                   "total_est_krw":  6244246,
-                   "tot_pur_krw":  2933136,
-                   "tot_evlt_krw":  2937600,
-                   "tot_pl_krw":  -2281,
-                   "tot_prft_rt":  -0.08,
+                   "total_est_krw":  6250025,
+                   "tot_pur_krw":  4574516,
+                   "tot_evlt_krw":  4581000,
+                   "tot_pl_krw":  -4027,
+                   "tot_prft_rt":  -0.09,
                    "deposit_krw":  1045130,
-                   "d2_deposit_krw":  4791038,
+                   "d2_deposit_krw":  3970098,
                    "ord_alow_krw":  0,
                    "cash_krw":  1045130,
                    "credit_summary":  {
                                           "tot_loan_amt":  "000000000000000",
-                                          "tot_crd_loan_amt":  "000000001466590",
+                                          "tot_crd_loan_amt":  "000000002287280",
                                           "tot_crd_ls_amt":  "000000000000000",
                                           "tot_grnt_sella":  "000001440000",
                                           "crd_grnta_ch":  "000000000836685",
@@ -5814,7 +5814,7 @@
                                           "nrpy_loan":  "000000000000000",
                                           "loan_sum":  "000000004850015",
                                           "ls_sum":  "000000000000000",
-                                          "crd_grnt_rt":  "523.26",
+                                          "crd_grnt_rt":  "363.50",
                                           "loan_remn_evlt_amt":  "000000000000000",
                                           "dpst_grntl_remn":  "000000000000000",
                                           "sell_grntl_remn":  "000000001440000"
@@ -5825,10 +5825,25 @@
                                       "code":  "012210",
                                       "qty":  288,
                                       "avg":  10184,
-                                      "cur":  10200,
-                                      "evlt":  2937600,
-                                      "pl":  -2281,
-                                      "rt":  -0.08,
+                                      "cur":  10210,
+                                      "evlt":  2940480,
+                                      "pl":  594,
+                                      "rt":  0.02,
+                                      "credit":  {
+                                                     "crd_tp":  "03",
+                                                     "crd_tp_nm":  "융자",
+                                                     "loan_dt":  "20261228"
+                                                 }
+                                  },
+                                  {
+                                      "name":  "*AP위성",
+                                      "code":  "211270",
+                                      "qty":  108,
+                                      "avg":  15197,
+                                      "cur":  15190,
+                                      "evlt":  1640520,
+                                      "pl":  -4621,
+                                      "rt":  -0.28,
                                       "credit":  {
                                                      "crd_tp":  "03",
                                                      "crd_tp_nm":  "융자",
