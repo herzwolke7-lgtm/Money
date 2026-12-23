@@ -456,7 +456,7 @@ def expected_today_series(base, timeout=25):
     화면의 09:00 시작값이 490만원대 역산으로 회귀하지 않았는지 검증한다.
     """
     try:
-        dj = json.loads(fetch(base, "data.json", timeout=timeout))
+        dj = fetch_newest_json(base, "data.json", timeout=timeout)
     except Exception:
         return None
     series = None
@@ -584,6 +584,27 @@ def fetch(base, path, timeout=25):
         return r.read().decode("utf-8", "replace")
 
 
+def fetch_newest_json(base, path, timeout=25):
+    """v83 — 화면과 같은 규칙(raw 1순위·updated_at 최신)으로 기대값 파일을 읽는다.
+    사이트(Pages)가 raw 보다 옛 파일에 갇혀 있어도 화면(raw 직독)과 기대값이 어긋나지 않는다."""
+    j = None
+    try:
+        j = json.loads(fetch(base, path, timeout=timeout))
+    except Exception:
+        j = None
+    raw = None
+    try:
+        raw = json.loads(fetch("https://raw.githubusercontent.com/",
+                               "herzwolke7-lgtm/Money/main/%s?t=%d" % (path, int(time.time() * 1000)), timeout=timeout))
+    except Exception:
+        raw = None
+    if j is None and raw is None:
+        raise RuntimeError("fetch_newest_json 실패: " + path)
+    if raw is not None and (j is None or str(raw.get("updated_at") or "") > str(j.get("updated_at") or "")):
+        return raw if isinstance(raw, dict) else j
+    return j if isinstance(j, dict) else raw
+
+
 def calc_bad(top):
     """CSS calc() 안 +,- 연산자 좌우 공백 누락 검사(식별자 내부 하이픈 제외)."""
     tc = re.sub(r"/\*[\s\S]*?\*/", "", top)
@@ -627,6 +648,7 @@ def check_static(base, failures, checks):
         dash = fetch(base, "dashboard.html")
         app = fetch(base, "money-app.js")
         dapp = fetch(base, "dashboard-app.js")
+        core = fetch(base, "money-core.js")
         mcss = fetch(base, "money.css")
         dcss = fetch(base, "dashboard.css")
     except Exception as e:
@@ -651,6 +673,18 @@ def check_static(base, failures, checks):
         failures.append(f"[static] dashboard.html 자산 ?v={dash_vs} ≠ sw.js v{sw_ver}")
     if "self.skipWaiting()" not in sw:
         failures.append("[static] sw.js: install skipWaiting() 누락")
+    # v83 — raw 직독 영구 가드: 공통 로더 MC.fetchJSON(raw 1순위 + Pages 폴백)이 두 화면의 데이터 경로다
+    if "MC.fetchJSON" not in core or "raw.githubusercontent.com/herzwolke7-lgtm/Money/main/" not in core:
+        failures.append("[static] v83 money-core.js 공통 로더 MC.fetchJSON · RAW_BASE 누락")
+    if "AbortController" not in core:
+        failures.append("[static] v83 money-core.js raw 타임아웃(AbortController) 누락")
+    if 'MC.fetchJSON("data.json")' not in app:
+        failures.append("[static] v83 money-app.js: data.json 이 raw 직독(MC.fetchJSON) 경로가 아님")
+    if 'getJSONReval("data.json")' not in dapp or "MC.fetchJSON(f" not in dapp:
+        failures.append("[static] v83 dashboard-app.js: data.json 이 raw 직독(MC.fetchJSON) 경로가 아님")
+    for nm, src in (("money-app.js", app), ("dashboard-app.js", dapp)):
+        if re.search(r'fetch\(\s*"\./(?:data|kiwoom_live|genport_live|notes|seo|lottery|worklog)[^"]*\.json', src):
+            failures.append(f"[static] v83 {nm}: 상대경로 JSON 직접 fetch 잔존")
     # v82 — 계좌북 기간 연동 영구 가드(마크업·CSS·probe·헤더 라벨 코드 누락 방지)
     if dash.count('class="apv"') < 5 or dash.count('class="apr"') < 5:
         failures.append("[static] v82 계좌북 행 .apv/.apr 마크업 누락")
@@ -1554,7 +1588,7 @@ class Runner:
                     kl = kl_raw
             except Exception:
                 pass
-            dj = json.loads(fetch(self.base, "data.json", timeout=25))
+            dj = fetch_newest_json(self.base, "data.json", timeout=25)
             live_at = str(kl.get("updated_at") or "")
             data_at = str(dj.get("updated_at") or "")
             use_live = bool(live_at) and (not data_at or live_at >= data_at)
@@ -1768,7 +1802,7 @@ class Runner:
         if getattr(self, "_stress_fx", None):
             return self._stress_fx
         try:
-            data = json.loads(fetch(self.base, "data.json?t=%d" % int(time.time() * 1000)))
+            data = fetch_newest_json(self.base, "data.json")
         except Exception:
             return None
         if not isinstance(data, dict) or not isinstance(data.get("latest"), dict):
@@ -1927,7 +1961,7 @@ class Runner:
     def _edge_live(self):
         if getattr(self, "_edge_live_fx", None):
             return self._edge_live_fx
-        data = json.loads(fetch(self.base, "data.json?t=%d" % int(time.time() * 1000)))
+        data = fetch_newest_json(self.base, "data.json")
         try:
             kl = json.loads(fetch("https://raw.githubusercontent.com/",
                                   "herzwolke7-lgtm/Money/main/kiwoom_live.json?t=%d" % int(time.time() * 1000), timeout=20))
@@ -2208,7 +2242,7 @@ class Runner:
     # ══════════════════════════════════════════════════════════════
     def run_credit_checks(self, browser):
         try:
-            data = json.loads(fetch(self.base, "data.json?t=%d" % int(time.time() * 1000)))
+            data = fetch_newest_json(self.base, "data.json")
         except Exception as e:
             self.fail(f"[credit] data.json 조회 실패: {str(e)[:120]}")
             return
@@ -2375,6 +2409,168 @@ class Runner:
 
 
     # ══════════════════════════════════════════════════════════════
+    #  v83 — raw 직독(1순위) · raw 실패 시 Pages 폴백 · raw 타임아웃 폴백 모의 검증
+    # ══════════════════════════════════════════════════════════════
+    def run_raw_checks(self, browser):
+        """v83 — MC.fetchJSON 이 raw.githubusercontent.com 을 먼저 읽고(최신 데이터 반영),
+        raw 가 429/오류일 때 같은 사이트 ./ 로 폴백하며, raw 가 멈추면 짧은 타임아웃 뒤 폴백하는지 검증."""
+        try:
+            data = fetch_newest_json(self.base, "data.json")
+        except Exception as e:
+            self.fail(f"[raw83] data.json 조회 실패: {str(e)[:120]}")
+            return
+        stale = json.dumps({"updated_at": "2020-01-01 00:00", "kiwoom": {"stocks": []}, "kiwoom_isa": {"stocks": []}})
+        empty_series = json.dumps({"updated_at": "2020-01-01 00:00", "snapshots": [], "trades": [],
+                                   "kw_cash_series": [], "kw_live_series": [], "kw_isa_live_series": []})
+        empty_ok = json.dumps({"ok": True, "quotes": {}, "indices": {}, "charts": {}, "us": {}})
+
+        def payload_bump(bump):
+            d = json.loads(json.dumps(data))
+            L = d.setdefault("latest", {})
+            toss = L.setdefault("toss", {})
+            toss["total_est_krw"] = float(toss.get("total_est_krw") or 0) + bump
+            d["updated_at"] = "2099-01-01 00:00"   # kiwoom_live(현재 시각)가 덮지 않게 최신 시각
+            total = 0.0
+            for k in ("kiwoom", "kiwoom_isa", "toss", "mirae"):
+                total += float((L.get(k) or {}).get("total_est_krw") or 0)
+            total += float((L.get("okx") or {}).get("total_krw") or 0)
+            return json.dumps(d, ensure_ascii=False), round(total)
+
+        def run(tag, raw_payload, page_payload, raw_mode):
+            ctx = browser.new_context(viewport={"width": 1440, "height": 900}, color_scheme="dark",
+                                      timezone_id="Asia/Seoul", locale="ko-KR")
+            ctx.add_init_script("try{localStorage.setItem('money-theme','dark')}catch(e){}")
+            raw_hits, page_hits = [], []
+
+            def handler(route):
+                u = route.request.url
+                try:
+                    if "kr-stock-quote.money-quotes.workers.dev" in u:
+                        route.fulfill(status=200, body=empty_ok, content_type="application/json"); return
+                    if "okx.com" in u or "yahoo" in u or "deribit" in u:
+                        route.abort("failed"); return
+                    if u.startswith(self.base):
+                        p = u.split("?", 1)[0]
+                        page_hits.append(p.split("/Money/")[-1])
+                        if p.endswith("/data.json"):
+                            route.fulfill(status=200, body=page_payload, content_type="application/json"); return
+                        if p.endswith("/kiwoom_live.json"):
+                            route.fulfill(status=200, body=stale, content_type="application/json"); return
+                        if p.endswith("/data-series.json"):
+                            route.fulfill(status=200, body=empty_series, content_type="application/json"); return
+                        if p.endswith("/data-archive.json"):
+                            route.fulfill(status=200, body="{}", content_type="application/json"); return
+                        route.continue_(); return
+                    if u.startswith("https://raw.githubusercontent.com/"):
+                        fn = u.split("/Money/main/")[-1].split("?")[0]
+                        raw_hits.append(fn)
+                        if raw_mode != "ok":
+                            route.fulfill(status=429, body="rate limited", content_type="text/plain"); return
+                        if fn == "data.json":
+                            route.fulfill(status=200, body=raw_payload, content_type="application/json"); return
+                        if fn == "kiwoom_live.json":
+                            route.fulfill(status=200, body=stale, content_type="application/json"); return
+                        if fn == "data-series.json":
+                            route.fulfill(status=200, body=empty_series, content_type="application/json"); return
+                        if fn == "data-archive.json":
+                            route.fulfill(status=200, body="{}", content_type="application/json"); return
+                        route.continue_(); return
+                    route.abort("failed")
+                except Exception:
+                    try: route.abort("failed")
+                    except Exception: pass
+
+            ctx.route("**/*", handler)
+            pg = ctx.new_page()
+            errs = []
+            pg.on("pageerror", lambda e: errs.append(str(e)[:180]))
+            out = {"errs": errs}
+            try:
+                pg.goto(self.base, wait_until="load", timeout=45000)
+                ok = self.wait_fn(pg, "()=>!!(window.MoneyCore&&window.MoneyCore.RAW_STATS)&&!!document.getElementById('totalVal')&&document.getElementById('totalVal').dataset.v!==undefined&&document.getElementById('asOf')&&!/불러오는 중/.test(document.getElementById('asOf').textContent||'')", 15000)
+                pg.wait_for_timeout(400)
+                out.update(pg.evaluate("""()=>({hero: Number((document.getElementById('totalVal')||{dataset:{}}).dataset.v||NaN),
+                    stats: (window.MoneyCore.RAW_STATS||{raw:-1,fallback:-1,miss:-1}),
+                    bad: (document.body.innerText.match(/NaN|undefined|Infinity|\\[object Object\\]/g)||[]).slice(0,3)})"""))
+                out["ok"] = ok
+            except Exception as e:
+                out["exc"] = str(e)[:160]
+            pg.close(); ctx.close()
+            out["raw_hits"] = raw_hits; out["page_hits"] = page_hits
+            return out
+
+        # A) raw 성공 — raw 가 Pages 보다 새 데이터(+1,000,000원)를 주면 화면은 raw 값을 보여야 한다
+        raw_a, exp_raw = payload_bump(1000000)
+        page_a, exp_page = payload_bump(500000)
+        a = run("raw_priority", raw_a, page_a, "ok")
+        if a.get("exc") or a.get("errs") or not a.get("ok"):
+            self.fail(f"[raw83:raw_priority] 로딩/오류: exc={a.get('exc')} errs={a.get('errs')[:2]} ok={a.get('ok')}")
+        else:
+            st = a.get("stats") or {}
+            if a.get("hero") != exp_raw:
+                self.fail(f"[raw83:raw_priority] raw 최신 데이터 미반영: 화면 총자산 {a.get('hero')}원 vs raw 기대 {exp_raw}원 (Pages 기대 {exp_page}원)")
+            if st.get("raw", 0) <= 0:
+                self.fail(f"[raw83:raw_priority] MC.RAW_STATS.raw=0 — raw 를 읽지 않음: {st}")
+            if "data.json" not in a.get("raw_hits", []):
+                self.fail(f"[raw83:raw_priority] raw data.json 요청 없음: {a.get('raw_hits')[:6]}")
+            if a.get("bad"):
+                self.fail(f"[raw83:raw_priority] NaN/undefined: {a.get('bad')}")
+            self.checks.append(f"[raw83:raw_priority] raw 성공: 총자산 {a.get('hero')}원=raw 기대 {exp_raw}원(≠Pages {exp_page}원) · RAW_STATS={st} · raw_hits={len(a.get('raw_hits', []))}")
+        self.shot_a = a
+
+        # B) raw 429 실패 — 같은 사이트(./) Pages 값(+2,000,000원)으로 폴백해 화면이 떠야 한다
+        page_b, exp_page_b = payload_bump(2000000)
+        b = run("raw_fail_pages", raw_a, page_b, "rate_limit")
+        if b.get("exc") or b.get("errs") or not b.get("ok"):
+            self.fail(f"[raw83:raw_fail_pages] 로딩/오류: exc={b.get('exc')} errs={b.get('errs')[:2]} ok={b.get('ok')}")
+        else:
+            st = b.get("stats") or {}
+            if b.get("hero") != exp_page_b:
+                self.fail(f"[raw83:raw_fail_pages] raw 실패 시 Pages 폴백 실패: 화면 총자산 {b.get('hero')}원 vs Pages 기대 {exp_page_b}원")
+            if st.get("fallback", 0) <= 0:
+                self.fail(f"[raw83:raw_fail_pages] MC.RAW_STATS.fallback=0 — 폴백이 일어나지 않음: {st}")
+            if not any(h.endswith("/data.json") or h == "data.json" for h in b.get("page_hits", [])):
+                self.fail(f"[raw83:raw_fail_pages] Pages data.json 폴백 요청 없음: {b.get('page_hits')[:8]}")
+            if b.get("bad"):
+                self.fail(f"[raw83:raw_fail_pages] NaN/undefined: {b.get('bad')}")
+            self.checks.append(f"[raw83:raw_fail_pages] raw 429 → Pages 폴백: 총자산 {b.get('hero')}원=Pages 기대 {exp_page_b}원 · RAW_STATS={st} · raw_hits={len(b.get('raw_hits', []))}")
+        self.shot_b = b
+
+        # C) raw 무응답(멈춤) — 짧은 타임아웃 뒤 Pages 로 폴백해야 한다(브라우저 안에서 타임아웃 500ms 로 단축 검증)
+        ctx = browser.new_context(viewport={"width": 1440, "height": 900}, color_scheme="dark",
+                                  timezone_id="Asia/Seoul", locale="ko-KR")
+        pg = ctx.new_page()
+        try:
+            pg.goto(self.base, wait_until="load", timeout=45000)
+            self.wait_fn(pg, "()=>!!(window.MoneyCore&&window.MoneyCore.fetchJSON)&&!!document.getElementById('totalVal')&&document.getElementById('totalVal').dataset.v!==undefined", 15000)
+            c = pg.evaluate("""async () => {
+                const orig = window.fetch.bind(window);
+                let rawN = 0;
+                window.fetch = function (u, o) {
+                    if (String(u).indexOf('raw.githubusercontent.com') >= 0) { rawN++; return new Promise(function () {}); }
+                    return orig(u, o);
+                };
+                const st0 = MoneyCore.RAW_STATS.fallback;
+                const t0 = performance.now();
+                let j = null, err = '';
+                try { j = await MoneyCore.fetchJSON('data.json', { timeout: 500 }); } catch (e) { err = String(e && e.message || e); }
+                const dt = Math.round(performance.now() - t0);
+                window.fetch = orig;
+                return { got: !!(j && j.latest), dt: dt, rawN: rawN, fbDelta: MoneyCore.RAW_STATS.fallback - st0, err: err };
+            }""")
+            if not c.get("got") or c.get("rawN", 0) < 1:
+                self.fail(f"[raw83:raw_timeout] raw 무응답 타임아웃 폴백 실패: {c}")
+            elif c.get("dt", 9999) > 3000:
+                self.fail(f"[raw83:raw_timeout] 타임아웃 폴백이 너무 늦음: {c.get('dt')}ms (기준 <3000ms)")
+            elif c.get("fbDelta", 0) < 1:
+                self.fail(f"[raw83:raw_timeout] 폴백 카운터 증가 없음: {c}")
+            else:
+                self.checks.append(f"[raw83:raw_timeout] raw 무응답 → {c.get('dt')}ms 만에 Pages 폴백(JSON 수신, fallback+{c.get('fbDelta')})")
+        except Exception as e:
+            self.fail(f"[raw83:raw_timeout] 예외: {str(e)[:160]}")
+        pg.close(); ctx.close()
+
+    # ══════════════════════════════════════════════════════════════
     #  v82 — 좁은 PC 창(1024×768 · 1280×800 · 1366×768) 계좌북·캐시바 검사
     # ══════════════════════════════════════════════════════════════
     def run_narrow_checks(self, browser):
@@ -2444,6 +2640,10 @@ def main():
             except Exception as e:
                 runner.fail(f"[credit] 신용·종목코드 모킹 실행 예외: {str(e)[:200]}")
             try:
+                runner.run_raw_checks(browser)
+            except Exception as e:
+                runner.fail(f"[raw83] raw 직독·폴백 검사 실행 예외: {str(e)[:200]}")
+            try:
                 runner.run_narrow_checks(browser)
             except Exception as e:
                 runner.fail(f"[narrow] v82 좁은 PC 실행 예외: {str(e)[:200]}")
@@ -2459,7 +2659,7 @@ def main():
             print("FAIL:", f)
         print(f"VERDICT: DO-NOT-SHIP ({len(runner.failures)} failures)")
         return 1
-    print("VERDICT: SHIP (0 failures · static/SW · 6 viewports × index+dashboard · tabs/계좌/기간/차트/모달/팔레트/수치/1원산식 · v77 오늘 자산추이 09:00 실측·끝값 1원·data-series 병합·입출금 마커 0겹침 · v75 CLS=0/들썩 0px/롱태스크 0 · v79 DOM 겹침 전수 0·겹침 스트레스 6뷰·엣지케이스 17종 · v80 *삼미금속 012210 코드·신용매매(추정/실제) 모킹 검증 · v81 줄맞춤·칸맞춤(수급 라벨·수치 분리 0·배지 줄·현재가-원·거래량 표기·카드 기준선·캐시바) 검증 · v82 계좌북 기간 연동(헤더 라벨·계좌별 순수 손익 원/%·기준일 없음 '—'+추적 시작일·오늘 5계좌 합 1원·겹침/잘림 0·좁은 PC 1024/1280/1366 캐시바 포함) 검증)")
+    print("VERDICT: SHIP (0 failures · static/SW · 6 viewports × index+dashboard · tabs/계좌/기간/차트/모달/팔레트/수치/1원산식 · v77 오늘 자산추이 09:00 실측·끝값 1원·data-series 병합·입출금 마커 0겹침 · v75 CLS=0/들썩 0px/롱태스크 0 · v79 DOM 겹침 전수 0·겹침 스트레스 6뷰·엣지케이스 17종 · v80 *삼미금속 012210 코드·신용매매(추정/실제) 모킹 검증 · v81 줄맞춤·칸맞춤(수급 라벨·수치 분리 0·배지 줄·현재가-원·거래량 표기·카드 기준선·캐시바) 검증 · v82 계좌북 기간 연동(헤더 라벨·계좌별 순수 손익 원/%·기준일 없음 '—'+추적 시작일·오늘 5계좌 합 1원·겹침/잘림 0·좁은 PC 1024/1280/1366 캐시바 포함) 검증 · v83 raw 직독(1순위 raw 최신 데이터 반영·raw 429 시 Pages 폴백·raw 무응답 짧은 타임아웃 폴백) 모킹 검증)")
     return 0
 
 

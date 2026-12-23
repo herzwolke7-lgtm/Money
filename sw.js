@@ -97,8 +97,13 @@
  *    입출금을 수익으로 부풀리지 않도록 '—' + 추적 시작일(12/08~)만 표시. 오늘 5계좌 합 = 기간 성과 오늘 순수 수익 1원 일치.
  *    좁은 레일(901~1320px)·낮은 창(≤860px)·모바일 전체 모드 칸맞춤(겹침·잘림 0), 기존 '+10.07%95.2%' 붙음 수리,
  *    live_harness 에 계좌북 기간 연동 검사(__bookProbe·DOM·data.json 대조·겹침/잘림·좁은 PC 1024/1280/1366) 영구 추가.
+ *  - v83: 데이터 직독 — 모든 JSON(data.json·data-series.json·data-archive.json·kiwoom_live.json·genport_live.json·
+ *    notes/seo/lottery/worklog·target_portfolio·naver_seo_live 등)을 공통 로더 MC.fetchJSON 으로
+ *    raw.githubusercontent.com 1순위(3.5초 타임아웃 + ?t= 캐시 버스트) → 실패 시 기존 상대경로(./) 폴백으로 통일.
+ *    GitHub Pages 빌드가 PC 동기화 커밋에 밀려 07:52 구버전에 갇혀도(2026-12-23 사고) 화면은 커밋 즉시 반영분을 읽는다.
+ *    live_harness 에 raw 직독·Pages 폴백 모킹 검증(MC.RAW_STATS)과 raw 우선 데이터 대조를 추가.
  */
-const VERSION = "money-v82-nocache";
+const VERSION = "money-v83-nocache";
 
 self.addEventListener("install", (e) => {
   self.skipWaiting();

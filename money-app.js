@@ -1,5 +1,5 @@
     const MC = window.MoneyCore;   // 공통 코어(money-core.js)
-    MC.__VER = "82";               // v82 — sw.js VERSION(money-v82-nocache)·HTML ?v=82 과 함께 올린다(live_harness 정적 검사)
+    MC.__VER = "83";               // v83 — sw.js VERSION(money-v83-nocache)·HTML ?v=83 과 함께 올린다(live_harness 정적 검사)
 
     /* v75 — 1초·5초·OKX WS 틱이 숫자만 바꿀 때는 v50 후처리(postRender)를 부르지 않는다.
        (기존에는 textContent 변경이 portfolioView MutationObserver 를 깨워 초당 6회나
@@ -46,9 +46,9 @@
       try { if (window.V20 && window.V20.refresh) window.V20.refresh(); } catch (e) { MC.warn("작업일지 상단 카드 갱신", e); }
     }
     var WL_DATA = null;
-    MC.waitBoot(fetch("./worklog.json?t=" + Date.now(), { cache: "no-store" })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) { WL_DATA = j; wlHydrate(j); })
+    // v83 — raw 1순위 + Pages 폴백(MC.fetchJSON)
+    MC.waitBoot(MC.fetchJSON("worklog.json")
+      .then(function (j) { if (!j) return; WL_DATA = j; wlHydrate(j); })
       .catch(function () {}));
     let payload = null;
     let currentAcct = "all";
@@ -814,8 +814,7 @@
     let notesArchiveBusy = null;
     function notesMergeArchive() {
       if (notesArchiveBusy || !notesData || !notesData.archive) return notesArchiveBusy;
-      notesArchiveBusy = fetch("./notes-archive.json?t=" + Date.now())
-        .then(r => r.ok ? r.json() : null)
+      notesArchiveBusy = MC.fetchJSON("notes-archive.json")
         .then(j => {
           if (!j || !Array.isArray(j.notes) || !notesData) return;
           const have = new Set((notesData.notes || []).map(n => n.id));
@@ -831,8 +830,8 @@
     async function loadNotes() {
       if (notesData) { renderNotes(); notesMergeArchive(); return; }
       try {
-        const res = await fetch("./notes.json?t=" + Date.now());
-        notesData = await res.json();
+        notesData = await MC.fetchJSON("notes.json");
+        if (!notesData) throw new Error("notes.json 없음");
         renderNotes();
         notesMergeArchive();
       } catch (e) {
@@ -1094,8 +1093,7 @@
     let seoReportsBusy = null;
     function seoLoadReports() {
       if (!seoData || seoData.daily_reports || seoReportsBusy) return seoReportsBusy;
-      seoReportsBusy = fetch("./seo-reports.json?t=" + Date.now())
-        .then(r => r.ok ? r.json() : null)
+      seoReportsBusy = MC.fetchJSON("seo-reports.json")
         .then(j => {
           if (!j || !seoData) return;
           seoData.daily_reports = j.daily_reports || [];
@@ -1107,18 +1105,18 @@
     async function loadSeo() {
       if (seoData) { renderSeo(); return; }
       try {
-        const [res, nl, pr] = await Promise.all([
-          fetch("./seo.json?t=" + Date.now()),
-          fetch("./naver_seo_live.json?t=" + Date.now(), { cache: "no-store" }).catch(() => null),
-          fetch("./seo-posts.json?t=" + Date.now()).catch(() => null),
+        // v83 — 세 파일 모두 raw 1순위 + Pages 폴백(MC.fetchJSON)
+        const [sj, nl, pr] = await Promise.all([
+          MC.fetchJSON("seo.json"),
+          MC.fetchJSON("naver_seo_live.json", { timeout: 3000 }).catch(() => null),
+          MC.fetchJSON("seo-posts.json").catch(() => null),
         ]);
-        seoData = await res.json();
-        if (pr && pr.ok) {
-          try { const pj = await pr.json(); seoData.posts = pj.posts || []; } catch (e) {}
-        }
+        if (!sj) throw new Error("seo.json 없음");
+        seoData = sj;
+        if (pr) seoData.posts = pr.posts || [];
         if (seoData.posts == null) seoData.posts = [];
         // 네이버 웹마스터 '검색 키워드·웹문서 TOP'은 seo.json에 없고 이 파일에만 있어서 같이 읽는다.
-        if (nl && nl.ok) { try { naverLive = await nl.json(); } catch (e) { naverLive = null; } }
+        naverLive = nl || null;
         renderSeo();
         // 일일 보고서는 첫 그림을 막지 않게 잠시 뒤에 읽는다.
         setTimeout(seoLoadReports, 350);
@@ -1553,21 +1551,19 @@
 
     async function loadData() {
       try {
-        const [res, kl0, gpRes, tpRes, seriesRes] = await Promise.all([
-          fetch("./data.json?t=" + Date.now(), { cache: "no-store" }),
-          // v75 — GitHub Pages CDN(1~3분 지연) vs raw.githubusercontent.com 중 updated_at 이 더 새로운 쪽.
-          (MC.fetchNewestJSON ? MC.fetchNewestJSON("kiwoom_live.json") : fetch("./kiwoom_live.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null)).catch(() => null),
-          (MC.fetchNewestJSON ? MC.fetchNewestJSON("genport_live.json") : fetch("./genport_live.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null)).catch(() => null),
-          fetch("./target_portfolio.json?t=" + Date.now(), { cache: "no-store" }).catch(() => null),
+        // v83 — 전부 raw.githubusercontent.com 1순위 + 실패 시 상대경로(./) 폴백(MC.fetchJSON).
+        const [dataJ, kl0, gpRes, tpRes, seriesRes] = await Promise.all([
+          MC.fetchJSON("data.json"),
+          MC.fetchJSON("kiwoom_live.json", { timeout: 4000 }).catch(() => null),
+          MC.fetchJSON("genport_live.json", { timeout: 4000 }).catch(() => null),
+          MC.fetchJSON("target_portfolio.json").catch(() => null),
           // v76 — v70 데이터 분리로 data.json 에서 빠진 snapshots·kw_*_series·trades 를 data-series.json 에서 합친다.
-          (MC.fetchDataSeries ? MC.fetchDataSeries() : Promise.resolve(null)).catch(() => null),
+          MC.fetchDataSeries().catch(() => null),
         ]);
-        payload = await res.json();
+        payload = dataJ;
+        if (!payload) throw new Error("data.json 없음");
         if (seriesRes) MC.mergeDataSeries(payload, seriesRes);
-        tossTarget = null;
-        if (tpRes && tpRes.ok) {
-          try { tossTarget = await tpRes.json(); } catch (e) { tossTarget = null; }
-        }
+        tossTarget = tpRes || null;
 
         // 젠포트 오늘 매수·매도 예정 (자동매매 PC 09:00 동기화 파일을 그대로 읽는다)
         genportLive = null;
@@ -1635,8 +1631,7 @@
     function loadDataArchive() {
       if (dataArchiveState || !payload || !payload.archive) return;
       dataArchiveState = 1;
-      fetch("./data-archive.json?t=" + Date.now(), { cache: "no-store" })
-        .then(r => r.ok ? r.json() : null)
+      MC.fetchJSON("data-archive.json")
         .then(j => { if (j) dataArchiveMerge(j); else dataArchiveState = 0; })
         .catch(() => { dataArchiveState = 0; });
     }
@@ -2356,9 +2351,7 @@
       GPF.busy = true;
       GPF.triedAt = Date.now();
       try {
-        const r = await fetch("./genport_forecast.json", { cache: "no-store" });
-        if (!r.ok) throw new Error("http " + r.status);
-        const j = await r.json();
+        const j = await MC.fetchJSON("genport_forecast.json");
         if (!j || !Array.isArray(j.kosdaq) || j.kosdaq.length < 12) throw new Error("payload");
         GPF.seed = j;
       } catch (e) {
@@ -4801,8 +4794,7 @@
         if (document.hidden) return;
         // 같은 주기에 젠포트 예정 종목도 다시 읽는다(PC가 09:00보다 늦게 올려도 화면이 따라간다).
         try {
-          const gj = MC.fetchNewestJSON ? await MC.fetchNewestJSON("genport_live.json")
-            : await fetch("./genport_live.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null);
+          const gj = await MC.fetchJSON("genport_live.json", { timeout: 4000 });
           const gStamp = gj && gj.updated_at ? String(gj.updated_at) : "";
           // v75 — 파일 시각이 그대로면 다시 그리지 않는다(30초마다 젠포트 카드 전체 재구성 방지).
           if (gj && gStamp !== genportStamp) {
@@ -4812,9 +4804,8 @@
           }
         } catch (e) { /* 다음 주기에 다시 시도 */ }
         try {
-          // v75 — GitHub Pages CDN 지연(1~3분)을 피해 raw.githubusercontent.com 과 비교해 더 새 파일을 받는다.
-          const kl = MC.fetchNewestJSON ? await MC.fetchNewestJSON("kiwoom_live.json")
-            : await fetch("./kiwoom_live.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null);
+          // v83 — raw.githubusercontent.com 1순위 + Pages 폴백
+          const kl = await MC.fetchJSON("kiwoom_live.json", { timeout: 4000 });
           if (kl && applyKiwoomLive(kl)) {
             // 파일이 더 새 값으로 갈렸으니 시세 기준값도 새로 잡는다.
             paintAsOfLabel();
@@ -9925,8 +9916,7 @@
     let lotArchiveBusy = null;
     function lotMergeArchive() {
       if (lotArchiveBusy || !lotData || !lotData.archive) return lotArchiveBusy;
-      lotArchiveBusy = fetch("./lottery-archive.json?t=" + Date.now())
-        .then(r => r.ok ? r.json() : null)
+      lotArchiveBusy = MC.fetchJSON("lottery-archive.json")
         .then(j => {
           if (!j || !lotData) return;
           ["lotto", "pension"].forEach(k => {
@@ -9944,8 +9934,8 @@
     async function loadLottery() {
       if (lotData) { renderLottery(); return; }
       try {
-        const res = await fetch("./lottery.json?t=" + Date.now());
-        lotData = await res.json();
+        lotData = await MC.fetchJSON("lottery.json");
+        if (!lotData) throw new Error("lottery.json 없음");
         seedRecommendedTickets();
         generatedPicks = (lotData.recommended && lotData.recommended[lotType]) ? lotData.recommended[lotType] : [];
         renderLottery();
@@ -10962,8 +10952,8 @@
       if (notesData || INS.notesBusy) { insRender(); return; }
       INS.notesBusy = true;
       try {
-        const r = await fetch("./notes.json?t=" + Date.now());
-        notesData = await r.json();
+        notesData = await MC.fetchJSON("notes.json");
+        if (!notesData) { INS.notesBusy = false; return; }
       } catch (e) { INS.notesBusy = false; return; }
       INS.notesBusy = false;
       insRender();
@@ -16912,7 +16902,7 @@
         const out = { generated_at: new Date().toISOString(), source: location.origin + location.pathname, files: {} };
         let ok = 0;
         for (const f of files) {
-          const j = await V.json("./" + f + "?t=" + Date.now());
+          const j = await MC.fetchJSON(f);
           if (j) { out.files[f] = j; ok++; }
         }
         const stamp = V.today().replace(/-/g, "");
@@ -16966,7 +16956,7 @@
         const now = Date.now();
         // PC 동기화 파일 시각 — 아직 안 읽었으면 파일에서 직접 확인한다.
         if (typeof kwLiveRaw === "undefined" || !kwLiveRaw) {
-          const kl = await V.json("./kiwoom_live.json?t=" + Date.now());
+          const kl = await MC.fetchJSON("kiwoom_live.json");
           if (kl && kl.updated_at) { try { kwLiveRaw = Object.assign(kwLiveRaw || {}, { updated_at: kl.updated_at }); } catch (e) {} }
         }
         const syncStamp = (typeof payload !== "undefined" && payload && payload.updated_at) || "";
@@ -17800,10 +17790,12 @@
     if (TOWER.lastTry && Date.now() - TOWER.lastTry < 60000) return Promise.resolve(null);
     TOWER.busy = true;
     TOWER.lastTry = Date.now();
-    return fetch("./seo.json?t=" + TOWER.lastTry)
-      .then(function (r) { return r.json(); })
-      .then(function (d) { TOWER.seo = d; TOWER.fail = false; TOWER.busy = false; kpiPaint(); return d; },
-            function () { TOWER.fail = true; TOWER.busy = false; kpiPaint(); return null; });
+    return MC.fetchJSON("seo.json")
+      .then(function (d) {
+        if (!d) { TOWER.fail = true; TOWER.busy = false; kpiPaint(); return null; }
+        TOWER.seo = d; TOWER.fail = false; TOWER.busy = false; kpiPaint(); return d;
+      },
+      function () { TOWER.fail = true; TOWER.busy = false; kpiPaint(); return null; });
   }
 
   function dayStats() {

@@ -110,7 +110,7 @@
      키움 API 는 평가손익에 매도비용을 이미 넣어 준다(내재 ~0.23%) — 기준가에서는 원본 pl 을 그대로. */
   /* 매도비용률·순손익·수익률·포맷 산식은 money-core.js 한 벌만 쓴다(index.html 과 공유). */
   var MC = window.MoneyCore;
-  if (MC) MC.__VER = "82";   // v82 — dashboard 도 버전을 들고 있다(sw.js·HTML ?v=82 과 함께 올린다)
+  if (MC) MC.__VER = "83";   // v83 — dashboard 도 버전을 들고 있다(sw.js·HTML ?v=83 과 함께 올린다)
   var FEE = MC.FEE;
   var ETF_NAME = MC.ETF_NAME;
   function feeRateOf(acct, name) { return MC.feeRateOf(acct, name); }
@@ -146,13 +146,16 @@
   function setTxt(el, t) { if (el && el.textContent !== t) el.textContent = t; }
   /* 같은 그림이면 DOM을 다시 만들지 않는다 — 5초 틱마다 innerHTML 재구성하던 곳에 쓴다 */
   function setHtml(el, h) { if (el && el.innerHTML !== h) el.innerHTML = h; }
+  /* v83 — 데이터 JSON 은 전부 raw.githubusercontent.com 1순위 + 실패 시 상대경로(./) 폴백(MC.fetchJSON).
+     GitHub Pages 빌드가 밀려 사이트가 옛 파일에 갇혀도 화면은 커밋 즉시 반영분을 읽는다. */
   function getJSON(f) {
+    if (MC.fetchJSON) return MC.fetchJSON(f);
     return fetch(f + "?ts=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
   }
-  /* B14 — 큰 파일은 HTTP 재검증(ETag/If-None-Match)으로 받는다. 서버가 304 면 본문이 0 이라
-     매분 새로 읽어도 487KB(kiwoom_live)+1.2MB(data)를 다시 받지 않는다. */
+  /* B14 이름 유지 — v83 부터 raw 1순위 + Pages 폴백(MC.fetchJSON) */
   function getJSONReval(f) {
+    if (MC.fetchJSON) return MC.fetchJSON(f, { timeout: 4000 });
     return fetch(f, { cache: "no-cache" })
       .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
   }
@@ -2986,9 +2989,7 @@
     GPF.busy = true;
     GPF.triedAt = Date.now();
     try {
-      var r = await fetch("./genport_forecast.json", { cache: "no-store" });
-      if (!r.ok) throw new Error("http " + r.status);
-      var j = await r.json();
+      var j = await MC.fetchJSON("genport_forecast.json");
       if (!j || !Array.isArray(j.kosdaq) || j.kosdaq.length < 12) throw new Error("payload");
       GPF.seed = j;
     } catch (e) {
@@ -3230,8 +3231,7 @@
     NT.kwAt = Date.now();
     D.nt = D.nt || { kw: 0, tick: 0, fire: 0 };
     D.nt.kw++;
-    fetch("kiwoom_live.json?nt=" + Date.now(), { cache: "no-store" })
-      .then(function (r) { return r.ok ? r.json() : null; })
+    MC.fetchJSON("kiwoom_live.json", { timeout: 4000 })
       .then(function (j) { if (j) ntApplyKw(j); })
       .catch(function () {});
   }
@@ -4001,8 +4001,7 @@
   function loadArchive() {
     if (ARC.state || !S.payload || !S.payload.archive) return;
     ARC.state = 1;
-    fetch("data-archive.json?ts=" + Date.now(), { cache: "no-store" })
-      .then(function (r) { return r.ok ? r.json() : null; })
+    MC.fetchJSON("data-archive.json")
       .then(function (j) {
         if (!j) { ARC.state = 0; return; }
         ARC.data = j; ARC.state = 2;
@@ -4026,7 +4025,7 @@
     }
     // B14 — 큰 파일은 HTTP 재검증(ETag)으로 받는다. v75 — kiwoom_live.json 은
     //   GitHub Pages CDN 지연(1~3분)을 피해 raw.githubusercontent.com 과 updated_at 을 비교해 최신본을 쓴다.
-    Promise.all([getJSONReval("data.json"), MC.fetchNewestJSON ? MC.fetchNewestJSON("kiwoom_live.json") : getJSONReval("kiwoom_live.json"), getJSON("genport_live.json"),
+    Promise.all([getJSONReval("data.json"), getJSONReval("kiwoom_live.json"), getJSON("genport_live.json"),
       getJSONReval("data-series.json")])
       .then(function (r) {
         if (r[0]) S.payload = r[0];
@@ -5376,8 +5375,8 @@
     bindPull();
     bindInspSwipe();
     // B17 — 첫 페인트엔 핵심 3파일만(약 1.75MB). seo/notes/lottery(1.5MB)는 렌더 뒤 지연 로드.
-    Promise.all([getJSONReval("data.json"), MC.fetchNewestJSON ? MC.fetchNewestJSON("kiwoom_live.json") : getJSONReval("kiwoom_live.json"), getJSON("genport_live.json"),
-      (MC.fetchDataSeries ? MC.fetchDataSeries() : getJSON("data-series.json")).catch(function () { return null; })])
+    Promise.all([getJSONReval("data.json"), getJSONReval("kiwoom_live.json"), getJSON("genport_live.json"),
+      getJSONReval("data-series.json").catch(function () { return null; })])
       .then(function (r) {
         S.payload = r[0]; S.KW = r[1]; S.GP = r[2];
         // v76 — v70 분리된 장중 시계열(data-series.json)을 payload 에 합친다(snapshots·kw_*_series·trades).
