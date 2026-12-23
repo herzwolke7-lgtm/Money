@@ -19710,6 +19710,17 @@
         var invNow = Math.round(Number(pt.inv_return_krw) || 0), pctNow = Number(pt.inv_pct) || 0;
         setDeltaPill(pillEl, invNow > 0 ? "up" : invNow < 0 ? "down" : "flat", "오늘 손익", fmtKrwSafe(invNow), fmtPctSafe(pctNow));
       }
+      // v84.3 — '기준 → 현재' 줄의 현재값도 히어로와 같은 틱에서 맞춘다(5초 틱마다 히어로만 바뀌어 수십만원 어긋나던 문제).
+      var bEl = document.getElementById("periodBasis");
+      if (bEl && typeof periodBasis === "function" && (typeof currentPeriod === "undefined" || currentPeriod === "today")) {
+        var tb0 = periodBasis("today");
+        if (tb0 && Number(tb0.total) > 0) {
+          var curNow = Math.round(Number(tb0.cur) || 0).toLocaleString();
+          var html0 = bEl.innerHTML;
+          var html1 = html0.replace(/(→\s*현재\s*)[\d,]+(\s*원)/, "$1" + curNow + "$2");
+          if (html1 !== html0) bEl.innerHTML = html1;
+        }
+      }
     }
     // 보유 행 — 숫자/등락만 제자리 갱신
     var rows = qsa("#portfolioView .holding-row.is-stock[data-k]");
