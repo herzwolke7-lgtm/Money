@@ -72,11 +72,17 @@
 
   /* ── 좌측 레일 ────────────────────────────────────────── */
   .rail-l{grid-area:left;border-right:1px solid var(--line);background:var(--panel);
-    display:flex;flex-direction:column;min-height:0;min-width:0}
+    display:flex;flex-direction:column;min-height:0;min-width:0;
+    overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#2E2E38 transparent}
+  /* v83 — 창모드(낮은 높이) 계좌북 겹침 수리: 레일 안의 블록은 절대 줄어들지 않고(flex-shrink:0),
+     자리가 모자라면 레일 전체가 세로로 스크롤된다. 신용융자 줄(bkCred)도 문서 흐름 그대로 자기 자리를 갖는다. */
+  .rail-l::-webkit-scrollbar{width:6px}
+  .rail-l::-webkit-scrollbar-thumb{background:#2E2E38;border-radius:3px}
   /* 첫 화면의 레이아웃 시프트(CLS)를 0으로: 블록 높이는 고정, 늘어나는 곳은 계좌북 하나뿐 */
   .blk{padding:12px 14px;border-bottom:1px solid var(--line);min-width:0}
   .rail-l .total{flex:0 0 auto}
-  .rail-l .book{flex:1 1 auto;overflow:hidden;min-height:0;display:flex;flex-direction:column}
+  .rail-l .book{flex:1 0 auto;overflow:visible;min-height:0;display:flex;flex-direction:column}
+  .rail-l .book > *{flex:0 0 auto}
   .rail-l .today{flex:0 0 auto;border-bottom:0}
   .blk:last-child{border-bottom:0}
   .lbl{font-size:11px;font-weight:700;color:var(--tx3);letter-spacing:.04em;display:flex;
@@ -109,8 +115,8 @@
   .arow .aw{font-size:11.5px;color:var(--tx3);text-align:right;font-family:var(--mono)}
   .arow .bar{position:absolute;left:0;right:0;bottom:0;height:1px;background:#202026}
   .arow .bar i{display:block;height:100%}
-  #accts{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
-  .arow{flex:1 1 auto;max-height:56px}
+  #accts{flex:1 0 auto;min-height:0;display:flex;flex-direction:column}
+  .arow{flex:1 0 auto;max-height:56px}
   .bkfoot{font-size:11px;color:var(--tx3);font-family:var(--mono);padding-top:6px;margin-top:6px;
     border-top:1px solid var(--line3);white-space:nowrap;overflow:hidden}
   .spec{display:flex;height:5px;margin:9px 0 7px;overflow:hidden;gap:1px}
@@ -1827,6 +1833,11 @@
     .rows{flex:0 1 auto;min-height:96px}
     /* 차트 높이가 내용(그린 그림)에 따라 basis 를 바꾸면 부팅 중 차트·표가 몇 px 씩 흔들린다 — 0 기준으로 고정 */
     .chart-wrap{flex:1 1 0}
+    /* v83 — 창 높이가 아주 낮아 중앙 내용이 그리드 행보다 커지면 이웃(하단 SEO·방글이·레일) 위로 흘러 겹치지 않고
+       중앙 컬럼 안에서 세로 스크롤한다(1440×900 등 기본 크기에서는 내용이 맞아 스크롤 없음). */
+    .center{overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#2E2E38 transparent}
+    .center::-webkit-scrollbar{width:6px}
+    .center::-webkit-scrollbar-thumb{background:#2E2E38;border-radius:3px}
   }
   @media (min-width:1181px) and (max-width:1320px){
     .app{grid-template-columns:244px minmax(0,1fr) 292px}
@@ -1849,10 +1860,17 @@
     .thbar .chipbtn{padding:0 6px;font-size:11px}
     .th,.row{grid-template-columns:minmax(0,1fr) 66px 64px 62px 76px 82px 44px;gap:6px}
     .row.more .wtnote{display:none}
-    /* 기간 버튼이 둘째 줄로 내려가면 차트·표가 통째로 밀린다(CLS 0.2) — 한 줄 유지, 탭은 가로 스크롤 */
-    .ch-head{flex-wrap:nowrap}
-    .ch-title,.ch-tabs{flex:0 1 auto;min-width:0}
-    .ch-val{flex:0 0 auto}
+    /* 기간 버튼이 둘째 줄로 내려가면 차트·표가 통째로 밀린다(CLS 0.2) — 한 줄 유지, 탭은 가로 스크롤.
+       v83 — 한 줄 유지를 지키면서도 1년·전체가 잘려 보이지 않게: 제목이 먼저 줄고(말줄임),
+       탭은 절대 밖으로 넘치지 않고 자기 박스 안에서 가로 스크롤(스크롤바 숨김)한다. */
+    .ch-head{flex-wrap:nowrap;gap:6px}
+    .ch-title{flex:1 1 80px;min-width:0}
+    .ch-tabs{flex:0 1 auto;min-width:0;margin-left:0;overflow-x:auto;overflow-y:hidden;
+      scrollbar-width:none;-ms-overflow-style:none}
+    .ch-tabs::-webkit-scrollbar{display:none;width:0;height:0}
+    .ch-tabs button{flex:0 0 auto;padding:5px 6px;font-size:11px;white-space:nowrap}
+    .ch-val{flex:0 0 auto;width:auto;min-width:104px}
+    .ch-val b{font-size:17px}
   }
   @media (min-width:901px) and (max-width:1240px){ .thbar #btnSort{display:none} }
   @media (min-width:901px) and (max-width:1180px){
@@ -1961,6 +1979,22 @@
   @media (min-width:901px) and (max-height:740px){
     .total .src{display:none}
     .arow{padding:2px 0 3px}
+    /* v83 — 창모드(낮은 높이): 여백을 조이고 계좌 행은 늘리지 않아(flex:0 0 auto) 5계좌+신용 줄이
+       가능한 한 스크롤 없이 다 보이게 한다(모자라면 .rail-l 세로 스크롤, 겹침 0). */
+    .blk{padding-top:8px;padding-bottom:8px}
+    .total .big{font-size:26px;margin-top:2px}
+    .total .dl{margin-top:1px;font-size:12px}
+    .spec{margin:5px 0 4px}
+    .bkfoot{margin-top:4px;padding-top:4px}
+    .bkcred{padding-top:2px;font-size:10.5px;line-height:1.35}
+    .today{gap:3px;padding-top:6px}
+    .today .r{font-size:11.5px}
+  }
+  @media (min-width:901px) and (max-width:1180px) and (max-height:700px){
+    /* v83 — 창모드 2단: 주 행이 내용(좌 레일·중앙)보다 작으면 100dvh 고정 대신 내용만큼 늘려 겹침을 없앤다.
+       표(#rows) 높이도 창 높이에 맞춰 줄여 중앙 컬럼이 통째로 들어오게 한다. */
+    .app{grid-template-rows:44px 28px minmax(calc(100dvh - 208px),auto) auto 112px 24px}
+    .rows{height:clamp(120px,calc(100dvh - 420px),350px)}
   }
   /* 모바일(≤900px) '전체' 모드 계좌북: 폭이 넓으니 글자를 키운다 */
   @media (max-width:900px){

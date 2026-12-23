@@ -290,6 +290,47 @@ OVERLAP_JS = r"""
 """
 
 
+# v83 — 창모드(낮은 높이·좁은 폭) 대시보드 겹침·잘림 검사기
+WINDOWED_JS = r"""
+() => {
+  const q = (s) => document.querySelector(s), qa = (s) => [...document.querySelectorAll(s)];
+  const R = (e) => { if (!e) return null; const r = e.getBoundingClientRect(); return { l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom), w: Math.round(r.width), h: Math.round(r.height) }; };
+  const tx = (e) => e ? (e.textContent || '').replace(/\s+/g, ' ').trim() : '';
+  const ch = q('.ch-head'), chr = ch.getBoundingClientRect();
+  const c = q('.center'), cen = c.getBoundingClientRect();
+  const rl = q('.rail-l'), rr = q('.rail-r');
+  const bkCred = q('#bkCred'), bkFoot = q('#bkFoot'), book = q('.book');
+  const rows = qa('#accts .arow');
+  const rLast = rows.length ? rows[rows.length - 1].getBoundingClientRect() : null;
+  const fbox = bkFoot ? bkFoot.getBoundingClientRect() : null, cbox = bkCred ? bkCred.getBoundingClientRect() : null;
+  const go = q('a.go'), topR = q('.top-r');
+  const rowEls = qa('#rows .row .c');
+  return {
+    vw: innerWidth, vh: innerHeight, sw: document.documentElement.scrollWidth, sh: document.documentElement.scrollHeight,
+    bodyOvY: getComputedStyle(document.body).overflowY, htmlOvY: getComputedStyle(document.documentElement).overflowY,
+    credShown: !!(bkCred && !bkCred.hidden), credTxt: tx(bkCred), credCut: !!(bkCred && !bkCred.hidden && bkCred.scrollWidth > bkCred.clientWidth + 1),
+    credBox: R(bkCred), footBox: R(bkFoot), bookBox: R(book),
+    rowsLastBottom: rLast ? Math.round(rLast.bottom) : null, footTop: fbox ? Math.round(fbox.top) : null, credTop: cbox ? Math.round(cbox.top) : null,
+    nAccts: rows.length,
+    tabsOut: qa('.ch-tabs button').filter(b => { const r = b.getBoundingClientRect(); return r.width > 1 && (r.right > chr.right + 0.5 || r.left < chr.left - 0.5); }).map(b => tx(b)),
+    tabsBox: R(q('.ch-tabs')), tabsScroll: q('.ch-tabs') ? [q('.ch-tabs').scrollWidth, q('.ch-tabs').clientWidth] : null,
+    tabsCount: qa('.ch-tabs button[data-rng]').length,
+    chHead: R(ch),
+    goBox: R(go), topRBox: R(topR), topClip: qa('.top *').filter(e => { const r = e.getBoundingClientRect(); return r.width > 1 && r.right > innerWidth + 0.5; }).length,
+    center: { box: R(c), sh: c.scrollHeight, ch: c.clientHeight, ovY: getComputedStyle(c).overflowY },
+    rowRightMax: rowEls.length ? Math.max(...rowEls.map(e => Math.round(e.getBoundingClientRect().right))) : null,
+    rowClip: qa('#rows .row').slice(0, 5).filter(r => r.getBoundingClientRect().right > cen.right + 0.5).length,
+    rowsBox: (() => { const e = q('#rows'); return e ? [e.scrollWidth, e.clientWidth, e.scrollHeight, e.clientHeight] : null; })(),
+    railL: { sh: rl.scrollHeight, ch: rl.clientHeight, ovY: getComputedStyle(rl).overflowY, box: R(rl) },
+    railR: rr ? { sh: rr.scrollHeight, ch: rr.clientHeight, ovY: getComputedStyle(rr).overflowY, box: R(rr) } : null,
+    bottom: R(q('.bottom')),
+    gpList: R(q('#gpList')), gpz: R(q('#gpz')),
+    overW: qa('.rail-l *, .center *, .rail-r *, .bottom *, .top *').filter(e => { const r = e.getBoundingClientRect(); return r.width > 4 && r.right > innerWidth + 1 && !e.closest('.tape'); }).length,
+  };
+}
+"""
+
+
 # v81 — 줄맞춤·칸맞춤·단위 표기 검사기 (보유 카드 + dashboard 캐시바).
 #   재발 방지 영구 검사:
 #   1) 수급(외인·기관): 라벨과 수치가 한 덩어리(.h-sup-p)로 같은 줄에 (라벨만 남는 고아 줄바꿈 금지)
@@ -673,6 +714,11 @@ def check_static(base, failures, checks):
         failures.append(f"[static] dashboard.html 자산 ?v={dash_vs} ≠ sw.js v{sw_ver}")
     if "self.skipWaiting()" not in sw:
         failures.append("[static] sw.js: install skipWaiting() 누락")
+    # v83 — 창모드 계좌북 겹침·잘림 영구 가드(CSS 계약)
+    if ".rail-l .book{flex:1 0 auto" not in dcss or "minmax(calc(100dvh - 208px),auto)" not in dcss:
+        failures.append("[static] v83 창모드 계좌북 비수축(flex:1 0 auto)/2단 주 행 minmax(auto) 누락")
+    if ".ch-tabs{flex:0 1 auto;min-width:0;margin-left:0;overflow-x:auto" not in dcss:
+        failures.append("[static] v83 창모드 기간 버튼 가로 스크롤(.ch-tabs overflow-x:auto) 누락")
     # v83 — raw 직독 영구 가드: 공통 로더 MC.fetchJSON(raw 1순위 + Pages 폴백)이 두 화면의 데이터 경로다
     if "MC.fetchJSON" not in core or "raw.githubusercontent.com/herzwolke7-lgtm/Money/main/" not in core:
         failures.append("[static] v83 money-core.js 공통 로더 MC.fetchJSON · RAW_BASE 누락")
@@ -2571,6 +2617,112 @@ class Runner:
         pg.close(); ctx.close()
 
     # ══════════════════════════════════════════════════════════════
+    #  v83 — 창모드(낮은 높이·좁은 폭) 계좌북 신용 줄 겹침·가로 잘림 검사
+    # ══════════════════════════════════════════════════════════════
+    WIN_SIZES = (("1024x560", 1024, 560), ("1150x620", 1150, 620), ("1280x680", 1280, 680), ("1366x680", 1366, 680))
+
+    def run_windowed_checks(self, browser):
+        """v83 — 창모드 4종(1024×560 · 1150×620 · 1280×680 · 1366×680)에서 신용융자 줄 표시 상태의
+        DOM 겹침 0 · 가로 잘림 0(상세보기·기간 버튼·평가금 열) · 내용이 이웃을 침범하지 않음(모자라면 스크롤) 검사."""
+        try:
+            data = fetch_newest_json(self.base, "data.json")
+        except Exception as e:
+            self.fail(f"[win83] data.json 조회 실패: {str(e)[:120]}")
+            return
+        ks = ((data.get("latest") or {}).get("kiwoom") or {})
+        cs = ks.get("credit_summary") or {}
+        has_credit = bool(cs) and any(str(cs.get(k) or "0").lstrip("0") for k in ("tot_crd_loan_amt", "tot_loan_amt"))
+        mock_s = None
+        if not has_credit:
+            d = json.loads(json.dumps(data))
+            kw = d.setdefault("latest", {}).setdefault("kiwoom", {})
+            kw["credit_summary"] = {"tot_crd_loan_amt": "000000005698525", "tot_loan_amt": "000000000000000", "crd_grnt_rt": "192.34"}
+            st = (kw.get("stocks") or [{}])[0]
+            if st:
+                st["credit"] = {"crd_tp": "03", "crd_tp_nm": "융자", "loan_dt": "20261228"}
+            mock_s = json.dumps(d, ensure_ascii=False)
+        stale = json.dumps({"updated_at": "2020-01-01 00:00", "kiwoom": {"stocks": []}, "kiwoom_isa": {"stocks": []}})
+        empty_series = json.dumps({"updated_at": "2020-01-01 00:00", "snapshots": [], "trades": [],
+                                   "kw_cash_series": [], "kw_live_series": [], "kw_isa_live_series": []})
+        empty_ok = json.dumps({"ok": True, "quotes": {}, "indices": {}, "charts": {}, "us": {}})
+        for tag, w, h in self.WIN_SIZES:
+            ctx = browser.new_context(viewport={"width": w, "height": h}, color_scheme="dark", timezone_id="Asia/Seoul", locale="ko-KR")
+            ctx.add_init_script("try{localStorage.setItem('money-theme','dark')}catch(e){}")
+            if mock_s:
+                def handler(route):
+                    u = route.request.url
+                    try:
+                        if "kr-stock-quote.money-quotes.workers.dev" in u:
+                            route.fulfill(status=200, body=empty_ok, content_type="application/json"); return
+                        if "okx.com" in u or "yahoo" in u or "deribit" in u:
+                            route.abort("failed"); return
+                        if u.startswith(self.base) or u.startswith("https://raw.githubusercontent.com/"):
+                            fn = u.split("?", 1)[0].rsplit("/", 1)[-1]
+                            if fn == "data.json": route.fulfill(status=200, body=mock_s, content_type="application/json"); return
+                            if fn == "kiwoom_live.json": route.fulfill(status=200, body=stale, content_type="application/json"); return
+                            if fn == "data-series.json": route.fulfill(status=200, body=empty_series, content_type="application/json"); return
+                            if fn == "data-archive.json": route.fulfill(status=200, body="{}", content_type="application/json"); return
+                            route.continue_(); return
+                        route.abort("failed")
+                    except Exception:
+                        try: route.abort("failed")
+                        except Exception: pass
+                ctx.route("**/*", handler)
+            page = ctx.new_page()
+            errs, cons = [], []
+            page.on("pageerror", lambda e: errs.append(str(e)[:200]))
+            page.on("console", lambda m: cons.append(m.text[:200]) if m.type == "error" else None)
+            try:
+                page.goto(self.base + "dashboard.html", wait_until="load", timeout=45000)
+                ok = self.wait_fn(page, "()=>!!(document.getElementById('bkCred')&&!document.getElementById('bkCred').hidden&&document.getElementById('tot')&&/원/.test(document.getElementById('tot').textContent||'')&&typeof window.__bookProbe==='function')", 18000)
+                page.wait_for_timeout(700)
+                if not ok:
+                    self.fail(f"[win83:{tag}] 창모드 대시보드 부팅/신용융자 줄 미표시")
+                else:
+                    d = page.evaluate(WINDOWED_JS)
+                    if not d.get("credShown") or "신용" not in str(d.get("credTxt") or ""):
+                        self.fail(f"[win83:{tag}] 신용융자 줄 미표시: credShown={d.get('credShown')} txt='{str(d.get('credTxt'))[:40]}'")
+                    if d.get("credCut"):
+                        self.fail(f"[win83:{tag}] 신용융자 줄 가로 잘림(scrollWidth > clientWidth)")
+                    if d.get("rowsLastBottom") is not None and d.get("footTop") is not None and d["rowsLastBottom"] > d["footTop"] + 1:
+                        self.fail(f"[win83:{tag}] 계좌북 마지막 행({d['rowsLastBottom']}) 이 bkFoot({d['footTop']}) 와 겹침")
+                    if d.get("credShown") and d.get("footBox") and d.get("credBox") and d["footBox"]["b"] > d["credBox"]["t"] + 1:
+                        self.fail(f"[win83:{tag}] bkFoot({d['footBox']['b']}) 가 신용융자 줄({d['credBox']['t']}) 과 겹침")
+                    sel = ".rail-l .blk, .rail-l .book, .rail-r > *, .bottom > *, .ch-head, .pf, .cashbar, .th, .chart-wrap, #rows .row[data-code], #rows .row.more"
+                    self.overlap(page, f"{tag}/win", "windowed", sel=sel, tag="창모드 겹침")
+                    if d.get("topClip", 0) > 0 or (d.get("goBox") and d["goBox"]["r"] > d["vw"] + 0.5):
+                        self.fail(f"[win83:{tag}] 상단(상세보기) 가로 잘림: topClip={d.get('topClip')} go={d.get('goBox')} vw={d['vw']}")
+                    if d.get("tabsOut"):
+                        self.fail(f"[win83:{tag}] 자산추이 기간 버튼 잘림: {d.get('tabsOut')} (chHead {d.get('chHead')})")
+                    if d.get("tabsCount", 0) < 7:
+                        self.fail(f"[win83:{tag}] 기간 버튼 수 부족: {d.get('tabsCount')}")
+                    if d.get("rowClip"):
+                        self.fail(f"[win83:{tag}] 보유 표 행이 중앙 컬럼 밖으로 잘림: {d.get('rowClip')}건")
+                    cb = d.get("center", {}).get("box") or {}
+                    if d.get("rowRightMax") is not None and cb and d["rowRightMax"] > cb.get("r", 0) + 1:
+                        self.fail(f"[win83:{tag}] 표 마지막 열(평가금·비중)이 컬럼 밖: {d['rowRightMax']} > {cb.get('r')}")
+                    if d.get("overW", 0) > 0:
+                        self.fail(f"[win83:{tag}] 화면 밖(>vw)으로 넘친 조각 {d.get('overW')}개")
+                    c = d.get("center", {})
+                    if c.get("sh", 0) > c.get("ch", 0) + 1 and c.get("ovY") not in ("auto", "scroll"):
+                        self.fail(f"[win83:{tag}] 중앙 컬럼 내용이 상자를 넘침(스크롤 불가): {c.get('sh')}>{c.get('ch')} ovY={c.get('ovY')}")
+                    rl = d.get("railL", {})
+                    if rl.get("sh", 0) > rl.get("ch", 0) + 1 and rl.get("ovY") not in ("auto", "scroll"):
+                        self.fail(f"[win83:{tag}] 왼쪽 레일 내용이 상자를 넘침(스크롤 불가): {rl.get('sh')}>{rl.get('ch')} ovY={rl.get('ovY')}")
+                    if d.get("sh", 0) > d.get("vh", 0) + 1 and d.get("bodyOvY") == "hidden" and d.get("htmlOvY") == "hidden":
+                        self.fail(f"[win83:{tag}] 페이지가 창보다 긴데 스크롤 불가(html/body overflow:hidden): sh={d.get('sh')} vh={d.get('vh')}")
+                    if d.get("sw", 0) > d.get("vw", 0) + 1:
+                        self.fail(f"[win83:{tag}] 가로 스크롤 발생: scrollWidth {d.get('sw')} > {d.get('vw')}")
+                    self.shot(page, f"v83_window_{tag}_dashboard")
+                    self.checks.append(f"[win83:{tag}] 신용융자 줄 표시 · 계좌북 겹침 0 · 기간 버튼 8개 안잘림(tabsOut={d.get('tabsOut')}) · 상단 잘림 0 · 표 오른쪽 {d.get('rowRightMax')}≤{cb.get('r')} · center {c.get('sh')}/{c.get('ch')} {c.get('ovY')} · railL {rl.get('sh')}/{rl.get('ch')} {rl.get('ovY')} · sh {d.get('sh')} · accts {d.get('nAccts')}")
+                if errs: self.fail(f"[win83:{tag}] pageerror: {errs[:2]}")
+                own = [c for c in cons if "okx" not in c.lower() and "websocket" not in c.lower() and "failed to load resource" not in c.lower()]
+                if own: self.fail(f"[win83:{tag}] console.error: {own[:2]}")
+            except Exception as e:
+                self.fail(f"[win83:{tag}] 예외: {str(e)[:180]}")
+            ctx.close()
+
+    # ══════════════════════════════════════════════════════════════
     #  v82 — 좁은 PC 창(1024×768 · 1280×800 · 1366×768) 계좌북·캐시바 검사
     # ══════════════════════════════════════════════════════════════
     def run_narrow_checks(self, browser):
@@ -2647,6 +2799,10 @@ def main():
                 runner.run_narrow_checks(browser)
             except Exception as e:
                 runner.fail(f"[narrow] v82 좁은 PC 실행 예외: {str(e)[:200]}")
+            try:
+                runner.run_windowed_checks(browser)
+            except Exception as e:
+                runner.fail(f"[win83] 창모드 검사 실행 예외: {str(e)[:200]}")
         browser.close()
 
     for c in runner.checks:
@@ -2659,7 +2815,7 @@ def main():
             print("FAIL:", f)
         print(f"VERDICT: DO-NOT-SHIP ({len(runner.failures)} failures)")
         return 1
-    print("VERDICT: SHIP (0 failures · static/SW · 6 viewports × index+dashboard · tabs/계좌/기간/차트/모달/팔레트/수치/1원산식 · v77 오늘 자산추이 09:00 실측·끝값 1원·data-series 병합·입출금 마커 0겹침 · v75 CLS=0/들썩 0px/롱태스크 0 · v79 DOM 겹침 전수 0·겹침 스트레스 6뷰·엣지케이스 17종 · v80 *삼미금속 012210 코드·신용매매(추정/실제) 모킹 검증 · v81 줄맞춤·칸맞춤(수급 라벨·수치 분리 0·배지 줄·현재가-원·거래량 표기·카드 기준선·캐시바) 검증 · v82 계좌북 기간 연동(헤더 라벨·계좌별 순수 손익 원/%·기준일 없음 '—'+추적 시작일·오늘 5계좌 합 1원·겹침/잘림 0·좁은 PC 1024/1280/1366 캐시바 포함) 검증 · v83 raw 직독(1순위 raw 최신 데이터 반영·raw 429 시 Pages 폴백·raw 무응답 짧은 타임아웃 폴백) 모킹 검증)")
+    print("VERDICT: SHIP (0 failures · static/SW · 6 viewports × index+dashboard · tabs/계좌/기간/차트/모달/팔레트/수치/1원산식 · v77 오늘 자산추이 09:00 실측·끝값 1원·data-series 병합·입출금 마커 0겹침 · v75 CLS=0/들썩 0px/롱태스크 0 · v79 DOM 겹침 전수 0·겹침 스트레스 6뷰·엣지케이스 17종 · v80 *삼미금속 012210 코드·신용매매(추정/실제) 모킹 검증 · v81 줄맞춤·칸맞춤(수급 라벨·수치 분리 0·배지 줄·현재가-원·거래량 표기·카드 기준선·캐시바) 검증 · v82 계좌북 기간 연동(헤더 라벨·계좌별 순수 손익 원/%·기준일 없음 '—'+추적 시작일·오늘 5계좌 합 1원·겹침/잘림 0·좁은 PC 1024/1280/1366 캐시바 포함) 검증 · v83 raw 직독(1순위 raw 최신 데이터 반영·raw 429 시 Pages 폴백·raw 무응답 짧은 타임아웃 폴백) 모킹 검증 · v83 창모드 4종(1024×560·1150×620·1280×680·1366×680) 신용융자 줄·계좌북 겹침 0·기간 버튼/상세보기/평가금 열 잘림 0·내부 스크롤 안전) 검증)")
     return 0
 
 
