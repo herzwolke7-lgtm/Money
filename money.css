@@ -7324,3 +7324,24 @@ body.acct-bar-on #v50SegNav { top: 49px; }
   color:var(--am,#E8B34B);background:color-mix(in srgb,var(--am,#E8B34B) 12%,transparent);
   border:1px solid color-mix(in srgb,var(--am,#E8B34B) 34%,transparent);word-break:keep-all}
 .gpf-stale[hidden]{display:none}
+
+/* 사이트별 성장·목표 + 작업 분리 (2026-12-23) */
+.wl-site-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.wl-site-card{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:16px 18px;min-width:0}
+.wl-site-head{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:10px}
+.wl-site-head b{font-size:17px;letter-spacing:-.02em}
+.wl-site-head span{font-size:12px;color:var(--ink-2)}
+.wl-site-metrics{margin:10px 0 0;display:grid;gap:0}
+.wl-site-metrics>div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;padding:7px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.wl-site-metrics dt{font-size:12px;color:var(--ink-2)}
+.wl-site-metrics dd{margin:0;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:anywhere}
+.wl-goal{margin-top:12px}
+.wl-goal-row{display:flex;justify-content:space-between;gap:10px;font-size:13px}
+.wl-goal-bar{height:8px;border-radius:999px;background:var(--sunken);margin-top:6px;overflow:hidden}
+.wl-goal-bar i{display:block;height:100%;background:#1E7A4C;border-radius:999px}
+.wl-goal p{margin:8px 0 0;font-size:13px;line-height:1.6;color:var(--ink-2);word-break:keep-all}
+.wl-site-filter{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.wl-site-btn{min-height:40px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font-size:14px;cursor:pointer}
+.wl-site-btn.is-on{background:var(--ink);color:var(--surface);border-color:var(--ink);font-weight:700}
+.wl-site-filter-note{font-size:12px;color:var(--ink-2)}
+@media(max-width:640px){.wl-site-grid{grid-template-columns:1fr}.wl-site-card{padding:14px}.wl-site-metrics>div{grid-template-columns:118px minmax(0,1fr)}}
