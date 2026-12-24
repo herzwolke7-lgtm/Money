@@ -1,5 +1,5 @@
 {
-    "updated_at":  "2026-12-24 12:29",
+    "updated_at":  "2026-12-24 12:31",
     "kw_transfers_isa":  [
                              {
                                  "source":  "키움ISA",
@@ -1177,10 +1177,10 @@
     "history_at":  "2026-12-24 12:18",
     "kiwoom_isa":  {
                        "account":  "6689-0572",
-                       "total_est_krw":  151541,
+                       "total_est_krw":  151546,
                        "tot_pur_krw":  127130,
-                       "tot_evlt_krw":  129365,
-                       "tot_pl_krw":  2235,
+                       "tot_evlt_krw":  129370,
+                       "tot_pl_krw":  2240,
                        "tot_prft_rt":  1.76,
                        "deposit_krw":  48996,
                        "d2_deposit_krw":  22176,
@@ -1234,10 +1234,10 @@
                                           "code":  "360750",
                                           "qty":  1,
                                           "avg":  23600,
-                                          "cur":  24500,
-                                          "evlt":  24500,
-                                          "pl":  900,
-                                          "rt":  3.81,
+                                          "cur":  24505,
+                                          "evlt":  24505,
+                                          "pl":  905,
+                                          "rt":  3.83,
                                           "credit":  {
                                                          "crd_tp":  "00"
                                                      }
@@ -5898,18 +5898,18 @@
     "kw_total_realized_pl":  -1676684,
     "kiwoom":  {
                    "account":  "5280-4774",
-                   "total_est_krw":  5183897,
-                   "tot_pur_krw":  0,
-                   "tot_evlt_krw":  0,
-                   "tot_pl_krw":  0,
-                   "tot_prft_rt":  0,
+                   "total_est_krw":  5114098,
+                   "tot_pur_krw":  5870795,
+                   "tot_evlt_krw":  5814375,
+                   "tot_pl_krw":  -69798,
+                   "tot_prft_rt":  -1.19,
                    "deposit_krw":  6123570,
-                   "d2_deposit_krw":  5183897,
+                   "d2_deposit_krw":  2247619,
                    "ord_alow_krw":  0,
                    "cash_krw":  6123570,
                    "credit_summary":  {
                                           "tot_loan_amt":  "000000000000000",
-                                          "tot_crd_loan_amt":  "000000000000000",
+                                          "tot_crd_loan_amt":  "000000002935397",
                                           "tot_crd_ls_amt":  "000000000000000",
                                           "tot_grnt_sella":  "000000000000",
                                           "crd_grnta_ch":  "000000006115550",
@@ -5931,13 +5931,27 @@
                                           "nrpy_loan":  "000000000000000",
                                           "loan_sum":  "000000000000000",
                                           "ls_sum":  "000000000000000",
-                                          "crd_grnt_rt":  "0.00",
+                                          "crd_grnt_rt":  "251.55",
                                           "loan_remn_evlt_amt":  "000000000000000",
                                           "dpst_grntl_remn":  "000000000000000",
                                           "sell_grntl_remn":  "000000000000000"
                                       },
                    "stocks":  [
-
+                                  {
+                                      "name":  "*화신정공",
+                                      "code":  "126640",
+                                      "qty":  1329,
+                                      "avg":  4417,
+                                      "cur":  4375,
+                                      "evlt":  5814375,
+                                      "pl":  -69798,
+                                      "rt":  -1.19,
+                                      "credit":  {
+                                                     "crd_tp":  "03",
+                                                     "crd_tp_nm":  "융자",
+                                                     "loan_dt":  "20261229"
+                                                 }
+                                  }
                               ]
                },
     "trades":  [
