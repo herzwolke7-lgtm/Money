@@ -1,5 +1,5 @@
 {
-    "updated_at":  "2026-12-24 14:07",
+    "updated_at":  "2026-12-24 14:10",
     "kw_transfers_isa":  [
                              {
                                  "source":  "키움ISA",
@@ -1174,14 +1174,14 @@
                              "krw":  1440230
                          }
                      ],
-    "history_at":  "2026-12-24 13:54",
+    "history_at":  "2026-12-24 14:10",
     "kiwoom_isa":  {
                        "account":  "6689-0572",
-                       "total_est_krw":  151541,
+                       "total_est_krw":  151506,
                        "tot_pur_krw":  127130,
-                       "tot_evlt_krw":  129370,
-                       "tot_pl_krw":  2240,
-                       "tot_prft_rt":  1.76,
+                       "tot_evlt_krw":  129330,
+                       "tot_pl_krw":  2200,
+                       "tot_prft_rt":  1.73,
                        "deposit_krw":  48996,
                        "d2_deposit_krw":  22176,
                        "ord_alow_krw":  0,
@@ -1221,10 +1221,10 @@
                                           "code":  "0035T0",
                                           "qty":  1,
                                           "avg":  17150,
-                                          "cur":  18000,
-                                          "evlt":  18000,
-                                          "pl":  850,
-                                          "rt":  4.96,
+                                          "cur":  17980,
+                                          "evlt":  17980,
+                                          "pl":  830,
+                                          "rt":  4.84,
                                           "credit":  {
                                                          "crd_tp":  "00"
                                                      }
@@ -1234,10 +1234,10 @@
                                           "code":  "360750",
                                           "qty":  1,
                                           "avg":  23600,
-                                          "cur":  24475,
-                                          "evlt":  24475,
-                                          "pl":  875,
-                                          "rt":  3.71,
+                                          "cur":  24480,
+                                          "evlt":  24480,
+                                          "pl":  880,
+                                          "rt":  3.73,
                                           "credit":  {
                                                          "crd_tp":  "00"
                                                      }
@@ -1260,10 +1260,10 @@
                                           "code":  "411060",
                                           "qty":  1,
                                           "avg":  22550,
-                                          "cur":  21890,
-                                          "evlt":  21890,
-                                          "pl":  -660,
-                                          "rt":  -2.93,
+                                          "cur":  21880,
+                                          "evlt":  21880,
+                                          "pl":  -670,
+                                          "rt":  -2.97,
                                           "credit":  {
                                                          "crd_tp":  "00"
                                                      }
@@ -1273,10 +1273,10 @@
                                           "code":  "446720",
                                           "qty":  3,
                                           "avg":  13450,
-                                          "cur":  13465,
-                                          "evlt":  40395,
-                                          "pl":  45,
-                                          "rt":  0.11,
+                                          "cur":  13460,
+                                          "evlt":  40380,
+                                          "pl":  30,
+                                          "rt":  0.07,
                                           "credit":  {
                                                          "crd_tp":  "00"
                                                      }
@@ -5895,10 +5895,10 @@
                            "pnl":  0
                        }
                    ],
-    "kw_total_realized_pl":  -1193684,
+    "kw_total_realized_pl":  -1513418,
     "kiwoom":  {
                    "account":  "5280-4774",
-                   "total_est_krw":  4660435,
+                   "total_est_krw":  4620525,
                    "tot_pur_krw":  9760000,
                    "tot_evlt_krw":  9540000,
                    "tot_pl_krw":  -241970,
@@ -14370,6 +14370,54 @@
                        "instType":  "주식",
                        "date":  "2026-12-24",
                        "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0411453",
+                       "time":  "13:59:23",
+                       "amount":  9657420,
+                       "price":  4260,
+                       "currency":  "KRW",
+                       "side":  "매도",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "화신정공",
+                       "qty":  2267,
+                       "instType":  "주식",
+                       "date":  "2026-12-24",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0411545",
+                       "time":  "13:59:31",
+                       "amount":  9711200,
+                       "price":  24400,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "미래에셋벤처투자",
+                       "qty":  398,
+                       "instType":  "주식",
+                       "date":  "2026-12-24",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0411585",
+                       "time":  "13:59:35",
+                       "amount":  48800,
+                       "price":  24400,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "미래에셋벤처투자",
+                       "qty":  2,
+                       "instType":  "주식",
+                       "date":  "2026-12-24",
+                       "pnl":  0
                    }
                ],
     "daily_pnl_isa":  [
@@ -14960,12 +15008,12 @@
                           "sell_amt":  27407510
                       },
                       {
-                          "buy_amt":  38827090,
-                          "fee":  11800,
-                          "realized_pl":  -505544,
-                          "tax":  79706,
+                          "buy_amt":  48587090,
+                          "fee":  14710,
+                          "realized_pl":  -825278,
+                          "tax":  99020,
                           "date":  "2026-12-24",
-                          "sell_amt":  39856210
+                          "sell_amt":  49513630
                       },
                       {
                           "buy_amt":  5937410,
