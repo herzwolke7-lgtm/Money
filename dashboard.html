@@ -32,7 +32,7 @@
 <meta name="description" content="키움 일반·ISA·토스 연금·미래에셋·OKX를 한 화면에서. 실시간 총자산·계좌북·일봉 차트·보유종목·내일 매매 예상·젠포트 타점·BTC 3선·SEO·복권까지 스크롤 없이 봅니다.">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
-<link rel="stylesheet" href="dashboard.css?v=85">
+<link rel="stylesheet" href="dashboard.css?v=86">
 </head>
 <body>
 <div class="app pre">
@@ -104,11 +104,11 @@
     <div class="blk book">
       <div class="bk-h"><span>계좌북</span><s id="bkHint">평가금 · 오늘 · 비중</s><button id="bkReset" hidden title="계좌 필터 해제 (Esc)">↺ 전체 보기</button></div>
       <div id="accts">
-        <div class="arow" data-acc="kiwoom"><div class="an">키움 일반</div><div class="av">—</div><div class="ap"><span class="apv">—</span><span class="apr"></span></div><div class="aw">—</div><div class="bar"><i style="width:0;background:#F04452"></i></div></div>
-        <div class="arow" data-acc="isa"><div class="an">키움 ISA</div><div class="av">—</div><div class="ap"><span class="apv">—</span><span class="apr"></span></div><div class="aw">—</div><div class="bar"><i style="width:0;background:#E8B34B"></i></div></div>
-        <div class="arow" data-acc="toss"><div class="an">토스 연금</div><div class="av">—</div><div class="ap"><span class="apv">—</span><span class="apr"></span></div><div class="aw">—</div><div class="bar"><i style="width:0;background:#4CAF7D"></i></div></div>
-        <div class="arow" data-acc="okx"><div class="an">OKX</div><div class="av">—</div><div class="ap"><span class="apv">—</span><span class="apr"></span></div><div class="aw">—</div><div class="bar"><i style="width:0;background:#3182F6"></i></div></div>
-        <div class="arow" data-acc="mirae"><div class="an">미래에셋</div><div class="av">—</div><div class="ap"><span class="apv">—</span><span class="apr"></span></div><div class="aw">—</div><div class="bar"><i style="width:0;background:#9B7BD6"></i></div></div>
+        <div class="arow" data-acc="kiwoom"><div class="an"><span class="ann">키움 일반</span><span class="asince" hidden></span></div><div class="av">—</div><div class="ap"><span class="apv">—</span><span class="apr"></span></div><div class="aw">—</div><div class="bar"><i style="width:0;background:#F04452"></i></div></div>
+        <div class="arow" data-acc="isa"><div class="an"><span class="ann">키움 ISA</span><span class="asince" hidden></span></div><div class="av">—</div><div class="ap"><span class="apv">—</span><span class="apr"></span></div><div class="aw">—</div><div class="bar"><i style="width:0;background:#E8B34B"></i></div></div>
+        <div class="arow" data-acc="toss"><div class="an"><span class="ann">토스 연금</span><span class="asince" hidden></span></div><div class="av">—</div><div class="ap"><span class="apv">—</span><span class="apr"></span></div><div class="aw">—</div><div class="bar"><i style="width:0;background:#4CAF7D"></i></div></div>
+        <div class="arow" data-acc="okx"><div class="an"><span class="ann">OKX</span><span class="asince" hidden></span></div><div class="av">—</div><div class="ap"><span class="apv">—</span><span class="apr"></span></div><div class="aw">—</div><div class="bar"><i style="width:0;background:#3182F6"></i></div></div>
+        <div class="arow" data-acc="mirae"><div class="an"><span class="ann">미래에셋</span><span class="asince" hidden></span></div><div class="av">—</div><div class="ap"><span class="apv">—</span><span class="apr"></span></div><div class="aw">—</div><div class="bar"><i style="width:0;background:#9B7BD6"></i></div></div>
       </div>
       <div class="spec" id="spec"></div>
       <div class="lg" id="lg">
@@ -223,7 +223,7 @@
         <div class="r"><span>수익률</span><b id="pfPct">—</b></div>
         <div class="r"><span>총자산 변화</span><b id="pfChg">—</b></div>
         <div class="r"><span>순입금 <s>(수익 제외)</s></span><b id="pfFlow">—</b></div>
-        <div class="r" id="pfNoteRow" hidden><span>추적 개시 계좌 제외</span><b id="pfNote">—</b></div>
+        <div class="r" id="pfNoteRow" hidden><span id="pfNoteLbl">추적중 계좌 별도</span><b id="pfNote">—</b></div>
         <div class="r"><span>기준</span><b id="pfBasis">—</b></div>
       </div>
     </section>
@@ -383,7 +383,7 @@
   </div>
 </div>
 
-<script src="money-core.js?v=85"></script>
-<script src="dashboard-app.js?v=85"></script>
+<script src="money-core.js?v=86"></script>
+<script src="dashboard-app.js?v=86"></script>
 </body>
 </html>

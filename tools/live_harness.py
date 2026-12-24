@@ -433,7 +433,8 @@ ALIGN_JS = r"""
 
 # v82 — 계좌북 기간 연동 검사기(하네스가 DOM·__bookProbe·__feeProbe 대조):
 #   · 기간 버튼을 누르면 #bkHint('평가금 · 오늘 · 비중' …)와 계좌별 금액·수익률이 바뀐다
-#   · 기준일 기록이 없는 계좌(from_total_krw <= 0)는 '—' + 추적 시작일(12/08~)
+#   · 기준일 기록이 없는 계좌(from_total_krw <= 0)는 v86 부터 추적 시작일부터의 실제 순수 투자수익(+원·%) +
+#     이름 아래 추적 시작일(12/08~부터)을 보여 준다(값이 없을 때만 '—' + 시작일)
 #   · 칸 잘림(scrollWidth > clientWidth) 0 · 칸끼리 겹침 0 · #accts/.book 넘침 0 · 캐시바 잘림 0
 BOOK_JS = r"""
 () => {
@@ -442,28 +443,36 @@ BOOK_JS = r"""
   const cut = (e) => e ? (e.scrollWidth > e.clientWidth + 1) : false;
   const rows = [...document.querySelectorAll('#accts .arow')].map(r => {
     const q = (s) => r.querySelector(s);
-    const e = { an: q('.an'), av: q('.av'), ap: q('.ap'), apv: q('.apv'), apr: q('.apr'), aw: q('.aw') };
+    const e = { an: q('.an'), ann: q('.ann'), asince: q('.asince'), av: q('.av'), ap: q('.ap'), apv: q('.apv'), apr: q('.apr'), aw: q('.aw') };
+    const sEl = e.asince, sVis = !!(sEl && !sEl.hidden);
     return {
-      acc: r.dataset.acc || '', an: t(e.an), av: t(e.av), apv: t(e.apv), apr: t(e.apr), aw: t(e.aw),
+      acc: r.dataset.acc || '', an: t(e.ann || e.an), av: t(e.av), apv: t(e.apv), apr: t(e.apr), aw: t(e.aw),
+      sinceTxt: sVis ? t(sEl) : '', sinceHidden: !sVis,
       apCls: e.ap ? e.ap.className : '', aprCls: e.apr ? e.apr.className : '', title: r.title || '',
-      bAn: box(e.an), bAv: box(e.av), bAp: box(e.ap), bApv: box(e.apv), bApr: box(e.apr), bAw: box(e.aw),
-      cut: { an: cut(e.an), av: cut(e.av), apv: cut(e.apv), apr: cut(e.apr), aw: cut(e.aw) }
+      bAn: box(e.an), bAnn: box(e.ann), bSince: sVis ? box(sEl) : null, bAv: box(e.av), bAp: box(e.ap), bApv: box(e.apv), bApr: box(e.apr), bAw: box(e.aw),
+      cut: { ann: cut(e.ann), since: cut(sEl), av: cut(e.av), apv: cut(e.apv), apr: cut(e.apr), aw: cut(e.aw) }
     };
   }).filter(r => r.acc);
   const accts = document.getElementById('accts'), book = document.querySelector('.book');
   const cb = document.getElementById('cashBar'), hint = document.getElementById('bkHint');
   const on = document.querySelector('#chTabs button[data-rng].on');
   const cbr = cb ? cb.getBoundingClientRect() : null;
+  const pfr = document.querySelector('.pfr'), noteRow = document.getElementById('pfNoteRow'), noteLbl = document.getElementById('pfNoteLbl');
+  const pfrR = pfr ? pfr.getBoundingClientRect() : null, nr = noteRow ? noteRow.getBoundingClientRect() : null;
+  const noteVis = !!(noteRow && !noteRow.hidden && nr && nr.width > 1);
   return {
     rng: on ? on.dataset.rng : null, hint: t(hint), hintHidden: hint ? !!hint.hidden : null,
-    pfInvTxt: t(document.getElementById('pfInv')), pfBasisTxt: t(document.getElementById('pfBasis')), pfNoteTxt: t(document.getElementById('pfNote')), pfNoteHidden: !!(document.getElementById('pfNoteRow')||{}).hidden,
+    pfInvTxt: t(document.getElementById('pfInv')), pfBasisTxt: t(document.getElementById('pfBasis')),
+    pfNoteLbl: t(noteLbl), pfNoteTxt: t(document.getElementById('pfNote')), pfNoteHidden: !!(noteRow||{}).hidden,
+    pfNoteClip: !!(noteLbl && noteLbl.scrollWidth > noteLbl.clientWidth + 1),
+    pfNoteOut: !!(pfrR && noteVis && (nr.right > pfrR.right + 1.5 || nr.left < pfrR.left - 1.5)),
+    pfNoteRowClip: !!(noteVis && noteRow.scrollWidth > noteRow.clientWidth + 1),
     cards: document.querySelectorAll('.book .arow').length, rows, n: rows.length,
     acctsOver: accts ? (accts.scrollHeight - accts.clientHeight) : null,
     bookOver: book ? (book.scrollHeight - book.clientHeight) : null,
     cashCut: cb ? (cb.scrollWidth > cb.clientWidth + 1) : null,
     cashSw: cb ? cb.scrollWidth : null, cashCw: cb ? cb.clientWidth : null,
     cashOut: cb ? [...cb.children].filter(s => { if (!s.offsetWidth) return false; const b = s.getBoundingClientRect(); return b.right > cbr.right + 1.5 || b.bottom > cbr.bottom + 1.5; }).map(s => t(s).slice(0, 40)) : [],
-    // v83 — 같은 시점에 읽은 계좌총액(feeProbe)을 함께 돌려 5초 시세 틱과의 시간차 불일치를 없앤다
     fprobe: (typeof window.__feeProbe === 'function') ? window.__feeProbe() : null,
     probe: (typeof window.__bookProbe === 'function') ? window.__bookProbe() : null
   };
@@ -772,6 +781,19 @@ def check_static(base, failures, checks):
         failures.append("[static] v82 __bookProbe/bookState 누락")
     if '"평가금 · " + rngLab + " · 비중"' not in dapp:
         failures.append("[static] v82 계좌북 헤더 기간 라벨 코드 누락")
+    # v86 — 단기 추적 계좌(ISA 12/08~·토스 12/10~·미래에셋 12/16~) 추적 수익·시작일 표시 영구 가드
+    if dash.count('class="asince"') < 5:
+        failures.append("[static] v86 dashboard 계좌북 .asince(추적 시작일) 마크업 5행 누락")
+    if ".arow .an .asince" not in dcss:
+        failures.append("[static] v86 dashboard.css .asince 스타일 누락")
+    if 'why: "new", track: true' not in dapp:
+        failures.append("[static] v86 dashboard-app.js bookState 추적(track) 처리 누락")
+    if "pfNoteLbl" not in dash or "pfNoteLbl" not in dapp:
+        failures.append("[static] v86 dashboard 추적중 계좌 별도 라벨(pfNoteLbl) 누락")
+    if "tracking: true" not in app:
+        failures.append("[static] v86 money-app.js periodVisibleStat 추적(tracking) 처리 누락")
+    if "is-track" not in app:
+        failures.append("[static] v86 money-app.js 기간별 비교표 추적 행(is-track) 누락")
     # v84 — 영구 가드: notes.json 정합(total = notes + archive, recent.total = total) · 차트 모드 토글 · Ctrl+K · 1분→2분 문구 · sticky bar top:0
     try:
         nj = json.loads(fetch(base, "notes.json"))
@@ -1041,6 +1063,7 @@ class Runner:
                     self.fail(f"[{label}] v82 probe 기간 불일치: {pr.get('rng')}/{pr.get('label')} ≠ {rng}/{exp_label}")
                 prow = {r["acc"]: r for r in (pr.get("rows") or [])}
                 ok_sum, implied_sum, pv = 0, 0, bool(pr.get("pv"))
+                track_n, track_sum = 0, 0
                 sig = []
                 for r in d["rows"]:
                     acc = r["acc"]
@@ -1078,21 +1101,49 @@ class Runner:
                             self.fail(f"[{label}] v82 수익률 산식 불일치 ({rng}/{acc}): pct {e['pct']} ≠ inv {e['inv']} ÷ avg {e['avg']} × 100")
                         sig.append(r["apv"] + "|" + r["apr"])
                     else:
-                        if r["apv"] != "—":
-                            self.fail(f"[{label}] v82 기준일 없는 계좌({rng}/{acc}) 금액이 '—'가 아님: '{r['apv']}' (from={e['from']})")
-                        if e["why"] == "new":
-                            if e["since"]:
-                                if r["apr"] != e["since"] + "~":
-                                    self.fail(f"[{label}] v82 추적 시작일 표기 불일치 ({rng}/{acc}): '{r['apr']}' ≠ '{e['since']}~'")
-                            elif r["apr"] not in ("—", ""):
-                                self.fail(f"[{label}] v82 추적 시작일 표기 이상 ({rng}/{acc}): '{r['apr']}'")
-                        elif r["apr"] not in ("", "—"):
-                            self.fail(f"[{label}] v82 기록 없음 계좌 apr '{r['apr']}' ({rng}/{acc})")
-                        if e["from"] is not None and e["from"] > 0:
-                            self.fail(f"[{label}] v82 '—' 행인데 from_total_krw={e['from']} > 0 ({rng}/{acc})")
-                        implied_sum += round((e["cur"] or 0) - (e["from"] or 0) - (e["flow"] or 0))
-                        sig.append("—|" + r["apr"])
-                    # 레이아웃: 칸 잘림 0 · 가로 분리 · ap 두 줄 세로 분리
+                        if e.get("track"):
+                            # v86 — 기준일보다 늦게 추적을 시작한 계좌: '—' 대신 추적 시작일부터의 실제 순수 투자손익(+원·%)과
+                            #   이름 아래 추적 시작일(12/08~부터)을 함께 보여 준다.
+                            em, ep = _v82_money(e["inv"]), _v82_pct(e["pct"])
+                            if r["apv"] != em or r["apr"] != ep:
+                                self.fail(f"[{label}] v86 추적 수익 표기 불일치 ({rng}/{acc}): '{r['apv']} {r['apr']}' ≠ '{em} {ep}'")
+                            want_cls = "up" if e["inv"] > 0 else ("dn" if e["inv"] < 0 else "flat")
+                            if want_cls not in r["apCls"].split():
+                                self.fail(f"[{label}] v86 추적 수익 색상 클래스 불일치 ({rng}/{acc}): '{r['apCls']}' inv={e['inv']}")
+                            if not e.get("since"):
+                                self.fail(f"[{label}] v86 추적 계좌인데 since 없음 ({rng}/{acc})")
+                            elif r["sinceHidden"] or r["sinceTxt"] != e["since"] + "~부터":
+                                self.fail(f"[{label}] v86 추적 시작일 표기 불일치 ({rng}/{acc}): '{r['sinceTxt']}' ≠ '{e['since']}~부터'")
+                            if e["from"] is None or e["from"] > 0:
+                                self.fail(f"[{label}] v86 추적 행인데 from_total_krw={e['from']} ({rng}/{acc})")
+                            fp_now = (d.get("fprobe") or fp) or {}
+                            f_tot = (fp_now.get("accts") or {}).get(acc, {}).get("total")
+                            if f_tot is not None and e["cur"] is not None and abs(f_tot - e["cur"]) > 1:
+                                self.fail(f"[{label}] v86 추적 cur_total_krw({e['cur']}) ≠ 5초 반영 계좌총액({f_tot}) ({rng}/{acc})")
+                            exp_inv = round((e["cur"] or 0) - (e["from"] or 0) - (e["flow"] or 0))
+                            if abs(exp_inv - e["inv"]) > 1:
+                                self.fail(f"[{label}] v86 추적 산식 불일치 ({rng}/{acc}): inv {e['inv']} ≠ cur {e['cur']} − from {e['from']} − flow {e['flow']} = {exp_inv}")
+                            if e["avg"] and abs(e["pct"] - round(e["inv"] / e["avg"] * 100, 2)) > 0.011:
+                                self.fail(f"[{label}] v86 추적 수익률 산식 불일치 ({rng}/{acc}): pct {e['pct']} ≠ inv {e['inv']} ÷ avg {e['avg']} × 100")
+                            implied_sum += e["inv"]
+                            sig.append(r["apv"] + "|" + r["apr"])
+                            track_n += 1; track_sum += e["inv"]
+                        else:
+                            if r["apv"] != "—":
+                                self.fail(f"[{label}] v82 기준일 없는 계좌({rng}/{acc}) 금액이 '—'가 아님: '{r['apv']}' (from={e['from']})")
+                            if e["why"] == "new":
+                                if e["since"]:
+                                    if r["sinceTxt"] != e["since"] + "~부터":
+                                        self.fail(f"[{label}] v86 추적 시작일 표기 불일치 ({rng}/{acc}): '{r['sinceTxt']}' ≠ '{e['since']}~부터'")
+                                elif r["sinceTxt"] not in ("",):
+                                    self.fail(f"[{label}] v86 추적 시작일 표기 이상 ({rng}/{acc}): '{r['sinceTxt']}'")
+                            elif r["apr"] not in ("", "—"):
+                                self.fail(f"[{label}] v82 기록 없음 계좌 apr '{r['apr']}' ({rng}/{acc})")
+                            if e["from"] is not None and e["from"] > 0:
+                                self.fail(f"[{label}] v82 '—' 행인데 from_total_krw={e['from']} > 0 ({rng}/{acc})")
+                            implied_sum += round((e["cur"] or 0) - (e["from"] or 0) - (e["flow"] or 0))
+                            sig.append("—|" + r["apv"] + "|" + r["sinceTxt"])
+                    # 레이아웃: 칸 잘림 0 · 가로 분리 · ap 두 줄 세로 분리 · 이름·시작일 세로 분리
                     cr = [k for k, v in (r["cut"] or {}).items() if v]
                     if cr:
                         self.fail(f"[{label}] v82 계좌북 칸 잘림 ({rng}/{acc}): {cr}")
@@ -1105,6 +1156,13 @@ class Runner:
                         self.fail(f"[{label}] v82 손익·비중 겹침 ({rng}/{acc}): {bAp['r']} > {bAw['l']}")
                     if r["bApv"] and r["bApr"] and r["bApr"]["h"] > 0.5 and r["bApv"]["b"] > r["bApr"]["t"] + 0.5:
                         self.fail(f"[{label}] v82 금액·수익률 두 줄 겹침 ({rng}/{acc}): apv.b {r['bApv']['b']} > apr.t {r['bApr']['t']}")
+                    if r["bSince"]:
+                        if r["bAnn"] and r["bSince"]["t"] < r["bAnn"]["b"] - 0.5:
+                            self.fail(f"[{label}] v86 이름·시작일 줄 겹침 ({rng}/{acc}): since.t {r['bSince']['t']} < ann.b {r['bAnn']['b']}")
+                        if r["bAv"] and r["bSince"]["r"] > r["bAv"]["l"] + 0.5:
+                            self.fail(f"[{label}] v86 시작일·평가금 가로 겹침 ({rng}/{acc}): since.r {r['bSince']['r']} > av.l {r['bAv']['l']}")
+                        if r["bAn"] and r["bSince"]["b"] > r["bAn"]["b"] + 0.5:
+                            self.fail(f"[{label}] v86 시작일이 이름 칸 밖으로 넘침 ({rng}/{acc}): since.b {r['bSince']['b']} > an.b {r['bAn']['b']}")
                 if d.get("acctsOver") and d["acctsOver"] > 1:
                     self.fail(f"[{label}] v82 계좌북 행 넘침 ({rng}): #accts scrollHeight−clientHeight={d['acctsOver']}px")
                 if d.get("bookOver") and d["bookOver"] > 1:
@@ -1133,14 +1191,37 @@ class Runner:
                     pf_n0 = _v82_num(pf_txt0)
                     if pf_n0 is None or abs(pf_n0 - ok_sum) > 1:
                         self.fail(f"[{label}] v82 오늘 계좌북 합계({ok_sum}) ≠ 기간 성과 순수 투자수익({pf_txt0})")
+                # v86 — 추적중 N계좌 별도 안내: 값 = 기준일 없는 계좌의 추적 수익 합(합계·차트와 분리),
+                #   문구가 잘리거나 띠 밖으로 넘치지 않으며, 합계에 섞이지 않는다(perfInv == ok_sum).
+                if p_ok:
+                    if track_n:
+                        if d.get("pfNoteHidden"):
+                            self.fail(f"[{label}] v86 추적중 계좌 별도 안내가 숨겨짐 ({rng}): 추적 {track_n}계좌")
+                        else:
+                            lbl = str(d.get("pfNoteLbl") or "")
+                            if "추적중" not in lbl or f"{track_n}계좌" not in lbl or "별도" not in lbl:
+                                self.fail(f"[{label}] v86 추적 안내 라벨 불일치 ({rng}): '{lbl}' (기대 추적중 {track_n}계좌 별도)")
+                            note_n = _v82_num(d.get("pfNoteTxt"))
+                            if note_n is None or abs(note_n - track_sum) > 2:
+                                self.fail(f"[{label}] v86 추적중 계좌 별도 금액({d.get('pfNoteTxt')!r}) ≠ 추적 수익 합({track_sum}) ({rng})")
+                            if d.get("pfNoteClip") or d.get("pfNoteOut") or d.get("pfNoteRowClip"):
+                                self.fail(f"[{label}] v86 추적 안내 잘림 ({rng}): clip={d.get('pfNoteClip')} out={d.get('pfNoteOut')} rowClip={d.get('pfNoteRowClip')}")
+                            if abs(int(pr["perfInv"]) - (ok_sum + track_sum)) <= 1 and track_sum != 0:
+                                self.fail(f"[{label}] v86 기간 성과({pr['perfInv']})에 추적 수익({track_sum})이 섞였다 — 합계=완주 계좌만({ok_sum})")
+                            exc_p = pr.get("perfExcList") or []
+                            if abs(sum(int(x.get("inv") or 0) for x in exc_p) - track_sum) > 2:
+                                self.fail(f"[{label}] v86 excList 합({sum(int(x.get('inv') or 0) for x in exc_p)}) ≠ 추적 수익 합({track_sum}) ({rng})")
+                    elif not d.get("pfNoteHidden"):
+                        self.fail(f"[{label}] v86 추적 계좌 없는데 별도 안내가 보임 ({rng}): '{d.get('pfNoteLbl')} {d.get('pfNoteTxt')}'")
                 # 기간 전환(오늘→1주→1달) 때 계좌북 값이 실제로 바뀌는지
                 if prev is not None and rng in ("1w", "1m") and sig == prev[1]:
                     self.fail(f"[{label}] v82 기간 {prev[0]}→{rng} 전환 시 계좌북 값이 바뀌지 않음: {sig}")
                 prev = (rng, sig)
                 self.checks.append(
                     f"[{label}] v82 계좌북 {rng}({exp_label}): 헤더='{d['hint']}' · "
-                    + " · ".join((f"{r['acc']} {r['apv']} {r['apr']}".strip()) for r in d["rows"])
-                    + f" · 합계 {ok_sum}(+기준일없음 {implied_sum}) = 성과 {pr['perfInv']} · 겹침/잘림 0")
+                    + " · ".join((f"{r['acc']} {r['apv']} {r['apr']}" + (f" [{r['sinceTxt']}]" if r['sinceTxt'] else "")).strip() for r in d["rows"])
+                    + f" · 합계 {ok_sum}(+추적 {track_sum}/{track_n}계좌 별도) = 성과 {pr['perfInv']} · 겹침/잘림 0"
+                    + (f" · 별도안내 '{d.get('pfNoteLbl')} {d.get('pfNoteTxt')}'" if track_n else ""))
                 if rng in snap_states:
                     self.snap(page, label, "book_" + rng, expect_no_loading=False)
             page.evaluate("()=>{const b=document.querySelector('#chTabs button[data-rng=\"today\"]'); if(b) b.click();}")
@@ -1165,7 +1246,7 @@ class Runner:
                 page.wait_for_timeout(220)
                 d = page.evaluate("""()=>{const p=(typeof window.__assetProbe==='function')?window.__assetProbe():null; const bp=(typeof window.__bookProbe==='function')?window.__bookProbe():null;
                   const e=document.getElementById('pfInv'); const row=(bp&&bp.rows)?(bp.rows.find(r=>r.acc===bp.filter)||null):null;
-                  return p?{v:(p.last&&p.last.v), raw:(p.last&&p.last.raw), accTot:p.accTot, mode:p.mode, n:p.n, filter:p.filter, perfOk:!!(bp&&bp.perfOk), perfInv:(bp?bp.perfInv:null), row: row?{acc:row.acc, ok:!!row.ok, inv:row.inv}:null, pfInv:e?(e.textContent||'').trim():''}:null;}""")
+                  return p?{v:(p.last&&p.last.v), raw:(p.last&&p.last.raw), accTot:p.accTot, mode:p.mode, n:p.n, filter:p.filter, perfOk:!!(bp&&bp.perfOk), perfInv:(bp?bp.perfInv:null), perfTrack:!!(bp&&bp.perfTrack), row: row?{acc:row.acc, ok:!!row.ok, track:!!row.track, inv:row.inv}:null, pfInv:e?(e.textContent||'').trim():''}:null;}""")
                 if not d:
                     self.fail(f"[{label}] v84 42조합 {acc}/{rng}: __assetProbe 없음")
                     continue
@@ -1178,10 +1259,16 @@ class Runner:
                 if acc != "all":
                     row = d.get("row") or {}
                     if d.get("perfOk"):
-                        if row.get("ok") and (d.get("perfInv") is None or abs(int(d["perfInv"]) - int(row["inv"])) > 1):
+                        if (row.get("ok") or row.get("track")) and (d.get("perfInv") is None or abs(int(d["perfInv"]) - int(row["inv"])) > 1):
                             self.fail(f"[{label}] v84 단일계좌 기간 성과≠계좌북 행: {acc}/{rng} 성과={d.get('perfInv')} 행={row.get('inv')}")
+                        if row.get("track"):
+                            # v86 — 단일계좌 추적 행: 기간 성과 패널도 같은 추적 수익(+원)을 보여 준다.
+                            if _v82_num(str(d.get("pfInv") or "")) is None or abs(_v82_num(str(d.get("pfInv") or "")) - int(row["inv"])) > 1:
+                                self.fail(f"[{label}] v86 단일계좌 추적 기간 성과 표시('{d.get('pfInv')}') ≠ 행 inv({row.get('inv')}): {acc}/{rng}")
                     elif str(d.get("pfInv") or "") not in ("—", "-", ""):
                         self.fail(f"[{label}] v84 기준일 없는 계좌({acc}/{rng}) 기간 성과가 '—'가 아님: '{d.get('pfInv')}'")
+                    elif row.get("track"):
+                        self.fail(f"[{label}] v86 추적 행({acc}/{rng})인데 기간 성과가 비어 있음: perfOk={d.get('perfOk')} pfInv='{d.get('pfInv')}'")
         page.evaluate("()=>{const b=document.querySelector('#tabs button[data-acc=\"all\"]'); if(b) b.click();}")
         page.wait_for_timeout(200)
         page.evaluate("()=>{const b=document.querySelector('#chTabs button[data-rng=\"today\"]'); if(b) b.click();}")
@@ -1279,6 +1366,139 @@ class Runner:
         page.wait_for_timeout(400)
         if mobile:
             self.v84_mobile_sticky(page, label)
+
+    # ───────────────────────── v86 — 단기 추적 계좌 표시 ─────────────────────────
+    V86_TRACK_ACCTS = (("isa", "키움 ISA", "kw_isa_inv_krw"), ("toss", "토스 연금", "toss_inv_krw"), ("mirae", "미래에셋", "mirae_inv_krw"))
+    V86_TRACK_JS = r"""
+() => {
+  const t = (id) => (document.getElementById(id)||{}).innerText || '';
+  const comp = document.getElementById('periodCompRows');
+  const rows = comp ? [...comp.querySelectorAll('.pnl-comp-row[data-p]')].map(r => ({
+    p: r.getAttribute('data-p'), cls: r.className, txt: (r.innerText||'').replace(/\s+/g,' ').trim(),
+    cells: [...r.children].map(c => (c.innerText||'').replace(/\s+/g,' ').trim()) })) : [];
+  const metaEl = comp ? comp.querySelector('.meta-time') : null;
+  const L = window.__lastChart || null;
+  const pts = (L && L.points) || [];
+  const last = pts[pts.length - 1] || {};
+  const st = (L && L.stat) ? { ok: !!L.stat.ok, tracking: !!L.stat.tracking, since: L.stat.since || '', inv: L.stat.inv_return_krw, pct: L.stat.inv_pct,
+    missing: !!L.stat.missing, excluded: L.stat.excluded, excList: (L.stat.excList||[]).map(x => ({ acc: x.acc, label: x.label, inv: x.inv, since: x.since })) } : null;
+  const act = document.querySelector('#acctTabs .pill-btn.active');
+  return { acct: act ? (act.textContent||'').trim() : '', pnl: t('periodPnl'), pnlLabel: t('periodPnlLabel'), basis: t('periodBasis'), chartMeta: t('chartMeta'),
+    compRows: rows, compMeta: metaEl ? (metaEl.innerText||'') : '',
+    last: { label: L ? String(L.label||'') : '', n: pts.length, kw_isa_inv_krw: last.kw_isa_inv_krw, toss_inv_krw: last.toss_inv_krw, mirae_inv_krw: last.mirae_inv_krw, inv_krw: last.inv_krw, total_krw: last.total_krw },
+    stat: st, mode: (document.querySelector('#chartModeSeg .hv-btn.is-on')||{}).textContent ? document.querySelector('#chartModeSeg .hv-btn.is-on').textContent.trim() : '' };
+}
+"""
+
+    def v86_index_track(self, page, label):
+        """v86 — index 상세보기: 기록이 짧은 3계좌(ISA 12/08~·토스 12/10~·미래에셋 12/16~) 1달 탭 =
+        '—' 대신 추적 시작일부터의 실제 순수 투자수익(+원·%)·시작일을 배지·기준줄·비교표 각 줄·차트 끝점에 표시.
+        전체 탭 1달 합계는 기존 완주 계좌만(추적 수익 미합산) + '추적중 3계좌 별도 +원' 안내."""
+        try:
+            page.evaluate("()=>{const d=document.querySelector('#perfCard details.v50-perf-fold'); if(d) d.open=true;}")
+            # 1) 전체 탭 1달 — 합계는 완주 계좌만, 추적 수익은 별도 안내
+            self.click_text(page, "#acctTabs .pill-btn", "전체", 300)
+            self.click_text(page, ".p-btn", "1달", 350)
+            self.wait_fn(page, "()=>{const L=window.__lastChart; return !!L && /1달/.test(L.label||'') && !!L.stat && !L.stat.tracking;}", 4000)
+            d = page.evaluate(self.V86_TRACK_JS)
+            st = d.get("stat") or {}
+            inv = int(round(float(st.get("inv") or 0))); exc = int(round(float(st.get("excluded") or 0)))
+            pnl_n = _v82_num(d.get("pnl"))
+            if not st.get("ok") or st.get("tracking"):
+                self.fail(f"[{label}] v86 전체/1달 stat 이상: {st}")
+            if pnl_n is None or abs(pnl_n - inv) > 1:
+                self.fail(f"[{label}] v86 전체/1달 배지('{(d.get('pnl') or '').splitlines()[0]}') ≠ 완주 계좌 합({inv})")
+            if exc and pnl_n is not None and abs(pnl_n - (inv + exc)) <= 1:
+                self.fail(f"[{label}] v86 전체/1달 배지에 추적 수익이 합산됨: 배지={pnl_n} 완주={inv} 추적={exc}")
+            exc_list = st.get("excList") or []
+            if abs(exc - sum(int(round(float(x.get("inv") or 0))) for x in exc_list)) > 1:
+                self.fail(f"[{label}] v86 전체/1달 excluded({exc}) ≠ excList 합({exc_list})")
+            ex = [x for x in exc_list if int(round(float(x.get("inv") or 0)))]
+            meta = str(d.get("compMeta") or "")
+            if ex:
+                if "추적중" not in meta or "계좌 별도" not in meta:
+                    self.fail(f"[{label}] v86 전체/1달 비교표 아래 '추적중 N계좌 별도' 안내 없음: '{meta[:140]}'")
+                if _v82_signed(exc) not in meta and f"{exc:,}" not in meta:
+                    self.fail(f"[{label}] v86 전체/1달 별도 합계({_v82_signed(exc)}원)가 안내에 없음: '{meta[:180]}'")
+                for x in ex:
+                    if x.get("since") and str(x.get("since")) not in meta:
+                        self.fail(f"[{label}] v86 전체/1달 별도 안내에 {x.get('label')} 시작일({x.get('since')}) 누락")
+            # 전체 탭 비교표의 1달 행은 기존 합계와 1원 일치(1m 행의 값)
+            r1m = next((r for r in (d.get("compRows") or []) if r.get("p") == "1m"), None)
+            r1m_v = _v82_num((r1m or {}).get("cells", [None, None])[1] if r1m else None)
+            if r1m is None or r1m_v is None or abs(r1m_v - inv) > 1:
+                self.fail(f"[{label}] v86 전체/1달 비교표 1달 행('{((r1m or {}).get('cells') or ['', ''])[1][:40]}') ≠ 배지({inv})")
+            self.checks.append(f"[{label}] v86 index 전체/1달: 배지 {inv}원(완주 계좌만) · 추적 {len(ex)}계좌 별도 {exc}원 · 별도 안내·비교표 1원 일치")
+            # 2) 짧은 계좌 3개 각각 1달 — 추적 수익(+원·%)·시작일이 배지·기준줄·비교표·차트 끝점에 표시
+            for key, name, fld in self.V86_TRACK_ACCTS:
+                self.click_text(page, "#acctTabs .pill-btn", name, 350)
+                self.click_text(page, ".p-btn", "1달", 350)
+                self.wait_fn(page, "()=>{const L=window.__lastChart; return !!L && !!L.stat && L.stat.tracking===true;}", 4000)
+                d = page.evaluate(self.V86_TRACK_JS)
+                st = d.get("stat") or {}
+                if not st.get("tracking") or st.get("missing") or not st.get("ok"):
+                    self.fail(f"[{label}] v86 {key}/1달 추적 stat 아님: {st}")
+                    continue
+                since = str(st.get("since") or "")
+                inv = int(round(float(st.get("inv") or 0))); pct = float(st.get("pct") or 0)
+                pnl_txt = str(d.get("pnl") or ""); basis = str(d.get("basis") or "")
+                if not since:
+                    self.fail(f"[{label}] v86 {key}/1달 since 없음")
+                if "—" in pnl_txt:
+                    self.fail(f"[{label}] v86 {key}/1달 배지가 아직 '—': '{pnl_txt[:30]}'")
+                if _v82_num(pnl_txt) is None or abs(_v82_num(pnl_txt) - inv) > 1:
+                    self.fail(f"[{label}] v86 {key}/1달 배지('{pnl_txt.splitlines()[0] if pnl_txt else ''}') ≠ 추적 수익({_v82_signed(inv)}원)")
+                nums = re.findall(r"-?\d+(?:\.\d+)?", pnl_txt.replace("\u2212", "-").replace(",", ""))
+                if len(nums) < 2 or abs(abs(float(nums[1])) - abs(round(pct, 2))) > 0.02:
+                    self.fail(f"[{label}] v86 {key}/1달 배지 수익률 불일치: '{pnl_txt[:30]}' pct={pct:.2f}")
+                if since not in str(d.get("pnlLabel") or ""):
+                    self.fail(f"[{label}] v86 {key}/1달 배지 라벨에 시작일 없음: '{d.get('pnlLabel')}' (기대 {since}~ 손익)")
+                if "추적 시작" not in basis or since not in basis:
+                    self.fail(f"[{label}] v86 {key}/1달 기준줄에 추적 시작일 없음: '{basis[:80]}'")
+                if since not in str(d.get("chartMeta") or "") or f"{since}~ 추적 시작" not in str(d.get("chartMeta") or ""):
+                    self.fail(f"[{label}] v86 {key}/1달 차트 머리글에 추적 시작 기준 없음: '{str(d.get('chartMeta') or '')[:80]}'")
+                # 비교표: 1m·3m·all 행이 is-track + 시작일 + 금액 + 수익률, 1주 행은 기존 기준일
+                rows = {r.get("p"): r for r in (d.get("compRows") or [])}
+                for pk in ("1m", "3m", "all"):
+                    rr = rows.get(pk)
+                    if not rr:
+                        self.fail(f"[{label}] v86 {key}/1달 비교표에 {pk} 행 없음")
+                        continue
+                    if "is-track" not in str(rr.get("cls") or ""):
+                        self.fail(f"[{label}] v86 {key} 비교표 {pk} 행이 추적 행이 아님: '{rr.get('txt','')[:60]}'")
+                    if "—" in str(rr.get("txt") or ""):
+                        self.fail(f"[{label}] v86 {key} 비교표 {pk} 행에 '—' 잔존: '{rr.get('txt','')[:60]}'")
+                    if _v82_money(inv) not in str(rr.get("txt") or ""):
+                        self.fail(f"[{label}] v86 {key} 비교표 {pk} 행 금액 불일치: '{rr.get('txt','')[:70]}' ≠ {_v82_money(inv)}")
+                    if since and f"{since}~" not in str(rr.get("txt") or ""):
+                        self.fail(f"[{label}] v86 {key} 비교표 {pk} 행에 시작일({since}~) 없음: '{rr.get('txt','')[:70]}'")
+                r1w = rows.get("1w")
+                if r1w and "is-track" in str(r1w.get("cls") or ""):
+                    self.fail(f"[{label}] v86 {key} 1주 행이 추적 행으로 바뀜(기준일 있음): '{r1w.get('txt','')[:60]}'")
+                # 순수 투자수익 차트 끝점 == 이 계좌의 추적 수익(±1원)
+                self.click_text(page, "#chartModeSeg button", "순수 투자수익", 300)
+                self.wait_fn(page, "()=>{const L=window.__lastChart; return !!L && !!L.points && L.points.length>0 && L.label && /추적 시작/.test(L.label||'');}", 3000)
+                page.wait_for_timeout(200)
+                d2 = page.evaluate(self.V86_TRACK_JS)
+                end_v = (d2.get("last") or {}).get(fld)
+                if end_v is None or abs(int(round(float(end_v))) - inv) > 1:
+                    self.fail(f"[{label}] v86 {key}/1달 순수 투자수익 차트 끝점({end_v}) ≠ 추적 수익({inv})")
+                if str(d2.get("mode") or "") != "순수 투자수익":
+                    self.fail(f"[{label}] v86 {key}/1달 차트 모드 전환 실패: '{d2.get('mode')}'")
+                self.click_text(page, "#chartModeSeg button", "총자산", 250)
+                # 겹침 전수 검사 (기간별 비교표가 펼쳐진 상태)
+                self.overlap(page, label, f"v86_track_{key}", sel="#perfCard", tag="v86 추적카드 겹침")
+                self.checks.append(f"[{label}] v86 index {key}/1달: 배지 {_v82_signed(inv)}원 {_v82_pct(pct)} · 라벨 '{d.get('pnlLabel')}' · 기준 '{basis[:44]}' · 비교표 1m/3m/all 추적행 + {since}~ · 차트 끝점 {int(round(float(end_v)))}원")
+        except Exception as e:
+            self.fail(f"[{label}] v86 index 추적 표시 검사 예외: {str(e)[:180]}")
+        finally:
+            try:
+                self.click_text(page, "#acctTabs .pill-btn", "전체", 300)
+                self.click_text(page, ".p-btn", "전체", 300)
+                page.evaluate("()=>{const b=[...document.querySelectorAll('#chartModeSeg button')].find(x=>x.textContent.includes('총자산')); if(b) b.click(); const d=document.querySelector('#perfCard details.v50-perf-fold'); if(d) d.open=false;}")
+                page.wait_for_timeout(200)
+            except Exception:
+                pass
 
     # ───────────────────────── Index ─────────────────────────
     def run_index(self, browser, label, vp, theme):
@@ -1488,6 +1708,8 @@ class Runner:
         self.click_text(page, "#chartModeSeg button", "순수 투자수익", 150)
         self.click_text(page, "#chartModeSeg button", "총자산", 150)
         self.snap(page, f"{label}/index", "periods_chartmode")
+        # v86 — 단기 추적 계좌(ISA·토스·미래에셋) 1달 탭: 추적 수익(+원·%)·시작일·비교표 각 줄·차트 끝점·별도 합계
+        self.v86_index_track(page, f"{label}/index")
 
         # v79 — 차트 호버(십자선·호버 수치) 동작: NaN/undefined 없음
         page.evaluate("()=>{const e=document.getElementById('chartSvg'); if(e) e.scrollIntoView({block:'center'});}")
@@ -3197,7 +3419,7 @@ def main():
             print("FAIL:", f)
         print(f"VERDICT: DO-NOT-SHIP ({len(runner.failures)} failures)")
         return 1
-    print("VERDICT: SHIP (0 failures · static/SW · 6 viewports × index+dashboard · tabs/계좌/기간/차트/모달/팔레트/수치/1원산식 · v77 오늘 자산추이 09:00 실측·끝값 1원·data-series 병합·입출금 마커 0겹침 · v75 CLS=0/들썩 0px/롱태스크 0 · v79 DOM 겹침 전수 0·겹침 스트레스 6뷰·엣지케이스 17종 · v80 *삼미금속 012210 코드·신용매매(추정/실제) 모킹 검증 · v81 줄맞춤·칸맞춤(수급 라벨·수치 분리 0·배지 줄·현재가-원·거래량 표기·카드 기준선·캐시바) 검증 · v82 계좌북 기간 연동(헤더 라벨·계좌별 순수 손익 원/%·기준일 없음 '—'+추적 시작일·오늘 5계좌 합 1원·겹침/잘림 0·좁은 PC 1024/1280/1366 캐시바 포함) 검증 · v83 raw 직독(1순위 raw 최신 데이터 반영·raw 429 시 Pages 폴백·raw 무응답 짧은 타임아웃 폴백) 모킹 검증 · v83 창모드 4종(1024×560·1150×620·1280×680·1366×680) 신용융자 줄·계좌북 겹침 0·기간 버튼/상세보기/평가금 열 잘림 0·내부 스크롤 안전) · v85 stale data.json 이틀치 합산 가드(기준 지연·—·보유주식 등락 대체) · 기간별 순수수익/수익률/총자산변화/순입금/차트 끝점 일치 검증)")
+    print("VERDICT: SHIP (0 failures · static/SW · 6 viewports × index+dashboard · tabs/계좌/기간/차트/모달/팔레트/수치/1원산식 · v77 오늘 자산추이 09:00 실측·끝값 1원·data-series 병합·입출금 마커 0겹침 · v75 CLS=0/들썩 0px/롱태스크 0 · v79 DOM 겹침 전수 0·겹침 스트레스 6뷰·엣지케이스 17종 · v80 *삼미금속 012210 코드·신용매매(추정/실제) 모킹 검증 · v81 줄맞춤·칸맞춤(수급 라벨·수치 분리 0·배지 줄·현재가-원·거래량 표기·카드 기준선·캐시바) 검증 · v82 계좌북 기간 연동(헤더 라벨·계좌별 순수 손익 원/%·기준일 없음 '—'+추적 시작일·오늘 5계좌 합 1원·겹침/잘림 0·좁은 PC 1024/1280/1366 캐시바 포함) 검증 · v83 raw 직독(1순위 raw 최신 데이터 반영·raw 429 시 Pages 폴백·raw 무응답 짧은 타임아웃 폴백) 모킹 검증 · v83 창모드 4종(1024×560·1150×620·1280×680·1366×680) 신용융자 줄·계좌북 겹침 0·기간 버튼/상세보기/평가금 열 잘림 0·내부 스크롤 안전) · v85 stale data.json 이틀치 합산 가드(기준 지연·—·보유주식 등락 대체) · v86 단기 추적 계좌(ISA·토스·미래에셋) 1달~전체 추적 수익(+원·%)·시작일 표시·'추적중 N계좌 별도' 합계·비교표 각 줄·차트 끝점 1원·겹침 0 · 기간별 순수수익/수익률/총자산변화/순입금/차트 끝점 일치 검증)")
     return 0
 
 

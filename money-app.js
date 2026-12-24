@@ -1,5 +1,5 @@
     const MC = window.MoneyCore;   // 공통 코어(money-core.js)
-    MC.__VER = "85";               // v85 — sw.js VERSION(money-v85-nocache)·HTML ?v=85 과 함께 올린다(live_harness 정적 검사)
+    MC.__VER = "86";               // v86 — sw.js VERSION(money-v86-nocache)·HTML ?v=86 과 함께 올린다(live_harness 정적 검사)
 
     /* v75 — 1초·5초·OKX WS 틱이 숫자만 바꿀 때는 v50 후처리(postRender)를 부르지 않는다.
        (기존에는 textContent 변경이 portfolioView MutationObserver 를 깨워 초당 6회나
@@ -156,7 +156,14 @@
       if (acct0 !== "all") {
         const row = e[ACCT_PERIOD_KEY[acct0] || "all"] || null;
         if (!row) return null;
-        if (Number(row.from_total_krw) <= 0) return { ok: false, why: "new", since: acctFirstSeen(acct0), from_label: fromLabel };
+        if (Number(row.from_total_krw) <= 0) {
+          // v86 — 기간 기준일보다 늦게 추적을 시작한 계좌(ISA 12/08~ · 토스 12/10~ · 미래에셋 12/16~)는
+          //   '—'가 아니라 추적 시작일부터의 실제 순수 투자수익(+원·%)을 보여 준다.
+          const since = acctFirstSeen(acct0);
+          if (row.inv_return_krw == null || !Number.isFinite(Number(row.inv_return_krw)))
+            return { ok: false, why: "new", since, from_label: fromLabel };
+          return Object.assign({}, row, { ok: true, tracking: true, since, from_label: fromLabel });
+        }
         return Object.assign({ ok: true }, row);
       }
       let inv = 0, chg = 0, flow = 0, avg = 0, nOk = 0, excluded = 0; const excList = [];
@@ -229,6 +236,8 @@
     }
     // 차트 제목 뒤에 붙는 '기준 시점' 문구.
     function basisSuffix(period) {
+      const av = periodVisibleStat(period);
+      if (av && av.tracking && av.since) return ` · ${av.since}~ 추적 시작`;
       const b = periodBasis(period);
       return b.label ? ` · ${b.label} 기준` : "";
     }
@@ -9107,13 +9116,14 @@
       want.forEach(w => {
         const a = periodVisibleStat(w.key);
         const from = ((payload.period_summary || {})[w.key] || {}).from_label || "";
-        if (a && a.ok !== false && from && seen.has(from)) {
+        // v86 — 추적 시작일 기준 행(tracking)은 기간마다 같은 기준(12/08~ 등)을 쓰므로 합치지 않고 각 줄에 밝힌다.
+        if (a && a.ok !== false && !a.tracking && from && seen.has(from)) {
           const hit = seen.get(from);
           hit.to = w.label;
           return;
         }
         const r = { key: w.key, label: w.label, to: "", a, from };
-        if (a && a.ok !== false && from) seen.set(from, r);
+        if (a && a.ok !== false && !a.tracking && from) seen.set(from, r);
         rows.push(r);
       });
 
@@ -9139,6 +9149,23 @@
             <div class="pnl-comp-v flat">—</div></div>`;
           return;
         }
+        if (a.tracking) {
+          // v86 — 기록 시작일부터의 실제 순수 투자수익(+원·%)과 시작일을 각 줄에 표시한다.
+          const inv = Number(a.inv_return_krw) || 0;
+          const chg = Number(a.asset_change_krw) || 0;
+          const flow = Number(a.net_flow_krw) || 0;
+          const invPct = Number(a.avg_total_krw) > 0 ? pctOf(inv, a.avg_total_krw) : (Number(a.inv_pct) || 0);
+          const tCls = inv > 0 ? "up" : inv < 0 ? "down" : "flat";
+          const tChgCls = chg > 0 ? "up" : chg < 0 ? "down" : "flat";
+          const tFlow = flow === 0 ? "순입금 0원" : `순입금 <span style="white-space:nowrap">${fmtKrw(flow)}</span>`;
+          const sinceTxt = a.since || "";
+          html += `<div class="pnl-comp-row is-track" data-p="${r.key}">
+            <div class="pnl-comp-k">${label}<span class="pnl-comp-sub">${sinceTxt ? sinceTxt + "~ 추적 시작" : "추적 시작"}</span></div>
+            <div class="pnl-comp-v ${tCls}">${fmtKrw(inv)}<span class="pnl-comp-sub">${fmtPct(invPct)} · ${sinceTxt ? sinceTxt + "~부터" : "추적 시작일부터"}</span></div>
+            <div class="pnl-comp-v ${tChgCls}">${fmtKrw(chg)}<span class="pnl-comp-sub">${tFlow}</span></div>
+          </div>`;
+          return;
+        }
         const inv = a.inv_return_krw;
         const chg = a.asset_change_krw;
         const flow = a.net_flow_krw;
@@ -9157,13 +9184,19 @@
       const baseMap = { kiwoom: "kiwoom_krw", isa: "kiwoom_isa_krw", okx: "okx_krw", mirae: "mirae_krw" };
       const baseKrw = currentAcct === "all" ? (base.total_krw || 0) : (base[baseMap[currentAcct]] || 0);
       const excNote = (() => {
-        if (!rows.length) return "";
-        const ex = rows[0].a && rows[0].a.excList ? rows[0].a.excList.filter(x => x.inv) : [];
-        return ex.length ? ` · 기준일이 없어 계좌북에 '—'로 표시하는 계좌는 합계에서 제외(${ex.map(x => `${x.label} ${x.inv > 0 ? "+" : "−"}${Math.abs(x.inv).toLocaleString()}원`).join(" · ")})` : "";
+        if (!rows.length || currentAcct !== "all") return "";
+        const exRow = rows.find(r => r.a && r.a.excList && r.a.excList.length);
+        const ex = exRow ? exRow.a.excList.filter(x => x.inv) : [];
+        if (!ex.length) return "";
+        const tot = ex.reduce((s, x) => s + x.inv, 0);
+        return ` · 추적중 ${ex.length}계좌 별도 ${tot > 0 ? "+" : tot < 0 ? "−" : ""}${Math.abs(tot).toLocaleString()}원 (${ex.map(x => `${x.label} ${x.inv > 0 ? "+" : "−"}${Math.abs(x.inv).toLocaleString()}원${x.since ? " " + x.since + "~" : ""}`).join(" · ")}) — 기간 기준일이 없어 위 합계·차트에서는 제외`;
       })();
-      const baseNote = currentAcct === "mirae"
-        ? "미래에셋은 아직 기간 기록이 없습니다 · 잔고가 하루씩 쌓이면 이 표가 채워집니다"
-        : `수익률 = 순수 투자수익 ÷ 기간 평균자산 · 입출금 제외 · ${acctNameOf(currentAcct)} 기준자산 ${baseKrw.toLocaleString()}원 (${base.label || "-"})부터 누적${excNote}`;
+      const hasTrack = rows.some(r => r.a && r.a.tracking);
+      const baseNote = `수익률 = 순수 투자수익 ÷ 기간 평균자산 · 입출금 제외 · ` + (currentAcct === "all"
+        ? `전체 기준자산 ${baseKrw.toLocaleString()}원 (${base.label || "-"})부터 누적${excNote}`
+        : (hasTrack
+          ? `${acctNameOf(currentAcct)} · 기준일이 없는 기간은 기록 시작일부터의 순수 투자수익을 표시합니다${excNote}`
+          : `${acctNameOf(currentAcct)} 기준자산 ${baseKrw.toLocaleString()}원 (${base.label || "-"})부터 누적${excNote}`));
       html += `<div class="meta-time" style="margin-top:8px;">${baseNote}</div>`;
       box.innerHTML = html;
     }
@@ -9235,8 +9268,10 @@
       if (staleToday) {
         setDeltaPill(pill, "flat", `${pname} 손익 · 기준 지연`, "—", null);
       } else if (a) {
+        // v86 — 추적 시작일부터의 수익이면 배지 옆 라벨도 '12/08~ 손익'으로 밝힌다.
+        const pillLbl = a.tracking ? `${a.since ? a.since + "~" : pname} 손익` : `${pname} 손익`;
         setDeltaPill(pill, a.inv_return_krw > 0 ? "up" : a.inv_return_krw < 0 ? "down" : "flat",
-          `${pname} 손익`, fmtKrw(a.inv_return_krw), fmtPct(periodPct));
+          pillLbl, fmtKrw(a.inv_return_krw), fmtPct(periodPct));
       } else if (av && av.ok === false) {
         setDeltaPill(pill, "flat", `${pname} 손익`, "—", null);
       } else {
@@ -9245,6 +9280,9 @@
       const tbasis = periodBasis(period);
       if (staleToday) {
         setBasisLine(`기준 <b>${escHtml((todayBase && todayBase.fromLabel) || tbasis.label || "이전")}</b> (지연) · 데이터가 갱신되지 않아 오늘 하루 손익을 계산할 수 없습니다 · 보유주식 등락은 보유 카드의 '오늘' 등락을 참고하세요`);
+      } else if (a && a.tracking) {
+        // v86 — 기간 기준일이 없는 계좌: 기록 시작일(12/08~ 등)부터의 실제 순수 투자수익을 보여 준다.
+        setBasisLine(`<b>${a.since ? a.since + "~" : ""} 추적 시작</b> · ${label} 기준일(${tbasis.label || "-"}) 이전 기록 없음 · 기록 시작일부터 누적 · 현재 <b style="white-space:nowrap">${Number(tbasis.cur || 0).toLocaleString()}원</b>`);
       } else if (av && av.ok === false && a == null) {
         // v84 — 계좌 한정 기간 탭에서 그 계좌의 기준일 기록이 없으면 '—' + 추적 시작일로 적는다(계좌북과 같은 규칙).
         setBasisLine(`${label} 기준일 기록 없음 · ${av.since ? av.since + "~ 추적 시작" : "기록 없음"} · 현재 <b style="white-space:nowrap">${Number(tbasis.cur || 0).toLocaleString()}원</b>`);
@@ -9272,7 +9310,8 @@
       const cd1 = pr.length ? pr[pr.length - 1].date : latestDateStr;
       const cb = periodBasis(period);
       const cmTxt = chartMode === "inv" ? "순수 투자수익(입출금 제외)" : "실제 총자산(입출금 반영)";
-      setText("chartMeta", `${mdLabel(cd0)} – ${mdLabel(cd1)} · ${cmTxt}${cb.label ? ` · ${cb.label} 기준` : ""}`);
+      const metaBasis = (a && a.tracking) ? (a.since ? `${a.since}~ 추적 시작 기준` : "") : (cb.label ? `${cb.label} 기준` : "");
+      setText("chartMeta", `${mdLabel(cd0)} – ${mdLabel(cd1)} · ${cmTxt}${metaBasis ? ` · ${metaBasis}` : ""}`);
       setText("chartFootLeft", period === "today"
         ? "오늘 분 단위 기록 · 입출금 제외한 순수 투자수익 기준"
         : `${pr.length}일 기록 · 입출금 제외한 순수 투자수익 기준`);

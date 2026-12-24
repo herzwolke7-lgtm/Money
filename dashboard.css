@@ -109,6 +109,10 @@
   .arow.on{background:#1D2431}
   .arow .an{font-size:12.5px;font-weight:600;color:var(--tx);white-space:nowrap;overflow:hidden;
     text-overflow:ellipsis;min-width:0}
+  /* v86 — 기록이 짧은 계좌(ISA 12/08~ · 토스 12/10~ · 미래에셋 12/16~)는 이름 아래에 추적 시작일을 작게 표시 */
+  .arow .an .ann,.arow .an .asince{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .arow .an .asince{font-size:9.5px;font-weight:500;color:var(--tx3);font-family:var(--sans);line-height:1.1;margin-top:1px;letter-spacing:0}
+  .arow .an .asince[hidden]{display:none}
   .arow .av{font-size:12.5px;font-weight:700;text-align:right;font-family:var(--mono);color:var(--tx);
     white-space:nowrap;overflow:hidden}
   .arow .ap{font-size:11.5px;font-weight:600;text-align:right;font-family:var(--mono)}
@@ -2010,6 +2014,7 @@
     .arow .av{font-size:13px}
     .arow .ap .apv{font-size:12.5px}
     .arow .ap .apr{font-size:11.5px}
+    .arow .an .asince{font-size:10.5px}
     .arow .aw{font-size:12px}
   }
 
@@ -2028,3 +2033,19 @@
     .app.view-all .row.more{position:static}
   }
   @media (max-width:900px){ .rows-more-btn{display:none!important} }
+
+  /* ══ v86 — 단기 추적 계좌(ISA 12/08~ · 토스 12/10~ · 미래에셋 12/16~) 추적 수익·시작일 표시 ══
+     · 계좌북: 이름 아래 시작일(.asince), 오른쪽 두 줄에 추적 수익(+원 / %)
+     · 기간 성과 띠: '추적중 N계좌 별도 +원'이 잘리지 않게 1321px+ 에서도 줄바꿈을 허용한다 */
+  @media (min-width:1321px){
+    /* 1440px 고정 그리드(5열)에서 '추적중 3계좌 별도 +원'이 잘리지 않게 배치를 다듬는다
+       — 1행: 순수 투자수익 · 수익률 · 총자산 변화 · 추적중 계좌 / 2행: 순입금 · 기준 */
+    .pfr{grid-template-columns:minmax(160px,1.2fr) minmax(95px,.72fr) minmax(150px,1.1fr) minmax(70px,.5fr) minmax(76px,.55fr);gap:10px 6px}
+    .pfr .r:nth-child(1){grid-column:1;grid-row:1}
+    .pfr .r:nth-child(2){grid-column:2;grid-row:1}
+    .pfr .r:nth-child(3){grid-column:3;grid-row:1}
+    .pfr .r:nth-child(4){grid-column:1 / 3;grid-row:2}
+    .pfr .r#pfNoteRow{grid-column:4 / 6;grid-row:1;justify-content:flex-end}
+    .pfr .r:last-child{grid-column:3 / 6;grid-row:2}
+    .pfr .r#pfNoteRow span{flex:0 0 auto}
+  }

@@ -110,7 +110,7 @@
      키움 API 는 평가손익에 매도비용을 이미 넣어 준다(내재 ~0.23%) — 기준가에서는 원본 pl 을 그대로. */
   /* 매도비용률·순손익·수익률·포맷 산식은 money-core.js 한 벌만 쓴다(index.html 과 공유). */
   var MC = window.MoneyCore;
-  if (MC) MC.__VER = "85";   // v85 — dashboard 도 버전을 들고 있다(sw.js·HTML ?v=85 과 함께 올린다)
+  if (MC) MC.__VER = "86";   // v86 — dashboard 도 버전을 들고 있다(sw.js·HTML ?v=86 과 함께 올린다)
   var FEE = MC.FEE;
   var ETF_NAME = MC.ETF_NAME;
   function feeRateOf(acct, name) { return MC.feeRateOf(acct, name); }
@@ -397,8 +397,8 @@
     var rows = ORD.map(function (k) {
       var row = ps[PSKEY[k]] || null, bs = bookState(k);
       return {
-        acc: k, psKey: PSKEY[k], label: ACCT[k].label, ok: !!bs.ok, why: bs.ok ? "ok" : (bs.why || "none"), since: bs.since || "",
-        inv: bs.ok ? n0(bs.inv) : null, pct: bs.ok ? n0(bs.pct) : null,
+        acc: k, psKey: PSKEY[k], label: ACCT[k].label, ok: !!bs.ok, track: !!bs.track, why: bs.ok ? "ok" : (bs.why || "none"), since: bs.since || "",
+        inv: (bs.ok || bs.track) ? n0(bs.inv) : null, pct: (bs.ok || bs.track) ? n0(bs.pct) : null,
         from: row ? n0(row.from_total_krw) : null, flow: row ? n0(row.net_flow_krw) : null,
         cur: row ? n0(row.cur_total_krw) : null, avg: row ? n0(row.avg_total_krw) : null, has: !!row
       };
@@ -411,7 +411,7 @@
       sumOk: Math.round(rows.reduce(function (s, r) { return s + (r.ok ? r.inv : 0); }, 0)),
       nOk: rows.filter(function (r) { return r.ok; }).length, nNew: rows.filter(function (r) { return !r.ok && r.why === "new"; }).length,
       perfOk: !!pf.ok, perfInv: pf.ok ? pf.inv : null, perfPct: pf.ok ? pf.pct : null, perfFrom: pf.from_label || "",
-      perfWhy: pf.why || "", perfSince: pf.since || "", perfChg: pf.ok ? pf.chg : null, perfFlow: pf.ok ? pf.flow : null,
+      perfWhy: pf.why || "", perfSince: pf.since || "", perfTrack: !!pf.track, perfChg: pf.ok ? pf.chg : null, perfFlow: pf.ok ? pf.flow : null,
       perfExcluded: pf.excluded || 0, perfExcList: pf.excList || []
     };
   };
@@ -505,8 +505,12 @@
     var row = ps[PSKEY[k]] || null;
     if (!row || row.inv_return_krw == null || !isFinite(Number(row.inv_return_krw)))
       return { ok: false, why: "none", since: "" };
-    if (n0(row.from_total_krw) <= 0)
-      return { ok: false, why: "new", since: (S.since && S.since[k]) || acctFirstSeen(k) };
+    if (n0(row.from_total_krw) <= 0) {
+      // v86 — 기간 기준일이 없는(기간 중 추적 시작) 계좌: '—' 대신 추적 시작일부터의 실제 순수 투자수익·수익률을 보여 준다.
+      //   5초 시세 반영분은 syncPeriod 가 row.inv_return_krw·inv_pct 에 다시 계산해 넣는다.
+      return { ok: false, why: "new", track: true, since: (S.since && S.since[k]) || acctFirstSeen(k),
+        inv: Math.round(n0(row.inv_return_krw)), pct: n0(row.inv_pct) };
+    }
     return { ok: true, inv: n0(row.inv_return_krw), pct: n0(row.inv_pct) };
   }
   /* v84 — 기간 성과: 계좌북에 보이는(기준일이 있는) 행의 합만 센다.
@@ -538,6 +542,12 @@
     if (R0 === "today" && S.staleToday) return { ok: false, why: "stale", since: "", from_label: (S.todayBase || {}).fromLabel || "" };
     var ps = ((S.payload || {}).period_summary || {})[R0] || {};
     var k = S.filter, row = ps[PSKEY[k]] || null, bs = bookState(k, R0);
+    if (!bs.ok && bs.track) {
+      // v86 — 계좌 하나를 고른 상태에서 그 계좌의 기간 기준일이 없으면, 추적 시작일부터의 실제 수익으로 보여 준다.
+      return { ok: true, track: true, since: bs.since || "", inv: Math.round(bs.inv), pct: bs.pct,
+        chg: Math.round(n0(row.cur_total_krw) - n0(row.from_total_krw)), flow: Math.round(n0(row.net_flow_krw)),
+        avg: Math.round(n0(row.avg_total_krw)), from_label: (bs.since ? bs.since + "~ 추적 시작" : (ps.from_label || "")), excluded: 0, excList: [] };
+    }
     if (!bs.ok) return { ok: false, why: bs.why || "none", since: bs.since || "", from_label: ps.from_label || "" };
     return { ok: true, inv: Math.round(bs.inv), pct: bs.pct, chg: Math.round(n0(row.cur_total_krw) - n0(row.from_total_krw)),
       flow: Math.round(n0(row.net_flow_krw)), avg: Math.round(n0(row.avg_total_krw)), from_label: ps.from_label || "", excluded: 0, excList: [] };
@@ -651,6 +661,8 @@
       var w = v > 0 ? Math.max(0.4, Math.min(100, v / tot * 100)) : 0;
       setTxt(rows[i].querySelector(".av"), S.payload ? mAmt(v) : "\u2014");
       var ap = rows[i].querySelector(".ap"), apv = rows[i].querySelector(".apv"), apr = rows[i].querySelector(".apr");
+      var asinceEl = rows[i].querySelector(".asince");
+      if (asinceEl && !asinceEl.hidden) { asinceEl.hidden = true; asinceEl.textContent = ""; }
       var plTxt = "";
       if (!S.payload) {
         ap.className = "ap flat none";
@@ -668,10 +680,20 @@
         if (apr) { setTxt(apr, "지연"); apr.className = "apr since"; }
         plTxt = rngLab + " 기준 지연 — 데이터 갱신 필요";
       } else if (bs.why === "new") {
-        ap.className = "ap flat none";
-        if (apv) setTxt(apv, "\u2014");
-        if (apr) { setTxt(apr, bs.since ? bs.since + "~" : "\u2014"); apr.className = "apr since"; }
-        plTxt = rngLab + " 기준일 이전 기록 없음" + (bs.since ? " · " + bs.since + " 추적 시작" : "") + " — 기간 손익 —";
+        // v86 — 추적 시작일부터의 실제 순수 투자손익(+원 · %)을 이름 아래 시작일(12/08~부터)과 함께 보여 준다.
+        var sinceTxt = bs.since ? bs.since + "~부터" : "";
+        if (asinceEl && sinceTxt) { if (asinceEl.textContent !== sinceTxt) asinceEl.textContent = sinceTxt; asinceEl.hidden = false; }
+        if (bs.track) {
+          ap.className = "ap " + cls(bs.inv);
+          if (apv) setTxt(apv, mSgn(bs.inv) + "\uc6d0");
+          if (apr) { setTxt(apr, fp(bs.pct, 2)); apr.className = "apr"; }
+          plTxt = rngLab + " 기준일 이전 기록 없음" + (bs.since ? " · " + bs.since + "~ 추적 시작" : "") + " — 추적 시작일부터의 순수 투자손익 " + mSgn(bs.inv) + "\uc6d0 (" + fp(bs.pct, 2) + ")";
+        } else {
+          ap.className = "ap flat none";
+          if (apv) setTxt(apv, "\u2014");
+          if (apr) { setTxt(apr, ""); apr.className = "apr"; }
+          plTxt = rngLab + " 기준일 이전 기록 없음" + (bs.since ? " · " + bs.since + " 추적 시작" : "") + " — 기간 손익 —";
+        }
       } else {
         ap.className = "ap flat none";
         if (apv) setTxt(apv, "\u2014");
@@ -768,10 +790,13 @@
       var exc = pf.excList || [];
       if (S.filter === "all" && pf.ok && (pf.excluded || exc.length)) {
         noteRow.hidden = false;
-        var parts = exc.filter(function (x) { return x.inv; }).map(function (x) { return x.label + " " + mSgn(x.inv) + "원"; });
-        noteEl.textContent = mSgn(pf.excluded || 0) + "원" + (parts.length ? " (" + parts.join(" · ") + ")" : "");
+        // v86 — 추적 시작이 늦은 계좌의 수익은 합계에서 빼고 '추적중 N계좌 별도 +원'으로 옆에 밝힌다(내역은 툴팁).
+        var lblEl = $id("pfNoteLbl");
+        if (lblEl) setTxt(lblEl, "추적중 " + exc.length + "계좌 별도");
+        noteEl.textContent = mSgn(pf.excluded || 0) + "원";
         noteEl.className = (pf.excluded || 0) ? cls(pf.excluded) : "";
-        noteRow.title = "기간 기준일(기록 시작)이 없는 계좌는 계좌북에 '—'로 표시하므로 기간 성과 계산에서도 제외합니다";
+        noteRow.title = "기간 기준일이 없어 기간 성과 합계에서 뺀 계좌 — 각 계좌의 추적 시작일부터의 순수 투자수익을 따로 셉니다: "
+          + exc.map(function (x) { return x.label + " " + mSgn(x.inv) + "원" + (x.since ? " (" + x.since + "~)" : ""); }).join(" · ");
       } else noteRow.hidden = true;
     }
     // 수익률의 분모(기간 평균자산)는 tooltip 으로만 — 좁은 폭에서 값이 잘리지 않게
