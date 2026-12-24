@@ -1371,6 +1371,8 @@ class Runner:
     V86_TRACK_ACCTS = (("isa", "키움 ISA", "kw_isa_inv_krw"), ("toss", "토스 연금", "toss_inv_krw"), ("mirae", "미래에셋", "mirae_inv_krw"))
     V86_TRACK_JS = r"""
 () => {
+  // 5초 시세 틱이 배지·기준줄만 갱신하고 비교표는 마지막 renderAll 상태일 수 있어, 읽기 전에 한 번 다시 그려 같은 순간 값으로 맞춘다.
+  try { if (typeof window.renderAll === 'function') window.renderAll(); } catch (e) {}
   const t = (id) => (document.getElementById(id)||{}).innerText || '';
   const comp = document.getElementById('periodCompRows');
   const rows = comp ? [...comp.querySelectorAll('.pnl-comp-row[data-p]')].map(r => ({
