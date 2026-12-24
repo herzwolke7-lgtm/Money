@@ -554,6 +554,31 @@
     Promise.all(MC.bootWaiters).then(go, go);
     setTimeout(go, 2500);
   };
+  /* ── v85 — '오늘' 기준점 검증 ──────────────────────────────────────────
+     '오늘 순수 투자수익'은 period_summary.today 의 from(직전 거래일 마감) ~ 지금 하루치다.
+     data.json 이 멈춰 from_date 가 그 전날(이틀 전)이거나 오늘 스냅샷이 없으면
+     그 숫자는 이틀치 합산이 된다 — 화면에 '오늘'로 쓰면 안 된다(2026-12-24 v85). */
+  MC.prevRecordedDate = function (history, evalDate) {
+    var h = history || [];
+    for (var i = h.length - 1; i >= 0; i--) {
+      var d = String((h[i] || {}).date || "");
+      if (d && d < evalDate) return d;
+    }
+    return "";
+  };
+  MC.todayBaseline = function (payload, evalDate) {
+    var p = payload || {};
+    var ps = ((p.period_summary || {}).today) || {};
+    var hist = p.history || [];
+    var prevDate = MC.prevRecordedDate(hist, evalDate);
+    var fromDate = String(ps.from_date || "");
+    var toDate = String(ps.to_ts || p.updated_at || "").slice(0, 10);
+    var lastDate = hist.length ? String((hist[hist.length - 1] || {}).date || "") : "";
+    var hasToday = !!evalDate && lastDate === evalDate && toDate === evalDate;
+    var ok = !!evalDate && !!fromDate && !!prevDate && fromDate === prevDate && hasToday;
+    return { stale: !ok, fromDate: fromDate, prevDate: prevDate, toDate: toDate, lastDate: lastDate,
+             hasToday: hasToday, fromLabel: String(ps.from_label || fromDate || "") };
+  };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", MC._runBoot, { once: true });
   else MC._runBoot();
   global.MoneyCore = MC;

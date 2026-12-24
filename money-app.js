@@ -1,5 +1,5 @@
     const MC = window.MoneyCore;   // 공통 코어(money-core.js)
-    MC.__VER = "84";               // v83 — sw.js VERSION(money-v83-nocache)·HTML ?v=83 과 함께 올린다(live_harness 정적 검사)
+    MC.__VER = "85";               // v85 — sw.js VERSION(money-v85-nocache)·HTML ?v=85 과 함께 올린다(live_harness 정적 검사)
 
     /* v75 — 1초·5초·OKX WS 틱이 숫자만 바꿀 때는 v50 후처리(postRender)를 부르지 않는다.
        (기존에는 textContent 변경이 portfolioView MutationObserver 를 깨워 초당 6회나
@@ -53,6 +53,13 @@
     let payload = null;
     let currentAcct = "all";
     let currentPeriod = "today";
+    // v85 — data.json '오늘' 기준점 검증(기준일이 이틀 전이면 그 숫자는 이틀치 합산 → 표시 금지)
+    let todayBase = { stale: false };
+    function refreshTodayBase() {
+      todayBase = (payload && MC.todayBaseline) ? MC.todayBaseline(payload, localYmdStr(Date.now())) : { stale: false };
+      return todayBase;
+    }
+    function isTodayStale() { return !!(todayBase && todayBase.stale); }
     let chartMode = "asset";     // 자산 추이 차트 값 — 총자산(asset) | 순수 투자수익(inv)
     function setChartMode(mode) {
       chartMode = mode === "inv" ? "inv" : "asset";
@@ -121,6 +128,7 @@
       return ACCT_PERIOD_KEY[acct] || "all";
     }
     function periodStat(period, acct) {
+      if (period === "today" && isTodayStale()) return null;   // v85 — 지연 기준의 이틀치 합산을 쓰지 않는다
       const p = (payload && payload.period_summary) || {};
       const e = p[period] || {};
       return e[acctKeyOf(acct || currentAcct)] || null;
@@ -143,6 +151,8 @@
       const p = (payload && payload.period_summary) || {};
       const e = p[period] || {};
       const fromLabel = e.from_label || "";
+      if (period === "today" && isTodayStale())
+        return { ok: false, why: "stale", since: "", from_label: (todayBase && todayBase.fromLabel) || fromLabel };
       if (acct0 !== "all") {
         const row = e[ACCT_PERIOD_KEY[acct0] || "all"] || null;
         if (!row) return null;
@@ -511,6 +521,7 @@
       const baseRow = periodRows("today")[0] || null;
       const st = (((payload || {}).period_summary || {}).today || {})[psKeyOfAcct(acct)] || null;
       const invBase = baseRow ? invOfAcct(baseRow, acct) : 0;
+      if (isTodayStale()) return invBase;   // v85 — 지연 기준의 '오늘' 손익을 차트에 얹지 않는다
       if (st && Number.isFinite(Number(st.inv_return_krw))) return invBase + Number(st.inv_return_krw);
       return invBase;
     }
@@ -1622,6 +1633,7 @@
         payload = dataJ;
         if (!payload) throw new Error("data.json 없음");
         if (seriesRes) MC.mergeDataSeries(payload, seriesRes);
+        refreshTodayBase();   // v85 — applyKiwoomLive·paintAsOfLabel 전에 '오늘' 기준점 지연 여부를 먼저 판정
         tossTarget = tpRes || null;
 
         // 젠포트 오늘 매수·매도 예정 (자동매매 PC 09:00 동기화 파일을 그대로 읽는다)
@@ -1739,13 +1751,15 @@
         ? `${mm[2]}.${mm[3]} ${mm[4]}:${mm[5]}`
         : fmtAsOf(src);
       if (asOfEl.textContent !== txt) asOfEl.textContent = txt;
-      asOfEl.title = useLive ? ("키움 PC 1분 동기화 " + liveAt + " 기준") : ("data.json " + dataAt + " 기준");
+      asOfEl.title = (useLive ? ("키움 PC 1분 동기화 " + liveAt + " 기준") : ("data.json " + dataAt + " 기준"))
+        + ((typeof isTodayStale === "function" && isTodayStale()) ? " · 기준 지연(데이터 갱신 필요)" : "");
     }
 
     // 실시간 반영 뒤에는 더하기·빼기로 값을 밀지 않고, 지금 실제 자산에서 기간 요약을 다시 계산한다.
     // (반올림이 쌓여 히어로 자산과 '기준 → 현재'가 몇 원씩 어긋나는 것을 막는다)
     function syncPeriodSummaryNow() {
       if (!payload) return;
+      refreshTodayBase();
       const kwNow = Number((payload.latest.kiwoom || {}).total_est_krw || 0);
       const isaNow = Number((payload.latest.kiwoom_isa || {}).total_est_krw || 0);
       const tossNow = Number((payload.latest.toss || {}).total_est_krw || 0);
@@ -1754,6 +1768,8 @@
       const ps = payload.period_summary || {};
       Object.keys(ps).forEach(pk => {
         const e = ps[pk] || {};
+        // v85 — data.json 기준점이 낡았으면 '오늘'을 낡은 기준으로 다시 계산하지 않는다(이틀치 합산 금지).
+        if (pk === "today" && isTodayStale()) return;
         const now = { all: kwNow + isaNow + tossNow + miraeNow + okxNow, kiwoom: kwNow, kiwoom_isa: isaNow, toss: tossNow, mirae: miraeNow, okx: okxNow };
         Object.keys(now).forEach(k => {
           const a = e[k];
@@ -9165,15 +9181,28 @@
 
     // 차트는 기간 시작점(입출금 제외 누적)을 0으로 놓고 그린다 — 축 숫자가 기간 손익과 맞도록.
     // v76 — 미래에셋(mirae_inv_krw) 몫도 뺌(전에는 빠져 순수 투자수익 곡선이 배지와 2천원 안팎 어긍렸다).
-    function rebasePoints(points, baseRow) {
+    // v85 — 기간 성과는 '기준일(from_total_krw)이 있는' 계좌만 센다(계좌북·기간별 비교표와 같은 규칙).
+    //   차트의 누적 순수수익(순수 투자수익 모드)도 같은 계좌만 더해 끝점이 표시 금액과 1원까지 맞는다.
+    function periodVisibleMask(period) {
+      if (currentAcct !== "all") return null;
+      const e = ((payload && payload.period_summary) || {})[period] || {};
+      const m = {};
+      [["kiwoom", "kiwoom"], ["isa", "kiwoom_isa"], ["toss", "toss"], ["mirae", "mirae"], ["okx", "okx"]].forEach(([k, pk]) => {
+        const row = e[pk];
+        m[k] = !row || Number(row.from_total_krw || 0) > 0;
+      });
+      return m;
+    }
+    function rebasePoints(points, baseRow, visMask) {
       if (!baseRow) return points;
       const bk = baseRow.kw_inv_krw || 0, bo = baseRow.okx_inv_krw || 0, bi = baseRow.kw_isa_inv_krw || 0, bt = baseRow.toss_inv_krw || 0, bm = baseRow.mirae_inv_krw || 0;
+      const use = k => !visMask || visMask[k] !== false;
       return points.map(p => {
-        const kw = (p.kw_inv_krw || 0) - bk;
-        const isa = (p.kw_isa_inv_krw || 0) - bi;
-        const ok = (p.okx_inv_krw || 0) - bo;
-        const ts = (p.toss_inv_krw || 0) - bt;
-        const mr = (p.mirae_inv_krw || 0) - bm;
+        const kw = use("kiwoom") ? (p.kw_inv_krw || 0) - bk : 0;
+        const isa = use("isa") ? (p.kw_isa_inv_krw || 0) - bi : 0;
+        const ok = use("okx") ? (p.okx_inv_krw || 0) - bo : 0;
+        const ts = use("toss") ? (p.toss_inv_krw || 0) - bt : 0;
+        const mr = use("mirae") ? (p.mirae_inv_krw || 0) - bm : 0;
         const out = Object.assign({}, p, { kw_inv_krw: kw, kw_isa_inv_krw: isa, okx_inv_krw: ok, toss_inv_krw: ts, mirae_inv_krw: mr, inv_krw: kw + isa + ok + ts + mr });
         if (p.okx_inv_usd != null) out.okx_inv_usd = +(p.okx_inv_usd - (baseRow.okx_inv_usd || 0)).toFixed(2);
         return out;
@@ -9191,25 +9220,35 @@
       const latestDateStr = hist.length ? hist[hist.length - 1].date : localYmdStr(Date.now());
       const av = periodVisibleStat(period);
       const a = av && av.ok === false ? null : av;
-      const avgAsset = a ? avgAssetOf(period) : 0;
+      // v85 — 수익률 분모도 "보이는 계좌 평균자산 합"(기간별 비교표·대시보드와 같은 값)에서 가져온다.
+      const avgAsset = a ? ((Number(a.avg_total_krw) > 0) ? Number(a.avg_total_krw) : avgAssetOf(period)) : 0;
       const periodPct = a ? (avgAsset ? pctOf(a.inv_return_krw, avgAsset) : a.inv_pct || 0) : 0;
       // 배지·차트가 같은 %를 쓰도록 이 기간의 요약값 하나를 만들어 넘긴다.
       // 기준일이 없어 '—'인 계좌는 missing 표시만 넘긴다(차트 요약은 '—' + 추적 시작일).
       const stat = a ? Object.assign({}, a, { inv_pct: periodPct, avg_asset: avgAsset })
-        : (av && av.ok === false ? { missing: true, since: av.since, from_label: av.from_label } : null);
+        : (av && av.ok === false ? { missing: true, since: av.since, from_label: av.from_label, stale: av.why === "stale" } : null);
       const pill = document.getElementById("periodPnl");
-      // 시안 B: 히어로 배지는 언제나 '오늘' 손익이다. 기간 탭은 아래 자산 추이 차트만 바꾼다.
-      const t = periodStat("today");
-      const tAvg = t ? avgAssetOf("today") : 0;
-      const tPct = t ? (tAvg ? pctOf(t.inv_return_krw, tAvg) : t.inv_pct || 0) : 0;
-      if (t) {
-        setDeltaPill(pill, t.inv_return_krw > 0 ? "up" : t.inv_return_krw < 0 ? "down" : "flat",
-          "오늘 손익", fmtKrw(t.inv_return_krw), fmtPct(tPct));
+      // v85 — 히어로 배지도 고른 기간의 손익을 보여 준다(오늘·1주·1달… 버튼에 맞춰 함께 바뀐다).
+      //        data.json 기준점이 지연이면 이틀치 합산 대신 '기준 지연 —'으로 막는다.
+      const pname = label || "오늘";
+      const staleToday = period === "today" && isTodayStale();
+      if (staleToday) {
+        setDeltaPill(pill, "flat", `${pname} 손익 · 기준 지연`, "—", null);
+      } else if (a) {
+        setDeltaPill(pill, a.inv_return_krw > 0 ? "up" : a.inv_return_krw < 0 ? "down" : "flat",
+          `${pname} 손익`, fmtKrw(a.inv_return_krw), fmtPct(periodPct));
+      } else if (av && av.ok === false) {
+        setDeltaPill(pill, "flat", `${pname} 손익`, "—", null);
       } else {
-        setDeltaPill(pill, "flat", "오늘 손익", "기록 없음", null);
+        setDeltaPill(pill, "flat", `${pname} 손익`, "기록 없음", null);
       }
-      const tbasis = periodBasis("today");
-      if (currentAcct === "mirae" && !periodStat("today")) {
+      const tbasis = periodBasis(period);
+      if (staleToday) {
+        setBasisLine(`기준 <b>${escHtml((todayBase && todayBase.fromLabel) || tbasis.label || "이전")}</b> (지연) · 데이터가 갱신되지 않아 오늘 하루 손익을 계산할 수 없습니다 · 보유주식 등락은 보유 카드의 '오늘' 등락을 참고하세요`);
+      } else if (av && av.ok === false && a == null) {
+        // v84 — 계좌 한정 기간 탭에서 그 계좌의 기준일 기록이 없으면 '—' + 추적 시작일로 적는다(계좌북과 같은 규칙).
+        setBasisLine(`${label} 기준일 기록 없음 · ${av.since ? av.since + "~ 추적 시작" : "기록 없음"} · 현재 <b style="white-space:nowrap">${Number(tbasis.cur || 0).toLocaleString()}원</b>`);
+      } else if (currentAcct === "mirae" && !periodStat(period)) {
         const mrNow = Number(((payload.latest.mirae || {}).total_est_krw) || 0);
         setBasisLine(mrNow > 0
           ? `미래에셋은 기간 기준 기록이 없습니다 · 현재 <b style="white-space:nowrap">${mrNow.toLocaleString()}원</b>`
@@ -9221,9 +9260,6 @@
         } else {
           setBasisLine(`ISA 계좌는 아직 잔고 기록이 없습니다 · 현재 <b style="white-space:nowrap">${Number(tbasis.cur || 0).toLocaleString()}원</b>`);
         }
-      } else if (av && av.ok === false && a == null) {
-        // v84 — 계좌 한정 기간 탭에서 그 계좌의 기준일 기록이 없으면 '—' + 추적 시작일로 적는다(계좌북과 같은 규칙).
-        setBasisLine(`${label} 기준일 기록 없음 · ${av.since ? av.since + "~ 추적 시작" : "기록 없음"} · 현재 <b style="white-space:nowrap">${Number(tbasis.cur || 0).toLocaleString()}원</b>`);
       } else {
         setBasisLine(basisLineHtml(tbasis.label, tbasis.total, tbasis.cur,
           currentAcct === "all" ? "" : ` <span class="basis-acct">(${acctNameOf(currentAcct)})</span>`));
@@ -9240,6 +9276,19 @@
       setText("chartFootLeft", period === "today"
         ? "오늘 분 단위 기록 · 입출금 제외한 순수 투자수익 기준"
         : `${pr.length}일 기록 · 입출금 제외한 순수 투자수익 기준`);
+
+      // v85 — 기준점 지연이면 오늘 차트도 이틀치 곡선을 그리지 않는다.
+      if (staleToday) {
+        const _svg = document.getElementById("chartSvg");
+        if (_svg) { _svg.innerHTML = ""; _svg.style.display = "none"; }
+        paintIntraSummary(null);
+        setAxisLabels(["", "", ""]);
+        document.getElementById("hoverDate").textContent = "오늘 자산 추이";
+        document.getElementById("hoverVal").textContent = "-";
+        document.getElementById("chartNote").textContent = "기준 지연 · data.json이 갱신되지 않아 오늘 자산 추이를 그릴 수 없습니다";
+        window.__lastChart = { label: "오늘 자산 추이 · 기준 지연", points: [], isIntraday: true, stat: null };
+        return;
+      }
 
       // ISA는 아직 잔고 기록이 없을 때 0원짜리 평평한 선을 그리지 않는다(의미 없는 그래프).
       if (currentAcct === "isa" && Number(((payload.latest.kiwoom_isa || {}).total_est_krw) || 0) === 0
@@ -9290,11 +9339,12 @@
       const latestDateStr = hist.length ? hist[hist.length - 1].date : localYmdStr(Date.now());
       const a0 = periodVisibleStat(period);
       const a = a0 && a0.ok === false ? null : a0;
-      const avgAsset = a ? avgAssetOf(period) : 0;
+      const avgAsset = a ? ((Number(a.avg_total_krw) > 0) ? Number(a.avg_total_krw) : avgAssetOf(period)) : 0;
       const periodPct = a ? (avgAsset ? pctOf(a.inv_return_krw, avgAsset) : a.inv_pct || 0) : 0;
       const stat = a ? Object.assign({}, a, { inv_pct: periodPct, avg_asset: avgAsset })
-        : (a0 && a0.ok === false ? { missing: true, since: a0.since, from_label: a0.from_label } : null);
+        : (a0 && a0.ok === false ? { missing: true, since: a0.since, from_label: a0.from_label, stale: a0.why === "stale" } : null);
       const pBase = periodRows(period)[0] || null;
+      const visMask = periodVisibleMask(period);
       const lastHist = hist[hist.length - 1] || {};
       if (period === "today") {
         const okxNowKrw = (payload.latest.okx || {}).total_krw || 0;
@@ -9307,7 +9357,7 @@
           if (snaps.length < 2) snaps = hist.slice(-1);
           pts = appendLivePoint(snaps, latestDateStr);
         }
-        return { points: rebasePoints(pts, pBase), label: `오늘 (${latestDateStr}) 자산 추이${basisSuffix(period)}`, isIntraday: true, stat };
+        return { points: rebasePoints(pts, pBase, visMask), label: `오늘 (${latestDateStr}) 자산 추이${basisSuffix(period)}`, isIntraday: true, stat };
       }
       let rows = hist.slice();
       if (period !== "all") {
@@ -9322,7 +9372,7 @@
         const live = liveTodayRow(latestDateStr, localIsoNow(Date.now()));
         rows = rows.slice(0, -1).concat([Object.assign({}, rows[rows.length - 1], live, { date: latestDateStr, ts: live.ts })]);
       }
-      return { points: rebasePoints(rows, pBase), label: `${label} 자산 추이${basisSuffix(period)}`, isIntraday: false, stat };
+      return { points: rebasePoints(rows, pBase, visMask), label: `${label} 자산 추이${basisSuffix(period)}`, isIntraday: false, stat };
     }
 
     // v76 — 5초 실시간 시세 틱마다 '지금 보이는' 자산 추이 차트의 끝점·곡선만 다시 그린다.
@@ -9559,24 +9609,28 @@
       box.hidden = false;
       statsEl.innerHTML =
         (missing
-          ? `<div class="intra-stat"><div class="k">기간 순수 투자수익</div><div class="v flat">—</div><div class="s">기준일 없음${stat.since ? " · " + stat.since + "~ 추적 시작" : ""}</div></div>`
+          ? `<div class="intra-stat"><div class="k">기간 순수 투자수익</div><div class="v flat">—</div><div class="s">${stat && stat.stale ? "기준 지연 · 데이터 갱신 필요" : "기준일 없음" + (stat && stat.since ? " · " + stat.since + "~ 추적 시작" : "")}</div></div>`
           : `<div class="intra-stat"><div class="k">기간 순수 투자수익</div><div class="v ${cls(inv)}">${fmtKrw(inv)}</div><div class="s">${fmtPct(pct)} · 입출금 제외</div></div>`) +
         (best ? `<div class="intra-stat"><div class="k">최고일</div><div class="v ${cls(best.dInv)}">${fmtKrw(best.dInv)}</div><div class="s">${day(best.date)} · ${dayAss(best.dAss)}</div></div>` : "") +
         (worst ? `<div class="intra-stat"><div class="k">최저일</div><div class="v ${cls(worst.dInv)}">${fmtKrw(worst.dInv)}</div><div class="s">${day(worst.date)} · ${dayAss(worst.dAss)}</div></div>` : "") +
         `<div class="intra-stat"><div class="k">상승일 / 하락일</div><div class="v"><b class="c-up">${up}</b> / <b class="c-down">${down}</b><i class="is-unit">일</i></div><div class="s">${win == null ? "기록 부족" : "승률 " + Math.round(win) + "%"}${flatN ? ` · 보합 ${flatN}일` : ""}</div></div>`;
       if (missing) {
         benchEl.className = "intra-bench is-period";
-        benchEl.innerHTML = `<span class="ib-item mine">기간 수익률 <b class="flat">—</b></span>`
-          + `<span class="ib-item muted">기준일 기록이 없어 계좌북과 같이 '—'로 표시합니다${stat.since ? " · " + stat.since + "~ 추적 시작" : ""}</span>`;
+        benchEl.innerHTML = stat && stat.stale
+          ? `<span class="ib-item mine">기간 수익률 <b class="flat">—</b></span><span class="ib-item muted">기준 지연 · 데이터가 갱신되지 않아 오늘 손익을 계산할 수 없습니다</span>`
+          : (`<span class="ib-item mine">기간 수익률 <b class="flat">—</b></span>`
+            + `<span class="ib-item muted">기준일 기록이 없어 계좌북과 같이 '—'로 표시합니다${stat.since ? " · " + stat.since + "~ 추적 시작" : ""}</span>`);
         return;
       }
       const avg = stat && stat.avg_asset ? Number(stat.avg_asset) : 0;
       const flow = stat && stat.net_flow_krw != null ? Number(stat.net_flow_krw) : null;
+      const chg = stat && stat.asset_change_krw != null ? Number(stat.asset_change_krw) : null;
       benchEl.className = "intra-bench is-period";
       benchEl.innerHTML =
         `<span class="ib-item mine">기간 수익률 <b class="${cls(pct)}">${fmtPct(pct)}</b></span>` +
         (avg ? `<span class="ib-item">기간 평균자산 <b>${wonOf(avg)}</b></span>` : "") +
         (flow == null ? "" : `<span class="ib-item">순입금 <b class="${cls(flow)}">${fmtKrw(flow)}</b></span>`) +
+        (chg == null ? "" : `<span class="ib-item">총자산 변화 <b class="${cls(chg)}">${fmtKrw(chg)}</b></span>`) +
         `<span class="ib-item muted">일간 변동은 총자산 차이입니다</span>`;
     }
 
@@ -19704,15 +19758,21 @@
     //   (사용자가 기간을 직접 골랐을 때는 그 기간 문구를 건드리지 않는다)
     if (typeof customRange === "undefined" || !customRange) {
       var pkey = currentAcct === "all" ? "all" : currentAcct === "isa" ? "kiwoom_isa" : currentAcct;
-      var pt = ((payload.period_summary || {}).today || {})[pkey];
+      var curPer = (typeof currentPeriod !== "undefined" && currentPeriod) ? currentPeriod : "today";
+      var perName = { today: "오늘", "1w": "1주", "1m": "1달", "2m": "2달", "3m": "3달", "6m": "6개월", "1y": "1년", all: "전체" }[curPer] || "오늘";
+      var pt = ((payload.period_summary || {})[curPer] || {})[pkey];
       var pillEl = document.getElementById("periodPnl");
-      if (pillEl && pt && typeof setDeltaPill === "function") {
-        var invNow = Math.round(Number(pt.inv_return_krw) || 0), pctNow = Number(pt.inv_pct) || 0;
-        setDeltaPill(pillEl, invNow > 0 ? "up" : invNow < 0 ? "down" : "flat", "오늘 손익", fmtKrwSafe(invNow), fmtPctSafe(pctNow));
+      if (pillEl && typeof setDeltaPill === "function") {
+        if (curPer === "today" && typeof isTodayStale === "function" && isTodayStale()) {
+          setDeltaPill(pillEl, "flat", perName + " 손익 · 기준 지연", "—", null);
+        } else if (pt) {
+          var invNow = Math.round(Number(pt.inv_return_krw) || 0), pctNow = Number(pt.inv_pct) || 0;
+          setDeltaPill(pillEl, invNow > 0 ? "up" : invNow < 0 ? "down" : "flat", perName + " 손익", fmtKrwSafe(invNow), fmtPctSafe(pctNow));
+        }
       }
       // v84.3 — '기준 → 현재' 줄의 현재값도 히어로와 같은 틱에서 맞춘다(5초 틱마다 히어로만 바뀌어 수십만원 어긋나던 문제).
       var bEl = document.getElementById("periodBasis");
-      if (bEl && typeof periodBasis === "function" && (typeof currentPeriod === "undefined" || currentPeriod === "today")) {
+      if (bEl && typeof periodBasis === "function" && curPer === "today") {
         var tb0 = periodBasis("today");
         if (tb0 && Number(tb0.total) > 0) {
           var curNow = Math.round(Number(tb0.cur) || 0).toLocaleString();

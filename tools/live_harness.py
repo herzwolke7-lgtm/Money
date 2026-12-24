@@ -2516,6 +2516,127 @@ class Runner:
 
 
     # ══════════════════════════════════════════════════════════════
+    #  v85 — '오늘 순수 투자수익' 이틀치 합산(stale data.json) 영구 가드
+    #   data.json 이 어제 기록에서 멈춘 채 '오늘' 요약 기준일이 이틀 전으로 남은 상황을 모킹해
+    #   두 화면 모두 이틀치 합산 숫자를 '오늘'로 보여 주지 않고 '기준 지연'으로 막는지 검증한다.
+    # ══════════════════════════════════════════════════════════════
+    def run_v85_stale_checks(self, browser):
+        try:
+            data = fetch_newest_json(self.base, "data.json")
+        except Exception as e:
+            self.fail(f"[v85] stale 모킹 data.json 조회 실패: {str(e)[:120]}")
+            return
+        hist = (data or {}).get("history") or []
+        ps = (data or {}).get("period_summary") or {}
+        if len(hist) < 3 or not ps.get("today"):
+            self.checks.append("[v85] stale 모킹 건너뜀(history/summary 부족)")
+            return
+        empty_ok = json.dumps({"ok": True, "quotes": {}, "indices": {}, "charts": {}, "us": {}})
+        stale_live = json.dumps({"updated_at": "2020-01-01 00:00", "kiwoom": {"stocks": []}, "kiwoom_isa": {"stocks": []}})
+        empty_series = json.dumps({"updated_at": "2020-01-01 00:00", "snapshots": [], "trades": [], "kw_cash_series": [], "kw_live_series": [], "kw_isa_live_series": []})
+        d = json.loads(json.dumps(data))
+        today = kst_now().strftime("%Y-%m-%d")
+        keep = list(d["history"])
+        if str(keep[-1].get("date")) == today:
+            keep = keep[:-1]      # data.json 이 '오늘 스냅샷 없이 어제에서 멈춘' 상태
+        if len(keep) < 3:
+            self.checks.append("[v85] stale 모킹 건너뜀(이전 기록 2일 미만)")
+            return
+        lastrow, prev2 = keep[-1], keep[-2]
+        d["history"] = keep
+        td = d["period_summary"]["today"]
+        td["from_date"] = prev2.get("date")
+        td["from_value_ts"] = prev2.get("value_ts") or prev2.get("ts")
+        td["from_ts"] = prev2.get("ts")
+        vt = str(prev2.get("value_ts") or prev2.get("ts") or "")
+        td["from_label"] = vt[5:10].replace("-", "/") + " " + vt[11:16]
+        td["to_ts"] = lastrow.get("ts") or lastrow.get("value_ts")
+        flds = {"all": "total_krw", "kiwoom": "kiwoom_krw", "kiwoom_isa": "kiwoom_isa_krw", "toss": "toss_krw", "mirae": "mirae_krw", "okx": "okx_krw"}
+        for k, f in flds.items():
+            row = td.get(k) or {}
+            cur = int(row.get("cur_total_krw") or 0)
+            row["from_total_krw"] = int(prev2.get(f) or 0)
+            row["asset_change_krw"] = cur - row["from_total_krw"]
+            row["inv_return_krw"] = row["asset_change_krw"] - int(row.get("net_flow_krw") or 0)
+        d["updated_at"] = str(lastrow.get("ts") or "")[:16].replace("T", " ")
+        two_day = int((td.get("all") or {}).get("inv_return_krw") or 0)
+        needle = f"{abs(two_day):,}"
+        payload_s = json.dumps(d, ensure_ascii=False)
+
+        ctx = browser.new_context(viewport={"width": 1440, "height": 900}, timezone_id="Asia/Seoul", locale="ko-KR")
+        ctx.add_init_script("try{localStorage.setItem('money-theme','dark')}catch(e){}")
+        def handler(route):
+            u = route.request.url
+            try:
+                if "kr-stock-quote.money-quotes.workers.dev" in u:
+                    route.fulfill(status=200, body=empty_ok, content_type="application/json"); return
+                if "okx.com" in u or "yahoo" in u or "deribit" in u:
+                    route.abort("failed"); return
+                if u.startswith(self.base):
+                    p = u.split("?", 1)[0]
+                    if p.endswith("/data.json"): route.fulfill(status=200, body=payload_s, content_type="application/json"); return
+                    if p.endswith("/kiwoom_live.json"): route.fulfill(status=200, body=stale_live, content_type="application/json"); return
+                    if p.endswith("/data-series.json"): route.fulfill(status=200, body=empty_series, content_type="application/json"); return
+                    if p.endswith("/data-archive.json"): route.fulfill(status=200, body="{}", content_type="application/json"); return
+                    route.continue_(); return
+                if u.startswith("https://raw.githubusercontent.com/"):
+                    fn = u.split("/Money/main/")[-1].split("?")[0]
+                    if fn == "data.json": route.fulfill(status=200, body=payload_s, content_type="application/json"); return
+                    if fn == "kiwoom_live.json": route.fulfill(status=200, body=stale_live, content_type="application/json"); return
+                    if fn == "data-series.json": route.fulfill(status=200, body=empty_series, content_type="application/json"); return
+                    if fn == "data-archive.json": route.fulfill(status=200, body="{}", content_type="application/json"); return
+                    route.continue_(); return
+                route.abort("failed")
+            except Exception:
+                try: route.abort("failed")
+                except Exception: pass
+        ctx.route("**/*", handler)
+        res = {}
+        for pgname in ("index", "dash"):
+            pg = ctx.new_page(); errs = []
+            pg.on("pageerror", lambda e: errs.append(str(e)[:180]))
+            try:
+                url = self.base if pgname == "index" else self.base + "dashboard.html"
+                pg.goto(url, wait_until="load", timeout=45000)
+                if pgname == "index":
+                    ok = self.wait_fn(pg, "()=>!!window.MoneyCore&&!!document.getElementById('totalVal')&&document.getElementById('totalVal').dataset.v!==undefined&&document.getElementById('periodBasis')&&!/불러오는 중/.test(document.getElementById('periodBasis').textContent||'')", 12000)
+                    pg.wait_for_timeout(400)
+                    r = pg.evaluate("""()=>{const t=id=>(document.getElementById(id)||{}).innerText||''; const body=document.body.innerText||''; return {
+                        pnl:t('periodPnl'), label:t('periodPnlLabel'), basis:t('periodBasis'), note:t('chartNote'),
+                        hasNum:/\\d/.test(t('periodPnl')), body:body.slice(0, 200000)};}""")
+                else:
+                    ok = self.wait_fn(pg, "()=>{const p=window.__feeProbe&&window.__feeProbe(); const t=document.getElementById('tot'); return !!p && t && /원/.test(t.textContent||'');}", 12000)
+                    pg.wait_for_timeout(400)
+                    r = pg.evaluate("""()=>{const t=id=>(document.getElementById(id)||{}).innerText||''; const bp=window.__bookProbe?window.__bookProbe():null; return {
+                        dl:t('totDl'), src:t('totSrc'), badge:t('dataBadge'), pfInv:t('pfInv'), pfBasis:t('pfBasis'), todayNote:t('todayNote'),
+                        bookWhy:(bp&&bp.rows||[]).map(x=>x.why), body:(document.body.innerText||'').slice(0,200000)};}""")
+                if not ok:
+                    self.fail(f"[v85:stale] {pgname} 로딩 미완료")
+                if errs:
+                    self.fail(f"[v85:stale] {pgname} pageerror: {errs[:2]}")
+                if needle and needle in (r.get("body") or ""):
+                    self.fail(f"[v85:stale] {pgname} 화면에 이틀치 합산 금액({needle}원)이 보인다 — 오늘 순수 투자수익으로 표시됨")
+                if pgname == "index":
+                    if r.get("hasNum"):
+                        self.fail(f"[v85:stale] index 오늘 손익 배지에 숫자가 남음: {r.get('pnl')!r}")
+                    if "지연" not in (r.get("label") or "") and "지연" not in (r.get("basis") or ""):
+                        self.fail(f"[v85:stale] index 기준 지연 표기 없음: label={r.get('label')!r} basis={r.get('basis')!r}")
+                    self.checks.append(f"[v85:stale] index 오늘 손익 '{r.get('label')}' · {r.get('basis')[:40]} · 이틀치 합산 {needle} 미표시")
+                else:
+                    if "지연" not in (r.get("dl") or "") or (r.get("pfInv") or "").strip() not in ("—", "-"):
+                        self.fail(f"[v85:stale] dashboard 오늘 손익 지연 가드 미작동: dl={r.get('dl')!r} pfInv={r.get('pfInv')!r}")
+                    if "지연" not in (r.get("src") or "") or "지연" not in (r.get("badge") or ""):
+                        self.fail(f"[v85:stale] dashboard 기준 시각/배지에 지연 표기 없음: src={r.get('src')!r} badge={r.get('badge')!r}")
+                    if any(w not in ("stale",) for w in (r.get("bookWhy") or ["?"])):
+                        self.fail(f"[v85:stale] dashboard 계좌북 '오늘' 이 지연 처리되지 않음: {r.get('bookWhy')}")
+                    self.checks.append(f"[v85:stale] dashboard '{r.get('dl')[:34]}' · {r.get('src')[:28]} · {r.get('badge')} · 오늘 계좌북 지연 · 이틀치 합산 {needle} 미표시")
+                res[pgname] = r
+            except Exception as e:
+                self.fail(f"[v85:stale] {pgname} 예외: {str(e)[:160]}")
+            pg.close()
+        ctx.close()
+
+    # ══════════════════════════════════════════════════════════════
     #  v80 — *삼미금속 종목코드 매핑·신용매매 UI (모킹 2케이스: 추정 / 실제 credit)
     # ══════════════════════════════════════════════════════════════
     def run_credit_checks(self, browser):
@@ -3049,6 +3170,10 @@ def main():
             except Exception as e:
                 runner.fail(f"[credit] 신용·종목코드 모킹 실행 예외: {str(e)[:200]}")
             try:
+                runner.run_v85_stale_checks(browser)
+            except Exception as e:
+                runner.fail(f"[v85] stale data.json 가드 실행 예외: {str(e)[:200]}")
+            try:
                 runner.run_raw_checks(browser)
             except Exception as e:
                 runner.fail(f"[raw83] raw 직독·폴백 검사 실행 예외: {str(e)[:200]}")
@@ -3072,7 +3197,7 @@ def main():
             print("FAIL:", f)
         print(f"VERDICT: DO-NOT-SHIP ({len(runner.failures)} failures)")
         return 1
-    print("VERDICT: SHIP (0 failures · static/SW · 6 viewports × index+dashboard · tabs/계좌/기간/차트/모달/팔레트/수치/1원산식 · v77 오늘 자산추이 09:00 실측·끝값 1원·data-series 병합·입출금 마커 0겹침 · v75 CLS=0/들썩 0px/롱태스크 0 · v79 DOM 겹침 전수 0·겹침 스트레스 6뷰·엣지케이스 17종 · v80 *삼미금속 012210 코드·신용매매(추정/실제) 모킹 검증 · v81 줄맞춤·칸맞춤(수급 라벨·수치 분리 0·배지 줄·현재가-원·거래량 표기·카드 기준선·캐시바) 검증 · v82 계좌북 기간 연동(헤더 라벨·계좌별 순수 손익 원/%·기준일 없음 '—'+추적 시작일·오늘 5계좌 합 1원·겹침/잘림 0·좁은 PC 1024/1280/1366 캐시바 포함) 검증 · v83 raw 직독(1순위 raw 최신 데이터 반영·raw 429 시 Pages 폴백·raw 무응답 짧은 타임아웃 폴백) 모킹 검증 · v83 창모드 4종(1024×560·1150×620·1280×680·1366×680) 신용융자 줄·계좌북 겹침 0·기간 버튼/상세보기/평가금 열 잘림 0·내부 스크롤 안전) 검증)")
+    print("VERDICT: SHIP (0 failures · static/SW · 6 viewports × index+dashboard · tabs/계좌/기간/차트/모달/팔레트/수치/1원산식 · v77 오늘 자산추이 09:00 실측·끝값 1원·data-series 병합·입출금 마커 0겹침 · v75 CLS=0/들썩 0px/롱태스크 0 · v79 DOM 겹침 전수 0·겹침 스트레스 6뷰·엣지케이스 17종 · v80 *삼미금속 012210 코드·신용매매(추정/실제) 모킹 검증 · v81 줄맞춤·칸맞춤(수급 라벨·수치 분리 0·배지 줄·현재가-원·거래량 표기·카드 기준선·캐시바) 검증 · v82 계좌북 기간 연동(헤더 라벨·계좌별 순수 손익 원/%·기준일 없음 '—'+추적 시작일·오늘 5계좌 합 1원·겹침/잘림 0·좁은 PC 1024/1280/1366 캐시바 포함) 검증 · v83 raw 직독(1순위 raw 최신 데이터 반영·raw 429 시 Pages 폴백·raw 무응답 짧은 타임아웃 폴백) 모킹 검증 · v83 창모드 4종(1024×560·1150×620·1280×680·1366×680) 신용융자 줄·계좌북 겹침 0·기간 버튼/상세보기/평가금 열 잘림 0·내부 스크롤 안전) · v85 stale data.json 이틀치 합산 가드(기준 지연·—·보유주식 등락 대체) · 기간별 순수수익/수익률/총자산변화/순입금/차트 끝점 일치 검증)")
     return 0
 
 

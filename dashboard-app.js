@@ -110,7 +110,7 @@
      키움 API 는 평가손익에 매도비용을 이미 넣어 준다(내재 ~0.23%) — 기준가에서는 원본 pl 을 그대로. */
   /* 매도비용률·순손익·수익률·포맷 산식은 money-core.js 한 벌만 쓴다(index.html 과 공유). */
   var MC = window.MoneyCore;
-  if (MC) MC.__VER = "84";   // v83 — dashboard 도 버전을 들고 있다(sw.js·HTML ?v=83 과 함께 올린다)
+  if (MC) MC.__VER = "85";   // v85 — dashboard 도 버전을 들고 있다(sw.js·HTML ?v=85 과 함께 올린다)
   var FEE = MC.FEE;
   var ETF_NAME = MC.ETF_NAME;
   function feeRateOf(acct, name) { return MC.feeRateOf(acct, name); }
@@ -211,6 +211,9 @@
       if (live.kiwoom_isa && !_livePartial("kiwoom_isa", "kiwoom_isa")) { S.base.isa = n0(live.kiwoom_isa.total_est_krw); S.liveOn.isa = true; }
       if (S.liveOn.kiwoom || S.liveOn.isa) S.baseTs = String(live.updated_at).slice(5, 16).replace("T", " ");
     }
+    // v85 — data.json 의 '오늘' 기준점이 낡았는지(이틀치 합산이 되는지) 매 빌드에서 점검한다.
+    S.todayBase = (MC.todayBaseline ? MC.todayBaseline(S.payload, localYmd(kst().getTime())) : { stale: false });
+    S.staleToday = !!S.todayBase.stale;
     S.totBase = 0;
     ORD.forEach(function (k) { S.totBase += S.base[k]; });
 
@@ -295,7 +298,7 @@
   }
 
   function compute() {
-    var byAcct = {}, plBy = {}, fx = fxRate(), stockPl = 0, holdSum = 0;
+    var byAcct = {}, plBy = {}, plNBy = {}, fx = fxRate(), stockPl = 0, stockPlN = 0, holdSum = 0;
     ORD.forEach(function (k) { byAcct[k] = 0; });
     S.hold.forEach(function (h) {
       // 해외는 달러 시세 × 실시간 원/달러, 국내는 워커 5초 시세. 없으면 파일 값 그대로.
@@ -312,7 +315,7 @@
       h.rt = MC.retPct(h.pl, h.buy);
       h.pct = h.us ? null : (q && q.pct != null ? n0(q.pct) : null);
       h.diff = (!h.us && q && q.diff != null) ? n0(q.diff) : null;
-      if (h.diff != null) { var dl = h.diff * h.qty; stockPl += dl; plBy[h.acct] = (plBy[h.acct] || 0) + dl; }
+      if (h.diff != null) { var dl = h.diff * h.qty; stockPl += dl; stockPlN += 1; plBy[h.acct] = (plBy[h.acct] || 0) + dl; plNBy[h.acct] = (plNBy[h.acct] || 0) + 1; }
       byAcct[h.acct] += (h.evlt - h.evlt0) - (h.fee - h.fee0);
       holdSum += h.evlt;
     });
@@ -331,6 +334,8 @@
     S.holdSum = holdSum;
     S.stockPl = stockPl;
     S.plBy = plBy;
+    S.stockPlN = stockPlN;
+    S.plNBy = plNBy;
     var tot = 0;
     ORD.forEach(function (k) { tot += byAcct[k] || 0; });
     S.tot = tot;
@@ -429,6 +434,8 @@
     ORD.forEach(function (k) { now[PSKEY[k]] = S.byAcct[k] || 0; });
     Object.keys(ps).forEach(function (pk) {
       var e = ps[pk] || {};
+      // v85 — data.json 기준점이 낡았으면 '오늘'을 낡은 기준으로 다시 계산하지 않는다(이틀치 합산 금지).
+      if (pk === "today" && S.staleToday) return;
       Object.keys(now).forEach(function (k) {
         var a = e[k];
         if (!a) return;
@@ -448,7 +455,18 @@
     }
   }
 
+  /* v85 — data.json 기준점이 낡았을 때 '오늘' 표시용 대체값: 5초 시세의 전일 종가 대비 보유주식 등락.
+     이틀치 합산(구 기준일 ~ 지금)을 '오늘 순수 투자수익'으로 절대 보여 주지 않는다. */
+  function staleTodayOf(k) {
+    if (!S.stockPlN) return { pct: 0, krw: null, stale: true };
+    if (k !== "all" && !n0((S.plNBy || {})[k])) return { pct: 0, krw: null, stale: true };
+    var sp = k === "all" ? S.stockPl : n0((S.plBy || {})[k]);
+    var hv = k === "all" ? S.holdSum : acctHoldSum(k);
+    var base = hv - sp;
+    return { pct: base ? sp / base * 100 : 0, krw: Math.round(sp), stale: true };
+  }
   function todayOf(k) {
+    if (S.staleToday) return staleTodayOf(k);
     var ps = ((S.payload || {}).period_summary || {}).today || {};
     var row = ps[(ACCT[k] || {}).ps || k] || {};
     return { pct: n0(row.inv_pct), krw: n0(row.inv_return_krw) };
@@ -482,6 +500,7 @@
   }
   function bookState(k, rng) {
     var R0 = rng || S.rng;
+    if (R0 === "today" && S.staleToday) return { ok: false, why: "stale", since: "" };
     var ps = ((S.payload || {}).period_summary || {})[R0] || {};
     var row = ps[PSKEY[k]] || null;
     if (!row || row.inv_return_krw == null || !isFinite(Number(row.inv_return_krw)))
@@ -496,6 +515,7 @@
      계좌 하나를 고른 경우 그 계좌에 기준일이 없으면 ok:false(표시는 '—' + 추적 시작일). */
   function perfAll(rng) {
     var R0 = rng || S.rng;
+    if (R0 === "today" && S.staleToday) return { ok: false, why: "stale", inv: 0, pct: 0, chg: 0, flow: 0, avg: 0, from_label: (S.todayBase || {}).fromLabel || "", excluded: 0, excList: [], nOk: 0 };
     var ps = ((S.payload || {}).period_summary || {})[R0] || {};
     var inv = 0, chg = 0, flow = 0, avg = 0, nOk = 0, excluded = 0, excList = [];
     ORD.forEach(function (k2) {
@@ -515,6 +535,7 @@
   function perfOf(rng) {
     var R0 = rng || S.rng;
     if (S.filter === "all") return perfAll(R0);
+    if (R0 === "today" && S.staleToday) return { ok: false, why: "stale", since: "", from_label: (S.todayBase || {}).fromLabel || "" };
     var ps = ((S.payload || {}).period_summary || {})[R0] || {};
     var k = S.filter, row = ps[PSKEY[k]] || null, bs = bookState(k, R0);
     if (!bs.ok) return { ok: false, why: bs.why || "none", since: bs.since || "", from_label: ps.from_label || "" };
@@ -591,19 +612,26 @@
     }
     var td = todayOf(S.filter), sp = $id("totDl") ? $id("totDl").querySelector("span") : null;
     if (sp) {
-      setTxt(sp, S.payload ? (mSgn(td.krw) + "원 (" + fp(td.pct, 2) + ")") : "\u2014");
+      setTxt(sp, S.payload ? (td.krw == null ? "\u2014 (\uae30\uc900 \uc9c0\uc5f0)" : (mSgn(td.krw) + "\uc6d0 (" + fp(td.pct, 2) + ")")) : "\u2014");
       sp.className = cls(td.krw);
     }
+    var dlEm = $id("totDl") ? $id("totDl").querySelector("em") : null;
+    if (dlEm) setTxt(dlEm, S.staleToday ? "\uc624\ub298 \ubcf4\uc720\uc8fc\uc2dd \ub4f1\ub77d(\uae30\uc900 \uc9c0\uc5f0)" : "\uc624\ub298 \uc21c\uc218 \ud22c\uc790\uc218\uc775");
+    var tdBox = $id("totDl");
+    if (tdBox) tdBox.title = S.staleToday
+      ? ("\uae30\uc900 \ub370\uc774\ud130(" + ((S.todayBase || {}).fromLabel || "") + ")가 낡아 오늘 하루 손익을 계산할 수 없습니다 — 5초 시세 전일 종가 대비 보유주식 등락으로 표시합니다")
+      : "";
     setTxt($id("totLbl"), S.filter === "all" ? "내 총자산(5계좌)" : (ACCT[S.filter] || {}).label + " 자산");
-    setTxt($id("srcTs"), S.baseTs || "\u2014");
+    setTxt($id("srcTs"), (S.baseTs || "\u2014") + (S.staleToday ? " (\uc9c0\uc5f0)" : ""));
+    setTxt($id("todayNote"), S.staleToday ? "\uae30\uc900 \uc9c0\uc5f0 · \ubcf4\uc720\uc8fc\uc2dd \ub4f1\ub77d" : "\uc785\ucd9c\uae08 \uc81c\uc678");
     var sb = $id("srcBase"); if (sb) setTxt(sb, mAmt(base));
     var lv = $id("srcLive");
     if (lv) { setTxt(lv, mSgn(liveD)); lv.className = cls(liveD); }
     var bd = $id("dataBadge");
     if (bd) {
       var warn = (S.deadAccts && S.deadAccts.length) || NET.fail >= 2;
-      setTxt(bd, (S.deadAccts && S.deadAccts.length) ? "잔고 미수신" : (NET.fail >= 2 ? "오프라인" : "실시간"));
-      bd.className = "dbadge" + (warn ? " warn" : "");
+      setTxt(bd, S.staleToday ? "\uae30\uc900 \uc9c0\uc5f0" : ((S.deadAccts && S.deadAccts.length) ? "잔고 미수신" : (NET.fail >= 2 ? "오프라인" : "실시간")));
+      bd.className = "dbadge" + ((warn || S.staleToday) ? " warn" : "");
     }
   }
   function paintAccts() {
@@ -633,6 +661,12 @@
         if (apv) setTxt(apv, mSgn(bs.inv) + "\uc6d0");
         if (apr) { setTxt(apr, fp(bs.pct, 2)); apr.className = "apr"; }
         plTxt = rngLab + " 순수 투자손익 " + mSgn(bs.inv) + "\uc6d0 (" + fp(bs.pct, 2) + ")";
+      } else if (bs.why === "stale") {
+        // v85 — data.json 기준점 지연: 이틀치 합산 대신 '지연'만 표시한다.
+        ap.className = "ap flat none";
+        if (apv) setTxt(apv, "\u2014");
+        if (apr) { setTxt(apr, "지연"); apr.className = "apr since"; }
+        plTxt = rngLab + " 기준 지연 — 데이터 갱신 필요";
       } else if (bs.why === "new") {
         ap.className = "ap flat none";
         if (apv) setTxt(apv, "\u2014");
@@ -714,7 +748,8 @@
     var pf = perfOf(S.rng);
     setTxt($id("pfRng"), (RNG_LABEL[S.rng] || "—") + (S.filter === "all" ? "" : " · " + (ACCT[S.filter] || {}).label));
     var basisTxt = pf.ok ? (pf.from_label ? pf.from_label + " 기준" : "기록 없음")
-      : (pf.why === "new" ? "기준일 없음" + (pf.since ? " · " + pf.since + "~ 추적 시작" : "") : "기록 없음");
+      : (pf.why === "stale" ? ("기준 지연 · " + (pf.from_label || "기준") + " — 데이터 갱신 필요")
+        : (pf.why === "new" ? "기준일 없음" + (pf.since ? " · " + pf.since + "~ 추적 시작" : "") : "기록 없음"));
     setTxt($id("pfBasis"), basisTxt);
     var inv = pf.ok ? pf.inv : null, pct = pf.ok ? pf.pct : null, chg = pf.ok ? pf.chg : null, flow = pf.ok ? pf.flow : null;
     var setP = function (id, txt, v) {
@@ -752,7 +787,7 @@
     // v70 — '오늘' 요약의 손익 줄(#tPl)이 오늘 순수 투자수익을 보여 준다(중복 행 정리)
     var inv = $id("tInv");
     if (inv) {
-      inv.textContent = mSgn(t.krw) + "원 (" + fp(t.pct, 2) + ")";
+      inv.textContent = t.krw == null ? "\u2014 (\uae30\uc900 \uc9c0\uc5f0)" : (mSgn(t.krw) + "\uc6d0 (" + fp(t.pct, 2) + ")");
       inv.className = cls(t.krw);
     }
     var lv = $id("tLive");
@@ -796,37 +831,40 @@
   function todayOfList(list) {
     var t = todayOf(S.filter);
     if (todayFullScope()) return { krw: t.krw, pct: t.pct, full: true };
-    var sum = 0, prev = 0;
+    var sum = 0, prev = 0, got = 0;
     list.forEach(function (h) {
       var q = h.us ? (S.us[h.code] || null) : (S.quotes[h.code] || null), chg = null;
       if (!h.us && q && q.diff != null) chg = n0(q.diff) * n0(h.qty);
       else if (q && q.pct != null && h.evlt) { var p = n0(q.pct); if (p > -100) chg = n0(h.evlt) - n0(h.evlt) / (1 + p / 100); }
-      if (chg != null) { sum += chg; prev += (n0(h.evlt) - chg); }
+      if (chg != null) { sum += chg; prev += (n0(h.evlt) - chg); got += 1; }
     });
+    if (S.staleToday && !got) return { krw: null, pct: 0, full: false };
     sum = Math.round(sum);
     return { krw: sum, pct: prev ? sum / prev * 100 : 0, full: false };
   }
   function todayDisp(list) {
     var td = todayOfList(list);
-    return { krw: td.krw, pct: td.pct, full: td.full, label: td.full ? "오늘 순수 수익" : "오늘 등락" };
+    var lbl = td.full ? (S.staleToday ? "오늘 보유주식 등락(지연)" : "오늘 순수 수익") : (S.staleToday ? "오늘 등락(지연)" : "오늘 등락");
+    return { krw: td.krw, pct: td.pct, full: td.full, label: lbl };
   }
   /* 좌측 오늘 · 예수금 바 · 모바일 홈 · 보유 푸터(= 검색 결과 포함)를 같은 식으로 다시 쓴다 */
   function paintPl() {
     if (!S.payload || !S.hold) return;
     /* v70 — 왼쪽 '오늘' 요약 · 예수금 바 · 모바일 홈 배지 · 보유 푸터/요약 바를 모두
        '오늘 순수 투자수익'(상단 히어로와 같은 값)으로 통일한다. */
-    var tw = todayOf(S.filter), wTxt = mSgn(tw.krw) + "원 (" + fp(tw.pct, 2) + ")";
+    var tw = todayOf(S.filter), wTxt = tw.krw == null ? "\u2014 (\uae30\uc900 \uc9c0\uc5f0)" : (mSgn(tw.krw) + "\uc6d0 (" + fp(tw.pct, 2) + ")");
+    var tTip = S.staleToday ? "오늘 보유주식 등락(기준 지연) — 5초 시세 전일 종가 대비" : "오늘 순수 투자수익 — 자산 변화 − 순입금(상단 히어로와 같은 값)";
     var t = $id("tPl");
-    if (t) { setTxt(t, wTxt); t.className = tw.krw ? cls(tw.krw) : ""; t.title = "오늘 순수 투자수익 — 자산 변화 − 순입금(상단 히어로와 같은 값)"; }
+    if (t) { setTxt(t, wTxt); t.className = tw.krw ? cls(tw.krw) : ""; t.title = tTip; }
     var c = $id("cbPl");
-    if (c) { setTxt(c, wTxt); c.className = "pl num " + (tw.krw ? cls(tw.krw) : ""); c.title = "오늘 순수 투자수익 — 상단 히어로와 같은 값"; }
+    if (c) { setTxt(c, wTxt); c.className = "pl num " + (tw.krw ? cls(tw.krw) : ""); c.title = tTip; }
     var h = $id("hmTopPl");
-    if (h) { setTxt(h, "오늘 " + wTxt); h.className = "hm-pl " + (tw.krw ? cls(tw.krw) : ""); h.title = "오늘 순수 투자수익 — 상단 히어로와 같은 값"; }
+    if (h) { setTxt(h, "오늘 " + wTxt); h.className = "hm-pl " + (tw.krw ? cls(tw.krw) : ""); h.title = tTip; }
     // 푸터는 검색 중이면 검색 결과 기준 — 평가금은 5초 틱에 함께 맞추고, 손익은 오늘 기준으로 표시
     var list = visibleHold(), v = plSum(list), e = document.querySelector("#rows .row.more .evf");
     if (e) setTxt(e, mAmt(v.ev));
     var f = document.querySelector("#rows .row.more .plf"), td = todayDisp(list);
-    if (f) setHtml(f, td.label + " <b class=\"" + (td.krw ? cls(td.krw) : "") + "\">" + mSgn(td.krw) + "원</b> (" + fp(td.pct, 2) + ")");
+    if (f) setHtml(f, td.label + " <b class=\"" + (td.krw ? cls(td.krw) : "") + "\">" + (td.krw == null ? "—" : (mSgn(td.krw) + "원")) + "</b>" + (td.krw == null ? "" : " (" + fp(td.pct, 2) + ")"));
     // v48 — 모바일 보유 탭 상단 요약 바: 푸터와 같은 list·같은 todayDisp → 두 곳 숫자가 1원까지 같다
     var sp = $id("hsP");
     if (sp) {
@@ -834,8 +872,8 @@
       setTxt($id("hsN"), list.length + "종목");
       setTxt($id("hsEv"), mAmt(v.ev));
       if (lbl) setTxt(lbl, td2.label);
-      setTxt($id("hsPlv"), mSgn(td2.krw));
-      setTxt($id("hsPlr"), "(" + fp(td2.pct, 2) + ")");
+      setTxt($id("hsPlv"), td2.krw == null ? "—" : mSgn(td2.krw));
+      setTxt($id("hsPlr"), td2.krw == null ? "" : ("(" + fp(td2.pct, 2) + ")"));
       $id("hsPlv").className = td2.krw ? cls(td2.krw) : "";   // 부호는 숫자에만 물들인다(라벨은 tx2 — 푸터와 같은 결)
     }
   }
@@ -1351,6 +1389,7 @@
     var key = acct === "all" ? "all" : (PSKEY[acct] || acct);
     var st = ps[key] || null;
     var invBase = baseRow ? n0(baseRow[invFldOf(acct)]) : 0;
+    if (S.staleToday) return invBase;   // v85 — 지연 기준의 '오늘' 손익을 차트에 얹지 않는다
     if (st && Number.isFinite(Number(st.inv_return_krw))) return invBase + Number(st.inv_return_krw);
     return invBase;
   }
@@ -1381,6 +1420,8 @@
   }
 
   function assetPoints() {
+    // v85 — 기준점이 지연된 상태면 '오늘' 곡선은 그리지 않는다(이틀치 합산 곡선 금지).
+    if (S.rng === "today" && S.staleToday) return [];
     // v76 — '기준일 총자산 + 순수 투자수익(입출금 제외)' 곡선. 입금·출금은 마커로만 알린다.
     var hist = ((S.payload || {}).history || []);
     var body = [], baseRow = null;
@@ -1402,14 +1443,14 @@
       var invF = invFldOf();
       body = rows.map(function (h) {
         var d = String(h.date || "");
-        return { t: new Date(d + "T00:00:00").getTime(), total: accValOf(h), inv: n0(h[invF]), ts: h.ts, date: d, label: d.slice(5).replace("-", "/") };
+        return { t: new Date(d + "T00:00:00").getTime(), total: accValOf(h), inv: n0(h[invF]), ts: h.ts, date: d, label: d.slice(5).replace("-", "/"), rawRow: h };
       }).filter(function (q) { return q.total > 0 && isFinite(q.t); });
       // 오늘(마지막 점)은 현재 시각·실시간 자산으로 이어 그린다 — v77: 오늘 곡선 끝점은 실측+1분봉 델타라
       // 실시간 잔고와 다를 수 있으므로, 기간 차트의 오늘 점은 현재 live 행으로 1원 맞춘다.
       var lastD = hist.length ? String(hist[hist.length - 1].date || "") : "";
       if (body.length && lastD && String(body[body.length - 1].date) === lastD) {
         var liveTail = liveDashRow(lastD, localIso(Date.now()));
-        body[body.length - 1] = { t: body[body.length - 1].t, total: accValOf(liveTail), inv: n0(liveTail[invF]), ts: liveTail.ts, date: lastD, label: lastD.slice(5).replace("-", "/") };
+        body[body.length - 1] = { t: body[body.length - 1].t, total: accValOf(liveTail), inv: n0(liveTail[invF]), ts: liveTail.ts, date: lastD, label: lastD.slice(5).replace("-", "/"), rawRow: liveTail };
       }
     }
     var baseAsset = baseRow ? accValOf(baseRow) : (body[0] ? body[0].total : 0);
@@ -1417,8 +1458,21 @@
     // v84 — 차트 정의 통일: 기본은 '실제 총자산'(입출금 반영) 곡선이라 끝점이 히어로 총자산과 1원까지 같다.
     //       '순수 투자수익' 모드(S.chartMode === 'inv')만 기준일 0원에서 누적 순수수익을 그린다.
     var invMode = S.chartMode === "inv";
+    // v85 — 전체 계좌에서 기준일(from_total_krw)이 없는 계좌는 계좌북·기간 성과가 뺀다(v84).
+    //       순수 투자수익 곡선도 같은 계좌만 더해 차트 끝점 = 기간 성과 1원 일치.
+    var visAccts = null;
+    if (S.filter === "all") {
+      var psR = ((S.payload || {}).period_summary || {})[S.rng] || {};
+      visAccts = ORD.filter(function (k) { var row = psR[PSKEY[k]]; return !row || n0(row.from_total_krw) > 0; });
+    }
+    var invFldMap = { kiwoom: "kw_inv_krw", isa: "kw_isa_inv_krw", toss: "toss_inv_krw", mirae: "mirae_inv_krw", okx: "okx_inv_krw" };
     var out = body.map(function (q) {
       var cumInv = q.inv - baseInv, tot = n0(q.total);
+      if (S.filter === "all" && visAccts && baseRow && visAccts.length < ORD.length) {
+        var srcRow = q.rawRow || q, accI = 0;
+        visAccts.forEach(function (k) { var fld = invFldMap[k]; accI += n0(srcRow[fld]) - n0(baseRow[fld]); });
+        cumInv = accI;
+      }
       return { t: q.t, v: invMode ? cumInv : tot, total: tot, inv: cumInv, raw: tot, ts: q.ts || "", date: q.date || "", label: q.label || "", chg: 0 };
     });
     for (var i = 0; i < out.length; i++) {
@@ -1528,7 +1582,7 @@
       }
       svg.appendChild(el("path", { d: d0, fill: "none", stroke: "var(--line2)", "stroke-width": 1.4, "class": "skwave" }));
       var t = el("text", { x: W0 / 2, y: H0 / 2 + 4, fill: "var(--tx3)", "font-size": 11, "text-anchor": "middle" });
-      t.textContent = S.payload ? "기록 대기 · 장 시작 전" : "불러오는 중…";
+      t.textContent = S.payload ? (S.staleToday ? "기준 데이터 지연 · 갱신 필요" : "기록 대기 · 장 시작 전") : "불러오는 중…";
       svg.appendChild(t);
       S.chartGeo = null;
       return;
@@ -2258,6 +2312,7 @@
       if (nameEl) nameEl.textContent = assetTitle();
       if (codeEl) codeEl.textContent = "";
       var subTxt = (S.rng === "today" ? "오늘 장중 분 단위" : lab + " · " + (ps.from_label ? ps.from_label + "부터" : "기록 없음"));
+      if (S.rng === "today" && S.staleToday) subTxt = "기준 지연 · 데이터 갱신 필요";
       if (S.rng !== "today") {
         var histL = ((S.payload || {}).history || []);
         var rngDays = RNG[S.rng] || 0;
@@ -2274,10 +2329,10 @@
       setTxt($id("chVal"), S.chartMode === "inv" ? (pf.ok ? mSgn(pf.inv) + "원" : "\u2014") : mAmt(accTot()) + "원");
       var p2el = $id("chPct");
       if (S.chartMode === "inv") {
-        p2el.textContent = pf.ok ? "(" + fp(pf.pct, 2) + ")" : (pf.why === "new" ? "기준일 없음" : "\u2014");
+        p2el.textContent = pf.ok ? "(" + fp(pf.pct, 2) + ")" : (pf.why === "stale" ? "지연" : (pf.why === "new" ? "기준일 없음" : "\u2014"));
         p2el.className = pf.ok ? cls(pf.inv) : "";
       } else {
-        p2el.textContent = pf.ok ? mSgn(pf.inv) + "원 (" + fp(pf.pct, 2) + ")" : (pf.why === "new" ? "\u2014 · " + (pf.since || "") + "~ 추적" : "\u2014");
+        p2el.textContent = pf.ok ? mSgn(pf.inv) + "원 (" + fp(pf.pct, 2) + ")" : (pf.why === "stale" ? "\u2014 · 기준 지연" : (pf.why === "new" ? "\u2014 · " + (pf.since || "") + "~ 추적" : "\u2014"));
         p2el.className = pf.ok ? cls(pf.inv) : "";
       }
       paintPerf();
@@ -4401,8 +4456,8 @@
       + (S.filter === "all" ? "총자산 " : (ACCT[S.filter] || {}).label + " 총자산 ") + mAmt(accTot()) + "원 (index.html과 같은 기준)";
     var bd = $id("dataBadge");
     if (bd) {
-      setTxt(bd, dead.length ? "잔고 미수신" : (NET.fail >= 2 ? "오프라인" : "실시간"));
-      bd.className = "dbadge" + (dead.length || NET.fail >= 2 ? " warn" : "");
+      setTxt(bd, S.staleToday ? "기준 지연" : (dead.length ? "잔고 미수신" : (NET.fail >= 2 ? "오프라인" : "실시간")));
+      bd.className = "dbadge" + ((dead.length || NET.fail >= 2 || S.staleToday) ? " warn" : "");
     }
   }
   var NET = { fail: 0, since: 0, timer: null };
