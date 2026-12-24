@@ -1,5 +1,5 @@
 {
-    "updated_at":  "2026-12-24 12:15",
+    "updated_at":  "2026-12-24 12:18",
     "kw_transfers_isa":  [
                              {
                                  "source":  "키움ISA",
@@ -1174,14 +1174,14 @@
                              "krw":  1440230
                          }
                      ],
-    "history_at":  "2026-12-24 12:02",
+    "history_at":  "2026-12-24 12:18",
     "kiwoom_isa":  {
                        "account":  "6689-0572",
-                       "total_est_krw":  151446,
+                       "total_est_krw":  151463,
                        "tot_pur_krw":  127130,
-                       "tot_evlt_krw":  129270,
-                       "tot_pl_krw":  2140,
-                       "tot_prft_rt":  1.68,
+                       "tot_evlt_krw":  129287,
+                       "tot_pl_krw":  2157,
+                       "tot_prft_rt":  1.7,
                        "deposit_krw":  48996,
                        "d2_deposit_krw":  22176,
                        "ord_alow_krw":  0,
@@ -1221,10 +1221,10 @@
                                           "code":  "0035T0",
                                           "qty":  1,
                                           "avg":  17150,
-                                          "cur":  17955,
-                                          "evlt":  17955,
-                                          "pl":  805,
-                                          "rt":  4.69,
+                                          "cur":  17985,
+                                          "evlt":  17985,
+                                          "pl":  835,
+                                          "rt":  4.87,
                                           "credit":  {
                                                          "crd_tp":  "00"
                                                      }
@@ -1234,10 +1234,10 @@
                                           "code":  "360750",
                                           "qty":  1,
                                           "avg":  23600,
-                                          "cur":  24490,
-                                          "evlt":  24490,
-                                          "pl":  890,
-                                          "rt":  3.77,
+                                          "cur":  24487,
+                                          "evlt":  24487,
+                                          "pl":  887,
+                                          "rt":  3.76,
                                           "credit":  {
                                                          "crd_tp":  "00"
                                                      }
@@ -1260,10 +1260,10 @@
                                           "code":  "411060",
                                           "qty":  1,
                                           "avg":  22550,
-                                          "cur":  21795,
-                                          "evlt":  21795,
-                                          "pl":  -755,
-                                          "rt":  -3.35,
+                                          "cur":  21800,
+                                          "evlt":  21800,
+                                          "pl":  -750,
+                                          "rt":  -3.33,
                                           "credit":  {
                                                          "crd_tp":  "00"
                                                      }
@@ -1273,10 +1273,10 @@
                                           "code":  "446720",
                                           "qty":  3,
                                           "avg":  13450,
-                                          "cur":  13460,
-                                          "evlt":  40380,
-                                          "pl":  30,
-                                          "rt":  0.07,
+                                          "cur":  13455,
+                                          "evlt":  40365,
+                                          "pl":  15,
+                                          "rt":  0.04,
                                           "credit":  {
                                                          "crd_tp":  "00"
                                                      }
@@ -5895,14 +5895,14 @@
                            "pnl":  0
                        }
                    ],
-    "kw_total_realized_pl":  -1629698,
+    "kw_total_realized_pl":  -1676684,
     "kiwoom":  {
                    "account":  "5280-4774",
-                   "total_est_krw":  4935582,
+                   "total_est_krw":  5089334,
                    "tot_pur_krw":  9429900,
-                   "tot_evlt_krw":  9668520,
-                   "tot_pl_krw":  216423,
-                   "tot_prft_rt":  2.3,
+                   "tot_evlt_krw":  9751980,
+                   "tot_pl_krw":  299707,
+                   "tot_prft_rt":  3.18,
                    "deposit_krw":  6123570,
                    "d2_deposit_krw":  2799,
                    "ord_alow_krw":  0,
@@ -5942,10 +5942,10 @@
                                       "code":  "0015G0",
                                       "qty":  642,
                                       "avg":  14688,
-                                      "cur":  15060,
-                                      "evlt":  9668520,
-                                      "pl":  216423,
-                                      "rt":  2.3,
+                                      "cur":  15190,
+                                      "evlt":  9751980,
+                                      "pl":  299707,
+                                      "rt":  3.18,
                                       "credit":  {
                                                      "crd_tp":  "03",
                                                      "crd_tp_nm":  "융자",
@@ -14018,6 +14018,86 @@
                        "instType":  "주식",
                        "date":  "2026-12-24",
                        "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0329467",
+                       "time":  "12:11:39",
+                       "amount":  9338100,
+                       "price":  183100,
+                       "currency":  "KRW",
+                       "side":  "매도",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "삼성전자",
+                       "qty":  51,
+                       "instType":  "주식",
+                       "date":  "2026-12-24",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0330489",
+                       "time":  "12:12:55",
+                       "amount":  8211710,
+                       "price":  14690,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "그린광학",
+                       "qty":  559,
+                       "instType":  "주식",
+                       "date":  "2026-12-24",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0330512",
+                       "time":  "12:12:57",
+                       "amount":  1056960,
+                       "price":  14680,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "그린광학",
+                       "qty":  72,
+                       "instType":  "주식",
+                       "date":  "2026-12-24",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0330523",
+                       "time":  "12:12:58",
+                       "amount":  132021,
+                       "price":  14669,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "그린광학",
+                       "qty":  9,
+                       "instType":  "주식",
+                       "date":  "2026-12-24",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_today_0330538",
+                       "time":  "12:12:59",
+                       "amount":  29380,
+                       "price":  14690,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "그린광학",
+                       "qty":  2,
+                       "instType":  "주식",
+                       "date":  "2026-12-24",
+                       "pnl":  0
                    }
                ],
     "daily_pnl_isa":  [
@@ -14608,12 +14688,12 @@
                           "sell_amt":  27407510
                       },
                       {
-                          "buy_amt":  9363600,
-                          "fee":  2970,
-                          "realized_pl":  -941558,
-                          "tax":  20960,
+                          "buy_amt":  18793500,
+                          "fee":  5790,
+                          "realized_pl":  -988544,
+                          "tax":  39636,
                           "date":  "2026-12-24",
-                          "sell_amt":  10480520
+                          "sell_amt":  19818620
                       },
                       {
                           "buy_amt":  5937410,
