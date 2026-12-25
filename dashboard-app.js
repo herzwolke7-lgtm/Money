@@ -110,7 +110,7 @@
      키움 API 는 평가손익에 매도비용을 이미 넣어 준다(내재 ~0.23%) — 기준가에서는 원본 pl 을 그대로. */
   /* 매도비용률·순손익·수익률·포맷 산식은 money-core.js 한 벌만 쓴다(index.html 과 공유). */
   var MC = window.MoneyCore;
-  if (MC) MC.__VER = "86";   // v86 — dashboard 도 버전을 들고 있다(sw.js·HTML ?v=86 과 함께 올린다)
+  if (MC) MC.__VER = "87";   // v87 — dashboard 도 버전을 들고 있다(sw.js·HTML ?v=87 과 함께 올린다)
   var FEE = MC.FEE;
   var ETF_NAME = MC.ETF_NAME;
   function feeRateOf(acct, name) { return MC.feeRateOf(acct, name); }
@@ -189,8 +189,11 @@
     S.liveOn = { kiwoom: false, isa: false };
     S.baseTs = String(last.ts || "").slice(5, 16).replace("T", " ");
     // 키움·ISA 는 자동매매 PC 의 1분 동기화(kiwoom_live.json)가 data.json 보다 새로울 때 그 값.
-    // 조건은 index.html applyKiwoomLive 와 같다(더 새울 것 + 같은 날 기록일 때만).
+    // v87 — 날짜가 달라도(data.json 이 어제에서 멈춘 경우) 최신 kiwoom_live 보유·총자산을 쓴다.
+    //   예전에는 같은 날 기록일 때만 써서 어제 보유(*삼미금속)가 오늘까지 남았다(2026-12-25).
+    //   날짜 불일치면 '오늘' 기간 손익은 v85 지연 가드(S.staleToday)로 막는다.
     var live = S.KW || {}, liveAt = tsMs(live.updated_at), dataAt = tsMs((S.payload || {}).updated_at);
+    S.liveDayMismatch = false;
     var _Ldata = (S.payload || {}).latest || {};
     var _liveFlag = !!(live.kiwoom_live_partial_at || live.partial_at || live.partial === true || _Ldata.kiwoom_partial_at);
     // v79 — 계좌별 부분 실패(빈 stocks + 현금 불변)를 거르고, data.json 이 비어 있을 때 낡은 kiwoom_live 보유를 되살리지 않는다.
@@ -206,14 +209,18 @@
       }
       return false;
     };
-    if (liveAt && (!dataAt || liveAt > dataAt) && String(last.date) === String(live.updated_at).slice(0, 10)) {
+    if (liveAt && (!dataAt || liveAt > dataAt)) {
       if (live.kiwoom && !_livePartial("kiwoom", "kiwoom")) { S.base.kiwoom = n0(live.kiwoom.total_est_krw); S.liveOn.kiwoom = true; }
       if (live.kiwoom_isa && !_livePartial("kiwoom_isa", "kiwoom_isa")) { S.base.isa = n0(live.kiwoom_isa.total_est_krw); S.liveOn.isa = true; }
-      if (S.liveOn.kiwoom || S.liveOn.isa) S.baseTs = String(live.updated_at).slice(5, 16).replace("T", " ");
+      if (S.liveOn.kiwoom || S.liveOn.isa) {
+        S.baseTs = String(live.updated_at).slice(5, 16).replace("T", " ");
+        // v87 — 기록 마지막 날짜와 kiwoom_live 날짜가 다르면 '오늘' 손익은 기준 지연으로 막는다.
+        S.liveDayMismatch = String(last.date || "") !== String(live.updated_at).slice(0, 10);
+      }
     }
     // v85 — data.json 의 '오늘' 기준점이 낡았는지(이틀치 합산이 되는지) 매 빌드에서 점검한다.
     S.todayBase = (MC.todayBaseline ? MC.todayBaseline(S.payload, localYmd(kst().getTime())) : { stale: false });
-    S.staleToday = !!S.todayBase.stale;
+    S.staleToday = !!S.todayBase.stale || !!S.liveDayMismatch;
     S.totBase = 0;
     ORD.forEach(function (k) { S.totBase += S.base[k]; });
 
@@ -445,7 +452,7 @@
         if (Number.isFinite(a.avg_total_krw) && a.avg_total_krw) a.inv_pct = +((a.inv_return_krw / a.avg_total_krw) * 100).toFixed(2);
       });
     });
-    if (ps.today && S.KW && S.KW.updated_at) {
+    if (!S.staleToday && ps.today && S.KW && S.KW.updated_at) {
       var ld = String(S.KW.updated_at).slice(0, 10);
       var kwR = Array.isArray(S.KW.daily_pnl) ? S.KW.daily_pnl.find(function (d) { return d && d.date === ld; }) : null;
       var isaR = Array.isArray(S.KW.daily_pnl_isa) ? S.KW.daily_pnl_isa.find(function (d) { return d && d.date === ld; }) : null;

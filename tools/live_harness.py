@@ -2861,6 +2861,155 @@ class Runner:
         ctx.close()
 
     # ══════════════════════════════════════════════════════════════
+    #  v87 — 날짜 불일치(어제에서 멈춘 data.json + 오늘 최신 kiwoom_live) 모킹 검증
+    # ══════════════════════════════════════════════════════════════
+    def run_v87_date_mismatch_checks(self, browser):
+        """v87 — data.json 기록 날짜가 kiwoom_live 날짜와 달라도(12-25 *삼미금속이 남았던 사고)
+        보유·평가손익·예수금·신용/담보·총자산은 최신 kiwoom_live 로 덮고, '오늘 손익' 은
+        이틀치 합산이 아니라 '기준 지연 —' 으로 막는지 두 화면 실화면으로 검증한다."""
+        try:
+            data = fetch_newest_json(self.base, "data.json")
+            live = fetch_newest_json(self.base, "kiwoom_live.json")
+        except Exception as e:
+            self.fail(f"[v87] data.json/kiwoom_live 조회 실패: {str(e)[:120]}")
+            return
+        hist = (data or {}).get("history") or []
+        lkw = (live or {}).get("kiwoom") or {}
+        lst = [s for s in (lkw.get("stocks") or []) if float(s.get("qty") or 0) > 0 and s.get("name")]
+        if len(hist) < 4 or not lst:
+            self.checks.append("[v87] 날짜 불일치 모킹 건너뜀(history 4일 미만 또는 실보유 없음)")
+            return
+        live_name = str(lst[0].get("name") or "")
+        live_code = str(lst[0].get("code") or "").lstrip("A")
+        live_total = int(float(lkw.get("total_est_krw") or 0))
+        live_day = str(live.get("updated_at") or "")[:10]
+        # data.json 을 '어제에서 멈춘' 상태로 되돌린다: kiwoom_live 와 같은 날 기록을 잘라 마지막 기록을 전날로.
+        keep = [r for r in hist if str(r.get("date") or "") < live_day]
+        if len(keep) < 3:
+            keep = hist[:-1]
+        d = json.loads(json.dumps(data))
+        last = keep[-1]
+        d["history"] = keep
+        d["updated_at"] = str(last.get("ts") or "")[:16].replace("T", " ")
+        old_kw = (d.get("latest") or {}).get("kiwoom") or {}
+        old_names = [str(s.get("name")) for s in (old_kw.get("stocks") or []) if s.get("name")]
+        old_names = [n for n in old_names if n != live_name]
+        if not old_names:
+            # data.json 이 이미 오늘 종목이면 모킹용 '어제 보유'(사라진 종목)를 심는다 — 실제 12-25 사고 모양 그대로.
+            old_kw["stocks"] = [{"name": "*모킹어제보유", "code": "999999", "qty": 10, "avg": 1000,
+                                 "cur": 1000, "evlt": 10000, "pl": 0, "rt": 0}]
+            old_kw["total_est_krw"] = 10000
+            old_names = ["*모킹어제보유"]
+        d.setdefault("latest", {})["kiwoom"] = old_kw
+        # 오늘 손익 이틀치 합산 금지 — 낡은 기준의 today 손익을 센티널로 두고 화면에 나오는지 본다.
+        sentinel = 9876543
+        td = ((d.get("period_summary") or {}).get("today") or {})
+        for k2, row in td.items():
+            if isinstance(row, dict) and "inv_return_krw" in row:
+                row["inv_return_krw"] = -sentinel
+                row["asset_change_krw"] = -sentinel
+                row["inv_pct"] = -99.99
+        payload_s = json.dumps(d, ensure_ascii=False)
+        live_s = json.dumps(live, ensure_ascii=False)
+        empty_series = json.dumps({"updated_at": "2020-01-01 00:00", "snapshots": [], "trades": [],
+                                   "kw_cash_series": [], "kw_live_series": [], "kw_isa_live_series": []})
+        empty_ok = json.dumps({"ok": True, "quotes": {}, "indices": {}, "charts": {}, "us": {}})
+
+        ctx = browser.new_context(viewport={"width": 1440, "height": 900}, timezone_id="Asia/Seoul", locale="ko-KR")
+        ctx.add_init_script("try{localStorage.setItem('money-theme','dark')}catch(e){}")
+        def handler(route):
+            u = route.request.url
+            try:
+                if "kr-stock-quote.money-quotes.workers.dev" in u:
+                    route.fulfill(status=200, body=empty_ok, content_type="application/json"); return
+                if "okx.com" in u or "yahoo" in u or "deribit" in u:
+                    route.abort("failed"); return
+                if u.startswith(self.base):
+                    p = u.split("?", 1)[0]
+                    if p.endswith("/data.json"): route.fulfill(status=200, body=payload_s, content_type="application/json"); return
+                    if p.endswith("/kiwoom_live.json"): route.fulfill(status=200, body=live_s, content_type="application/json"); return
+                    if p.endswith("/data-series.json"): route.fulfill(status=200, body=empty_series, content_type="application/json"); return
+                    if p.endswith("/data-archive.json"): route.fulfill(status=200, body="{}", content_type="application/json"); return
+                    route.continue_(); return
+                if u.startswith("https://raw.githubusercontent.com/"):
+                    fn = u.split("/Money/main/")[-1].split("?")[0]
+                    if fn == "data.json": route.fulfill(status=200, body=payload_s, content_type="application/json"); return
+                    if fn == "kiwoom_live.json": route.fulfill(status=200, body=live_s, content_type="application/json"); return
+                    if fn == "data-series.json": route.fulfill(status=200, body=empty_series, content_type="application/json"); return
+                    if fn == "data-archive.json": route.fulfill(status=200, body="{}", content_type="application/json"); return
+                    route.continue_(); return
+                route.abort("failed")
+            except Exception:
+                try: route.abort("failed")
+                except Exception: pass
+        ctx.route("**/*", handler)
+        try:
+            # ── index ──
+            pg = ctx.new_page(); errs = []
+            pg.on("pageerror", lambda e: errs.append(str(e)[:180]))
+            pg.goto(self.base, wait_until="load", timeout=45000)
+            ok = self.wait_fn(pg, "()=>!!window.MoneyCore&&!!document.getElementById('totalVal')&&document.getElementById('totalVal').dataset.v!==undefined&&document.getElementById('periodBasis')&&!/불러오는 중/.test(document.getElementById('periodBasis').textContent||'')", 12000)
+            pg.wait_for_timeout(500)
+            r = pg.evaluate("""()=>{const t=id=>(document.getElementById(id)||{}).innerText||''; const tx=s=>[...document.querySelectorAll(s)].map(e=>e.innerText.replace(/\\s+/g,' ')); return {
+                pnl:t('periodPnl'), label:t('periodPnlLabel'), basis:t('periodBasis'), kpi:(document.getElementById('kpiGrid')||{}).innerText||'',
+                rows:tx('#kwRows .holding-row'), val:document.getElementById('totalVal').dataset.v, body:(document.body.innerText||'').slice(0,200000)};}""")
+            live_txt = f"{live_total:,}"
+            if not ok:
+                self.fail("[v87] index 로딩 미완료")
+            if errs:
+                self.fail(f"[v87] index pageerror: {errs[:2]}")
+            if not any(live_name in x for x in (r.get("rows") or [])):
+                self.fail(f"[v87] index 키움 보유행에 최신 kiwoom_live 종목({live_name}) 없음: {(r.get('rows') or [])[:2]}")
+            for onm in old_names:
+                if any(onm in x for x in (r.get("rows") or [])) or onm in (r.get("kpi") or "") or onm in (r.get("body") or ""):
+                    self.fail(f"[v87] index 화면에 어제 종목({onm})이 남음 — 최신 kiwoom_live 보유를 덮지 못함")
+            if live_txt not in (r.get("kpi") or ""):
+                self.fail(f"[v87] index 계좌 카드에 최신 키움 총자산({live_txt}원) 없음")
+            if any(ch.isdigit() for ch in (r.get("pnl") or "")):
+                self.fail(f"[v87] index 오늘 손익 배지에 숫자가 남음: {r.get('pnl')!r}")
+            if "지연" not in (r.get("label") or "") and "지연" not in (r.get("basis") or ""):
+                self.fail(f"[v87] index 기준 지연 표기 없음: label={r.get('label')!r} basis={r.get('basis')!r}")
+            if f"{sentinel:,}" in (r.get("body") or ""):
+                self.fail(f"[v87] index 화면에 이틀치 합산 센티널({sentinel:,}원)이 보임")
+            self.checks.append(f"[v87] index 날짜 불일치: {live_name} 표시 · 어제 종목 {old_names[:1]} 0건 · 키움 {live_txt}원 · '{r.get('label') or r.get('basis')[:24]}' · 이틀치 합산 미표시")
+            self.shot(pg, "v87_mismatch_index")
+            pg.close()
+
+            # ── dashboard ──
+            pg = ctx.new_page(); errs2 = []
+            pg.on("pageerror", lambda e: errs2.append(str(e)[:180]))
+            pg.goto(self.base + "dashboard.html", wait_until="load", timeout=45000)
+            ok2 = self.wait_fn(pg, "()=>{const p=window.__feeProbe&&window.__feeProbe(); const t=document.getElementById('tot'); return !!p && t && /원/.test(t.textContent||'');}", 12000)
+            pg.wait_for_timeout(500)
+            d2 = pg.evaluate("""()=>{const t=id=>(document.getElementById(id)||{}).innerText||''; return {
+                tot:t('tot'), dl:t('totDl'), src:t('totSrc'), badge:t('dataBadge'), pfInv:t('pfInv'), pfBasis:t('pfBasis'),
+                rows:[...document.querySelectorAll('#rows .row')].map(e=>e.innerText.replace(/\\s+/g,' ')),
+                totProbe:(window.__feeProbe?window.__feeProbe().tot:null), body:(document.body.innerText||'').slice(0,200000)};}""")
+            if not ok2:
+                self.fail("[v87] dashboard 로딩 미완료")
+            if errs2:
+                self.fail(f"[v87] dashboard pageerror: {errs2[:2]}")
+            if not any(live_name in x or (live_code and live_code in x) for x in (d2.get("rows") or [])):
+                self.fail(f"[v87] dashboard 보유행에 최신 kiwoom_live 종목({live_name}) 없음")
+            for onm in old_names:
+                if any(onm in x for x in (d2.get("rows") or [])) or onm in (d2.get("body") or ""):
+                    self.fail(f"[v87] dashboard 화면에 어제 종목({onm})이 남음")
+            if "지연" not in (d2.get("dl") or ""):
+                self.fail(f"[v87] dashboard 오늘 손익 지연 가드 미작동: dl={d2.get('dl')!r}")
+            if (d2.get("pfInv") or "").strip() not in ("—", "-"):
+                self.fail(f"[v87] dashboard 오늘 기간 성과가 지연 처리되지 않음: pfInv={d2.get('pfInv')!r}")
+            if "지연" not in (d2.get("src") or "") or "지연" not in (d2.get("badge") or ""):
+                self.fail(f"[v87] dashboard 기준 시각/배지에 지연 표기 없음: src={d2.get('src')!r} badge={d2.get('badge')!r}")
+            if f"{sentinel:,}" in (d2.get("body") or ""):
+                self.fail(f"[v87] dashboard 화면에 이틀치 합산 센티널({sentinel:,}원)이 보임")
+            self.checks.append(f"[v87] dashboard 날짜 불일치: {live_name} 표시 · 어제 종목 {old_names[:1]} 0건 · {d2.get('dl')[:28]} · 오늘 성과 '—' · 총 {int(d2.get('totProbe') or 0):,}원")
+            self.shot(pg, "v87_mismatch_dashboard")
+            pg.close()
+        except Exception as e:
+            self.fail(f"[v87] 예외: {str(e)[:160]}")
+        ctx.close()
+
+    # ══════════════════════════════════════════════════════════════
     #  v80 — *삼미금속 종목코드 매핑·신용매매 UI (모킹 2케이스: 추정 / 실제 credit)
     # ══════════════════════════════════════════════════════════════
     def run_credit_checks(self, browser):
@@ -3397,6 +3546,10 @@ def main():
                 runner.run_v85_stale_checks(browser)
             except Exception as e:
                 runner.fail(f"[v85] stale data.json 가드 실행 예외: {str(e)[:200]}")
+            try:
+                runner.run_v87_date_mismatch_checks(browser)
+            except Exception as e:
+                runner.fail(f"[v87] 날짜 불일치 가드 실행 예외: {str(e)[:200]}")
             try:
                 runner.run_raw_checks(browser)
             except Exception as e:

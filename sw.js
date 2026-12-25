@@ -121,8 +121,13 @@
  *    대시보드 계좌북은 이름 아래 '12/08~부터' + 오른쪽 두 줄에 추적 손익, 기간 성과 띠에는 '추적중 3계좌 별도 +원'(합계는 기존 완주 계좌만).
  *    상세보기(index)는 1달 배지 '12/08~ 손익'·기준줄·기간별 비교표 각 줄(is-track)·순수 투자수익 차트 끝점이 같은 추적 수익과 1원 일치,
  *    전체 탭 비교표 아래에 '추적중 3계좌 별도 +원 (시작일…)' 안내. live_harness 에 v86 추적 표시·겹침 0 영구 가드 추가.
+ *  - v87: data.json 이 어제에서 멈춰(날짜 불일치)도 최신 kiwoom_live.json 의 보유 종목·평가손익·예수금·신용/담보·총자산을
+ *    항상 화면에 반영한다 — 예전에는 기록 마지막 날짜와 kiwoom_live 날짜가 다르면 통째로 버려 어제 보유(*삼미금속)가 남았다(12-25).
+ *    날짜가 다르면 history 마지막 행·오늘 realized·live 시계열은 건드리지 않고 v85 지연 가드로 '오늘 손익' 만 '기준 지연 —' 처리
+ *    (이틀치 합산 금지 유지). dashboard-app.js build() 의 같은 날짜 조건도 제거 + S.liveDayMismatch 를 staleToday 에 포함.
+ *    live_harness 에 v87 날짜 불일치 모킹 검사 추가.
  */
-const VERSION = "money-v86-nocache";
+const VERSION = "money-v87-nocache";
 
 self.addEventListener("install", (e) => {
   self.skipWaiting();

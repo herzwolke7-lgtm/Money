@@ -1,5 +1,5 @@
     const MC = window.MoneyCore;   // 공통 코어(money-core.js)
-    MC.__VER = "86";               // v86 — sw.js VERSION(money-v86-nocache)·HTML ?v=86 과 함께 올린다(live_harness 정적 검사)
+    MC.__VER = "87";               // v87 — sw.js VERSION(money-v87-nocache)·HTML ?v=87 과 함께 올린다(live_harness 정적 검사)
 
     /* v75 — 1초·5초·OKX WS 틱이 숫자만 바꿀 때는 v50 후처리(postRender)를 부르지 않는다.
        (기존에는 textContent 변경이 portfolioView MutationObserver 를 깨워 초당 6회나
@@ -59,7 +59,8 @@
       todayBase = (payload && MC.todayBaseline) ? MC.todayBaseline(payload, localYmdStr(Date.now())) : { stale: false };
       return todayBase;
     }
-    function isTodayStale() { return !!(todayBase && todayBase.stale); }
+    // v87 — data.json 기록 날짜와 kiwoom_live 날짜가 다르면(지연) 그것도 '오늘 기준 지연'으로 본다.
+    function isTodayStale() { return !!(todayBase && todayBase.stale) || !!(liveApplied && liveApplied.dateMismatch); }
     let chartMode = "asset";     // 자산 추이 차트 값 — 총자산(asset) | 순수 투자수익(inv)
     function setChartMode(mode) {
       chartMode = mode === "inv" ? "inv" : "asset";
@@ -1668,7 +1669,7 @@
           el.value = id === "startDate" ? minD : maxD;
         });
         // 히어로 숫자와 '기준 → 현재'가 몇 원씩 어긋나지 않게, 지금 계좌 합으로 기간 요약을 다시 계산한다.
-        syncPeriodSummaryNow();
+        syncPeriodSummaryNow(!!(liveApplied && liveApplied.dateMismatch));
         // v75 — 첫 렌더 전에 종목코드 사전을 먼저 만든다. 그래야 미국 종목(미래에셋)도 첫 페인트부터
         //   스파크라인·뉴스 배지 자리를 잡아 두어, 첫 차트 도착 뒤 renderAll 때 행 높이가 17px씩 튀지 않는다.
         try { qtBuildMap(); } catch (e) { MC.warn("qtBuildMap(부팅)", e); }
@@ -1766,7 +1767,7 @@
 
     // 실시간 반영 뒤에는 더하기·빼기로 값을 밀지 않고, 지금 실제 자산에서 기간 요약을 다시 계산한다.
     // (반올림이 쌓여 히어로 자산과 '기준 → 현재'가 몇 원씩 어긋나는 것을 막는다)
-    function syncPeriodSummaryNow() {
+    function syncPeriodSummaryNow(skipToday) {
       if (!payload) return;
       refreshTodayBase();
       const kwNow = Number((payload.latest.kiwoom || {}).total_est_krw || 0);
@@ -1778,7 +1779,8 @@
       Object.keys(ps).forEach(pk => {
         const e = ps[pk] || {};
         // v85 — data.json 기준점이 낡았으면 '오늘'을 낡은 기준으로 다시 계산하지 않는다(이틀치 합산 금지).
-        if (pk === "today" && isTodayStale()) return;
+        // v87 — kiwoom_live 날짜가 기록 날짜와 다르면(날짜 불일치)도 '오늘'은 다시 계산하지 않는다.
+        if (pk === "today" && (isTodayStale() || skipToday)) return;
         const now = { all: kwNow + isaNow + tossNow + miraeNow + okxNow, kiwoom: kwNow, kiwoom_isa: isaNow, toss: tossNow, mirae: miraeNow, okx: okxNow };
         Object.keys(now).forEach(k => {
           const a = e[k];
@@ -1836,9 +1838,12 @@
 
       const liveDate = String(kl.updated_at).slice(0, 10);
       const last = (payload.history || [])[payload.history.length - 1];
-      // 마지막 기록과 같은 날일 때만 반영한다. 날짜가 다르면 기간 손익·기준자산이 어긋나므로
-      // data.json이 따라잡을 때까지 기존 화면을 그대로 둔다.
-      if (!last || String(last.date) !== liveDate) { liveApplied = null; return false; }
+      // v87 — data.json 이 어제에서 멈춰 날짜가 달라도(휴장일·갱신 누락) 지금 보유 종목·평가손익·
+      //   예수금·신용/담보·총자산은 항상 최신 kiwoom_live 값으로 덮어쓴다. 예전에는 마지막 기록과
+      //   날짜가 다르면 통째로 버려서 어제 보유(*삼미금속)가 오늘까지 남았다(2026-12-25).
+      //   날짜가 다른 날에는 기간 손익 기준(history 마지막 행·오늘 realized·live 시계열)을 건드리지 않고,
+      //   '오늘' 손익은 v85 지연 가드가 '기준 지연 —'으로 막는다(이틀치 합산 금지).
+      const sameDay = !!(last && String(last.date) === liveDate);
 
       const hasIsa = !!kl.kiwoom_isa && Array.isArray(kl.kiwoom_isa.stocks);
       // v50 F1 — 빈 stocks / partial 표시는 '부분 실패'로 보고 직전(data.json) 보유를 지킨다.
@@ -1871,13 +1876,14 @@
 
       // ISA가 data.json에서는 0인데 동기화에 처음 나타났다면 그 돈은 대부분 '계좌로 들어온 입금'이다.
       // 입금으로 잡아 두지 않으면 화면이 그 금액을 하루 수익으로 보여 준다.
-      if (isaRes && isaBefore === 0 && isaEst > 0) {
+      if (sameDay && isaRes && isaBefore === 0 && isaEst > 0) {
         last.kw_isa_net_flow_krw = Math.round(Number(last.kw_isa_net_flow_krw || 0) + isaEst);
       }
 
       // 기간 요약의 현재 자산·자산 변화·순수 투자수익은 실제 자산에서 다시 계산한다.
-      syncPeriodSummaryNow();
-      if (payload.period_summary && payload.period_summary.today) {
+      // v87 — 날짜가 다른 날에는 '오늘' 기간만 건너뛴다(v85 오늘손익 이틀치 합산 금지 유지).
+      syncPeriodSummaryNow(!sameDay);
+      if (sameDay && payload.period_summary && payload.period_summary.today) {
         const td = payload.period_summary.today;
         const kwRow = Array.isArray(kl.daily_pnl) ? kl.daily_pnl.find(d => d && d.date === liveDate) : null;
         const isaRow = Array.isArray(kl.daily_pnl_isa) ? kl.daily_pnl_isa.find(d => d && d.date === liveDate) : null;
@@ -1887,7 +1893,8 @@
       }
 
       // 마지막 기록(오늘)과 오늘 차트의 끝점도 같은 값으로 맞춘다.
-      if (last) {
+      // v87 — 같은 날일 때만. 날짜가 다르면 history 마지막 행(어제)을 오늘 값으로 덮지 않는다.
+      if (last && sameDay) {
         const basisKw = Number((payload.basis || {}).kiwoom_krw || 0);
         const kwNet = Number(last.kw_net_flow_krw || 0);
         const isaNet = Number(last.kw_isa_net_flow_krw || 0);
@@ -1958,7 +1965,8 @@
       if (kwRes) syncHold("키움", kwRes.stocks);
       if (isaRes) syncHold("키움ISA", isaRes.stocks);
 
-      liveApplied = { at: kl.updated_at, label: String(kl.updated_at).slice(11, 16), qtyChanged, isa: hasIsa };
+      liveApplied = { at: kl.updated_at, label: String(kl.updated_at).slice(11, 16), qtyChanged, isa: hasIsa,
+        dateMismatch: !sameDay, liveDate, dataDate: last ? String(last.date || "") : "" };
       liveAppliedStamp = String(kl.updated_at);
       return true;
     }
