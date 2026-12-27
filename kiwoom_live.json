@@ -1,5 +1,5 @@
 {
-    "updated_at":  "2026-12-27 08:59",
+    "updated_at":  "2026-12-28 08:02",
     "kw_transfers_isa":  [
                              {
                                  "source":  "키움ISA",
@@ -1174,7 +1174,7 @@
                              "krw":  1440230
                          }
                      ],
-    "history_at":  "2026-12-27 08:50",
+    "history_at":  "2026-12-28 08:02",
     "kiwoom_isa":  {
                        "account":  "6689-0572",
                        "total_est_krw":  151681,
@@ -1182,10 +1182,10 @@
                        "tot_evlt_krw":  129505,
                        "tot_pl_krw":  2375,
                        "tot_prft_rt":  1.87,
-                       "deposit_krw":  48996,
+                       "deposit_krw":  22176,
                        "d2_deposit_krw":  22176,
                        "ord_alow_krw":  0,
-                       "cash_krw":  48996,
+                       "cash_krw":  22176,
                        "credit_summary":  {
                                               "tot_loan_amt":  "000000000000000",
                                               "tot_crd_loan_amt":  "000000000000000",
@@ -5893,29 +5893,45 @@
                            "instType":  "주식",
                            "date":  "2026-12-14",
                            "pnl":  0
+                       },
+                       {
+                           "tax":  0,
+                           "id":  "kwisa_20261228_000000001",
+                           "time":  "01:55:53",
+                           "amount":  26820,
+                           "price":  13410,
+                           "currency":  "KRW",
+                           "side":  "매수",
+                           "fee":  0,
+                           "source":  "키움ISA",
+                           "symbol":  "SOL미국배당다우존스",
+                           "qty":  2,
+                           "instType":  "주식",
+                           "date":  "2026-12-28",
+                           "pnl":  0
                        }
                    ],
     "kw_total_realized_pl":  -1513418,
     "kiwoom":  {
                    "account":  "5280-4774",
-                   "total_est_krw":  4440907,
+                   "total_est_krw":  4660535,
                    "tot_pur_krw":  9760000,
-                   "tot_evlt_krw":  9340000,
-                   "tot_pl_krw":  -441540,
-                   "tot_prft_rt":  -4.52,
-                   "deposit_krw":  6123570,
-                   "d2_deposit_krw":  987,
+                   "tot_evlt_krw":  9560000,
+                   "tot_pl_krw":  -222010,
+                   "tot_prft_rt":  -2.27,
+                   "deposit_krw":  7513,
+                   "d2_deposit_krw":  1085,
                    "ord_alow_krw":  0,
-                   "cash_krw":  6123570,
+                   "cash_krw":  7513,
                    "credit_summary":  {
                                           "tot_loan_amt":  "000000000000000",
                                           "tot_crd_loan_amt":  "000000004880000",
                                           "tot_crd_ls_amt":  "000000000000000",
                                           "tot_grnt_sella":  "000000000000",
-                                          "crd_grnta_ch":  "000000006115550",
+                                          "crd_grnta_ch":  "000000000003317",
                                           "crd_grnt_ch":  "000000000000000",
                                           "add_grnt_ch":  "000000000000000",
-                                          "crd_set_grnta":  "000000006123570",
+                                          "crd_set_grnta":  "000000004384728",
                                           "crd_grnt_ruse":  "000000000000000",
                                           "crd_ls_rght_frcs_amt":  "000000000000000",
                                           "crd_grnta_repl":  "000000000000000",
@@ -5929,7 +5945,7 @@
                                           "etc_loana_dlfe":  "000000000000000",
                                           "etc_loan_tot":  "000000000000000",
                                           "nrpy_loan":  "000000000000000",
-                                          "loan_sum":  "000000000000000",
+                                          "loan_sum":  "000000005698525",
                                           "ls_sum":  "000000000000000",
                                           "crd_grnt_rt":  "195.92",
                                           "loan_remn_evlt_amt":  "000000000000000",
@@ -5942,10 +5958,10 @@
                                       "code":  "100790",
                                       "qty":  400,
                                       "avg":  24400,
-                                      "cur":  23350,
-                                      "evlt":  9340000,
-                                      "pl":  -441540,
-                                      "rt":  -4.52,
+                                      "cur":  23900,
+                                      "evlt":  9560000,
+                                      "pl":  -222010,
+                                      "rt":  -2.27,
                                       "credit":  {
                                                      "crd_tp":  "03",
                                                      "crd_tp_nm":  "융자",
@@ -13986,6 +14002,534 @@
                        "instType":  "주식",
                        "date":  "2026-12-24",
                        "pnl":  0
+                   },
+                   {
+                       "tax":  6042,
+                       "id":  "kw_20261228_000000001",
+                       "time":  "01:03:58",
+                       "amount":  3021000,
+                       "price":  10070,
+                       "currency":  "KRW",
+                       "side":  "매도",
+                       "fee":  450,
+                       "source":  "키움",
+                       "symbol":  "삼미금속",
+                       "qty":  300,
+                       "instType":  "주식",
+                       "date":  "2026-12-28",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_20261228_000000002",
+                       "time":  "01:03:58",
+                       "amount":  7717840,
+                       "price":  14480,
+                       "currency":  "KRW",
+                       "side":  "매도",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "AP위성",
+                       "qty":  533,
+                       "instType":  "주식",
+                       "date":  "2026-12-28",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_20261228_000000003",
+                       "time":  "01:03:58",
+                       "amount":  9019000,
+                       "price":  14500,
+                       "currency":  "KRW",
+                       "side":  "매도",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "AP위성",
+                       "qty":  622,
+                       "instType":  "주식",
+                       "date":  "2026-12-28",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  48770,
+                       "id":  "kw_20261228_000000004",
+                       "time":  "01:03:58",
+                       "amount":  7649670,
+                       "price":  14970,
+                       "currency":  "KRW",
+                       "side":  "매도",
+                       "fee":  3650,
+                       "source":  "키움",
+                       "symbol":  "AP위성",
+                       "qty":  511,
+                       "instType":  "주식",
+                       "date":  "2026-12-28",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_20261228_000000005",
+                       "time":  "01:03:58",
+                       "amount":  1012000,
+                       "price":  10120,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "삼미금속",
+                       "qty":  100,
+                       "instType":  "주식",
+                       "date":  "2026-12-28",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_20261228_000000006",
+                       "time":  "01:03:58",
+                       "amount":  1879600,
+                       "price":  10160,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "삼미금속",
+                       "qty":  185,
+                       "instType":  "주식",
+                       "date":  "2026-12-28",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_20261228_000000007",
+                       "time":  "01:03:58",
+                       "amount":  1314510,
+                       "price":  10190,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "삼미금속",
+                       "qty":  129,
+                       "instType":  "주식",
+                       "date":  "2026-12-28",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_20261228_000000008",
+                       "time":  "01:03:58",
+                       "amount":  459000,
+                       "price":  10200,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "삼미금속",
+                       "qty":  45,
+                       "instType":  "주식",
+                       "date":  "2026-12-28",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_20261228_000000009",
+                       "time":  "01:03:58",
+                       "amount":  1319670,
+                       "price":  10230,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "삼미금속",
+                       "qty":  129,
+                       "instType":  "주식",
+                       "date":  "2026-12-28",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_20261228_000000010",
+                       "time":  "01:03:58",
+                       "amount":  260750,
+                       "price":  10430,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "삼미금속",
+                       "qty":  25,
+                       "instType":  "주식",
+                       "date":  "2026-12-28",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_20261228_000000011",
+                       "time":  "01:03:58",
+                       "amount":  52200,
+                       "price":  10440,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "삼미금속",
+                       "qty":  5,
+                       "instType":  "주식",
+                       "date":  "2026-12-28",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_20261228_000000012",
+                       "time":  "01:03:58",
+                       "amount":  115390,
+                       "price":  10490,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "삼미금속",
+                       "qty":  11,
+                       "instType":  "주식",
+                       "date":  "2026-12-28",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_20261228_000000013",
+                       "time":  "01:03:58",
+                       "amount":  6006000,
+                       "price":  10500,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "삼미금속",
+                       "qty":  572,
+                       "instType":  "주식",
+                       "date":  "2026-12-28",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_20261228_000000014",
+                       "time":  "01:03:58",
+                       "amount":  872330,
+                       "price":  10510,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "삼미금속",
+                       "qty":  83,
+                       "instType":  "주식",
+                       "date":  "2026-12-28",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_20261228_000000015",
+                       "time":  "01:03:58",
+                       "amount":  1157200,
+                       "price":  10520,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  2160,
+                       "source":  "키움",
+                       "symbol":  "삼미금속",
+                       "qty":  110,
+                       "instType":  "주식",
+                       "date":  "2026-12-28",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_20261228_000000016",
+                       "time":  "01:03:58",
+                       "amount":  2254400,
+                       "price":  14090,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "AP위성",
+                       "qty":  160,
+                       "instType":  "주식",
+                       "date":  "2026-12-28",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_20261228_000000017",
+                       "time":  "01:03:58",
+                       "amount":  2681910,
+                       "price":  14190,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "AP위성",
+                       "qty":  189,
+                       "instType":  "주식",
+                       "date":  "2026-12-28",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_20261228_000000018",
+                       "time":  "01:03:58",
+                       "amount":  752440,
+                       "price":  14470,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "AP위성",
+                       "qty":  52,
+                       "instType":  "주식",
+                       "date":  "2026-12-28",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_20261228_000000019",
+                       "time":  "01:03:58",
+                       "amount":  1911360,
+                       "price":  14480,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "AP위성",
+                       "qty":  132,
+                       "instType":  "주식",
+                       "date":  "2026-12-28",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_20261228_000000020",
+                       "time":  "01:03:58",
+                       "amount":  2798700,
+                       "price":  14730,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "AP위성",
+                       "qty":  190,
+                       "instType":  "주식",
+                       "date":  "2026-12-28",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_20261228_000000021",
+                       "time":  "01:03:58",
+                       "amount":  2116400,
+                       "price":  14800,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "AP위성",
+                       "qty":  143,
+                       "instType":  "주식",
+                       "date":  "2026-12-28",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_20261228_000000022",
+                       "time":  "01:03:58",
+                       "amount":  2646860,
+                       "price":  14870,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "AP위성",
+                       "qty":  178,
+                       "instType":  "주식",
+                       "date":  "2026-12-28",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_20261228_000000023",
+                       "time":  "01:03:58",
+                       "amount":  1995000,
+                       "price":  15000,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "AP위성",
+                       "qty":  133,
+                       "instType":  "주식",
+                       "date":  "2026-12-28",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_20261228_000000024",
+                       "time":  "01:03:58",
+                       "amount":  30020,
+                       "price":  15010,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "AP위성",
+                       "qty":  2,
+                       "instType":  "주식",
+                       "date":  "2026-12-28",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_20261228_000000025",
+                       "time":  "01:03:58",
+                       "amount":  255340,
+                       "price":  15020,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "AP위성",
+                       "qty":  17,
+                       "instType":  "주식",
+                       "date":  "2026-12-28",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_20261228_000000026",
+                       "time":  "01:03:58",
+                       "amount":  45210,
+                       "price":  15070,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "AP위성",
+                       "qty":  3,
+                       "instType":  "주식",
+                       "date":  "2026-12-28",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_20261228_000000027",
+                       "time":  "01:03:58",
+                       "amount":  334180,
+                       "price":  15190,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "AP위성",
+                       "qty":  22,
+                       "instType":  "주식",
+                       "date":  "2026-12-28",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_20261228_000000028",
+                       "time":  "01:03:58",
+                       "amount":  1307200,
+                       "price":  15200,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "AP위성",
+                       "qty":  86,
+                       "instType":  "주식",
+                       "date":  "2026-12-28",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_20261228_000000029",
+                       "time":  "01:03:58",
+                       "amount":  814610,
+                       "price":  15370,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "AP위성",
+                       "qty":  53,
+                       "instType":  "주식",
+                       "date":  "2026-12-28",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_20261228_000000030",
+                       "time":  "01:03:58",
+                       "amount":  154800,
+                       "price":  15480,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "AP위성",
+                       "qty":  10,
+                       "instType":  "주식",
+                       "date":  "2026-12-28",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_20261228_000000031",
+                       "time":  "01:03:58",
+                       "amount":  1936250,
+                       "price":  15490,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "AP위성",
+                       "qty":  125,
+                       "instType":  "주식",
+                       "date":  "2026-12-28",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_20261228_000000032",
+                       "time":  "01:03:58",
+                       "amount":  1124640,
+                       "price":  15620,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  0,
+                       "source":  "키움",
+                       "symbol":  "AP위성",
+                       "qty":  72,
+                       "instType":  "주식",
+                       "date":  "2026-12-28",
+                       "pnl":  0
+                   },
+                   {
+                       "tax":  0,
+                       "id":  "kw_20261228_000000033",
+                       "time":  "01:03:58",
+                       "amount":  1549350,
+                       "price":  15650,
+                       "currency":  "KRW",
+                       "side":  "매수",
+                       "fee":  3700,
+                       "source":  "키움",
+                       "symbol":  "AP위성",
+                       "qty":  99,
+                       "instType":  "주식",
+                       "date":  "2026-12-28",
+                       "pnl":  0
                    }
                ],
     "daily_pnl_isa":  [
@@ -14186,7 +14730,7 @@
                               "fee":  0,
                               "realized_pl":  0,
                               "tax":  0,
-                              "date":  "2026-12-24",
+                              "date":  "2026-12-28",
                               "sell_amt":  0
                           },
                           {
@@ -14280,14 +14824,6 @@
                       ],
     "daily_pnl":  [
                       {
-                          "buy_amt":  45884,
-                          "fee":  10,
-                          "realized_pl":  3438,
-                          "tax":  58,
-                          "date":  "2026-04-14",
-                          "sell_amt":  29820
-                      },
-                      {
                           "buy_amt":  0,
                           "fee":  0,
                           "realized_pl":  1439,
@@ -14302,6 +14838,22 @@
                           "tax":  33,
                           "date":  "2026-04-21",
                           "sell_amt":  16555
+                      },
+                      {
+                          "buy_amt":  0,
+                          "fee":  0,
+                          "realized_pl":  -1253,
+                          "tax":  73,
+                          "date":  "2026-04-22",
+                          "sell_amt":  37180
+                      },
+                      {
+                          "buy_amt":  45884,
+                          "fee":  10,
+                          "realized_pl":  3438,
+                          "tax":  58,
+                          "date":  "2026-04-14",
+                          "sell_amt":  29820
                       },
                       {
                           "buy_amt":  0,
@@ -14328,22 +14880,6 @@
                           "sell_amt":  12100
                       },
                       {
-                          "buy_amt":  0,
-                          "fee":  0,
-                          "realized_pl":  -1253,
-                          "tax":  73,
-                          "date":  "2026-04-22",
-                          "sell_amt":  37180
-                      },
-                      {
-                          "buy_amt":  26655,
-                          "fee":  0,
-                          "realized_pl":  477,
-                          "tax":  8,
-                          "date":  "2026-05-07",
-                          "sell_amt":  4220
-                      },
-                      {
                           "buy_amt":  28880,
                           "fee":  0,
                           "realized_pl":  1364,
@@ -14358,6 +14894,22 @@
                           "tax":  34,
                           "date":  "2026-05-11",
                           "sell_amt":  17750
+                      },
+                      {
+                          "buy_amt":  17690,
+                          "fee":  0,
+                          "realized_pl":  -1719,
+                          "tax":  29,
+                          "date":  "2026-05-13",
+                          "sell_amt":  15120
+                      },
+                      {
+                          "buy_amt":  26655,
+                          "fee":  0,
+                          "realized_pl":  477,
+                          "tax":  8,
+                          "date":  "2026-05-07",
+                          "sell_amt":  4220
                       },
                       {
                           "buy_amt":  16600,
@@ -14384,22 +14936,6 @@
                           "sell_amt":  102450
                       },
                       {
-                          "buy_amt":  16660,
-                          "fee":  0,
-                          "realized_pl":  2113,
-                          "tax":  37,
-                          "date":  "2026-04-03",
-                          "sell_amt":  18810
-                      },
-                      {
-                          "buy_amt":  0,
-                          "fee":  0,
-                          "realized_pl":  189,
-                          "tax":  16,
-                          "date":  "2026-03-11",
-                          "sell_amt":  8565
-                      },
-                      {
                           "buy_amt":  15986,
                           "fee":  0,
                           "realized_pl":  1939,
@@ -14414,6 +14950,22 @@
                           "tax":  13,
                           "date":  "2026-03-17",
                           "sell_amt":  6720
+                      },
+                      {
+                          "buy_amt":  0,
+                          "fee":  0,
+                          "realized_pl":  535,
+                          "tax":  35,
+                          "date":  "2026-03-19",
+                          "sell_amt":  18615
+                      },
+                      {
+                          "buy_amt":  0,
+                          "fee":  0,
+                          "realized_pl":  189,
+                          "tax":  16,
+                          "date":  "2026-03-11",
+                          "sell_amt":  8565
                       },
                       {
                           "buy_amt":  8270,
@@ -14442,22 +14994,6 @@
                       {
                           "buy_amt":  0,
                           "fee":  0,
-                          "realized_pl":  535,
-                          "tax":  35,
-                          "date":  "2026-03-19",
-                          "sell_amt":  18615
-                      },
-                      {
-                          "buy_amt":  0,
-                          "fee":  0,
-                          "realized_pl":  -1062,
-                          "tax":  27,
-                          "date":  "2026-03-26",
-                          "sell_amt":  14052
-                      },
-                      {
-                          "buy_amt":  0,
-                          "fee":  0,
                           "realized_pl":  827,
                           "tax":  18,
                           "date":  "2026-03-30",
@@ -14470,6 +15006,22 @@
                           "tax":  63,
                           "date":  "2026-04-02",
                           "sell_amt":  35945
+                      },
+                      {
+                          "buy_amt":  16660,
+                          "fee":  0,
+                          "realized_pl":  2113,
+                          "tax":  37,
+                          "date":  "2026-04-03",
+                          "sell_amt":  18810
+                      },
+                      {
+                          "buy_amt":  0,
+                          "fee":  0,
+                          "realized_pl":  -1062,
+                          "tax":  27,
+                          "date":  "2026-03-26",
+                          "sell_amt":  14052
                       },
                       {
                           "buy_amt":  24733,
@@ -14496,22 +15048,6 @@
                           "sell_amt":  5676
                       },
                       {
-                          "buy_amt":  17690,
-                          "fee":  0,
-                          "realized_pl":  -1719,
-                          "tax":  29,
-                          "date":  "2026-05-13",
-                          "sell_amt":  15120
-                      },
-                      {
-                          "buy_amt":  2843290,
-                          "fee":  830,
-                          "realized_pl":  60625,
-                          "tax":  5385,
-                          "date":  "2026-12-10",
-                          "sell_amt":  2693960
-                      },
-                      {
                           "buy_amt":  6517460,
                           "fee":  1420,
                           "realized_pl":  -90209,
@@ -14526,6 +15062,22 @@
                           "tax":  12288,
                           "date":  "2026-12-14",
                           "sell_amt":  6145900
+                      },
+                      {
+                          "buy_amt":  7685800,
+                          "fee":  2950,
+                          "realized_pl":  -345437,
+                          "tax":  23977,
+                          "date":  "2026-12-16",
+                          "sell_amt":  11989640
+                      },
+                      {
+                          "buy_amt":  2843290,
+                          "fee":  830,
+                          "realized_pl":  60625,
+                          "tax":  5385,
+                          "date":  "2026-12-10",
+                          "sell_amt":  2693960
                       },
                       {
                           "buy_amt":  4493165,
@@ -14552,22 +15104,6 @@
                           "sell_amt":  659880
                       },
                       {
-                          "buy_amt":  7685800,
-                          "fee":  2950,
-                          "realized_pl":  -345437,
-                          "tax":  23977,
-                          "date":  "2026-12-16",
-                          "sell_amt":  11989640
-                      },
-                      {
-                          "buy_amt":  9229800,
-                          "fee":  4480,
-                          "realized_pl":  253067,
-                          "tax":  41286,
-                          "date":  "2026-12-22",
-                          "sell_amt":  20646800
-                      },
-                      {
                           "buy_amt":  39157320,
                           "fee":  9980,
                           "realized_pl":  -415887,
@@ -14582,6 +15118,22 @@
                           "tax":  99020,
                           "date":  "2026-12-24",
                           "sell_amt":  49513630
+                      },
+                      {
+                          "buy_amt":  0,
+                          "fee":  0,
+                          "realized_pl":  0,
+                          "tax":  0,
+                          "date":  "2026-12-28",
+                          "sell_amt":  0
+                      },
+                      {
+                          "buy_amt":  9229800,
+                          "fee":  4480,
+                          "realized_pl":  253067,
+                          "tax":  41286,
+                          "date":  "2026-12-22",
+                          "sell_amt":  20646800
                       },
                       {
                           "buy_amt":  5937410,
@@ -14608,22 +15160,6 @@
                           "sell_amt":  31640890
                       },
                       {
-                          "buy_amt":  26189030,
-                          "fee":  7860,
-                          "realized_pl":  746820,
-                          "tax":  52495,
-                          "date":  "2026-12-04",
-                          "sell_amt":  26248285
-                      },
-                      {
-                          "buy_amt":  5610,
-                          "fee":  0,
-                          "realized_pl":  1799,
-                          "tax":  51,
-                          "date":  "2026-05-19",
-                          "sell_amt":  25850
-                      },
-                      {
                           "buy_amt":  0,
                           "fee":  0,
                           "realized_pl":  -319,
@@ -14638,6 +15174,22 @@
                           "tax":  21,
                           "date":  "2026-05-29",
                           "sell_amt":  11270
+                      },
+                      {
+                          "buy_amt":  0,
+                          "fee":  820,
+                          "realized_pl":  -176676,
+                          "tax":  10956,
+                          "date":  "2026-11-24",
+                          "sell_amt":  5481125
+                      },
+                      {
+                          "buy_amt":  5610,
+                          "fee":  0,
+                          "realized_pl":  1799,
+                          "tax":  51,
+                          "date":  "2026-05-19",
+                          "sell_amt":  25850
                       },
                       {
                           "buy_amt":  28425,
@@ -14664,22 +15216,6 @@
                           "sell_amt":  65930
                       },
                       {
-                          "buy_amt":  0,
-                          "fee":  820,
-                          "realized_pl":  -176676,
-                          "tax":  10956,
-                          "date":  "2026-11-24",
-                          "sell_amt":  5481125
-                      },
-                      {
-                          "buy_amt":  744800,
-                          "fee":  230,
-                          "realized_pl":  49987,
-                          "tax":  1593,
-                          "date":  "2026-11-30",
-                          "sell_amt":  796600
-                      },
-                      {
                           "buy_amt":  30813025,
                           "fee":  8180,
                           "realized_pl":  291208,
@@ -14694,6 +15230,22 @@
                           "tax":  107,
                           "date":  "2026-12-03",
                           "sell_amt":  53950
+                      },
+                      {
+                          "buy_amt":  26189030,
+                          "fee":  7860,
+                          "realized_pl":  746820,
+                          "tax":  52495,
+                          "date":  "2026-12-04",
+                          "sell_amt":  26248285
+                      },
+                      {
+                          "buy_amt":  744800,
+                          "fee":  230,
+                          "realized_pl":  49987,
+                          "tax":  1593,
+                          "date":  "2026-11-30",
+                          "sell_amt":  796600
                       },
                       {
                           "buy_amt":  4094480,
