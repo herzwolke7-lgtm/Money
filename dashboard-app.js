@@ -110,7 +110,7 @@
      키움 API 는 평가손익에 매도비용을 이미 넣어 준다(내재 ~0.23%) — 기준가에서는 원본 pl 을 그대로. */
   /* 매도비용률·순손익·수익률·포맷 산식은 money-core.js 한 벌만 쓴다(index.html 과 공유). */
   var MC = window.MoneyCore;
-  if (MC) MC.__VER = "87";   // v87 — dashboard 도 버전을 들고 있다(sw.js·HTML ?v=87 과 함께 올린다)
+  if (MC) MC.__VER = "88";   // v88 — dashboard 도 버전을 들고 있다(sw.js·HTML ?v=88 과 함께 올린다)
   var FEE = MC.FEE;
   var ETF_NAME = MC.ETF_NAME;
   function feeRateOf(acct, name) { return MC.feeRateOf(acct, name); }
@@ -777,7 +777,7 @@
     var pf = perfOf(S.rng);
     setTxt($id("pfRng"), (RNG_LABEL[S.rng] || "—") + (S.filter === "all" ? "" : " · " + (ACCT[S.filter] || {}).label));
     var basisTxt = pf.ok ? (pf.from_label ? pf.from_label + " 기준" : "기록 없음")
-      : (pf.why === "stale" ? ("기준 지연 · " + (pf.from_label || "기준") + " — 데이터 갱신 필요")
+      : (pf.why === "stale" ? ("지연 · " + (pf.from_label || "기준") + " — 데이터 갱신 필요")
         : (pf.why === "new" ? "기준일 없음" + (pf.since ? " · " + pf.since + "~ 추적 시작" : "") : "기록 없음"));
     setTxt($id("pfBasis"), basisTxt);
     var inv = pf.ok ? pf.inv : null, pct = pf.ok ? pf.pct : null, chg = pf.ok ? pf.chg : null, flow = pf.ok ? pf.flow : null;

@@ -126,8 +126,10 @@
  *    날짜가 다르면 history 마지막 행·오늘 realized·live 시계열은 건드리지 않고 v85 지연 가드로 '오늘 손익' 만 '기준 지연 —' 처리
  *    (이틀치 합산 금지 유지). dashboard-app.js build() 의 같은 날짜 조건도 제거 + S.liveDayMismatch 를 staleToday 에 포함.
  *    live_harness 에 v87 날짜 불일치 모킹 검사 추가.
+ *  - v88: 대시보드 기간 성과 '기준' 행의 지연 문구 중복 수정 — 행 라벨 '기준' 뒤에 '기준 지연 · …'이 와
+ *    '기준 기준 지연 ·'으로 보이던 것을 '지연 · …'으로 고침(문구만, 산식·숫자 무변경) + data.json 12/28 갱신 반영.
  */
-const VERSION = "money-v87-nocache";
+const VERSION = "money-v88-nocache";
 
 self.addEventListener("install", (e) => {
   self.skipWaiting();
