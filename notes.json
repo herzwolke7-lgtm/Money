@@ -1,6 +1,16 @@
 {
-  "updated_at": "2026-12-30 11:38",
+  "updated_at": "2026-12-30 12:00",
   "notes": [
+    {
+      "id": "note_20261230_1200_okx",
+      "category": "crypto",
+      "title": "OKX 12:00 잔고·수익률 브리핑",
+      "summary": "$0.69 (943원) · 포지션 0건 · 3계좌 실시간 합산 6,230,234원",
+      "full_text": "12/30 12:00 OKX 브리핑 (실시간)\n총 평가자산: $0.69 (943원) · 열린 포지션 0건\n- Trading: $0.05 (84원)\n- Funding: $0.64 (859원)\n- Earn: $0.00 (0원)\n- USDT (Trading): 0.06 USDT ($0.06 / 81원)\n- USDT (Funding): 0.64 USDT ($0.64 / 879원)\n- 소액 잔고 (104종): $0.01 (14원)\n3계좌 실시간 합산(키움 11:59 기준): 6,230,234원 (일반 6,077,485 + ISA 151,806 + OKX 943)\n참고 순수수익(data.json 2026-12-28 09:59): OKX -1원(-0.11%, 입출금 0원) / 5계좌 +420,550원(+8.71%)",
+      "timestamp": "2026-12-30 12:00",
+      "priority": "normal",
+      "source": "okx_cron"
+    },
     {
       "id": "note_20261230_1138_muse",
       "category": "stock",
@@ -1623,6 +1633,6 @@
     "file": "notes-archive.json",
     "count": 637
   },
-  "count": 192,
+  "count": 205,
   "archive_count": 649
 }
