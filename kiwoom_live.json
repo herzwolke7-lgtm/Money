@@ -1,5 +1,5 @@
 {
-    "updated_at":  "2026-12-31 17:51",
+    "updated_at":  "2026-12-31 17:54",
     "kw_transfers_isa":  [
                              {
                                  "source":  "키움ISA",
@@ -1185,9 +1185,22 @@
                              "name":  "대여수수료세금환급입금",
                              "currency":  "KRW",
                              "krw":  3770
+                         },
+                         {
+                             "source":  "키움",
+                             "symbol":  "KRW",
+                             "id":  "kw_tr_20261231_000000002",
+                             "date":  "2026-12-31",
+                             "qty":  600,
+                             "kind":  "입금",
+                             "usd":  null,
+                             "time":  "17:39:56",
+                             "name":  "담보활용수수료세금환급입금",
+                             "currency":  "KRW",
+                             "krw":  600
                          }
                      ],
-    "history_at":  "2026-12-31 17:38",
+    "history_at":  "2026-12-31 17:54",
     "kiwoom_isa":  {
                        "account":  "6689-0572",
                        "total_est_krw":  151536,
