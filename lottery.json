@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31 19:31",
+  "updated_at": "2027-01-01 10:33",
   "model": {
     "lotto": "30번호 완전분산 v15 — 빈도·미출현·동반출현 점수 상위 30개를 5게임에 6개씩 중복 없이 배분(게임별 총합 110~165·홀짝 2~4·AC≥7 균형). 기대 주간 당첨률 11.87%",
     "pension": "끝자리 5개 분산 v15 — 1~5조 각 1게임 + 끝자리(1의 자리) 서로 다른 5개(모델 점수 상위 5개), 나머지 자리는 자리별 전이 12배·최근 20회 2배 유지. 기대 주간 당첨률 약 50%"
@@ -2586,44 +2586,44 @@
     ],
     "pension": [
       {
-        "round": 348,
-        "group": "4",
-        "num": "838938",
-        "purchased": false,
-        "simulated": true,
-        "simulated_at": "2026-12-25 10:30"
-      },
-      {
-        "round": 348,
-        "group": "3",
-        "num": "169132",
-        "purchased": false,
-        "simulated": true,
-        "simulated_at": "2026-12-25 10:30"
-      },
-      {
-        "round": 348,
-        "group": "1",
-        "num": "541747",
-        "purchased": false,
-        "simulated": true,
-        "simulated_at": "2026-12-25 10:30"
-      },
-      {
-        "round": 348,
-        "group": "5",
-        "num": "838941",
-        "purchased": false,
-        "simulated": true,
-        "simulated_at": "2026-12-25 10:30"
-      },
-      {
-        "round": 348,
+        "round": 349,
         "group": "2",
-        "num": "169183",
+        "num": "289107",
         "purchased": false,
         "simulated": true,
-        "simulated_at": "2026-12-25 10:30"
+        "simulated_at": "2027-01-01 10:33"
+      },
+      {
+        "round": 349,
+        "group": "5",
+        "num": "432475",
+        "purchased": false,
+        "simulated": true,
+        "simulated_at": "2027-01-01 10:33"
+      },
+      {
+        "round": 349,
+        "group": "3",
+        "num": "628712",
+        "purchased": false,
+        "simulated": true,
+        "simulated_at": "2027-01-01 10:33"
+      },
+      {
+        "round": 349,
+        "group": "4",
+        "num": "110568",
+        "purchased": false,
+        "simulated": true,
+        "simulated_at": "2027-01-01 10:33"
+      },
+      {
+        "round": 349,
+        "group": "1",
+        "num": "810484",
+        "purchased": false,
+        "simulated": true,
+        "simulated_at": "2027-01-01 10:33"
       }
     ]
   },
@@ -3395,6 +3395,51 @@
         "purchased": false,
         "simulated": true,
         "simulated_at": "2026-12-25 10:30"
+      },
+      {
+        "round": 349,
+        "group": "2",
+        "num": "289107",
+        "idx": 0,
+        "purchased": false,
+        "simulated": true,
+        "simulated_at": "2027-01-01 10:33"
+      },
+      {
+        "round": 349,
+        "group": "5",
+        "num": "432475",
+        "idx": 1,
+        "purchased": false,
+        "simulated": true,
+        "simulated_at": "2027-01-01 10:33"
+      },
+      {
+        "round": 349,
+        "group": "3",
+        "num": "628712",
+        "idx": 2,
+        "purchased": false,
+        "simulated": true,
+        "simulated_at": "2027-01-01 10:33"
+      },
+      {
+        "round": 349,
+        "group": "4",
+        "num": "110568",
+        "idx": 3,
+        "purchased": false,
+        "simulated": true,
+        "simulated_at": "2027-01-01 10:33"
+      },
+      {
+        "round": 349,
+        "group": "1",
+        "num": "810484",
+        "idx": 4,
+        "purchased": false,
+        "simulated": true,
+        "simulated_at": "2027-01-01 10:33"
       }
     ]
   },
