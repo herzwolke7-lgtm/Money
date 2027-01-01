@@ -1,7 +1,13 @@
 {
- "updated_at": "2027-01-01T22:29:00+09:00",
+ "updated_at": "2027-01-02T07:02:00+09:00",
  "source": "muse",
  "days": [
+  {
+   "date": "2027-01-02",
+   "hidden": false,
+   "meta": "오늘 작업 1건 · 완료 1건",
+   "html": "\n      <div class=\"sec-head\"><span class=\"sec-title\">2027-01-02 <span class=\"sec-title-k\">토요일</span></span><span class=\"meta-time\">오늘 작업 1건 · 완료 1건</span></div>\n      <p class=\"wl-day-sum\"><b>토요일</b> · 오늘 작업 <b>1건</b> 중 완료&nbsp;<b>1건</b> · 첫 완료 <span class=\"wl-num\">07:02</span> · 마지막 완료 <span class=\"wl-num\">07:02</span></p>\n      <article class=\"wl-entry\">\n        <div class=\"wl-head\"><span class=\"wl-seq\">1</span><span class=\"note-dot\"></span><div class=\"wl-title\">아침 실데이터 제출 — CSV 6종 07:01 업로드, 서치콘솔·GA4·네이버·애드센스 로그인 풀려 미확인, Site Kit 방문 2,982회(+109)</div><span class=\"badge wl-done\">완료</span></div>\n        <div class=\"wl-meta\"><span class=\"wl-time\">07:02</span></div>\n        <p class=\"wl-sum\">토요일 오늘 작업 1건 중 1번. 드라이브 데이터 폴더에 2027-01-02 CSV <span class=\"wl-num\">6종</span>을 <span class=\"wl-num\">07:01</span>에 올려 07:50 마감을 지켰습니다. 서치콘솔·GA4·애드센스 계정이 Signed out이고 네이버도 로그아웃이라 원본 숫자는 미확인, 판정은 <b>고치는 중</b>입니다.</p>\n        <ul class=\"wl-ul\">\n          <li>업로드 — gsc_pages(875바이트)·gsc_queries(857)·ga4_channels(3,418)·ga4_landing(1,140, 상위 3행)·naver_advisor(425)·adsense_status(1,107) 6종, 드라이브 폴더 재조회로 파일명·크기 일치 확인</li>\n          <li>서치콘솔 직접 미확인(06:59, apachy12 Signed out, 승인 알람 미발송). Site Kit 검색 카드(직접값 아님) 노출 2.3K·클릭 36. 마지막 직접값 2027-01-01 클릭 38·노출 2,457·10.9위, 초과 목표까지 노출 543·클릭 27·소개 3곳, 남은 15일 하루 노출 +36.2·클릭 +1.8 필요, 진척률 0%, 채찍질 2단계. 트래커 due 25건은 페이지 표를 못 가져와 미기록 유지</li>\n          <li>Site Kit 지난 28일 — 전체 방문 <span class=\"wl-num\">2,982회</span>(어제 2,873 대비 +109)·방문자 2,720명(+56)·평균 방문 길이 2분 7초(-2초)·참여 세션 2,292개. 채널 Organic 88%(+1%p)·Direct 12%. 랜딩 홈 PV 170(+5)·보일러 에어빼기 163(+14)·요양보호사 월급 91(+5)</li>\n          <li>미확인 — GA4 직접 Signed out, 네이버 로그아웃, 애드센스 로그인 계정 없음이라 apachy12 상태·수익 미확인. 버튼은 누르지 않음. 수익 마지막 직접 확인 US$0.00(12-26)</li>\n          <li>제미나이 일지(2027-01-01 22:48 수정) 검증 — 남대문 구주소 301 2건은 맞는 지적이었고 이미 복구돼 오늘도 301 확인. 변기 301 통합·자동차세 연납 단독 신규는 별도 자산·기존 글 중복이라 실행 금지 유지. 연봉 계산기 기본 표시 불일치는 맞는 지적으로 오늘 오후 개선 큐 유지. 재산세 FAQ 없음 지적은 어제 저녁 FAQ 신설로 이미 닫힘(오늘 FAQPage 1벌 확인). 확률 숫자는 근거 없어 쓰지 않음</li>\n        </ul>\n      </article>\n"
+  },
   {
    "date": "2027-01-01",
    "hidden": false,
@@ -59,9 +65,15 @@
  ],
  "growth": [
   {
-   "date": "2027-01-01",
+   "date": "2027-01-02",
    "hidden": false,
    "is_first": true,
+   "html": "<div class=\"wl-growth is-first\" data-wl-date=\"2027-01-02\">\n      <div class=\"sec-head\"><span class=\"sec-title\">스테이앤플랜 성장표</span><span class=\"meta-time\">기준 2027-01-02</span></div>\n      <p class=\"wl-lead\">지금 성장 중인지, 멈췄는지, 하락세인지 한눈에 보는 신호판입니다. 자세한 수치는 메모·SEO 탭에 있습니다.</p>\n      <p class=\"wl-sub\">단계 진척 (마스터 계획)</p>\n      <div class=\"wl-goal\"><div class=\"wl-goal-head\"><span>지금 0단계 → 1단계 초과달성 (마감 2027-01-17, 남은 날 <span class=\"wl-num\">15일</span>)</span><span class=\"wl-num\">진척률 0%</span></div><div class=\"wl-bar\"><div class=\"wl-bar-fill\" style=\"width:0%\"></div></div><p class=\"wl-note\">진척률은 노출·클릭·소개 중 가장 낮은 값으로 봅니다. 시작값 기준이라 아직 0%입니다.</p></div>\n      <ul class=\"wl-ul\">\n        <li>노출 — 마지막 직접값 2,457 (서치콘솔 28일, 2027-01-01 확인, 오늘 직접 미확인) → 초과 목표 <span class=\"wl-num\">3,000</span> (최소선 <span class=\"wl-num\">2,600</span>)</li>\n        <li>클릭 — 마지막 직접값 38 (평균 게재순위 10.9위, 오늘 직접 미확인) → 초과 목표 <span class=\"wl-num\">65</span> (최소선 <span class=\"wl-num\">50</span>)</li>\n        <li>소개 사이트 — 지금 <span class=\"wl-num\">3곳</span>(맞교환 1곳 포함) → 초과 목표 <span class=\"wl-num\">6곳</span> (최소선 <span class=\"wl-num\">4곳</span>)</li>\n        <li>애드센스 — 불합격 상태, 수익 US$0.00(12-26 직접 확인), 재판정 2027-01-05 10:00, 남은 개수 0일 때만 누름. 남은 것 이미지 87편·얇은 글 6편</li>\n        <li>뒤처짐 판정 — 오늘 서치콘솔 직접값을 못 가져와 속도 판정 불가, 초과 목표까지 노출 543·클릭 27·소개 3곳, 남은 15일 하루 노출 +36.2·클릭 +1.8 필요, 진척률 0%, 채찍질 2단계 유지</li>\n        <li>오늘 한 일 — 아침 CSV 6종 07:01 업로드, Site Kit 방문 2,982회(+109). 서치콘솔·GA4·네이버·애드센스 미확인</li>\n      </ul>\n    </div>"
+  },
+  {
+   "date": "2027-01-01",
+   "hidden": false,
+   "is_first": false,
    "html": "<div class=\"wl-growth is-first\" data-wl-date=\"2027-01-01\">\n      <div class=\"sec-head\">\n        <span class=\"sec-title\">스테이앤플랜 성장표</span>\n        <span class=\"meta-time\">기준 2027-01-01</span>\n      </div>\n      <p class=\"wl-lead\">지금 성장 중인지, 멈췄는지, 하락세인지 한눈에 보는 신호판입니다. 자세한 수치는 메모·SEO 탭에 있습니다.</p>\n      <p class=\"wl-sub\">단계 진척 (마스터 계획)</p>\n      <div class=\"wl-goal\">\n        <div class=\"wl-goal-head\"><span>지금 0단계 → 1단계 초과달성 (마감 2027-01-17, 남은 날 <span class=\"wl-num\">16일</span>)</span><span class=\"wl-num\">진척률 0%</span></div>\n        <div class=\"wl-bar\"><div class=\"wl-bar-fill\" style=\"width:0%\"></div></div>\n        <p class=\"wl-note\">진척률은 노출·클릭·소개 중 가장 낮은 값으로 봅니다. 시작값 기준이라 아직 0%입니다.</p>\n      </div>\n      <ul class=\"wl-ul\">\n        <li>노출 — 지금 2,457 (서치콘솔 28일 12-03~12-30, 월간 감사 10:08 재확인) → 초과 목표 <span class=\"wl-num\">3,000</span> (최소선 <span class=\"wl-num\">2,600</span>)</li>\n        <li>클릭 — 지금 37 (서치콘솔 28일, 어제 37 대비 0, 평균 게재순위 11위) → 초과 목표 <span class=\"wl-num\">65</span> (최소선 <span class=\"wl-num\">50</span>)</li>\n        <li>소개 사이트 — 지금 <span class=\"wl-num\">3곳</span>(맞교환 1곳 포함) → 초과 목표 <span class=\"wl-num\">6곳</span> (최소선 <span class=\"wl-num\">4곳</span>)</li>\n        <li>애드센스 — 불합격 상태, 수익 US$0.00(12-26 직접 확인), 재판정 2027-01-05 10:00, 남은 개수 0일 때만 누름. 남은 것 이미지 87편·얇은 후보 6편</li>\n        <li>뒤처짐 판정 — 노출·클릭 변화 0으로 오늘 속도에 못 미쳤고 초과 목표까지 노출 551·클릭 28·소개 3곳, 남은 16일 하루 노출 +34.4·클릭 +1.8 필요, 진척률 0%, 채찍질 2단계 유지</li>\n        <li>오늘 한 일 — 아침 CSV 6종 07:06 업로드(클릭 37·노출 2,449, 변화 0). GA4·네이버·애드센스 미확인. 키워드 채집 09:46 신규 상위 후보 1건 종이세금계산서 월 570(추정)</li>\n      </ul>\n    </div>"
   },
   {
@@ -115,9 +127,15 @@
  ],
  "options": [
   {
+   "value": "2027-01-02",
+   "info": "선택한 날짜: 2027-01-02 토요일 · 작업 1건 (완료&nbsp;1건)",
+   "selected": true,
+   "label": "2027-01-02 토요일 · 작업 1건"
+  },
+  {
    "value": "2027-01-01",
    "info": "선택한 날짜: 2027-01-01 금요일 · 작업 23건 (완료&nbsp;23건)",
-   "selected": true,
+   "selected": false,
    "label": "2027-01-01 금요일 · 작업 23건"
   },
   {
@@ -259,7 +277,7 @@
    "label": "전체 보기"
   }
  ],
- "info_default": "선택한 날짜: 2027-01-01 금요일 · 작업 23건 <span class=\"wl-num\">(완료&nbsp;23건)</span>",
+ "info_default": "선택한 날짜: 2027-01-02 토요일 · 작업 1건 <span class=\"wl-num\">(완료&nbsp;1건)</span>",
  "archive": {
   "file": "worklog-archive.json",
   "days": 14,
