@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" id="metaTheme" content="#F4F2EE">
-<meta name="description" content="피클터치 v1 · 아메리칸 피클 v1 · 코인피클 v1 + TIP — 3대 모의투자 원장을 한눈에: 합산 손익, 전략별 평가액, 게이트, 보유 포지션, 자산 추이, 최근 체결.">
-<title>모의투자 — 3대 모의투자 한눈에 · Money</title>
+<meta name="description" content="피클터치 v1 · 피클터치 P6b · 아메리칸 피클 L1b · 코인피클 SC3 — 4대 모의투자 원장을 한눈에: 합산 손익, 전략별 평가액, 게이트, 보유 포지션, 자산 추이, 최근 체결.">
+<title>모의투자 — 4대 모의투자 한눈에 · Money</title>
 <script>
   // 첫 페인트 전에 테마 결정 — Money 본체(money-theme)와 같은 저장소를 공유한다.
   (function () {
@@ -188,13 +188,13 @@
   .filter-hint { font-size: 11.5px; color: var(--ink-3); }
   @media (max-width: 560px) {
     .filter-wrap { display: block; }
-    .filter { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; }
-    .filter button { padding: 0 2px; font-size: 12.5px; }
+    .filter { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); width: 100%; }
+    .filter button { padding: 0 2px; font-size: 12px; }
     .filter-hint { display: none; }
   }
 
-  /* ── 전략 요약 카드 3장 ──────────────────────────────────── */
-  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px; }
+  /* ── 전략 요약 카드 4장 (2×2) ───────────────────────────── */
+  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px; }
   @media (max-width: 900px) { .cards { grid-template-columns: minmax(0, 1fr); } }
   .scard {
     display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line);
@@ -368,9 +368,9 @@
 </header>
 
 <main id="app">
-  <section class="panel hero" aria-label="3대 합산 요약">
+  <section class="panel hero" aria-label="4대 합산 요약">
     <div class="hero-head">
-      <h1>3대 모의투자 한눈에</h1>
+      <h1>4대 모의투자 한눈에</h1>
       <span class="stamp" id="stamp">불러오는 중</span>
     </div>
     <div class="kpis" id="kpis"></div>
@@ -382,6 +382,7 @@
     <nav class="filter" id="filter" aria-label="전략 필터">
       <button type="button" data-f="all" aria-pressed="true">전체</button>
       <button type="button" data-f="pickletouch" aria-pressed="false">피클터치</button>
+      <button type="button" data-f="krcredit" aria-pressed="false">P6b 신용</button>
       <button type="button" data-f="american" aria-pressed="false">아메리칸</button>
       <button type="button" data-f="coinpickle" aria-pressed="false">코인피클</button>
     </nav>
@@ -396,7 +397,7 @@
 
   <footer class="foot" id="foot"></footer>
 </main>
-<noscript><p style="padding:20px 0;color:#625d54">이 화면은 JavaScript 가 필요합니다. mock_portfolios.json 을 불러와 3대 모의투자 원장을 표시합니다.</p></noscript>
+<noscript><p style="padding:20px 0;color:#625d54">이 화면은 JavaScript 가 필요합니다. mock_portfolios.json 을 불러와 4대 모의투자 원장을 표시합니다.</p></noscript>
 
 <script>
 (function () {
@@ -475,7 +476,7 @@
     $("stamp").textContent = "데이터 생성 " + (data.generated_at_label || data.generated_at || "—");
     var pnlTone = toneClass(t.pnl_tone);
     var kpis = [
-      { k: "총 투입 원금", v: bigWon(t.initial_label), s: "3전략 시작 자본 합계" },
+      { k: "총 투입 원금", v: bigWon(t.initial_label), s: "4전략 시작 자본 합계" },
       { k: "총 평가액", v: bigWon(t.equity_label), s: "원장 기록 기준 (전략별 기준일 상이)" },
       { k: "합산 손익", v: '<span class="' + pnlTone + '">' + esc(t.pnl_label) + "</span>",
         s: '<span class="' + pnlTone + '">' + esc(t.pnl_pct_label) + "</span> · 입출금 없는 순수 투자손익" },
@@ -498,6 +499,12 @@
         esc(t.equity_label) + " (" + esc(t.pnl_label) + ", " + esc(t.pnl_pct_label) + ") 이며, 리포트 환율 기준 합산은 " +
         esc(rb.equity_label) + " · " + esc(rb.pnl_label) + " 입니다.</p>");
     }
+    data.strategies.forEach(function (s) {
+      if (s.toss_est) {
+        notes.push("<p><b>토스 0.10% 기준 참고</b> " + esc(s.name) + " " + esc(s.toss_est.equity_label) +
+          " · " + esc(s.toss_est.pnl_label) + " — " + esc(s.toss_est.note) + "</p>");
+      }
+    });
     notes.push("<p>" + esc(data.basis_note || "") + "</p>");
     $("heroNotes").innerHTML = notes.join("");
   }
@@ -517,6 +524,10 @@
       if (s.fx_basis) {
         fx = '<div class="sc-fx">환율 시점차(P1-1): 최신 리포트 환율 기준 ' + esc(s.fx_basis.report_equity_label) +
              " (" + esc(s.fx_basis.report_pnl_label) + ")</div>";
+      }
+      if (s.toss_est) {
+        fx += '<div class="sc-fx">토스 0.10% 예상치 ' + esc(s.toss_est.equity_label) + " · " + esc(s.toss_est.pnl_label) +
+              " — 수수료 차이 참고값, 원장·합산 미반영</div>";
       }
       return '<a class="scard' + active + '" href="#' + esc(s.id) + '" data-id="' + esc(s.id) + '" aria-label="' + esc(s.name) + ' 상세 보기">' +
         '<div class="sc-top"><div class="sc-name">' + esc(s.name) + '</div><span class="sc-status">' + esc(s.status) + "</span></div>" +
@@ -698,9 +709,13 @@
   // ── 푸터 ──────────────────────────────────────────────────────────
   function renderFoot() {
     var t = data.totals;
+    var src = (data.strategies || []).map(function (s) {
+      var p = String(s.source_file || "").replace(/^\/workspace\//, "");
+      return esc(s.name) + " (" + esc(p) + " · " + esc(Math.round(Number(s.initial_krw) || 0).toLocaleString("ko-KR")) + "원)";
+    }).join(" · ");
     $("foot").innerHTML =
       "<p><b>데이터</b> " + esc(data.basis_note || "") + "</p>" +
-      "<p><b>원장</b> 피클터치 v1 (kiwoom_mock_v1/state.json · 3,000만 원) · 아메리칸 피클 v1 (us_mock_v1/state.json · 1,000만 원) · 코인피클 v1 + TIP (okx_mock_v1/state.json · 1,000만 원)</p>" +
+      "<p><b>원장</b> " + src + "</p>" +
       "<p><b>기준</b> 전략별 기준일 " + esc(t.asof_span || "—") + " · 생성 " + esc(data.generated_at_label || data.generated_at || "—") + " · 생성기 " + esc(data.generator || "") + "</p>" +
       "<p>원장 파일은 읽기 전용으로 집계합니다. 이 화면의 수치는 모의투자 원장 기록이며 실제 계좌 잔고가 아닙니다.</p>";
   }
