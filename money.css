@@ -830,6 +830,14 @@
     #investSubNav, #opsSubNav { gap: 22px; }
     #investSubNav .pill-btn, #opsSubNav .pill-btn { height: 32px; font-size: 13px; }
     #investSubNav .pill-btn.active::after, #opsSubNav .pill-btn.active::after { background: var(--ink); }
+    /* v89 — 모의투자 링크(탭 줄). 투자·메모 어느 그룹에서도 항상 보인다 */
+    .nav-row > a.nav-link {
+      display: inline-flex; align-items: center; height: 32px; padding: 0; border: 0; border-radius: 0;
+      background: none; box-shadow: none; color: var(--ink-3); font-size: 13px; font-weight: 500;
+      letter-spacing: -0.012em; text-decoration: none; white-space: nowrap; transition: color 140ms ease;
+    }
+    .nav-row > a.nav-link:hover { color: var(--ink); }
+    .nav-row > a.nav-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
     #portfolioView > .pill-row {
       padding: 0; margin: 2px 0 20px; border-bottom: 1px solid var(--line); gap: 22px;
     }
@@ -1221,7 +1229,9 @@
       .seg-btn { flex: 1; text-align: center; padding: 7px 8px; font-size: 12px; }
       .topbar-right { margin-left: auto; }
       .nav-row { gap: 18px; margin-bottom: 14px; }
+      #investSubNav, #opsSubNav { width: auto; }
       #investSubNav .pill-btn, #opsSubNav .pill-btn { height: 30px; font-size: 12.5px; }
+      .nav-row > a.nav-link { height: 30px; font-size: 12.5px; }
       #portfolioView > .pill-row { gap: 18px; margin-bottom: 16px; overflow-x: auto; scrollbar-width: none; flex-wrap: nowrap; }
       #portfolioView > .pill-row::-webkit-scrollbar { display: none; }
       #portfolioView > .pill-row .pill-btn { font-size: 12.5px; }
@@ -1722,6 +1732,7 @@
       .seg-btn { min-height: 38px; display: inline-flex; align-items: center; justify-content: center; }
       .icon-btn { width: 36px; height: 36px; }
       #investSubNav .pill-btn, #opsSubNav .pill-btn { height: 36px; }
+      .nav-row > a.nav-link { height: 36px; }
       #portfolioView > .pill-row .pill-btn, #notesView > .pill-row .pill-btn,
       #journalView > .pill-row .pill-btn { height: 38px; }
       .p-btn { min-height: 36px; display: inline-flex; align-items: center; justify-content: center; }

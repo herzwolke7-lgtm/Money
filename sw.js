@@ -128,8 +128,10 @@
  *    live_harness 에 v87 날짜 불일치 모킹 검사 추가.
  *  - v88: 대시보드 기간 성과 '기준' 행의 지연 문구 중복 수정 — 행 라벨 '기준' 뒤에 '기준 지연 · …'이 와
  *    '기준 기준 지연 ·'으로 보이던 것을 '지연 · …'으로 고침(문구만, 산식·숫자 무변경) + data.json 12/28 갱신 반영.
+ *  - v89: 3대 모의투자 화면(mock.html · mock_portfolios.json) 추가 — index.html 탭 줄과 dashboard.html 상단·하단 바에
+ *    '모의투자' 링크를 넣고, 기존 화면 버전을 함께 v89 로 올렸다(동작·숫자 무변경, 링크·CSS 버전만).
  */
-const VERSION = "money-v88-nocache";
+const VERSION = "money-v89-nocache";
 
 self.addEventListener("install", (e) => {
   self.skipWaiting();

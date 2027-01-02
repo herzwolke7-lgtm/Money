@@ -110,7 +110,7 @@
      키움 API 는 평가손익에 매도비용을 이미 넣어 준다(내재 ~0.23%) — 기준가에서는 원본 pl 을 그대로. */
   /* 매도비용률·순손익·수익률·포맷 산식은 money-core.js 한 벌만 쓴다(index.html 과 공유). */
   var MC = window.MoneyCore;
-  if (MC) MC.__VER = "88";   // v88 — dashboard 도 버전을 들고 있다(sw.js·HTML ?v=88 과 함께 올린다)
+  if (MC) MC.__VER = "89";   // v89 — dashboard 도 버전을 들고 있다(sw.js·HTML ?v=89 과 함께 올린다)
   var FEE = MC.FEE;
   var ETF_NAME = MC.ETF_NAME;
   function feeRateOf(acct, name) { return MC.feeRateOf(acct, name); }
